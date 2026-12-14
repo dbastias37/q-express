@@ -133,7 +133,7 @@
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Llama al siguiente en la 01. Busca {codigo} y confirma Entregar en el mesón."
+        "En el PC 01 elige «Llamar siguiente». Busca {codigo} y confirma Entregar en el mesón."
       ]
     },
     {
@@ -242,7 +242,7 @@
       "formato": "modal",
       "expresion": "atenta",
       "paginas": [
-        "Hoy llegan seis cajas en el camión y tres clientes traen envíos. Si la fila se sienta, usen el botón de llamar."
+        "Hoy llegan seis cajas en el camión y tres clientes traen envíos. Si la fila se sienta, elijan «Llamar siguiente» en el PC."
       ]
     },
     {

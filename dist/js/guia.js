@@ -38,6 +38,8 @@ function suggest(s,solo=false,touch=false){
  const scan=(step,text)=>choose(step,text,'lector','Lector de tarjeta');
  const desk=(step,text)=>choose(step,text,'pc','PC · Despacho');
  const window=(step,w,text)=>choose(step,text,'v'+w,'Ventanilla '+digits(w));
+ const summon=(w,o)=>choose(w===1?'Llamar para retiro':'Llamar para envío',
+   'Abre el PC 0'+w+' con E y elige «Llamar siguiente» para atender a '+o.no+'.','pc'+w,'PC 0'+w+' · Turnos');
  const direct=rows.some(v=>v.direct);
  const inventory=direct?'Revisa «Directo» para las entregas sin repisa. Completa las demás filas y envía el inventario.':'Anota la primera repisa de cada caja almacenada y envía el inventario.';
  // Si hay dos retiros, «Llamar» siempre convoca al primero de la fila.
@@ -47,7 +49,7 @@ function suggest(s,solo=false,touch=false){
    if(!o||!b?.inStore||b.pass||(!o.win&&o!==pickup))return;
    if(b!==h&&!QX.sitioCaja(b))return;
    const baja=one&&D?'Baja a la 01':'Ve a la 01';
-   if(!o.win)return window('Llamar para retiro',1,baja+' y pulsa E para llamar a '+o.no+'. Lee el código de la boleta y confirma «Boleta leída».');
+   if(!o.win)return summon(1,o);
    if(!o.read)return window('Leer la boleta',1,baja+' y pulsa E. Revisa la boleta de '+o.no+' y confirma «Boleta leída».');
    if(b===h)return window('Entregar el retiro',1,'La boleta de '+o.no+' indica '+b.id+'. '+baja+' y pulsa E para entregar la caja.');
    const where=b.floor?'el suelo':codeOf(b.loc);
@@ -228,9 +230,9 @@ function suggest(s,solo=false,touch=false){
    if(o.type==='envio'){
      const w=o.win||[4,3,2].find(w=>!list.some(t=>t.win===w));
      if(!w)return null;
-     if(!o.win)return window('Llamar para envío',w,'Pulsa E en la 0'+w+' para llamar a '+o.no+'. En la 04 tendrás la balanza al lado.');
+     if(!o.win)return summon(w,o);
      if(o.waiting&&o.pack)return window('Embalaje',w,'Pulsa E en la 0'+w+' y acepta la solicitud de embalaje de '+o.no+'.');
-     if(o.waiting)return window('Recibir la caja',w,'Pulsa E otra vez donde llamaste. Recibe '+o.code+' con las manos vacías.');
+     if(o.waiting)return window('Recibir la caja',w,'Apunta a quien espera en la 0'+w+' y pulsa E. Recibe '+o.code+' con las manos vacías.');
      if(b&&QX.sitioCaja(b))return grab('Continuar envío',b,'Recoge '+o.code+' para terminar su recepción.');
    }else return retiro(o,b)
  };
@@ -346,8 +348,9 @@ QX.ayudaPanel=function(s,mode,w,dest){
  }
  if(b?.guide)return at('La guía ya existe. Levántate y revisa la bandeja de la 0'+b.guide.printer+'.','close');
  if(!o&&!s.list.some(o=>!o.win&&(o.type==='retiro')===(w===1)))return at('No hay turnos para esta ventanilla. Levántate y sigue la indicación de la flecha.','close');
- if(!o)return at('Llama a un turno de '+(w===1?'retiro. Lee la boleta para saber qué caja entregar.':'envío. Después recibe la caja y pésala en la 04.'),'call');
- if(o.waiting)return at('Recibe la caja '+o.code+' con las manos vacías y llévala a la balanza.','receive:'+o.code);
+ if(!o)return at('Pulsa «Llamar siguiente» para un turno de '+(w===1?'retiro. Lee la boleta para saber qué caja entregar.':'envío. Después recibe la caja y pésala en la 04.'),'call');
+ if(o.pack)return o.waiting?at('Lee la solicitud del cliente y confirma el embalaje.','shipment:'+o.code):at('Vuelve al tapete y continúa el embalaje.','close');
+ if(o.waiting)return at('Recibe la caja '+o.code+' con las manos vacías y llévala a la balanza.','shipment:'+o.code);
  if(!s.boxes.some(b=>b.id===o.code&&b.loc==='mano'+s.i))return at('Levántate y recoge '+o.code+'. '+(w===1?'Puedes entregarla directamente desde el conducto A.':'Asegúrate de pesarla y pegar su guía.'),'close');
  return at('Verifica que llevas '+o.code+(w===1?' antes de entregar.':' con su guía pegada. Confirma antes de enviarla por A.'),'serve:'+o.code)
 };

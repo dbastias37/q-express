@@ -40,11 +40,11 @@ f.doIt(1,'draft',null,'L2','R101').doIt(1,'record');assert.equal(s.orders.length
 assert.equal(panel(1,'pc').row,'R101');f.doIt(1,'draft',null,'L1','R101');
 assert.equal(panel(1,'pc').code,'record');f.doIt(1,'record');
 assert.equal(s.orders.length,1);f.next(400);assert.equal(g.view(1).list[0].level,0);
-tip(1,'swap');f.go(0,1.5,5.99);aimed(0,'v1','call');f.doIt(0,'call',1);
+tip(1,'swap');f.go(0,1.5,5.99);aimed(0,'pc1','win');assert.equal(panel(0,'win',1,-1).code,'call');f.doIt(0,'call',1);
 aimed(0,'v1','receipt');f.doIt(0,'read',1,null,'R101');assert(g.view(0).list[0].read);tip(0,'L1.5');
 f.pickup(0);aimed(0,'v1','serve');f.deliver(0);
 assert.equal(s.orders.length,2);f.go(0,14.04,5.76);
-aimed(0,'v4','call');f.doIt(0,'call',4);aimed(0,'v4','shipment');f.doIt(0,'receive',4,null,'Q201');
+aimed(0,'pc4','win');assert.equal(panel(0,'win',4,-1).code,'call');f.doIt(0,'call',4);aimed(0,'v4','shipment');f.doIt(0,'receive',4,null,'Q201');
 f.go(0,15.5,5.81);aimed(0,'peso','put');f.doIt(0,'put','peso');f.go(0,14.08,5.78);
 f.next(.86);aimed(0,'pc4','win');assert.equal(panel(0,'win',4,-1).code,'');assert.equal(panel(0,'win',4,0).code,'print');
 f.doIt(0,'print',4,0,'Q201');tip(0,'imp4');f.next(1);aimed(0,'imp4','peel');f.doIt(0,'peel',4,null,'Q201');

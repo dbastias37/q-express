@@ -39,7 +39,7 @@
      '<div class="meta11"><b>'+esc(QX.centros[o.center])+'</b><span>Declara '+QX.kg(o.declared)+'</span></div></div>'+
      (o.pack?'<div class="goods14"><span>'+o.pack.items.length+' '+(o.pack.items.length>1?'objetos':'objeto')+'</span><b>'+esc(QX.embalaje.contents(o.pack))+'</b></div>':'')+
      (arrived?quote(o,esc):'<p role="status">El cliente se acerca al mesón…</p>')+
-     '<p>'+(busy?'Deja lo que llevas en la mano para continuar.':o.pack?'Tras aceptar, mira bajo el PC '+pad(o.win)+' y abre el cajón con E. Coloca una caja blanca en el tapete de la izquierda.':s.practice?'Pesa en la 04 y pega la guía. Después emite el recibo en el PC de este mesón.':'Pesa en la 04, valida la declaración y pega la guía. Vuelve a este PC para emitir el recibo.')+'</p>'+
+     '<p>'+(busy?'Deja lo que llevas en la mano para continuar.':o.pack?'Tras aceptar, mira bajo el PC '+pad(o.win)+' y abre el cajón con E. Coloca una caja de cartón en el tapete de la izquierda.':s.practice?'Pesa en la 04 y pega la guía. Después emite el recibo en el PC de este mesón.':'Pesa en la 04, valida la declaración y pega la guía. Vuelve a este PC para emitir el recibo.')+'</p>'+
      '<footer>'+btn('close','Volver','quiet')+btn('receive:'+esc(o.code),o.pack?'Sí, lo embalamos':'Recibir caja','gold',!!busy||!arrived)+'</footer></article>'
  };
  // Un trámite cuenta al entregar el retiro o al llegar el envío al camión.
@@ -91,7 +91,7 @@
      '<div class="paper11"><h2 id="slipTitle11">Boleta de retiro</h2>'+
      '<div class="ticket11"><div><small>Turno</small><b>'+esc(o.no)+'</b></div><div><small>Código de caja</small><b>'+esc(code)+'</b></div></div>'+
      barcode(code)+'<div class="meta11"><b>'+esc(place)+'</b><span>'+(weight?QX.kg(weight):'')+'</span></div></div>'+
-     quote(o,esc)+'<p>'+help+'</p><footer>'+(!o.read?btn('close','Leer después','quiet')+btn('read:'+esc(code),'Boleta leída','gold'):btn('close','Volver al puesto','gold'))+'</footer></article>'
+     (s.shift&&!o.arrived?'<p role="status">El cliente se acerca a la ventanilla…</p>':quote(o,esc))+'<p>'+help+'</p><footer>'+(!o.read?btn('close','Leer después','quiet')+btn('read:'+esc(code),'Boleta leída','gold',s.shift&&!o.arrived):btn('close','Volver al puesto','gold'))+'</footer></article>'
  };
  function counter({s,win,dest,weight,btn,esc,icon,sim}){
    const at=loc=>s.boxes.find(b=>b.loc===loc),hand=at('mano'+s.i);

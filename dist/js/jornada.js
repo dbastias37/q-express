@@ -178,7 +178,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(loc.startsWith('a')&&/^a\d$/.test(loc))b.inStore=true
  }
  function prepare(){
-   s.edition=config.version>=14?14:config.version>=13?13:12;
+   s.edition=config.version>=15?15:config.version>=14?14:config.version>=13?13:12;
    s.drawers=s.packPlan=null;
    if(s.edition>=14&&!training&&s.day>=2){
      s.drawers=Object.fromEntries([2,3,4].map(w=>[w,{open:false,at:-1000}]));
@@ -722,8 +722,8 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    A();
    if(op==='call'||op==='read'||op==='serve'||op==='receive'||op==='receipt'){
      check(Number.isInteger(k)&&k>=1&&k<=4,'Ventanilla inválida');
-     check(['v','bot','pc'].some(prefix=>QX.aMano(sim,p,point[prefix+k])),'Acércate a la ventanilla 0'+k);
-     if(op==='call')return call(k);
+     if(op==='call'){near('pc'+k);return call(k)}
+     check(['v','pc'].some(prefix=>QX.aMano(sim,p,point[prefix+k])),'Acércate a la ventanilla 0'+k);
      const o=active().find(v=>v.code===code&&v.win===k);
      check(o,'Primero llama al cliente en su ventanilla');
      const client=modern()&&s.people.find(p=>p.no===o.no);

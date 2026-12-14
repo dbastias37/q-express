@@ -462,6 +462,7 @@ QX.lotes=function(scene,assets,map){
  const chunks=new Map(),rgba={};
  const extents=(v,k)=>Math.floor(v[k]/4);
  for(let c of QX.carasVisibles(scene.caras)){
+   if(c.tag==='pulsador-antiguo')continue;
    let id=types[c.m]||0,pass=id===40?1.98:id===34?1.3:id===35?1.85:id===9?2:id===10?1:id===25?1.2:id===26?1.4:id===27?1.6:0;
    const mid=c.v[0].map((v,k)=>(v+c.v[2][k])/2);
    const toyBatch=id===33;let name=(toyBatch?'toy':'')+pass+'_'+(c.hoja>=0?'door'+c.hoja:extents(mid,0)+'_'+extents(mid,2)+'_'+Math.floor(mid[1]/3.75));

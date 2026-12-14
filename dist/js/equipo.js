@@ -35,9 +35,13 @@ QX.partes.push(o=>{
     box(0,.082,.355,.286,.028,.012,G,'metal');
     for(let s of [-1,1])box(.139*s,.083,.239,.01,.026,.238,G);
    });
+   // La malla del antiguo pulsador solo se usa para conservar las
+   // coordenadas del atlas de luz precalculado de la sucursal.
+   group('pulsador-antiguo',()=>{
    box(u,.98,4.695,.193,.056,.185,G,'metal',.01);
    pole(u,.998,4.669,.022,.064,ST);pole(u,1.017,4.669,.029,.052,A,'satin',22);
    tilt(u,1.009,4.751,-PI/2,()=>sign('@llamar',0,0,0,.151,0,.045));
+   })
   }
   // Dispensador y zona de salida junto a la báscula.
   box(16.665,.979,4.59,.976,.054,.641,G,'metal',.012);

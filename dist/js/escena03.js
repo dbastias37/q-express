@@ -179,7 +179,8 @@
    ['#23313c','#1d2430','#efb987','#24202c','#b6f34a'],
    ['#c4d1da','#25313e','#ad6847','#bed3e2','#5ce1d8'],
    ['#63417f','#313147','#efb38a','#eb87b3','#ffd2e1'],
-   ['#416d86','#253749','#d58a5d','#373348','#8cdef4']
+   ['#416d86','#253749','#d58a5d','#373348','#8cdef4'],
+   [P,'#2b4651','#eeb590','#432537',A]
  ];
  const glove='#1f3649',sole='#132536';
  function mano(d,color,primera=false){
@@ -196,8 +197,8 @@
    box(-d*x,.063,z,.038,.039,.039,color,'mat',.016)
  }
  for(let j=0;j<ropa.length;j++){
-   const [shirt,pants,skin,hair,accent]=ropa[j],staff=j===0;
-   const name=staff?'colega':'publico'+j;
+   const [shirt,pants,skin,hair,accent]=ropa[j],staff=j===0||j===24;
+   const name=j===24?'colegaB':staff?'colega':'publico'+j;
    const part=(id,fn)=>piece(name+id,fn,1.1);
    part('',()=>{
      box(0,.268,0,.453,.562,.283,shirt,'mat',.059);
@@ -384,7 +385,7 @@
        }
      });
      part('mano'+d,()=>mano(d,staff?glove:skin));
-     if(staff)piece('primera'+d,()=>{
+     if(j===0)piece('primera'+d,()=>{
        mano(d,glove,true);
        box(0,-.038,.12,.131,.136,.167,glove,'mat',.025);
        box(0,-.042,.181,.141,.153,.026,A,'mat',.008);
@@ -405,7 +406,7 @@
    return plus(plus(a,n,m),axis,Math.sqrt(Math.max(0,L1*L1-m*m))/Math.max(.0001,hypot(...axis)))
  }
  function persona(O,key,p,state,dt){
-   const {actors:a,pose}=O,staff=key==='colega',phase=p.phase||0,m=p.walk||0;
+   const {actors:a,pose}=O,staff=key.startsWith('colega'),phase=p.phase||0,m=p.walk||0;
    const x=p.x,y=p.y||0,z=p.z,r=p.yaw,c=cos(r),s=sin(r),time=O.clock/60+(p.seed||0);
    const bob=.032*m*Math.cos(2*phase),breath=.006*sin(time*3.1);
    const cargo=state.box,grip=p.grip??(cargo?1:0),sway=.025*m*cos(phase);
@@ -427,8 +428,10 @@
    if(!staff)put(state.angry?'enojo':'cejas',...head);
    put('sombra',[0,.013,0]);
    let center=[sway*.77,1.119+.71*(lift-.84)-.058*(1-grip)-.069*sit,-.414+.022*sin(phase)*m+.112*sit];
+   if(state.center)center=state.center;
    if(cargo){
-     if(staff){
+     if(state.prop)state.prop(world(center),r);
+     else if(staff){
        const o=a['c'+cargo.j];
        pose(o,...world([center[0],center[1]-cargo.h*.5,center[2]]),r);
        o.pitch=0;o.hand=false
@@ -458,6 +461,7 @@
        hand=[-.208,1.143+.033*sin(time*4)-sit*.381,-.371];put('ticket',[hand[0],hand[1]+.074,hand[2]],-.25,-.12)
      }else if(staff&&state.held&&d===1)hand=[.217,1.184+.017*sin(time*4),-.394];
      if(grip>0)hand=mix(hand,[center[0]+d*((cargo?.w||.392)*.5+.040),center[1]-.037,center[2]+.014],grip);
+     if(state.reach&&d===1)hand=mix(hand,state.reach,state.extend);
      const mid=bend(arm,hand,.303,.31,[.42*d,-.82,1]);
      bone('brazo'+d,arm,mid,.303);bone('codo'+d,mid,hand,.31);
      const relaxed=staff?!(state.held&&d===1):state.empty||d===1&&!state.angry;
@@ -741,7 +745,9 @@
    let prev='',other=null,otherId='',lastTime=-1,track=null,remoteLabel=null;
    const crowd=publico(O,sim),street=barrio(O,sim),packing=QX.meson14?.(O,sim);
    const rig=Object.keys(a).filter(k=>/^(colega|publico|primera)/.test(k));
+   const opening=QX.escaparate15?.(O,sim,packing,persona,rig);
    function sync(s,network=false){
+     opening?.stop();
      sim.scene.turno=QX.luzTurno(s,rules);
      O.estado=s;const sig=s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
      const same=prev===sig;prev=sig;
@@ -809,8 +815,9 @@
        if(track.record(O.clock,w))other={...w}
      }else track=null
    }
-   function draw(view){
-     const s=O.estado;lamp(O,s);if(!s)return;
+   function draw(view,seconds){
+     const s=O.estado;lamp(O,s);
+     if(!s){if(seconds!=null)opening?.draw(seconds);else opening?.stop();return}
      pose(a.camara,7.60,.01,10.19,PI);
      pose(a.fichador,4.49,1.44,4.64);pose(a.encuentro,8.85,0,9.09,Math.PI);a.encuentro.visible=!s.one;
      const sw=QX.sitios.cierre;

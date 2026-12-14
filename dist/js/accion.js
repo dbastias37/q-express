@@ -46,9 +46,7 @@ QX.accion=function(sim,O,open){
    for(let m of O.pc){
      if(!u&&!t){
        const d=aim(m.x,m.y,m.z,.29,2.50);
-       if(d!=null)offer(d,'Usar PC 0'+(m.i+1),'Guías de envío',()=>open('pc',m),'pc');
-       const b=aim(m.button,1.04,4.682,.132,1.94);
-       if(b!=null)offer(b-.04,'Llamar siguiente','Ventanilla 0'+(m.i+1),()=>O.call(m.i),'ticket')
+       if(d!=null)offer(d,'Usar PC 0'+(m.i+1),'Guías de envío',()=>open('pc',m),'pc')
      }
      const e=aim(m.printer,1.095,4.72,.245,2.53);
      if(e!=null&&t&&t.printer===m.i)offer(e,'Devolver etiqueta','Bandeja 0'+(m.i+1),()=>O.releasePaper(),'guide');
@@ -187,12 +185,11 @@ QX.accion03=function(sim,s,send,open){
        if(issued){
          const give={op:'serve',k:w,code:receipt.code};
          offer('v'+w,'Entregar recibo · '+receipt.code,'En mano · Ventanilla 0'+w,give,-.48,.16);
-         offer('bot'+w,'Entregar recibo · '+receipt.code,'En mano · Ventanilla 0'+w,give,-.23)
        }
        continue
      }
      const act=()=>{
-       if(!o)return send({op:'call',k:w});
+       if(!o)return;
        if(w===1){
          if(!o.read||!h)return open('receipt',1,o.code);
          return send({op:'serve',k:1,code:o.code})
@@ -202,16 +199,14 @@ QX.accion03=function(sim,s,send,open){
        if(h?.guide?.loc==='pegada'&&h?.id===o.code)return send({op:'serve',k:w,code:o.code});
        show()
      };
-     const title=o?(w===1?(!o.read?'Leer boleta':!h?'Ver boleta · '+o.code:'Entregar '+o.code):o.waiting?'Recibir caja '+o.code:labeled?'Emitir recibo en PC 0'+w:s.shift?'Tramitar envío · '+o.code:'Recibir envío · '+o.code):'Llamar siguiente';
      const detail='Ventanilla 0'+w+(o?' · '+o.no:'');
-     if(!o?.pack||o.waiting)offer('v'+w,o?.pack?'Solicitud de embalaje':title,detail,act,.03);
-     if(s.shift){
-       const candidate=s.list.find(t=>!t.win&&(t.type==='retiro')===(w===1));
-       const next=o||candidate;
-       offer('bot'+w,(o?'Volver a llamar':next?'Llamar '+next.no:'Llamar siguiente'),
-         'Ventanilla 0'+w+(next?.seated?' · En la sala de espera':''),{op:'call',k:w},-.18)
-     }else offer('bot'+w,title,detail,act,-.05);
-     offer('pc'+w,labeled?'Emitir recibo · '+o.code:'Usar PC 0'+w,labeled?'PC 0'+w+' · La caja se queda aquí':'Llamar · Tramitar · Imprimir',show,-.078);
+     if(o&&(!o.pack||o.waiting)){
+       const title=w===1?(!o.read?'Leer boleta':!h?'Ver boleta · '+o.code:'Entregar '+o.code):
+         o.pack?'Solicitud de embalaje':o.waiting?'Recibir caja '+o.code:labeled?'Emitir recibo en PC 0'+w:s.shift?'Tramitar envío · '+o.code:'Recibir envío · '+o.code;
+       offer('v'+w,title,detail,act,.03)
+     }
+     const pending=!o&&s.list.some(t=>!t.win&&(t.type==='retiro')===(w===1));
+     offer('pc'+w,labeled?'Emitir recibo · '+o.code:'Usar PC 0'+w,labeled?'PC 0'+w+' · La caja se queda aquí':pending?'Llamar siguiente':'Turnos · Guías · Recibos',show,-.078);
      const b=s.boxes.find(b=>b.guide?.loc==='imp'+w);
      if(b&&!h&&!t)offer('imp'+w,'Retirar guía '+b.id,'Bandeja 0'+w,{op:'peel',k:w,code:b.id},-.32);
      if(t?.guide.printer===w)offer('imp'+w,'Devolver guía','Bandeja 0'+w,{op:'returnPaper',k:w,code:t.id},-.25)

@@ -1,4 +1,4 @@
-# Q-Express · Sucursal Astra · Edición 14
+# Q-Express · Sucursal Astra · Edición 15
 
 *Tu pedido en las mejores manos*
 
@@ -6,23 +6,29 @@
 
 La señora vino por su caja y terminó firmando un reclamo. El sistema lo contó como una entrega. Vero necesita tu ayuda para que la sucursal se gane las cinco estrellas. Pulsa **R** para consultar las reseñas en el celular.
 
-## Edición 14 · ¿Me lo pueden embalar?
+## Edición 15 · La sucursal en marcha
+
+La portada recorre el local desde la vereda. Mientras esperas verás a dos funcionarios atendiendo, personas entrando y saliendo, clientes sentados y un embalaje en la 04. Pulsa **Enter**, **E** o toca la pantalla para empezar. Esta escena se puede saltar de inmediato y no consume tiempo de tu jornada.
+
+Los turnos se llaman desde el PC de cada ventanilla. Ábrelo con **E** y pulsa **Llamar siguiente** o vuelve a pulsar **E** cuando el botón esté habilitado. La cámara te deja frente al cliente. Cuando llega a la ventanilla, puedes leer su solicitud y responder. La persona permanece visible junto a la ficha.
+
+## ¿Me lo pueden embalar?
 
 A partir del **día 3, Valle**, algunos clientes llegan con los objetos en las manos. El primer envío de ese día incluye una solicitud de embalaje. El segundo encargo se sortea entre los otros tres envíos. En los días siguientes la proporción sube gradualmente hasta acercarse a dos de cada tres. El turno se guarda con su contenido y su progreso.
 
 En las ventanillas **02, 03 y 04**, apunta con la mira y pulsa **E** o usa el botón táctil. El reloj sigue corriendo mientras atiendes.
 
-1. Habla con la persona y elige **Sí, lo embalamos**. Puede traer una o dos piezas pequeñas (taza, cactus y suculenta) o una grande (botella de vino, chaleco o macetero).
-2. Abre el cajón **bajo el PC de esa ventanilla**, toma una caja blanca del lado izquierdo y déjala sobre el tapete del mesón.
+1. Habla con la persona y elige **Sí, lo embalamos**. Puede traer una o dos piezas pequeñas (taza, cactus, suculenta, CDs, cajas de CD, estatuilla de zorro, cámara o despertador) o una grande (zapatilla, audífonos, libros, botella de vino, chaleco o macetero).
+2. Abre el cajón **bajo el PC de esa ventanilla**, toma una caja de cartón del lado izquierdo y déjala sobre el tapete. Tiene el mismo logo impreso que las demás cajas. La guía se pega más adelante.
 3. Toma cada objeto de las manos del cliente y déjalo dentro de la caja. Al mirar al interior podrás ver cómo se acomoda.
 4. Vuelve al cajón y toma el dosificador del centro. Apunta a la caja y **mantén E** hasta llenarla de plumavit. Puedes soltar el botón y retomar donde quedaste.
-5. Cierra las solapas. Saca la cinta Q-Express del lado derecho del cajón y sella la unión. Espera a que termine de pasar el rollo.
+5. Cierra las solapas. Saca la cinta Q-Express del lado derecho del cajón y sella la unión. El logotipo sigue la curva de la cinta y el rollo gira sobre su eje a medida que se desenrolla.
 6. Lleva la caja a la balanza 04. El peso incluye 215 g de embalaje. Confirma la ciudad y el peso, imprime la guía, pégala, emite el recibo en el PC de la ventanilla y entrégaselo en mano al cliente.
 7. Sube la caja por un canal A y cárgala por el canal B de su destino. Documentos D1 muestra el avance de cada embalaje. En el cierre se detalla el contenido, el peso y el canal. Cada envío se cuenta una vez, al cargarlo.
 
 La fila incorpora seis atuendos y peinados nuevos de inspiración gótica, techwear y K-pop. En Dúo, la persona de Atención manipula los objetos mientras Despacho sigue recibiendo los envíos. Si retomas una jornada anterior a la edición 14, los nuevos encargos empiezan en la próxima jornada elegible.
 
-El archivo opcional **Q-Express_14_Meson.html** abre directamente la solicitud de una taza y un cactus en la 04. Esta prueba funciona sin conexión y deja intacto el avance de la campaña. Al recargar vuelve al inicio del encargo.
+El archivo opcional **Q-Express_15_Meson.html** abre directamente la solicitud de una estatuilla de zorro y unas cajas de CD en la 04. Esta prueba funciona sin conexión y deja intacto el avance de la campaña. Al recargar vuelve al inicio del encargo.
 
 ## El camión de las siete
 
@@ -83,7 +89,7 @@ El servidor escucha en `0.0.0.0` y toma `PORT` del entorno. Si abres la ruta `/s
 ## Los personajes y la caminata
 
 - El compañero usa el uniforme, las articulaciones y los gestos del tráiler. Al jugar en red, el juego calcula las posiciones intermedias entre los mensajes de la sala para mantener el ritmo de los pasos. La guía y los objetos acompañan la mano al girar.
-- Los clientes entran con su número de atención. Hay siete lugares de espera separados para dejar espacio a los paquetes. Si están ocupados, se regula el ingreso. El botón del mesón llama al primer turno compatible. Volver a pulsarlo repite la llamada.
+- Los clientes entran con su número de atención. Hay siete lugares de espera separados para dejar espacio a los paquetes. Si están ocupados, se regula el ingreso. La opción **Llamar siguiente** del PC llama al primer turno compatible.
 - Las personas que van al mesón y las que vuelven a la calle usan pasillos separados. Cinco peatones recorren la cuadra y algunos entran en OCHO y DOPAMINE MAXXING.
 - Al correr, la cámara acompaña la caminata. Puedes desactivar el balanceo con la preferencia de movimiento reducido del sistema. En Dúo por turnos, **Tab** cambia de operario.
 
@@ -185,7 +191,7 @@ Dentro de un PC, Tab navega por los controles. Para soltar el ratón puedes usar
 
 1. **Recibe la orden en D1.** El camión llega a las 07:00 al confirmar las tarjetas. Por cada canal B pueden llegar varias cajas. Retira la primera antes de pedir la siguiente.
 2. **Organiza las llegadas.** Despacho baja las cajas por A. Atención las guarda en las repisas L, marca **Conforme** con T y presenta la lista en D1. Registra en el PC superior la primera repisa usada por cada caja. Corrige cualquier diferencia antes de enviar el inventario.
-3. **Abre al público.** Desde el interior, gira el cartel a la izquierda de la entrada. El primer cliente llega de inmediato. Usa el botón amarillo del mesón para llamar o repetir el llamado.
+3. **Abre al público.** Desde el interior, gira el cartel a la izquierda de la entrada. El primer cliente llega de inmediato. Elige **Llamar siguiente** en el PC correspondiente.
 4. **Retiros.** En la 01 lee la boleta, confirma la lectura y busca el código exacto. Por ejemplo, A024 identifica a la persona y VAP-01 a su caja. Pulsa E en la ventanilla para entregarla.
 5. **Envíos.** Llama en 02, 03 o 04. Espera a que la persona llegue y recibe su paquete. Usa la balanza de la 04. En el PC compara el peso con el declarado. Elige **Coincide** o **Corregir** y selecciona el destino. Imprime y pega la guía. Vuelve al PC del turno, pulsa **Emitir recibo** y entrégalo con E al cliente.
 6. **Carga.** Retira la caja de la balanza. Puedes guardarla en Salidas o enviarla por A. Cárgala en el B indicado por la etiqueta. El bono de $1.000 y los 20 PA se acreditan al llegar al camión.
@@ -208,11 +214,11 @@ Ejecuta desde la carpeta principal. Para la prueba adicional de SQLite usa Node 
 npm test
 npm run test:online
 python3 tools/portable.py Q-Express.html
-python3 tools/portable.py ../Q-Express_14_Meson.html --meson
-python3 tools/empaquetar.py ../Q-Express_14_GitHub_Render.zip
+python3 tools/portable.py ../Q-Express_15_Meson.html --meson
+python3 tools/empaquetar.py ../Q-Express_15_GitHub_Render.zip
 ```
 
-`npm test` ensaya la fila, los dos modos de juego, los paneles, 36 combinaciones de contenido y ventanilla, las vistas de ambas tarjetas, la entrega del recibo y la reanudación por HTTP con el relleno a medio completar. Las rutas de versiones anteriores se verifican por separado con su plan histórico.
+`npm test` ensaya la fila, los dos modos de juego, los paneles, 210 combinaciones de contenido y ventanilla, las vistas de ambas tarjetas, la entrega del recibo y la reanudación por HTTP con el relleno a medio completar. Las rutas de versiones anteriores se verifican por separado con su plan histórico.
 
 La prueba `test:online` compila y ejecuta localmente el código del Worker con el adaptador de SQLite. Para construirlo aparte usa `node online/build.cjs ../qx-worker`. El punto de entrada es `server/index.js`. Solo la alternativa Worker necesita una base D1 enlazada como `DB` y la migración de `online/drizzle/`. Render y la red local usan el servidor Node.
 

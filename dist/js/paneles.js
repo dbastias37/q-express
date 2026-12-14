@@ -100,7 +100,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
          <div class="b10bars"></div><code>${q?'QX '+q.code+' 0'+(select+1)+' '+String(w.g).padStart(5,'0'):'—'}</code>
        </article>
      </div></section>
-     <footer><span role="status">${icon('printer')}${status}</span>${btn('close','Salir','','b10out')}${btn('print','Imprimir etiqueta','printer','b10ok',!ready||mismatch)}</footer>`)
+     <footer><span role="status">${icon('printer')}${status}</span>${btn('call','Llamar siguiente','','b10out')}${btn('close','Salir','','b10out')}${btn('print','Imprimir etiqueta','printer','b10ok',!ready||mismatch)}</footer>`)
  }
  function bank(){
    let q=O.trayBox(),w=O.peso;
@@ -190,6 +190,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  }
  function execute(cmd){
    if(cmd==='close')close();
+   else if(cmd==='call'&&mode==='pc'){O.call(m.i);close()}
    else if(cmd==='print'){if(O.print(m.i,select))close()}
    else if(cmd==='make'){if(O.spawn(testSize,grams,center)){avisar('Caja disponible junto a la balanza 04','ok');close()}}
    else if(cmd==='sample'){let q=O.peso.items[0];if(O.print(3,q?.center,true))close()}

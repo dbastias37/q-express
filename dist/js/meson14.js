@@ -4,6 +4,9 @@
 'use strict';
 const E=QX.embalaje,{sin,cos,PI,atan2}=Math;
 const sides=[-1,1];
+const radius=.076,tapeWidth=.05,circumference=2*PI*radius;
+const run=W=>W-.003;
+QX.giroCinta15=(width,u)=>-PI/2-run(width)*u/radius;
 const [W,D,H]=QX.tamanos[1],white='#fafbf9',edge='#d5dedd',kraft='#cab494';
 const clamp=n=>Math.max(0,Math.min(1,n)),ease=n=>{const v=clamp(n);return v*v*(3-2*v)};
 const lerp=(a,b,t)=>a+(b-a)*t,mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
@@ -11,7 +14,7 @@ const frac=n=>n-Math.floor(n),hash=i=>frac(sin(i*13.873+41)*7537.62);
 QX.regiones.material14=[580,1295,424,32];
 QX.partes.push(o=>{
  if(!QX.mision)return;
- const {box,pole,tube,beam,sign,at,tilt,P,A,G,K,AL,I,ST}=o;
+ const {box,pole,tube,beam,sign,face,at,tilt,P,A,G,K,AL,I,ST,WH}=o;
  const part=(k,fn)=>{const r=o.actor('m14'+k,fn);r.copies=[]};
  const flat=(key,x,y,z,w,d,mode='graphic',crop=null)=>tilt(x,y,z,-PI/2,()=>sign(key,0,0,0,w,0,d,mode,crop));
 
@@ -90,6 +93,129 @@ QX.partes.push(o=>{
    for(let j=0;j<17;j++)box((j-8)*.016,.04,.111,.007,.042,.006,hem,'mat');
    rim(.083,.05,.014,.039,hem,16)
  });
+ // Artículos pequeños para compartir caja. El eje vertical de cada modelo
+ // empieza en su base, también en el instante del contacto con el cartón.
+ const ink='#202c40',milk='#fff2d5',coral='#ef6948',mint='#51cbb6',chrome='#b8ced9';
+ function disc(y,center){
+   const shine=['#b1d4e1','#d4d1fa','#f7b7ca','#ffeaac','#9ee8d2','#87bed8','#c1bedd','#e1e7fa'];
+   const point=(a,r)=>[r*sin(a),y,r*cos(a)];
+   for(let j=0;j<32;j++){
+     const a=j*PI/16,b=(j+1)*PI/16;
+     face([point(a,.014),point(a,.061),point(b,.061),point(b,.014)],shine[(j>>1)%8],'metal')
+   }
+   pole(0,y-.0005,0,.001,.021,center,'satin',24);
+   pole(0,y,0,.003,.009,ink,'metal',16)
+ }
+ part('discos',()=>{
+   pole(0,0,0,.012,.071,ink,'satin',32);
+   for(let i=0;i<8;i++)pole(0,.012+i*.004,0,.004,.061,i%2?chrome:'#7083a1','metal',32);
+   disc(.0443,'#ab73ac');
+   pole(0,.047,0,.016,.006,ink,'satin')
+ });
+ part('estuche',()=>{
+   for(const [i,col] of [mint,coral,ink].entries())at(0,.012*i,0,(i-2)*.055,()=>{
+     box(0,.006,0,.145,.011,.128,chrome,'satin',.003);
+     box(0,.006,.064,.135,.006,.001,col);box(-.065,.006,0,.011,.012,.124,ink);
+     box(.006,.011,0,.128,.002,.124,col)
+   });
+   disc(.037,mint);box(-.062,.037,0,.006,.003,.115,chrome);
+   for(let i=0;i<4;i++)box(.047-i*.006,.038,.046,.003,.002,.016,coral)
+ });
+ part('figura',()=>{
+   // Zorro de cerámica sobre peana de nogal.
+   const orange='#d96c35',white='#fff2cf';
+   pole(0,0,0,.016,.073,'#674337','wood',24);
+   pole(0,.013,0,.005,.073,'#e5ac52','satin',24);
+   pole(0,.018,0,.074,.043,orange,'satin',12,.029);
+   pole(0,.024,.022,.055,.025,white,'satin',12,.014);
+   box(0,.119,0,.12,.087,.092,orange,'satin',.028);
+   for(const d of sides){
+     pole(d*.039,.143,0,.055,.024,orange,'satin',5,.002);
+     pole(d*.039,.157,.01,.031,.014,'#ffc393','mat',5,.001);
+     box(d*.023,.035,.032,.019,.035,.024,orange,'satin',.008);
+     box(d*.023,.024,.04,.022,.013,.021,ink,'satin',.005);
+     box(d*.023,.103,.038,.056,.032,.038,white,'satin',.014);
+     box(d*.027,.126,.046,.011,.015,.009,ink,'satin',.004);
+     box(d*.025,.13,.051,.004,.004,.001,I)
+   }
+   box(0,.112,.059,.018,.012,.012,ink,'satin',.004);
+   tube([.027,.031,-.025],[.065,.074,-.027],.014,orange,'satin',9,.021);
+   tube([.065,.074,-.027],[.07,.103,-.034],.021,white,'satin',9,.002)
+ });
+ part('camara',()=>{
+   box(0,.049,0,.15,.095,.062,'#345768','mat',.013);
+   box(0,.087,0,.153,.028,.064,chrome,'metal',.007);
+   box(-.049,.042,.029,.045,.069,.029,ink,'mat',.008);
+   box(.014,.101,0,.047,.029,.038,ink,'metal',.006);
+   box(.014,.103,.021,.031,.015,.003,'#f9eaad','light');
+   pole(-.049,.1,0,.012,.012,coral,'metal');
+   for(const [z,r,col] of [[.034,.037,chrome],[.041,.034,ink],[.054,.033,AL],[.059,.03,ink],[.064,.024,'#10465c'],[.065,.014,'#423976']]){
+     tube([.014,.045,.03],[.014,.045,z],r,col,'satin',26)
+   }
+   box(.004,.056,.066,.008,.005,.001,'#b3fdff','light')
+ });
+ part('reloj',()=>{
+   for(const d of sides){
+     beam([d*.047,.005,0],[d*.025,.042,0],.014,.019,ink,'metal');
+     pole(d*.038,.116,0,.032,.005,AL);
+     pole(d*.038,.14,0,.018,.03,coral,'satin',16,.017);
+     pole(d*.038,.136,0,.006,.031,ink)
+   }
+   for(const [z,r,col] of [[.023,.065,coral],[.025,.059,ink],[.026,.056,milk]]){
+     tube([0,.077,-.026],[0,.077,z],r,col,'satin',32)
+   }
+   for(let i=0;i<12;i++)box(.049*sin(i*PI/6),.077+.049*cos(i*PI/6),.028,.004,.005,.003,ink);
+   for(const [x,y] of [[-.025,.096],[.018,.114]])beam([0,.077,.03],[x,y,.03],.005,.004,ink);
+   tube([0,.077,.031],[0,.077,.034],.006,coral)
+ });
+ // Las piezas de una sola mano quedan bajo el borde de la caja.
+ part('zapatilla',()=>{
+   const blue='#356cb0',leather='#f1e9d4';
+   box(0,.014,0,.304,.028,.113,ink,'mat',.013);
+   box(0,.027,0,.308,.026,.117,milk,'mat',.012);
+   box(-.078,.066,0,.145,.093,.109,blue,'mat',.029);
+   box(.046,.052,0,.203,.05,.108,leather,'mat',.022);
+   box(.114,.05,0,.073,.037,.111,coral,'mat',.017);
+   box(-.076,.111,0,.108,.023,.092,leather,'mat',.011);
+   box(-.077,.122,0,.076,.006,.067,ink,'mat',.003);
+   box(-.14,.104,0,.013,.053,.032,coral,'mat',.005);
+   for(const d of sides){
+     beam([-.036,.099,d*.039],[.074,.056,d*.039],.024,.032,blue);
+     beam([-.107,.076,d*.056],[-.048,.048,d*.056],.01,.004,coral);
+     beam([-.048,.048,d*.056],[.033,.064,d*.056],.01,.004,coral);
+     for(let i=0;i<5;i++){
+       const x=-.026+i*.019,h=.117-i*.007;
+       beam([x,h,-d*.038],[x+.019,h-.008,d*.038],.005,.005,milk)
+     }
+   }
+   for(let i=0;i<13;i++)box(-.128+.021*i,.004,0,.013,.008,.113,ink,'mat',.003)
+ });
+ part('audifonos',()=>{
+   const arc=(a,r)=>[sin(a)*r,.061,-cos(a)*r];
+   for(let i=-12;i<12;i++){
+     const a=i*PI/20,b=(i+1)*PI/20;
+     beam(arc(a,.111),arc(b,.111),.013,.038,ink,'satin');
+     if(Math.abs(i)<8)beam(arc(a,.101),arc(b,.101),.016,.041,mint,'mat');
+   }
+   for(let d of sides){
+     const knob=(x,k,r,col)=>tube([d*x,.06,.059],[d*k,.06,.059],r,col,'satin',24);
+     knob(.059,.09,.056,ink);knob(.09,.103,.052,chrome);
+     knob(.103,.127,.049,mint);knob(.126,.129,.029,ink);
+     knob(.128,.13,.018,chrome);
+     beam([d*.105,.065,.012],[d*.116,.06,.059],.011,.012,ink)
+   }
+ });
+ part('libros',()=>{
+   [coral,ink,mint].forEach((color,j)=>at(0,j*.038,0,(j-1)*.046,()=>{
+     box(0,.019,0,.271,.033,.185,milk,'mat',.005);
+     for(let h of [.003,.035])box(0,h,0,.278,.005,.196,color,'mat',.002);
+     box(0,.019,.093,.277,.037,.017,color,'mat',.006);
+     for(let x of [-.114,.114])box(x,.018,.102,.005,.031,.001,'#ffcd6c');
+     box(0,.019,.102,.097,.007,.001,milk)
+   }));
+   pole(.066,.114,0,.002,.053,'#f5ac4d','mat',30);
+   for(let j=0;j<4;j++)box(-.061,.115,-.036+j*.016,.097-j*.013,.002,.008,ink)
+ });
  // Maní curvo con extremos redondeados y una cintura más fina.
  function peanut(c){
    const a=[-.018,.004,0],b=[0,-.003,.002],d=[.018,.004,0];
@@ -108,14 +234,27 @@ QX.partes.push(o=>{
    box(0,.045,0,.132,.054,.164,edge,'mat',.006);
    for(let i=0;i<15;i++)at((i%3-1)*.044,.077+.009*hash(i),(Math.floor(i/3)-2)*.032,hash(i+35)*1.4,()=>peanut(whites[i%4]))
  });
+ // El eje del carrete es Z. La cara que toca el cartón avanza en X.
+ // Un giro completo consume exactamente el largo de una vuelta de impresión.
  part('roll',()=>{
-   const r=.076;
-   rim(.031,r,.035,.062,P,22);rim(.031,.043,.005,.062,kraft,22);
-   rim(.062,r,.031,.002,'#31606a',22);
-   for(let j=0;j<4;j++)at(0,.031,0,j*PI/2,()=>{
-     sign('logo_inverso',0,0,.077,.101,0,.021);
-     box(0,-.02,.076,.059,.005,.002,A)
-   })
+   const n=64,d=tapeWidth/2,core=.039;
+   const point=(a,r,z)=>[r*cos(a),r*sin(a),z];
+   for(let i=0;i<n;i++){
+     const a=i*2*PI/n,b=(i+1)*2*PI/n;
+     const band=(r,R,z)=>[point(a,r,z),point(a,R,z),point(b,R,z),point(b,r,z)];
+     const outer=(r)=>[point(a,r,-d),point(b,r,-d),point(b,r,d),point(a,r,d)];
+     face(outer(radius),white,'tape','cinta',[(n-i)/n,1,-1/n,-1]);
+     face(outer(core).reverse(),kraft,'mat');
+     for(const side of sides){
+       const ring=(r,R,z,color)=>{
+         const pts=band(r,R,z*side);
+         face(side>0?pts:pts.reverse(),color,'satin')
+       };
+       ring(core,core+.004,d,'#e2bb8b');
+       ring(core+.004,radius,d,'#2b5962');
+       for(let k=1;k<4;k++)ring(core+.003+k*.008,core+.0037+k*.008,d+.00018,'#417079')
+     }
+   }
  });
  part('drawer',()=>{
    box(0,-.025,0,.884,.281,.041,'#174854','metal',.012);
@@ -130,10 +269,10 @@ QX.partes.push(o=>{
    for(const x of [-.431,-.016,.181,.431])box(x,.045,0,.011,.091,.355,'#50747b','metal');
    for(let i=0;i<4;i++){
      const y=.027+i*.025;
-     box(-.224,y,0,.381,.023,.27,white,'mat',.003);
+     box(-.224,y,0,.381,.023,.27,WH,'kraft',.003);
      box(-.224,y,.135,.369,.006,.002,kraft,'mat')
    }
-   box(-.224,.127,0,.003,.002,.264,edge)
+   box(-.224,.127,0,.003,.002,.264,kraft);flat('logo_tinta',-.224,.128,.045,.176,.034)
  });
  part('mat',()=>{
    box(0,.002,0,.624,.006,.498,'#1e505a','mat',.003);
@@ -144,32 +283,38 @@ QX.partes.push(o=>{
    for(let i=0;i<13;i++)box(-.145+i*.024,.006,.218,.002,.002,i%3?.009:.017,'#86a7a8');
    flat('logo_inverso',0,.007,-.211,.19,.036)
  });
+ function brand(){
+   for(const d of sides)at(0,H/2,d*(D/2+.001),d>0?0:PI,()=>{
+     sign('logo_tinta',-W*.184,0,0,W*.50,0,W*.097)
+   })
+ }
  part('open',()=>{
-   box(0,.007,0,W,.014,D,white,'mat',.003);
-   box(0,.015,0,W-.014,.002,D-.014,'#dfd9ca');
+   brand();
+   box(0,.007,0,W,.014,D,WH,'kraft',.003);
+   box(0,.015,0,W-.014,.002,D-.014,'#c89d69');
    for(const d of sides){
-     box((W/2-.005)*d,H/2,0,.01,H,D,white,'mat',.002);
-     box(0,H/2,(D/2-.005)*d,W-.018,H,.01,white,'mat',.002);
-     box((W/2-.011)*d,H*.5,0,.001,H-.007,D-.022,'#e6e1d6');
-     box(0,H/2,(D/2-.011)*d,W-.022,H-.007,.001,'#e3ded1')
+     box((W/2-.005)*d,H/2,0,.01,H,D,WH,'kraft',.002);
+     box(0,H/2,(D/2-.005)*d,W-.018,H,.01,WH,'kraft',.002);
+     box((W/2-.011)*d,H*.5,0,.001,H-.007,D-.022,'#c49767');
+     box(0,H/2,(D/2-.011)*d,W-.022,H-.007,.001,'#ceaa79')
    }
  });
  // La bisagra siempre es el origen de cada solapa. Los lados cortos
  // se pliegan primero para dejar libre el plano de la cinta.
  for(const short of [false,true])part(short?'short':'long',()=>{
    const w=short?D-.014:W-.005,d=short?.119:D/2-.001;
-   box(0,0,d/2,w,.006,d,white,'mat',.002);
+   box(0,0,d/2,w,.006,d,WH,'kraft',.002);
    box(0,0,d,w-.003,.004,.001,kraft,'mat')
  });
  const strip=(y,u=1)=>{
-   const w=(W-.003)*u,x=(u-1)*(W-.003)/2;
+   const w=run(W)*u,x=(u-1)*run(W)/2;
    box(x,y,0,w,.002,.051,P,'satin');
-   flat('cinta',x,y+.0014,0,w,.05,'tape',[0,0,u*W/.52,1])
+   flat('cinta',x,y+.0014,0,w,.05,'tape',[0,0,w/circumference,1])
  };
- for(let j=1;j<=12;j++)part('strip'+j,()=>strip(H+.007,j/12));
- part('white',()=>{
-   box(0,H/2,0,W,H,D,white,'mat',.004);
-   strip(H+.002);
+ for(let j=1;j<=32;j++)part('strip'+j,()=>strip(H+.007,j/32));
+ part('carton',()=>{
+   box(0,H/2,0,W,H,D,WH,'kraft',.004);
+   brand();strip(H+.002);
    for(const d of sides){
      box((W/2+.0007)*d,H-.044,0,.0015,.088,.051,P,'satin');
      box(0,H-.005,d*(D/2+.0003),W-.009,.001,.001,edge,'mat')
@@ -177,7 +322,7 @@ QX.partes.push(o=>{
  });
  for(let j=0;j<QX.cupos;j++)if((o.muestraLista[j]?.size??(j+1)%3)===1)part('label'+j,()=>{
    flat('@g'+j,-W*.14,H+.002,D*.288,W*.39,W*.244,'label');
-   sign('@g'+j,0,.135,D/2+.001,.188,0,.116,'label')
+   for(const d of sides)at(0,H/2,d*(D/2+.001),d>0?0:PI,()=>sign('@g'+j,W*.263,.003,0,W*.358,0,W*.231,'label'))
  });
  part('fill',()=>box(0,-.021,0,W-.034,.037,D-.034,'#e1e5e2','mat',.008))
 });
@@ -206,7 +351,7 @@ QX.meson14=function(O,sim){
    if(shift>.002){
      put('shelf',[x,.573,4.798+shift]);
      put('scoop',[x+.076,.597,4.779+shift],0,0,0,false,.9);
-     put('roll',[x+.29,.603,4.8+shift],0,0,0,false,1.27)
+     put('roll',[x+.29,.635,4.8+shift],0,PI/2,0,false,1.15)
    }
  }
  function cardboard(pos,p,t,yaw=0,hand=false){
@@ -258,9 +403,19 @@ QX.meson14=function(O,sim){
      put('nut'+i%4,pos,q.rot+5*(1-u),q.tilt+(1-u)*4,q.tilt*1.1,false,q.scale)
    }
  }
+ // El rollo avanza sobre la junta. La cinta aparece solo detrás del rollo.
+ function seal(x,y,z,elapsed,local=false){
+   const u=ease((elapsed-90)/(E.seal-250)),v=x+run(W)*(u-.5);
+   if(u>0)put('strip'+Math.max(1,Math.round(32*u)),[x,y,z]);
+   if(elapsed<E.seal-70){
+     put('roll',[v,y+H+.008+radius,z],0,0,QX.giroCinta15(W,u));
+     if(local)glove(1,[v+.113,y+H+.091,z+.031],1.28,-.14)
+   }
+ }
  let prev=0,last=0;
+ const clear=()=>{for(const a of models)a.copies.length=0};
  function draw(s,cam,yaw,pitch){
-   for(const a of models)a.copies.length=0;
+   clear();
    if(!s.drawers)return;
    if(s.clock!==prev){prev=s.clock;last=O.clock}
    const t=s.clock+Math.min(115,(O.clock-last)*1000*s.speed/60);
@@ -268,12 +423,12 @@ QX.meson14=function(O,sim){
    const relative=(x,y,z)=>[cam[0]+x*cy+(y*sin(pitch)+z*cos(pitch))*sy,
      cam[1]+y*cos(pitch)-z*sin(pitch),cam[2]-x*sy+(y*sin(pitch)+z*cos(pitch))*cy];
    for(let w=2;w<=4;w++)drawer(w,s.drawers[w],t);
-   // Conservar la caja blanca, el precinto de la marca y la guía que le
+   // Conservar el cartón, el precinto de la marca y la guía que le
    // corresponde en balanza, manos, conductos y repisas.
    for(const q of O.boxes)if(q?.wrapped){
      const a=O.actors['c'+q.j];
      if(a.visible){
-       O.actors.m14white.copies.push(a);
+       O.actors.m14carton.copies.push(a);
        if(q.label)O.actors['m14label'+q.j].copies.push(a)
      }
    }
@@ -300,15 +455,7 @@ QX.meson14=function(O,sim){
          }
        }
      }
-     // El rollo avanza sobre la junta. La cinta aparece solo detrás del rollo.
-     if(p.tapeAt!=null){
-       const u=ease((t-p.tapeAt-90)/(E.seal-250)),v=x+W*(u-.5);
-       if(u>0)put('strip'+Math.ceil(12*u),[x,y,z]);
-       if(t-p.tapeAt<E.seal-70){
-         put('roll',[v,y+H+.084,z-.031],0,PI/2,-u*5.8);
-         if(me.role==='A')glove(1,[v+.06,y+H+.111,z+.035],0,-.7)
-       }
-     }
+     if(p.tapeAt!=null)seal(x,y,z,t-p.tapeAt,me.role==='A');
      if(!held)continue;
      const local=holder===me,wrist=O.actors.colegamano1;
      if(!local&&!wrist.visible)continue;
@@ -327,7 +474,7 @@ QX.meson14=function(O,sim){
        put(id,pos,r,0,0,local);
        if(local)for(const d of g.big?sides:[1])glove(d,right(pos,d*(g.w*.48+.038),g.h*.39,.051),r,-.084,true)
      }else if(held.what==='tape'){
-       put('roll',home,r,PI/2-.33,0,local,1.1);
+       put('roll',home,r+.66,-.45,.21,local);
        if(local)glove(1,right(home,.079,.045,.02),r,-.39,true)
      }else if(held.what==='foam'){
        const pos=pouring?spout(x,y,z,t):home;
@@ -337,6 +484,6 @@ QX.meson14=function(O,sim){
      }
    }
  }
- return {draw}
+ return {draw,clear,put,cardboard,goods,foam,seal,spout}
 };
 })();
