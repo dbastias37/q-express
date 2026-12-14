@@ -136,14 +136,22 @@ QX.accion03=function(sim,s,send,open){
  if(door&&!(s.locked&&QX.puertaPublica(door.id))&&!(door.id==='despacho'&&p.x<9.7&&s.phase!=='close'&&(s.phase==='prep'||!D||s.expired))){
    min=.98;best={label:(door.open?'Cerrar ':'Abrir ')+door.id,detail:'',run:()=>send({op:'door',k:door.id,x:!door.open})}
  }
+ if(s.shift&&p.z>.3&&!s.locked){
+   const start=s.shift.morning,can=start?s.shift.ready:s.phase==='close';
+   const action=start?'Abrir':'Cerrar';
+   offer('cartel',can?'Girar cartel · '+action:'Cartel · '+(start?'Cerrado':'Abierto'),
+     can?'La cara hacia la calle indica el estado del local':start?'Guarda las cajas y concilia la lista y el inventario':'Termina los turnos antes de cerrar',
+     {op:start?'open':'lock'},-.22)
+ }
  if(s.phase==='prep'){
    if(!me.ready)offer('ficha',me.punched?'Confirmar disponibilidad':'Fichar tarjeta','Personal · Operario '+(i+1),{op:me.punched?'ready':'punch'},-.38);
-   if(D)offer('lector','Validar y abrir la sucursal',s.one?'Tu tarjeta habilita ambos pisos':'Requiere a los dos listos',{op:'validate'},-.25);return best
+   if(D&&!s.shift)offer('lector','Validar y abrir la sucursal',s.one?'Tu tarjeta habilita ambos pisos':'Requiere a los dos listos',{op:'validate'},-.25);return best
  }
- if(!s.one&&s.phase==='live'&&(!s.practice||!s.admission))offer('pie',s.met[i]?'Relevo confirmado':'Confirmar relevo',s.met.every(Boolean)?'Atención sube al lector':'Encuentro al pie de la escalera',{op:'meet'},-.1);
+ if(!s.one&&!s.shift?.morning&&s.phase==='live'&&(!s.practice||!s.admission))offer('pie',s.met[i]?'Relevo confirmado':'Confirmar relevo',s.met.every(Boolean)?'Atención sube al lector':'Encuentro al pie de la escalera',{op:'meet'},-.1);
  if((s.phase==='close'&&s.expired)||!D&&s.met.every(Boolean))offer('lector',s.expired?'Reiniciar sistema':'Validar nuevo permiso','Lector de Despacho',{op:'validate'},-.26);
  if(s.phase==='close'&&s.truck==='salio'){
-   if((s.one||!s.practice)&&!s.locked)offer('cierre','Cerrar el local','Bloquear la entrada y la salida',{op:'lock'},-.25);
+   if(s.shift&&!s.locked)return best;
+   if(!s.shift&&(s.one||!s.practice)&&!s.locked)offer('cierre','Cerrar el local','Bloquear la entrada y la salida',{op:'lock'},-.25);
    else if(!s.closed[i])return {kind:'confirm',label:'Firmar salida',detail:s.practice&&!s.one?'Confirmación personal':'Local cerrado',run:()=>send({op:'close'})};
    return best
  }
@@ -153,6 +161,16 @@ QX.accion03=function(sim,s,send,open){
    for(let w=1;w<=4;w++){
      const active=s.list.filter(o=>o.win===w),o=active.find(o=>o.code===h?.id)||active[0];
      const show=()=>open('win',w);
+     const receipt=me.receipt,issued=receipt?.win===w;
+     const labeled=s.shift&&w>1&&o&&s.boxes.some(v=>v.id===o.code&&v.guide?.loc==='pegada');
+     if(receipt){
+       if(issued){
+         const give={op:'serve',k:w,code:receipt.code};
+         offer('v'+w,'Entregar recibo · '+receipt.code,'En mano · Ventanilla 0'+w,give,-.48,.16);
+         offer('bot'+w,'Entregar recibo · '+receipt.code,'En mano · Ventanilla 0'+w,give,-.23)
+       }
+       continue
+     }
      const act=()=>{
        if(!o)return send({op:'call',k:w});
        if(w===1){
@@ -160,22 +178,34 @@ QX.accion03=function(sim,s,send,open){
          return send({op:'serve',k:1,code:o.code})
        }
        if(o.waiting)return open('shipment',w,o.code);
+       if(labeled)return show();
        if(h?.guide?.loc==='pegada'&&h?.id===o.code)return send({op:'serve',k:w,code:o.code});
        show()
      };
-     const title=o?(w===1?(!o.read?'Leer boleta':!h?'Ver boleta · '+o.code:'Entregar '+o.code):o.waiting?'Recibir caja '+o.code:'Recibir envío · '+o.code):'Llamar siguiente';
+     const title=o?(w===1?(!o.read?'Leer boleta':!h?'Ver boleta · '+o.code:'Entregar '+o.code):o.waiting?'Recibir caja '+o.code:labeled?'Emitir recibo en PC 0'+w:s.shift?'Tramitar envío · '+o.code:'Recibir envío · '+o.code):'Llamar siguiente';
      const detail='Ventanilla 0'+w+(o?' · '+o.no:'');
      offer('v'+w,title,detail,act,.03);
-     offer('bot'+w,title,detail,act,-.05);
-     offer('pc'+w,'Usar PC 0'+w,'Llamar · Tramitar · Imprimir',show,-.078);
+     if(s.shift){
+       const candidate=s.list.find(t=>!t.win&&(t.type==='retiro')===(w===1));
+       const next=o||candidate;
+       offer('bot'+w,(o?'Volver a llamar':next?'Llamar '+next.no:'Llamar siguiente'),
+         'Ventanilla 0'+w+(next?.seated?' · En la sala de espera':''),{op:'call',k:w},-.18)
+     }else offer('bot'+w,title,detail,act,-.05);
+     offer('pc'+w,labeled?'Emitir recibo · '+o.code:'Usar PC 0'+w,labeled?'PC 0'+w+' · La caja se queda aquí':'Llamar · Tramitar · Imprimir',show,-.078);
      const b=s.boxes.find(b=>b.guide?.loc==='imp'+w);
      if(b&&!h&&!t)offer('imp'+w,'Retirar guía '+b.id,'Bandeja 0'+w,{op:'peel',k:w,code:b.id},-.32);
      if(t?.guide.printer===w)offer('imp'+w,'Devolver guía','Bandeja 0'+w,{op:'returnPaper',k:w,code:t.id},-.25)
    }
+   if(me.receipt)return best;
    if(h)offer('peso','Pesar '+h.id,'Balanza · 04',{op:'put',k:'peso'});
  }
  for(const b of s.boxes){
    const m=QX.sitioCaja(b);if(!m)continue;
+   if(s.shift&&b.kind==='Q'&&!b.accepted&&b.guide?.loc==='pegada'){
+     const win=s.list.find(o=>o.code===b.id)?.win;
+     if(win)offer(m,'Guía pegada · '+b.id,'Ve al PC 0'+win+' y emite el recibo',()=>{},.14,QX.tamanos[b.size][2]*.61);
+     continue
+   }
    const more=b.pass?'No entregada · Devolver por '+b.channel:
      (b.kind==='Q'&&!b.guide&&b.loc!=='peso'?'Declaró '+QX.kg(b.declared??b.g):b.loc==='peso'&&s.clock<b.scale?.at?'Pesando…':QX.kg(b.g))+' · '+QX.centros[b.center];
    if(h){if(b.floor)offer(m,'Apilar sobre '+b.id,more,{op:'drop',px:m.x,pz:m.z,code:b.id},0,QX.tamanos[b.size][2]);continue}
@@ -189,7 +219,8 @@ QX.accion03=function(sim,s,send,open){
  if(!t)for(const ch of QX.canales){
    if(D===(ch.tipo==='subir')||s.boxes.some(b=>b.loc===ch.id))continue;
    const k=ch.id,b=k[0]==='b',busy=s.trip.some(j=>j.from===k||j.to===k);
-   const detail=b?QX.centros[ch.k]:D?'Hacia bodega':'Hacia Despacho';
+   const remaining=b&&s.shift?s.rows.filter(r=>r.canal===ch.name&&!r.received&&!s.trip.some(j=>j.code===r.codigo)).length:0;
+   const detail=b?QX.centros[ch.k]+(s.shift&&!h?' · '+remaining+' por descargar':''):D?'Hacia bodega':'Hacia Despacho';
    offer(k,ch.name+' · '+(busy?'En tránsito':h?(b?'Despachar ':'Enviar ')+h.id:b?'Recibir caja':'Libre'),detail,{op:'channel',k},.03,.22);
  }
  if(h){

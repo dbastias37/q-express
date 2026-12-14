@@ -43,7 +43,7 @@
       "formato": "modal",
       "expresion": "atenta",
       "paginas": [
-        "Los turnos se abren con dos tarjetas. Sigan la flecha. Hasta que Despacho pase la suya arriba, no corre el reloj."
+        "Fichen en Personal para recibir al camión de las siete. Una vez listo el inventario, giren el cartel de la entrada. Ahí empieza el reloj."
       ]
     },
     {
@@ -70,7 +70,7 @@
       "formato": "modal",
       "expresion": "atenta",
       "paginas": [
-        "Tú recibes el camión por B. Las cajas bajan por A. Solo tú ves cuánto lleva esperando cada cliente. Avísale a Atención."
+        "Tú recibes el camión por B. Las cajas bajan por A. Anota las primeras repisas y envía el inventario antes de abrir."
       ]
     },
     {
@@ -142,7 +142,7 @@
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Pesa {codigo} en la 04. Imprime la guía, pégala y confirma Recibir envío."
+        "Pesa {codigo} en la 04. Pega la guía, emite el recibo en el PC y pásaselo al cliente con E."
       ]
     },
     {
@@ -233,7 +233,7 @@
       "expresion": "complice",
       "paginas": [
         "Cerraron Cordillera. La gerencia quiere ver si pueden mantener el ritmo cuando lleguen dos retiros seguidos.",
-        "Usen los puntos de aprobación para iluminar repisas o instalar una mesa en la 01. También pueden guardarlos. Mañana vienen dos retiros casi juntos."
+        "Usen los puntos de aprobación para iluminar repisas o instalar una mesa en la 01. También pueden guardarlos. Mañana llegan seis cajas en el camión y hay tres envíos."
       ]
     },
     {
@@ -242,7 +242,7 @@
       "formato": "modal",
       "expresion": "atenta",
       "paginas": [
-        "Volvió la señora. Esta vez viene con una amiga. Tienen dos retiros con quince segundos de diferencia. Que ninguna se vaya con las manos vacías."
+        "Hoy llegan seis cajas en el camión y tres clientes traen envíos. Si la fila se sienta, usen el botón de llamar."
       ]
     },
     {

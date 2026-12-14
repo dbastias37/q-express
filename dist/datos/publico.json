@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 13,
   "sucursal": {
     "id": "qexpress",
     "nombre": "Q-Express",
@@ -8,15 +8,18 @@
   "rutas": [
     {
       "id": "B1",
-      "nombreProvisional": "Valparaíso"
+      "nombreProvisional": "Valparaíso",
+      "sigla": "VAP"
     },
     {
       "id": "B2",
-      "nombreProvisional": "Rancagua"
+      "nombreProvisional": "Santiago",
+      "sigla": "SCL"
     },
     {
       "id": "B3",
-      "nombreProvisional": "Concepción"
+      "nombreProvisional": "Concepción",
+      "sigla": "CCP"
     }
   ],
   "reglas": {

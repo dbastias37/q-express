@@ -37,9 +37,46 @@ QX.jornada10=(config,i)=>{
  return {id:'jornada-'+numero,nombre,lote:String(numero).padStart(3,'0'),cargaDeclarada,
    cargaReal:base.cargaReal.map(serie),solicitudes,descarga:doble?{enS:tiempos[2],codigo,canal}:null}
 };
+// Los identificadores de ruta y el lote distinguen las cajas. Una boca B
+// puede recibir varios bultos. Se conserva el plan anterior para reanudarlo.
+QX.volumen13=i=>{
+ // Limitar la descarga a ocho por estante L. Los envíos de mostrador
+ // siguen aumentando, reutilizando espacios que quedan libres al cargar.
+ const retiros=Math.min(24,i===0?3:4+2*i),envios=2+i;
+ return {retiros,envios,total:retiros+envios}
+};
+QX.plan13=(config,i,level,practice=false)=>{
+ const {retiros,envios,total}=practice?{retiros:1,envios:1,total:2}:QX.volumen13(i);
+ const names=['Cordillera','Costa','Valle','Puerto','Altiplano','Bosque','Pampa','Bahía'];
+ const cargaDeclarada=[],solicitudes=[];
+ const create=(n,out)=>{
+   const r=(n+i+(out?1:0))%3;
+   const num=out&&n>=49?100+n-49:1+(i*13+n+(out?50:0))%99;
+   const codigo=config.rutas[r].sigla+'-'+String(num).padStart(2,'0');
+   const gramos=!i&&!out?[1720,4850,3160][n]:560+10*((49*i+97*n+(out?179:116))%502);
+   return {codigo,canal:'B'+(r+1),gramos}
+ };
+ for(let n=0;n<retiros;n++)cargaDeclarada.push(create(n,false));
+ // El primer turno entra al abrir. Espaciar los demás sin dejar pausas
+ // largas entre pedidos. La capacidad de la sala regula el acceso real.
+ let r=0,e=0,at=0;
+ for(let j=0;j<total;j++){
+   const env=practice?j===1:e<envios&&(j===1||r>=retiros||Math.floor((j+1)*envios/total)>e);
+   const d=env?{...create(e,true),tipo:'envio',formato:['mediana','pequeña','grande'][(i+e++)%3]}:
+     {codigo:cargaDeclarada[r++].codigo,tipo:'retiro'};
+   solicitudes.push({...d,enS:at});
+   at+=Math.max(6,13-i)+[0,4,2,1][(j+i)%4]
+ }
+ // Aumenta el tiempo total, pero se reduce el disponible por trámite.
+ const duracion=level.duracionAtencionS+Math.round((total-5)*12);
+ return {id:i<2?config.jornadas[i].id:'jornada-'+(i+1),nombre:practice?'Inducción':names[i%8]+(i>=2?' '+(i+1):''),
+   lote:practice?'000':String(i+1).padStart(3,'0'),cargaDeclarada,
+   cargaReal:cargaDeclarada.map(d=>d.codigo),solicitudes,duracion}
+};
 // Generar al abrir cada jornada, sin mutar el plan del resto de las salas.
 // Un guardado anterior a la edición 12 conserva los turnos ya programados.
 QX.planTurnos=(config,i,level,actual=true)=>{
+ if(config.version>=13&&actual===true)return QX.plan13(config,i,level);
  const base=QX.jornada10(config,i);
  if(!actual||!level.enviosExtra?.length)return base;
  const extra=level.enviosExtra.map((d,j)=>({...d,tipo:'envio',codigo:'Q'+(i+2)+'0'+(3+j)}));
@@ -57,7 +94,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  if(training&&one)s.samples??={ocho:null,dopamine:null};
  const level=QX.nivel10(config.reglas,training?'normal':state?s.difficulty:difficulty);
  s.difficulty=level.id;
- const r={...config.reglas,...level},levels=r.presion,orange=ms(level.naranja),red=ms(level.rojo),leave=ms(r.abandonoS),end=ms(r.duracionAtencionS);
+ const r={...config.reglas,...level},levels=r.presion,orange=ms(level.naranja),red=ms(level.rojo),leave=ms(r.abandonoS);
+ let end=ms(r.duracionAtencionS);
+ const modern=()=>s.edition>=13,morning=()=>modern()&&s.openAt==null;
  // El historial viaja con la partida, también en una sala recuperada.
  // Las tres opiniones anteriores cuentan hasta que salgan de las ocho últimas.
  s.reviews??=training?[]:[
@@ -90,7 +129,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  function passerReview(){
    if(s.damage.length)return review(2,'',['Pasé frente al local y vi una ventana trizada. Ojalá la reparen pronto.']);
    if(boxes().some(b=>b.floor&&b.floor.y<2))return review(3,'',['Pasé por fuera y vi cajas tiradas en el piso.','Se ven paquetes en el suelo desde la entrada. Cuesta pasar.']);
-   if(active().some(o=>stage(o)>0)||active().length>1)return review(3,'',['Iba a entrar a cotizar, pero vi la fila y seguí de largo.','Pasé dos veces y seguían esperando en el mesón.']);
+   if(active().some(o=>stage(o)>0)||!modern()&&active().length>1)return review(3,'',['Iba a entrar a cotizar, pero vi la fila y seguí de largo.','Pasé dos veces y seguían esperando en el mesón.']);
    return review(5,'',['Pasé por fuera y se veía todo ordenado. Voy a traer mis envíos acá.','Miré por la ventana. El pasillo estaba despejado y la fila avanzaba rápido.','Se nota el orden desde la calle. Hasta se ve el tablero de turnos.'])
  }
  function floorRole(){
@@ -100,8 +139,8 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  const lesson=training&&{...first,nombre:'Inducción',lote:'000',
    cargaDeclarada:first.cargaDeclarada.slice(0,1),cargaReal:first.cargaReal.slice(0,1),
    solicitudes:[first.solicitudes.find(o=>o.tipo==='retiro'),first.solicitudes.find(o=>o.tipo==='envio')]};
- const plan=()=>lesson||QX.planTurnos(config,s.day,level,s.edition>=12);
- let current=plan();
+ const plan=()=>modern()?QX.plan13(config,s.day,level,training):lesson||QX.planTurnos(config,s.day,level,s.edition>=12?12:false);
+ let current=plan();end=ms(current.duracion??r.duracionAtencionS);
  const customer=o=>config.clientes?.[o.type]?.[o.person];
  function conversation(o){
    const who=customer(o);
@@ -113,7 +152,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  const qAt=loc=>boxes().find(b=>b.loc===loc),paper=i=>boxes().find(b=>b.guide?.loc==='papel'+i),hand=i=>qAt('mano'+i);
  const declared=()=>day().descarga&&s.t<ms(day().descarga.enS)?day().cargaDeclarada.slice(0,2):day().cargaDeclarada;
  const loaded=()=>declared().every(d=>!s.box[d.codigo]||s.box[d.codigo].received);
- const stage=o=>s.t-o.at>=red?2:s.t-o.at>=orange?1:0;
+ const stage=o=>modern()?(o.calledAt!=null&&s.t-o.calledAt>=red?1:0):s.t-o.at>=red?2:s.t-o.at>=orange?1:0;
+ const ready=()=>!!(s.order&&s.truck==='listo'&&s.list&&s.sent&&compare().every(a=>a.ok)&&
+   declared().every(d=>!s.box[d.codigo]||/^L[123]\./.test(s.box[d.codigo].loc)));
  const log=(kind,code='',v=0,priv=null)=>{
    s.events.push({id:++s.seq,kind,code,v,at:s.clock,priv});if(s.events.length>40)s.events.shift()
  };
@@ -131,8 +172,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(loc.startsWith('a')&&/^a\d$/.test(loc))b.inStore=true
  }
  function prepare(){
-   s.edition=12;
-   current=plan();
+   s.edition=config.version>=13?13:12;
+   current=plan();end=ms(current.duracion??r.duracionAtencionS);
+   if(modern())Object.assign(s,{openAt:null,flip:null,people:[],lastStep:0,handOff:null,nextArrival:0});
    s.cameraStops=[];
    s.lastPasser=0;
    // Los identificadores de acciones pertenecen a una jornada concreta.
@@ -140,9 +182,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    Object.assign(s,{phase:'prep',t:0,clock:0,orders:[],box:{},events:[],trip:[],costs:[],docs:{},draft:{},list:null,sent:null,
     bill:[],numbers:s.day>0,truck:'fuera',truckAt:0,order:false,met:s.players.map(()=>false),swaps:0,expired:false,deadline:0,
     reboot:0,damage:[],visitas:{},locked:false,closed:s.players.map(()=>false),votes:s.players.map(()=>null),doors:{},admission:true,issued:0,fallCount:0,logbook:[],saved:false});
-   for(let p of s.players)Object.assign(p,QX.inicioOperador(p.id),{punched:false,ready:false});
+   for(let p of s.players)Object.assign(p,QX.inicioOperador(p.id),{punched:false,ready:false,receipt:null});
    floorRole();QX.tienda.reset(s);
-   for(let [i,d] of declared().entries())if(day().cargaReal.includes(d.codigo))item(d,[1,2,1][i%3],'R')
+   for(let [i,d] of declared().entries())if(day().cargaReal.includes(d.codigo))item(d,(modern()?[1,2,0]:[1,2,1])[i%3],'R')
  }
  // Conversión única para salas y ensayos guardados antes de la edición 07.
  if(state&&s.moneda!=='CLP'){
@@ -168,13 +210,22 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    const no='A'+String(r.primerNumero+s.orders.length).padStart(3,'0');
    s.orders.push({id:day().lote+'-'+no,no,person,code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'});
+   if(modern())QX.fila13.enter(s,s.orders.at(-1));
    (s.visitas??={}).entrada=s.clock+3600;log('turno',d.codigo,no)
  }
  function call(w){
    check([1,2,3,4].includes(w),'Ventanilla inválida');
-   check(!active().some(o=>o.win===w),'Termina el trámite activo en la 0'+w);
+   const existing=active().find(o=>o.win===w);
+   if(modern()&&existing){
+     const p=s.people.find(p=>p.no===existing.no);
+     if(p.step!=='atencion')QX.fila13.call(p,w);
+     log('llamar',existing.code,w);return existing.no+' · Nueva llamada en 0'+w
+   }
+   check(!existing,'Termina el trámite activo en la 0'+w);
    const o=active().find(o=>!o.win&&(o.type==='retiro')===(w===1));
-   check(o,'No hay más turnos para esta ventanilla');o.win=w;o.state='llamado';log('llamar',o.code,w);return o.no+' · '+o.code+' en 0'+w
+   check(o,'No hay más turnos para esta ventanilla');o.win=w;o.state='llamado';
+   if(modern()){o.calledAt=s.t;QX.fila13.call(s.people.find(p=>p.no===o.no),w)}
+   log('llamar',o.code,w);return o.no+' · '+o.code+' en 0'+w
  }
  function debit(code,cause,cost){
    if(!s.costs.some(c=>c.code===code&&c.cause===cause))s.costs.push({code,cause,cost})
@@ -185,7 +236,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(!training)for(const {life} of s.players){life.balance+=QX.tienda.bonus;life.earned+=QX.tienda.bonus}
  }
  function serve(o){
-   check(o&&o.out==null&&s.t-o.at<leave,'El turno ya terminó');
+   check(o&&o.out==null&&(modern()||s.t-o.at<leave),'El turno ya terminó');
    o.color=levels[stage(o)].estado;o.points=levels[stage(o)].puntos;o.state='atendido';o.out=o.served=s.t;
    clientReview(o);
    const b=s.box[o.code];
@@ -195,6 +246,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      if(!b.first){b.direct=true;s.draft[b.id]='Directo';s.saved=false}
      place(b,'cliente');award(b)
    }else b.accepted=true;
+   if(modern()){
+     QX.fila13.finish(s,o);
+     // Si se vacía la fila antes de lo previsto, adelantar al próximo cliente.
+     if(!active().length)s.nextArrival=Math.min(s.nextArrival,s.t+3500)
+   }
    (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);log('atendido',o.code,customer(o)?.despedida||'');return o.code+' · '+(b.kind==='Q'?'Envío aceptado':'Retiro entregado')
  }
  function abandon(o){
@@ -227,6 +283,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  function validate(i){
    const p=s.players[i];
    if(s.phase==='prep'){
+     check(!modern(),'Ficha y confirma tu tarjeta en Personal para recibir al camión');
      check(p.role==='D'&&s.players.every(a=>a.ready&&a.punched),one?'Ficha y confirma tu tarjeta en Personal antes de abrir.':'Ambos deben fichar y confirmar. Despacho abre arriba.');
      s.phase='live';s.truck='entrando';s.truckAt=0;s.deadline=one?0:ms(r.permisoS);s.doors.despacho=true;log('apertura');return config.sucursal.nombre+' abierta · Camión en maniobra'
    }
@@ -250,8 +307,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.truck==='entrando'&&s.clock>=ms(r.maniobraS)){s.truck='listo';log('bocina')}
    if(s.truck==='saliendo'&&s.clock>=s.truckAt+ms(r.maniobraS)){s.truck='salio';log('salio')}
    if(s.reboot&&s.clock>=s.reboot){s.reboot=0;s.expired=false;if(s.phase==='live')swap();log('activo')}
-   if(s.phase!=='live')return;
-   if(training)return;
+   if(modern())QX.fila13.tick(s);
+   if(s.phase!=='live'||training||morning())return;
+   if(modern()){admit();return}
    // La segunda tanda llega con el tercer turno. Las dos primeras filas
    // conservan sus marcas y borrador, pero el acuse solo cubría esas cajas.
    const late=day().descarga;
@@ -280,10 +338,23 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      }
    }
  }
+ function admit(){
+   const jobs=day().solicitudes;
+   if(s.issued<jobs.length&&s.t>=s.nextArrival&&QX.fila13.available(s)){
+     const d=jobs[s.issued++];
+     issue({...d,enS:s.t/1000});
+     const next=jobs[s.issued];
+     s.nextArrival=next?s.t+ms(next.enS-d.enS):Infinity;
+     if(!next){s.nextArrival=null;s.admission=false}
+   }
+   if(!training)for(const at of QX.paseos10)if(s.t>=at&&s.lastPasser<at){
+     s.lastPasser=at;passerReview()
+   }
+ }
  function post(){
-   if(s.phase!=='live')return;
+   if(s.phase!=='live'||morning())return;
    if(training){
-     const plan=lesson.solicitudes;
+     const plan=day().solicitudes;
      // En solitario llega el cliente al bajar la primera caja por A.
      // La lista y el inventario se pueden conciliar después del retiro.
      const audited=s.sent&&compare().every(row=>row.ok);
@@ -298,7 +369,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      }
      return
    }
-   for(const o of active()){
+   if(!modern())for(const o of active()){
      const offset=r.golpesDesdeRojoS[o.hits];
      if(offset!=null&&s.t>=o.at+red+ms(offset)){
        QX.tienda.peak(s,3);o.hits++;s.damage.push(o.win);log('golpe',o.code,o.win);
@@ -317,7 +388,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    for(let b of boxes())visit(b.guide?.until);
    if(s.truck==='entrando'||s.truck==='saliendo')visit(s.truckAt+ms(r.maniobraS));
    visit(s.reboot);
-   if(s.phase==='live'&&!training){
+   if(s.phase==='live'&&!training&&!morning()){
+     if(modern()){
+       const at=t=>visit(s.openAt+t);
+       if(s.admission)at(s.nextArrival>s.t?s.nextArrival:s.t+250);
+       QX.paseos10.forEach(at);at(end);
+       if(!one){at(s.deadline);for(const n of r.anticipacionAvisosPermisoS)at(s.deadline-ms(n))}
+       return next
+     }
      if(day().descarga)visit(ms(day().descarga.enS));
      QX.paseos10.forEach(visit);
      visit(ms(day().solicitudes[s.issued]?.enS));visit(ms(r.finAdmisionS));visit(end);visit(s.deadline);
@@ -334,10 +412,10 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const goal=Math.max(s.clock,Math.round(until));
    while(['live','close'].includes(s.phase)&&s.clock<goal){
      const until=nextTime(goal);
-     for(const p of s.players)QX.tienda.tick(p.life,(until-s.clock)/1000,s.phase==='live'&&!training);
+     for(const p of s.players)QX.tienda.tick(p.life,(until-s.clock)/1000,s.phase==='live'&&!training&&!morning());
      s.clock=until;
-     if(s.phase==='live'&&!training){
-       s.t=s.clock;
+     if(s.phase==='live'&&!training&&!morning()){
+       s.t=s.clock-(s.openAt||0);
        if(!one)for(let n of r.anticipacionAvisosPermisoS)if(s.t===s.deadline-ms(n))log('permiso','',n)
      }
      pre();
@@ -420,14 +498,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     wages:s.players.map(({life})=>({earned:life.earned,spent:life.spent,balance:life.balance})),stats:summary(),orders:s.orders,book:s.logbook,parcels:s.box});
    // Con siete turnos y dos peatones ya se pueden renovar las ocho notas el día 1.
    // Costa sigue siendo la segunda jornada de la campaña.
-   s.phase=s.day>=1&&rating()===5?'end':'balance';log(s.phase==='end'?'victoria':'balance')
+   s.phase=!modern()&&s.day>=1&&rating()===5?'end':'balance';log(s.phase==='end'?'victoria':'balance')
  }
  function apply(i,c){
    check(s.players[i]&&Number.isInteger(i)&&c&&typeof c.op==='string','Acción desconocida');
    const p=s.players[i],other=s.players[1-i],{op,k,x,code}=c;
    const h=hand(i),paperIn=paper(i),b=Object.hasOwn(s.box,code)?s.box[code]:null,guide=b?.guide;
    const near=key=>check(QX.aMano(sim,p,typeof key==='string'?Object.hasOwn(point,key)&&point[key]:key),'Acércate al punto de trabajo sin obstáculos');
-   const free=()=>check(!h&&!paperIn&&!p.life.held,p.life.held?QX.tienda.freeHandHint(p.life.held):'Deja primero lo que llevas en la mano');
+   const free=()=>check(!h&&!paperIn&&!p.life.held&&!p.receipt,p.receipt?'Entrega el recibo en la 0'+p.receipt.win:p.life.held?QX.tienda.freeHandHint(p.life.held):'Deja primero lo que llevas en la mano');
    const D=()=>check(p.role==='D','Solo Despacho'),A=()=>check(p.role==='A','Solo Atención');
    const working=()=>check(!s.expired,'Reinicia el sistema en el lector superior');
    const take=q=>{free();check(!QX.enTramo(p.x,p.z),'Baja de la escalera antes de tomar una caja');place(q,'mano'+i);log('tomar',q.id);return q.id+' en mano'};
@@ -445,7 +523,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      }
      return 'Elección registrada'
    }
-   if(op==='shop')return QX.tienda.action(sim,s,p,c,h||paperIn);
+   if(op==='shop')return QX.tienda.action(sim,s,p,c,h||paperIn||p.receipt);
    if(p.life.held&&['take','receive','peel','paperUp','channel'].includes(op))fail(QX.tienda.freeHandHint(p.life.held));
    if(op==='role'){
      check(!one&&s.phase==='prep'&&!p.punched&&['A','D'].includes(x)&&other.role!==x,'Puesto no disponible');
@@ -462,7 +540,12 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.phase==='prep'){
      near('ficha');check(p.role,'Escoge tu puesto');
      if(op==='punch'){p.punched=true;return 'Tarjeta registrada · Confirma disponibilidad'}
-     check(op==='ready'&&p.punched,'Ficha junto a Personal');p.ready=true;return 'Listo para abrir'
+     check(op==='ready'&&p.punched,'Ficha junto a Personal');p.ready=true;
+     if(modern()&&s.players.every(a=>a.punched&&a.ready)){
+       s.phase='live';s.truck='entrando';s.doors.despacho=true;
+       log('inicio');return '07:00 · Camión en maniobra. Retira la orden en D1.'
+     }
+     return modern()?'Tarjeta lista · Espera a tu compañero':'Listo para abrir'
    }
    if(op==='camera'){
      check(h&&Math.abs(p.x-8.85)<1.2&&Math.min(Math.abs(p.z-QX.planta.escalera.pie),Math.abs(p.z-QX.planta.escalera.fin))<1.1,'Fuera de la escalera');
@@ -473,25 +556,41 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    if(op==='meet'){
      check(!one,'Tu tarjeta permite trabajar en ambos pisos');
+     check(!morning(),'El permiso empieza al abrir el local');
+     check(!s.players.some(a=>a.receipt),'Entrega el recibo antes de hacer el relevo');
      check(!training||!s.admission,'Primero completa el retiro y el envío de práctica');
      near('pie');check(s.phase==='live'&&!s.reboot,'Sin relevo pendiente');
      if(!s.met[1-i]||!QX.dePie(other))s.met[1-i]=false;
      s.met[i]=true;if(s.met.every(Boolean))log('encuentro');
      return s.met.every(Boolean)?'Ambos presentes · Atención sube al lector':'Confirmado · Espera al compañero'
    }
+   if(op==='open'){
+     check(morning()&&s.phase==='live','El local ya abrió');near('cartel');free();
+     check(p.z>.3,'Gira el cartel desde el interior');
+     check(ready(),'Guarda todas las llegadas en L, entrega la lista en D1 y concilia el inventario');
+     s.openAt=s.clock;s.flip={at:s.clock,i,open:true};s.deadline=one||training?0:ms(r.permisoS);
+     log('apertura');admit();return 'Abierto · Primer turno en camino'
+   }
    if(op==='lock'){
-     check((one||!training)&&!s.locked&&s.phase==='close'&&s.truck==='salio'&&!tasks().length,'Espera la salida del camión para cerrar el local');
-     near('cierre');
+     if(modern()){
+       near('cartel');free();
+       check(!s.locked&&s.phase==='close','Faltan turnos por atender');
+       check(!s.people.some(a=>a.z>-.6),'Espera que salga el último cliente')
+     }else{
+       check((one||!training)&&!s.locked&&s.phase==='close'&&s.truck==='salio'&&!tasks().length,'Espera la salida del camión para cerrar el local');
+       near('cierre')
+     }
      // Mantener libres las hojas durante el giro y no dejar a nadie en la calle.
      const clear=p=>p.x<QX.planta.hall[1]&&p.z>.3&&(p.z>1.25||
        [QX.planta.entrada,QX.planta.salida].every(([l,r])=>p.x<l-.35||p.x>r+.35));
      check(s.players.every(clear),'Para cerrar, entren a la sucursal y aléjense de las puertas de calle');
      s.locked=true;s.doors.entrada=s.doors.salida=false;s.visitas={};
-     log('locked');return 'Local cerrado · Ya puedes firmar la salida'
+     if(modern())s.flip={at:s.clock,i,open:false};
+     log('locked');return 'Local cerrado · '+(s.truck==='salio'?'Ya puedes firmar la salida':'Completa el despacho en D1')
    }
    if(op==='close'){
      check(s.phase==='close'&&s.truck==='salio'&&!tasks().length,'Faltan operaciones o la salida del camión');
-     check((training&&!one)||s.locked,'Cierra el local con el interruptor sobre el fichador de Personal');
+     check((!modern()&&training&&!one)||s.locked,modern()?'Gira el cartel de la entrada':'Cierra el local con el interruptor sobre el fichador de Personal');
      s.closed[i]=true;if(s.closed.every(Boolean))victory();return 'Cierre confirmado'
    }
    if(op==='release'){
@@ -532,7 +631,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      check(s.order&&s.truck==='listo','Reciban la orden en D1');
      if(k[0]==='b'){
        if(!h){
-         const row=declared().find(d=>d.canal===label(k)),q=row&&s.box[row.codigo];
+         const row=declared().find(d=>d.canal===label(k)&&s.box[d.codigo]?.loc==='camion'),q=row&&s.box[row.codigo];
+         if(modern()){
+           check(q,'Ya descargaste todas las cajas de '+label(k));
+           if(one)check([0,1,2].some(n=>!qAt('a'+n)&&!qAt('u'+n)&&!s.trip.some(j=>[j.from,j.to].includes('a'+n))),'Baja y despeja un conducto A antes de pedir otra caja')
+         }
          check(q,'Faltante de origen · Anoten Falta');check(q.loc==='camion','Esa caja ya salió del camión');return transfer(q,null,k)
        }
        check(h.pass||h.accepted&&h.guide?.loc==='pegada'&&h.guide.code===h.id&&h.guide.g===h.g&&h.guide.center===h.center,'Falta guía válida y recepción o pase de retorno');
@@ -552,6 +655,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
        guide.loc='pegando';guide.until=s.clock+ms(r.adhesionS);log('pegar',b.id);return 'Pegando guía · '+code
      }
      check(guide?.loc!=='pegando','Espera a que se pegue la guía');
+     if(modern()&&b.kind==='Q'&&guide&&!b.accepted)fail('Deja la caja aquí. Emite y entrega el recibo al cliente.');
      if(b.loc==='peso')b.scale=null;
      return take(b)
    }
@@ -584,22 +688,42 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      place(h,'piso'+h.id,{x,y,z,base:base?.id});log('apoyo',h.id);return 'Caja en el piso'
    }
    A();
-   if(op==='call'||op==='read'||op==='serve'||op==='receive'){
+   if(op==='call'||op==='read'||op==='serve'||op==='receive'||op==='receipt'){
      check(Number.isInteger(k)&&k>=1&&k<=4,'Ventanilla inválida');
      check(['v','bot','pc'].some(prefix=>QX.aMano(sim,p,point[prefix+k])),'Acércate a la ventanilla 0'+k);
      if(op==='call')return call(k);
      const o=active().find(v=>v.code===code&&v.win===k);
      check(o,'Primero llama al cliente en su ventanilla');
+     const client=modern()&&s.people.find(p=>p.no===o.no);
+     if(op==='receipt'){
+       check(modern()&&k>1&&b?.kind==='Q','El recibo es para envíos');near('pc'+k);working();free();
+       check(guide?.loc==='pegada'&&guide.code===code&&guide.g===b.g&&guide.center===b.center,'Primero pega la guía correcta');
+       check(!b.accepted&&!s.players.some(a=>a.receipt?.code===code),'Recibo ya emitido');
+       p.receipt={win:k,code,id:'C-'+b.uid,at:s.clock};log('recibo',code,k);
+       return 'Recibo '+code+' · Entrégalo con E en la 0'+k
+     }
      if(op==='read'){
-       check(k===1&&o.type==='retiro'&&b?.kind==='R'&&!b.pass&&s.t-o.at<leave,'No hay una boleta de retiro vigente en la 01');
+       check(k===1&&o.type==='retiro'&&b?.kind==='R'&&!b.pass&&(modern()||s.t-o.at<leave),'No hay una boleta de retiro vigente en la 01');
        if(!o.read){o.read=true;log('boleta',code,o.no)}
        return 'Boleta leída · '+o.no+' · '+code
      }
-     if(op==='receive'){check(k>1&&b?.loc==='turno','La caja ya fue retirada');return take(b)}
+     if(modern())check(client?.step==='atencion','Espera a que llegue al mesón');
+     if(op==='receive'){
+       check(k>1&&b?.loc==='turno','La caja ya fue retirada');
+       // Hay al menos doce modelos disponibles de cada tamaño, contando
+       // ambos pisos y los conductos. Las cargas terminadas liberan el suyo.
+       if(modern())check(boxes().filter(q=>q.size===b.size&&!done(q)&&q.loc!=='turno').length<12,
+         'Falta espacio. Carga en el camión un envío de este tamaño antes de recibir otro.');
+       const msg=take(b);if(client)client.box=false;return msg
+     }
      if(k===1){
        check(o.read,'Lee la boleta de retiro en la ventanilla 01');
        check(h===b,'Corresponde '+o.code+' · Conservas lo que llevas');
        check(b?.kind==='R'&&b.received&&b.inStore&&!b.pass,'La caja debe llegar a Atención por un canal A')
+     }else if(modern()){
+       check(guide?.loc==='pegada'&&p.receipt?.code===code&&p.receipt.win===k,'Emite el recibo en el PC 0'+k+' y entrégalo con E');
+       near('v'+k);b.receipt=p.receipt.id;p.receipt=null;
+       s.handOff={i,win:k,at:s.clock,no:o.no,code};log('entregaRecibo',code,k)
      }else check(b&&b.guide?.loc==='pegada'&&b.guide.code===code&&b.guide.g===b.g&&b.guide.center===b.center&&
        (h===b||QX.aMano(sim,p,QX.sitioCaja(b))),'Trae la caja con la guía pegada');
      return serve(o)
@@ -642,19 +766,24 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     b.loc.startsWith('mano')||b.loc.startsWith('apoyo')||b.guide?.loc==='papel'+i||b.guide?.loc.startsWith('apoyo')||b.loc==='transito'||(d===(b.floor?b.floor.y>2:/^[ub][012]$/.test(b.loc)))));
    const list=active().map(o=>{
      let row={code:o.code,no:o.no,type:o.type,win:o.win,red:o.level===2,waiting:s.box[o.code].loc==='turno'};
+     if(modern()){
+       const npc=s.people.find(a=>a.no===o.no);
+       row.seated=npc?.step==='sentado';row.arrived=npc?.step==='atencion'
+     }
      if(o.type==='retiro')row.read=!!o.read;
      if(o.win){
        row.person=conversation(o);
        if(o.type==='envio'){const b=s.box[o.code];row.center=b.center;row.declared=b.declared??b.g}
      }
-     if(one||d){
+     if(modern()){row.level=stage(o);row.wait=Math.floor((s.t-o.at)/1000)}
+     else if(one||d){
        const lvl=stage(o),limit=o.at+leave<end;
        Object.assign(row,{level:lvl,wait:Math.floor((s.t-o.at)/1000),seconds:Math.ceil((Math.min(end,o.at+[orange,red,leave][lvl])-s.t)/1000),
         limit:limit?'que se vaya':'el cierre'})
      }
      return row
    });
-   if(one||d)list.sort((a,b)=>b.level-a.level||b.wait-a.wait);
+   if(!modern()&&(one||d))list.sort((a,b)=>b.level-a.level||b.wait-a.wait);
    const lit=s.upgrade==='luz'?active().filter(o=>o.win===1).map(o=>s.draft[o.code]).filter(v=>/^L[123]$/.test(v)):[];
    const rows=s.order?declared().map(o=>{
      const b=s.box[o.codigo],row={...o,direct:!!b?.direct};
@@ -670,7 +799,10 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    // El prestigio se calcula con los mismos puntos que definen la medalla.
    const rated=s.orders.filter(o=>Number.isFinite(o.points));
    const prestige=rated.length?Math.round(100*rated.reduce((a,o)=>a+o.points,0)/(rated.length*levels[0].puntos)):null;
-   return copy({i,one,difficulty:s.difficulty,phase,t,prestige,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
+   const shift=modern()?{morning:morning(),openAt:s.openAt,ready:morning()&&ready(),end,
+     total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
+     left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
+   return copy({i,one,shift,difficulty:s.difficulty,phase,t,prestige,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,met,deadline,swaps,expired,reboot,closed,votes,admission,trip,reason,numbers,rev,
     name:day().nombre,lot:day().lote,descarga:day().descarga?{...day().descarga,disponible:!!s.box[day().descarga.codigo],recibida:!!s.box[day().descarga.codigo]?.received}:null,

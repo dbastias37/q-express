@@ -1,4 +1,4 @@
-# Q-Express · Sucursal Astra · Edición 12
+# Q-Express · Sucursal Astra · Edición 13
 
 *Tu pedido en las mejores manos*
 
@@ -6,13 +6,20 @@
 
 La señora vino por su caja y terminó firmando un reclamo. El sistema lo contó como una entrega. Vero necesita tu ayuda para que la sucursal se gane las cinco estrellas. Pulsa **R** para consultar las reseñas en el celular.
 
-## Cambios de la edición 12
+## Edición 13 · El camión de las siete
 
-- **Atención.** Al llamar, lee la historia del cliente en su boleta o solicitud. Para un envío, espera que llegue al mesón y pulsa **Recibir caja**. El nombre también figura en la reseña. Hay 19 historias de envíos y retiros.
-- **Fácil.** La jornada tiene tres retiros y cuatro envíos. Los dos turnos nuevos llegan a los 130 y 198 segundos. Se mantienen los tiempos de paciencia y los cinco trámites de Normal y Difícil. Una partida anterior conserva la programación de su día en curso.
-- **Control de peso.** Compara la declaración con la balanza 04. Si las cifras son iguales, pulsa **Coincide**. Si difieren, pulsa **Corregir**. La guía registra el peso real y la auditoría conserva la corrección. Un error se puede rectificar sin multa antes de imprimir. La práctica sigue sin esta decisión.
-- **Escalera.** La cámara bloquea el paso con cajas en ambas direcciones. Envía las cajas por A o déjalas en el apoyo. La auditoría cuenta una sola vez cada caja bloqueada. La marcha es de 1,85 m/s y la carrera de 4,25 m/s antes de aplicar el peso, el cansancio y el estrés.
-- **Cierre.** El exterior oscurece al final de la jornada. Revisa la auditoría, libera el camión en D1, cierra el local en Personal y firma. La boleta distingue entre envíos recibidos y cargados. Para el total se suman los retiros entregados y los envíos que llegaron al camión. Puedes revisar la última opinión, abrir las reseñas y elegir una mejora o guardar los puntos para el siguiente día.
+Ficha en Personal y recibe el camión a las 07:00. Descarga y ordena las cajas con la sucursal cerrada. El tiempo de atención comienza cuando giras el cartel de la entrada con **E**. Desde adentro ves **CERRADO** mientras la calle ve **ABIERTO**.
+
+| Día | Retiros en el camión | Envíos de clientes | Total de turnos | Atención en Normal |
+| --- | ---: | ---: | ---: | ---: |
+| 1 · Cordillera | 3 | 2 | 5 | 5 min |
+| 2 · Costa | 6 | 3 | 9 | 5 min 48 s |
+| 3 · Valle | 8 | 4 | 12 | 6 min 24 s |
+| 4 · Puerto | 10 | 5 | 15 | 7 min |
+
+Después del segundo día llegan dos cajas más por la mañana hasta completar 24, ocho por cada estante de Llegadas si las distribuyes por ruta. Cada jornada añade un envío de cliente, incluso después de alcanzar las 24 cajas de la mañana. Al firmar puedes ver la carga del día siguiente.
+
+Los códigos de ruta de la sucursal son **VAP** para Valparaíso, **SCL** para Santiago y **CCP** para Concepción. El número distingue los paquetes dentro del lote. Al retomar un turno de la edición 12 se conserva su programación hasta el cierre.
 
 ## Empezar a jugar
 
@@ -20,7 +27,7 @@ Para probar el juego sin servidor, abre **Q-Express.html** en un navegador de es
 
 | Selección | Qué haces |
 | --- | --- |
-| **1 jugador** | Elige la dificultad y la velocidad del reloj. En la primera partida haces una sola ronda guiada. Al firmar, el día 1 queda listo para que abras el local. Tu tarjeta sirve en ambos pisos. |
+| **1 jugador** | Elige la dificultad y la velocidad del reloj. En la primera partida haces una sola ronda guiada. Al firmar, el día 1 empieza con la sucursal cerrada. Tu tarjeta sirve en ambos pisos. |
 | **Dúo** | Dos personas se reparten Atención y Despacho. Pueden conectarse en dos equipos o jugar por turnos en el mismo. |
 | **Tutorial → 1 jugador** | Puedes repetir la práctica con Vero. Si ya tienes una campaña guardada, al terminar vuelves al menú y conservas tu avance. |
 | **Tutorial → 2 jugadores** | Practican con dos tarjetas, un relevo y dos firmas. La persona que crea la sala elige esta modalidad. |
@@ -58,30 +65,25 @@ El servidor escucha en `0.0.0.0` y toma `PORT` del entorno. Si abres la ruta `/s
 ## Los personajes y la caminata
 
 - El compañero usa el uniforme, las articulaciones y los gestos del tráiler. Al jugar en red, el juego calcula las posiciones intermedias entre los mensajes de la sala para mantener el ritmo de los pasos. La guía y los objetos acompañan la mano al girar.
-- Cada cliente cruza la puerta de entrada, espera con su turno y se acerca cuando lo llamas. Si entregas R101 muy rápido, A024 termina de llegar a la ventanilla 01 antes de llevarse la caja. Los reclamos cambian la expresión y el gesto del personaje.
-- Al correr, la cámara sigue la curva del cruce de calle del tráiler. El movimiento se adapta a los metros recorridos y se apaga al detenerte. Puedes desactivar el balanceo de la caminata con la preferencia de movimiento reducido del sistema.
-- Para ver al primer cliente, abre la jornada Cordillera y mira hacia el hall a los 30 segundos del reloj de atención. En Dúo por turnos, **Tab** cambia de operario. En cooperativo, mira a tu compañero durante un traslado.
+- Los clientes entran con su número de atención. Hay siete lugares de espera separados para dejar espacio a los paquetes. Si están ocupados, se regula el ingreso. El botón del mesón llama al primer turno compatible. Volver a pulsarlo repite la llamada.
+- Las personas que van al mesón y las que vuelven a la calle usan pasillos separados. Cinco peatones recorren la cuadra y algunos entran en OCHO y DOPAMINE MAXXING.
+- Al correr, la cámara acompaña la caminata. Puedes desactivar el balanceo con la preferencia de movimiento reducido del sistema. En Dúo por turnos, **Tab** cambia de operario.
 
 Para empezar sin servidor, abre **Q-Express.html**, pulsa **Enter** y elige **Tutorial → 1 jugador**. Para una partida en la misma red, consulta [Jugar en pareja](#jugar-en-pareja).
 
-## Cómo conseguir cinco estrellas
+## Prestigio y dificultad
 
-A partir de Costa, la campaña termina cuando cierras el local y firmas con **5,0 ★** en el celular. Así siempre puedes jugar el segundo día, aunque en Fácil recibas ocho notas perfectas el primero. Se calcula el promedio de las últimas ocho opiniones. Cuando llega otra, la más antigua deja de contar. Empiezas con tres comentarios anteriores al primer turno. Puedes consultar hasta 64 reseñas recientes. La calificación se comparte entre ambos operarios y se conserva al pasar de día.
+Pulsa **R** para consultar el promedio de las últimas ocho opiniones. Puedes seguir jugando al llegar a cinco estrellas. La medalla de oro requiere un rendimiento de al menos el 90 %. Los peatones también opinan sobre la sucursal.
 
-- Los clientes evalúan la espera al terminar su trámite. Una entrega en verde consigue 5 estrellas. Una espera naranjo obtiene 4, un reclamo 2 y un abandono 1.
-- Dos personas pasan por la vereda durante el turno. Observan la fila, el estado de la ventana y las cajas en el piso. Sus reseñas también cuentan.
-- Las medallas miden el rendimiento del día. Si terminas sin las cinco estrellas, puedes gastar o ahorrar tus puntos y seguir jugando. En la boleta de cierre, **Ver reseñas** abre el celular. **Volver a la boleta** regresa al resultado de la jornada.
-- Si aún estás jugando después de Costa, a partir del tercer día se alternan jornadas de doble descarga y jornadas regulares. En doble descarga llegan dos cajas al principio y otra por B3 a los 95 segundos. Se abre un turno al mismo tiempo. Pasa la caja por A y entrégala con la boleta si ya llegó su dueño. Si aún no está, puedes guardarla en una repisa. Actualiza la lista en D1 y el inventario del PC. El registro anterior se conserva.
+La fila conserva su turno. Estar sentado no provoca multas, abandonos ni daños al vidrio. La nota de cada atención depende del tiempo desde la llamada. Si el trámite supera el umbral del nivel, da 70 puntos en vez de 100. La jornada se pierde si se termina el tiempo de atención con turnos pendientes.
 
-## Dificultad
+| Nivel | Umbral desde la llamada | Permiso en dúo | Tiempo del día 1 |
+| --- | ---: | ---: | ---: |
+| Fácil | 75 s | 135 s | 5 min 40 s |
+| Normal | 60 s | 105 s | 5 min |
+| Difícil | 42 s | 80 s | 4 min 45 s |
 
-Elige una dificultad antes de empezar una campaña o crear una sala. Quien se une recibe las mismas reglas. El nivel de las partidas guardadas se mantiene al continuar. Los tiempos se dan en segundos del reloj de la sucursal. En individual puedes hacer que corra a media velocidad. El dúo por turnos funciona a medio tiempo y las salas en red, a ritmo normal.
-
-| Nivel | Aviso | Reclamo | Abandono | Permiso en dúo | Cierre límite | Golpes hasta romper el vidrio |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Fácil | 45 s | 75 s | 105 s | 135 s | 5 min 40 s | 6 |
-| Normal | 30 s | 60 s | 80 s | 105 s | 5 min | 6 |
-| Difícil | 22 s | 42 s | 60 s | 80 s | 4 min 45 s | 4 |
+Cada turno adicional sobre los primeros cinco suma 12 segundos al tiempo total. Hay menos segundos por cliente a medida que la carga aumenta. En individual puedes elegir medio tiempo. En dúo por turnos el reloj corre a la mitad y en red, a ritmo normal. La preparación, la práctica y el cierre quedan fuera del plazo.
 
 ## PC, manos y sonido
 
@@ -93,10 +95,10 @@ En la práctica Vero se comunica por escrito, con sonido de tecleo. En el turno 
 
 ## Sueldo y mejoras
 
-- **Prestigio.** El porcentaje mide qué tan rápido resolvieron los turnos. Alcancen al menos un 90 % en cada jornada para ganar oro en ambas. El reloj sigue corriendo mientras cruzan a las tiendas. Al cierre puedes consultar los comentarios y el balance.
+- **Prestigio.** El porcentaje mide qué tan rápido resolvieron los turnos. Alcancen al menos un 90 % para ganar oro. El reloj sigue corriendo mientras cruzan a las tiendas. Al cierre puedes consultar los comentarios y el balance.
 - **Tu sueldo.** Recibes $4.500 al abrir cada jornada y $1.000 por trámite pagado. Todos los precios y saldos personales están en pesos chilenos. Las partidas antiguas se convierten una sola vez a $250 por crédito personal.
 - **Puntos de aprobación (PA).** Cada trámite pagado aporta 20 PA al equipo. Al terminar Cordillera, elige entre iluminar las repisas, instalar la mesa o guardar los PA. En la sala cooperativa, los dos votos deben coincidir. Pueden comprar juguetes y comida con su sueldo sin gastar PA.
-- **Personajes.** El compañero mueve caderas, rodillas, brazos y manos según la marcha y la carga. Los clientes entran, esperan, reclaman y salen por la otra puerta. Sus poleras, peinados y accesorios ayudan a reconocerlos.
+- **Personajes.** El compañero mueve caderas, rodillas, brazos y manos según la marcha y la carga. Los clientes entran, esperan, conversan y salen por la otra puerta. Sus poleras, peinados y accesorios ayudan a reconocerlos.
 - **Materiales del proyecto.** El archivo [Materiales.zip](Materiales.zip) incluye las fuentes de marca y de Vero, las herramientas de iluminación, las guías históricas, las capturas anteriores y el proyecto editable del tráiler. Para editar esos materiales, extrae su contenido junto a este README conservando las subcarpetas. Las instrucciones de montaje y música están en `trailer/README.md`. La película final en MP4 se distribuye aparte.
 
 ## Las tiendas al otro lado de la calle
@@ -112,15 +114,15 @@ El primer mensaje de Vero avanza solo. Con Enter o un toque completas la frase y
 
 Al iniciar **1 jugador** por primera vez, elige dificultad y ritmo. La práctica se juega sin reloj y conserva los tiempos físicos de la balanza, la impresora y los conductos. El navegador recuerda que terminaste la ronda. Puedes volver a jugarla desde **Tutorial → 1 jugador**. Para continuar una campaña individual usa la misma pestaña. Volver al menú deja la campaña en pausa, incluso si repites la práctica. Al cerrar la pestaña puedes perder el turno guardado.
 
-1. En Personal, apunta al reloj y pulsa **E** dos veces para fichar y confirmar. Sube al lector junto a la puerta de Despacho y valida tu tarjeta para abrir.
-2. Baja a Documentos, en D1. Cuando suene la bocina, recibe la orden. Sube a B1, pide R101 y envíala por A1.
-3. Baja a la ventanilla 01, llama a A024, lee la boleta y pulsa **Boleta leída**. Recoge R101 en A1 y entrégala en 01. Puedes dejarla en una repisa si necesitas esperar.
-4. Cruza por el paso de cebra y entra en **las dos tiendas**, en cualquier orden. Apunta al estante y pulsa **E** para elegir **una comida o bebida en OCHO** y **un juguete en DOPAMINE MAXXING**. Ambas muestras son gratis durante esta práctica. Puedes comer, beber o relajarte con el juguete. Deja el envase en un mesón o tíralo al basurero. Guarda el juguete con **Q** y el centro de la rueda. Desechar una muestra no permite elegir otra. Si ya elegiste las dos antes del retiro, sigue con el inventario.
-5. Marca **Conforme** en la tablilla con **T** y presenta la lista en D1. En el PC de Despacho revisa la fila **Directo** o registra la primera repisa utilizada y envía el inventario. Si hay diferencias, corrige la fila y reenvía.
-6. Llama en 04 y recibe Q201. Pesa la caja, selecciona su destino en el PC, imprime la guía y pégala. Confirma en ventanilla, envíala por A y sube a cargarla por B.
-7. Baja a D1 y libera el camión. Cuando salga, pulsa **E** en el interruptor sobre el reloj de Personal para cerrar el local. Pulsa **Firmar salida**. En individual basta tu firma.
+1. En Personal, mira el reloj y pulsa **E** dos veces para fichar y confirmar. Espera la bocina del camión y retira la orden en D1.
+2. En Despacho, usa B1 para pedir **VAP-01**. Toma la caja, bájala por A1 y guárdala en una repisa L en el primer piso.
+3. Pulsa **T**, marca **Conforme** y presenta la lista en D1. En el PC de arriba selecciona la primera repisa utilizada y envía el inventario.
+4. Vuelve al hall por Personal. Gira el cartel con **E** y llama al primer retiro en la 01. Lee la boleta y entrega la caja correspondiente.
+5. En la práctica individual visita las dos tiendas en cualquier orden. Usa **E** para elegir una comida o bebida de OCHO y un juguete de DOPAMINE MAXXING. Ambas muestras son gratis. Puedes consumir el producto o relajarte con el juguete. Guarda el juguete con **Q** y el centro de la rueda.
+6. Llama al envío en la 04. Recibe la caja, pésala, imprime la guía, pégala y pulsa **Emitir recibo** en el PC. Acércate al cliente y pulsa **E** para entregarle el papel. La caja queda en la balanza. Retírala y envíala por A. Arriba, cárgala por el B de la etiqueta.
+7. Cuando el último cliente haya salido, gira el cartel para cerrar y libera el camión en D1. También puedes hacerlo en orden inverso. Con el local cerrado y el camión fuera, pulsa **Firmar salida**.
 
-La primera vez, al firmar pasas al **día 1** con el local cerrado, los $4.500 iniciales y el bolsillo vacío. Se conservan la dificultad y la velocidad elegidas en **1 jugador**. Ficha y valida la tarjeta de arriba cuando quieras abrir. Desde ese momento corre el reloj. Los productos de las tiendas vuelven a costar su precio normal.
+Al terminar la primera práctica individual empieza el día 1 con la sucursal cerrada, $4.500 y el bolsillo vacío. Se conservan la dificultad y la velocidad elegidas. En adelante las tiendas cobran el precio normal.
 
 En **Tutorial → 2 jugadores** cada persona sigue las indicaciones de su puesto. Antes del último paso, completen el relevo al pie de la escalera. Al terminar, ambos firman.
 
@@ -134,7 +136,7 @@ En **Tutorial → 2 jugadores** cada persona sigue las indicaciones de su puesto
 
 2. Deja abierta esa terminal. En ambos equipos abre la misma URL que aparece junto a **Red local**. Si los dos navegadores están en el mismo computador, usa [localhost](http://localhost:8080/). La dirección localhost solo lleva al propio equipo.
 3. Para la campaña elige **Dúo → Crear sala**. Para la práctica elige **Tutorial → 2 jugadores → Crear sala de tutorial**. Comparte el código de seis caracteres de la pantalla de puestos. La segunda persona abre la misma modalidad, escribe el código y pulsa **Unirme**. También pueden usar el enlace de invitación. Usa otra ventana independiente o un perfil diferente en vez de duplicar una pestaña con su tarjeta.
-4. Elijan puestos distintos. Cada uno apunta al lector de **Personal**, pulsa E para fichar y vuelve a pulsar E para confirmar. Pueden leer la introducción por separado. La jornada arranca al validar el primer permiso en el lector de arriba.
+4. Elijan puestos distintos. Cada uno apunta al lector de **Personal**, pulsa E para fichar y vuelve a pulsar E para confirmar. Pueden leer la introducción por separado. Con las dos tarjetas listas llega el camión. El permiso empieza cuando abren con el cartel.
 5. Pueden coordinarse por voz con Discord. El juego no transmite el micrófono. Al terminar, detén el servidor con Ctrl+C.
 
 Si el puerto está ocupado, usa `node servidor.cjs --port 8090`. Si juegas por red local, usa una red de confianza. Para escuchar solo en el equipo anfitrión usa `node servidor.cjs --host 127.0.0.1`. Para jugar por Internet usa el servicio web descrito arriba. Mantén privada la carpeta de partidas.
@@ -163,20 +165,14 @@ Dentro de un PC, Tab navega por los controles. Para soltar el ratón puedes usar
 
 **Dónde está cada cosa.** Las ventanillas van de 01 a 04. Entre 01 y 02 está Personal. La escalera queda frente a 03. Junto a 04 están la balanza y, hacia el porche, la ranura D1. Los estantes de Llegadas llevan la letra L y los de Salidas la S. Los conductos A unen ambos pisos. Las bocas B conectan Despacho con el camión.
 
-1. **Abre la sucursal.** Después del fichaje, sube y valida la tarjeta de Despacho junto a la puerta superior. El camión entra en reversa. Cuando suene la bocina, Atención recibe la orden en D1.
-2. **Descarga.** En Despacho, apunta a B1 y pulsa E. Espera a que llegue la caja, retírala y envíala por un A libre junto al ventanal. Haz lo mismo con B2 y B3. Los dos extremos quedan reservados hasta el fin del tránsito.
-3. **Organiza las llegadas.** Atención retira cada caja por el mismo número A. Si la persona ya está esperando con su boleta, puedes llevarle la caja. Para almacenarla, usa una repisa L. Abre T, marca las filas, comunica la primera ubicación si juegas en Dúo y presenta la lista en D1. El PC de arriba registra las entregas sin repisa como **Directo**. Si cambia una caja de sitio, la auditoría conserva su primera ubicación.
-4. **Retiros.** Llama en 01 y lee la boleta de cada cliente. A024 identifica a la persona y R101 identifica su caja. Confirma **Boleta leída**, comprueba el código y entrega la caja. Si cerraste la boleta, vuelve a la 01 para abrirla. Los demás retiros funcionan igual.
-5. **Envíos.** Llama en 02, 03 o 04. Revisa la solicitud, recibe la caja y pésala en 04. Confirma o corrige el peso y selecciona el destino en el PC. Retira la guía de la impresora situada a su izquierda, pégala en la caja y vuelve a la ventanilla para confirmar **Recibir envío**. Guarda temporalmente en S o sube la caja por A. Despacho la carga en el canal B de la guía. Los 20 PA de la sucursal y el bono personal de $1.000 se acreditan cuando la caja llega al camión.
-6. **Relevo solo en Dúo.** El permiso dura 135, 105 u 80 segundos según el nivel. Dejen cajas o guías en los apoyos junto a la escalera si necesitan las manos libres. Ambos confirman con E al pie de la escalera. Quien atendía sube y valida en el lector superior. Cambiar de cámara en Dúo por turnos mantiene cada trabajador en su lugar. Si se cae el sistema, completen el relevo y esperen el reinicio de 10 segundos. El reloj sigue corriendo.
-7. **Cierre.** Tras el último ingreso, si el hall queda vacío a tiempo se detienen los permisos y el reloj de atención. Revisen los pendientes, completen envíos y retornos, corrijan la auditoría y envíen el inventario. Atención libera el camión en D1. Cuando salga, todos deben estar dentro y lejos de las puertas a la calle. Pulsa **E** sobre el interruptor situado arriba del reloj de Personal. Las puertas se bloquean y muestran CERRADO. Usa **Firmar salida** para cerrar la jornada. En Dúo se necesitan las dos firmas. Solo en el tutorial de dos jugadores se firma directamente.
-8. **Costa.** Al ganar Cordillera se instalan números grandes. Elige entre luz de ubicación por 60 PA, mesa de dos espacios por 90 PA o guardar los puntos. El primer par de retiros de Costa llega con 15 segundos de diferencia. Las dos jornadas se pueden ganar sin gastar.
-
-### Cómo cuidar el vidrio
-
-En dificultad Normal, cada espera comienza al emitirse el turno. En verde se obtienen 100 puntos. A los 30 segundos, Despacho recibe el aviso naranjo y un pitido. En individual, recibes los avisos en los dos pisos. Todavía se consiguen 70 puntos. A los 60 segundos el reclamo se hace público y se puede rescatar por 40. A los 65 y 75 segundos hay golpes si la persona sigue esperando. Cada uno deja una grieta. Al cumplir 80 se va y deja un reclamo. Si era un retiro, devuelvan la misma caja con su pase por el B original. Si era un envío sin aceptar, el cliente se lleva la encomienda.
-
-En Normal se pierde al sexto golpe o si queda público dentro al cumplirse cinco minutos. El último pedido tiene 70 segundos hasta ese límite. Tras perder, la única opción es volver al menú. El tiempo que tarda en abrirse el siguiente turno durante la preparación es libre.
+1. **Recibe la orden en D1.** El camión llega a las 07:00 al confirmar las tarjetas. Por cada canal B pueden llegar varias cajas. Retira la primera antes de pedir la siguiente.
+2. **Organiza las llegadas.** Despacho baja las cajas por A. Atención las guarda en las repisas L, marca **Conforme** con T y presenta la lista en D1. Registra en el PC superior la primera repisa usada por cada caja. Corrige cualquier diferencia antes de enviar el inventario.
+3. **Abre al público.** Desde el interior, gira el cartel a la izquierda de la entrada. El primer cliente llega de inmediato. Usa el botón amarillo del mesón para llamar o repetir el llamado.
+4. **Retiros.** En la 01 lee la boleta, confirma la lectura y busca el código exacto. Por ejemplo, A024 identifica a la persona y VAP-01 a su caja. Pulsa E en la ventanilla para entregarla.
+5. **Envíos.** Llama en 02, 03 o 04. Espera a que la persona llegue y recibe su paquete. Usa la balanza de la 04. En el PC compara el peso con el declarado. Elige **Coincide** o **Corregir** y selecciona el destino. Imprime y pega la guía. Vuelve al PC del turno, pulsa **Emitir recibo** y entrégalo con E al cliente.
+6. **Carga.** Retira la caja de la balanza. Puedes guardarla en Salidas o enviarla por A. Cárgala en el B indicado por la etiqueta. El bono de $1.000 y los 20 PA se acreditan al llegar al camión.
+7. **Relevo en dúo.** Entrega cualquier recibo pendiente. Dejen cajas y guías en los apoyos y confirmen ambos al pie de la escalera. Quien estaba en Atención sube al lector. Si expira el permiso, completen el relevo y esperen los 10 segundos de reinicio.
+8. **Cierre.** Tras el último turno se detiene el reloj de atención. Cuando todos estén dentro y el último cliente haya salido, puedes cerrar el cartel aunque el camión siga en el muelle. Completa todas las cargas y libera el camión en D1. Firma cuando se haya ido y la sucursal esté cerrada. El dúo requiere dos firmas. Revisa la boleta y elige una mejora o guarda los puntos.
 
 ## Continuidad y archivos
 
@@ -194,8 +190,10 @@ Ejecuta desde la carpeta principal. Para la prueba adicional de SQLite usa Node 
 npm test
 npm run test:online
 python3 tools/portable.py Q-Express.html
-python3 tools/empaquetar.py ../Q-Express_12_GitHub_Render.zip
+python3 tools/empaquetar.py ../Q-Express_13_GitHub_Render.zip
 ```
+
+`npm test` ensaya la fila, los dos modos de juego, los paneles, el traspaso del recibo y la reanudación por HTTP. Las rutas de versiones anteriores se verifican por separado con su plan histórico.
 
 La prueba `test:online` compila y ejecuta localmente el código del Worker con el adaptador de SQLite. Para construirlo aparte usa `node online/build.cjs ../qx-worker`. El punto de entrada es `server/index.js`. Solo la alternativa Worker necesita una base D1 enlazada como `DB` y la migración de `online/drizzle/`. Render y la red local usan el servidor Node.
 

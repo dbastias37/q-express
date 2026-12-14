@@ -3,7 +3,7 @@ const path=require('node:path');
 require('../dist/js/planta.js'); QX.mision=true;
 global.CANNON=require('../dist/qbits/cannon.min.js');
 global.QBitsFrameClock=require('../dist/qbits/frame-clock.js');
-for(const f of ['qbits/physics-manager',...['geometria','arquitectura','atencion','bodega','despacho','servicios','calle','equipo','tienda','juguetes06','local05','local06','movimiento','operacion','puestos','jornada','guia'].map(x=>'js/'+x)])require('../dist/'+f+'.js');
+for(const f of ['qbits/physics-manager',...['geometria','arquitectura','atencion','bodega','despacho','servicios','calle','equipo','tienda','juguetes06','local05','local06','movimiento','operacion','puestos','fila13','jornada','guia'].map(x=>'js/'+x)])require('../dist/'+f+'.js');
 const config=require('../dist/datos/jornadas.json');
 const scene=QX.construir(),sim=QX.simular(scene);scene.caras.length=0;
 module.exports={config,sim,QX:global.QX};

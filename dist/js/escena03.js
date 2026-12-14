@@ -6,7 +6,15 @@
  QX.regiones.vigilancia=[532,1456,590,153];
  QX.regiones.cierre=[1566,1200,230,108];
  QX.regiones.cerrado=[1805,1200,230,108];
- QX.carteles=(paint)=>{
+ QX.carteles=(paint,s)=>{
+   paint('comun','abierto',(t,b,w,h)=>{
+     b(0,0,w,h,'#08705d');b(0,h-10,w,10,'#78dfba');
+     t('ABIERTO',w/2,102,94,'#ffffff',800,'center',w-36)
+   });
+   const code=s?.players.find(v=>v.receipt)?.receipt?.code||s?.shift?.handOff?.code||'Q-EXPRESS';
+   paint('serie',code,(t,b,w,h)=>{
+     b(0,0,w,h,'#fffdf4');t(code,w/2,80,88,'#103b46',800,'center',w-10)
+   });
    paint('vigilancia',1,(t,b,w,h)=>{
      b(0,0,w,h,'#103b46');b(0,0,w,11,'#ffba39');
      t('ZONA VIGILADA',w/2,64,45,'#ffca58',800,'center');
@@ -51,6 +59,30 @@
      sign('@cerrado',0,0,d*.016,.68,d<0?PI:0,.257,'screen');
      box(d*.262,.31,0,.013,.35,.013,G,'metal')
    }
+ });
+ // Eje vertical sujeto a la vitrina. La cara verde apunta al interior al amanecer.
+ piece('soporte13',()=>{
+   pole(0,.215,0,.97,.014,G,'metal',12);
+   box(0,.69,-.211,.038,.032,.45,G,'metal');
+   pole(0,-.212,0,.046,.037,A,'metal',12)
+ });
+ piece('cartel13',()=>{
+   box(0,0,0,.806,.386,.044,P,'metal',.021);
+   for(const side of [1,-1])at(0,0,0,side===1?0:PI,()=>{
+     const open=side===1;
+     box(0,0,.023,.777,.358,.008,open?'#08705d':'#af2540','satin',.012);
+     sign(open?'@comun':'@cerrado',0,0,.028,.747,0,.256,'screen');
+     for(const d of [-1,1])box(d*.35,.149,.029,.019,.019,.006,AL,'metal',.005)
+   })
+ });
+ piece('recibo13',()=>{
+   box(0,0,0,.155,.216,.003,'#fffdf4','mat');
+   box(0,.084,.002,.155,.044,.002,P,'brand');
+   sign('logo_inverso',0,.084,.004,.128,0,.025);
+   box(0,.06,.002,.155,.005,.002,A,'brand');
+   sign('@serie',0,.029,.003,.138,0,.031,'screen');
+   for(let n=0;n<4;n++)box(-.009+n%2*.011,-.004-n*.012,.002,.112-(n%2)*.025,.004,.002,G);
+   for(let n=0;n<24;n++)box(-.061+n*.0052,-.077,.002,.0015+(n%3)*.001,.031,.002,K)
  });
  // Cámara de la baranda. La señal queda fuera del ancho útil de la escalera.
  piece('camara',()=>{
@@ -127,7 +159,17 @@
    ['#ed9d23','#364064','#ad6847','#212133','#fce6ac'],
    ['#447db4','#382e43','#f2b583','#532b2d','#e5ead8'],
    ['#be466e','#312e45','#b4724c','#3c231d','#a9fbeb'],
-   ['#588450','#1b364e','#edb793','#6a4530','#ffe489']
+   ['#588450','#1b364e','#edb793','#6a4530','#ffe489'],
+   ['#52627b','#403736','#a76543','#281a1c','#f6a657'],
+   ['#349ca5','#303343','#efb38a','#523729','#acffce'],
+   ['#df7350','#273e5d','#c88251','#36262a','#fbdaa1'],
+   ['#80518c','#332e43','#e1a477','#6e3726','#ffdc61'],
+   ['#92a83c','#353743','#d48661','#613923','#fcf8ed'],
+   ['#e48d48','#324357','#af6847','#43372b','#ffedbb'],
+   ['#895575','#243951','#e0aa78','#302635','#ffe489'],
+   ['#357889','#452e45','#f2b583','#623d24','#cefbea'],
+   ['#b44743','#272439','#894a34','#2f1b18','#edb29b'],
+   ['#5871bc','#354057','#dea77c','#553720','#f4d25a']
  ];
  const glove='#1f3649',sole='#132536';
  function mano(d,color,primera=false){
@@ -279,7 +321,8 @@
    const x=p.x,y=p.y||0,z=p.z,r=p.yaw,c=cos(r),s=sin(r),time=O.clock/60+(p.seed||0);
    const bob=.032*m*Math.cos(2*phase),breath=.006*sin(time*3.1);
    const cargo=state.box,grip=p.grip??(cargo?1:0),sway=.025*m*cos(phase);
-   const lean=grip*.064+.052*m,hip=.867+bob-.019*m-.023*grip;
+   const sit=p.sit||0;
+   const lean=grip*.064+.052*m+.052*sit,hip=.867+bob-.019*m-.023*grip-.324*sit;
    const lift=hip+breath;
    const world=([u,v,w])=>[x+u*c+w*s,y+v,z-u*s+w*c];
    const put=(id,v,pitch=0,roll=0,yaw=0,size=1)=>{
@@ -295,7 +338,7 @@
    put('cabeza',...head);
    if(!staff)put(state.angry?'enojo':'cejas',...head);
    put('sombra',[0,.013,0]);
-   let center=[sway*.77,1.119+.71*(lift-.84)-.058*(1-grip),-.414+.022*sin(phase)*m];
+   let center=[sway*.77,1.119+.71*(lift-.84)-.058*(1-grip)-.069*sit,-.414+.022*sin(phase)*m+.112*sit];
    if(cargo){
      if(staff){
        const o=a['c'+cargo.j];
@@ -306,7 +349,7 @@
    for(const d of [-1,1]){
      const step=phase+(d<0?PI:0),u=sin(step),up=Math.max(0,cos(step))*m;
      const stride=u*m*(.292+.103*(p.run||0)),side=p.side||0,forward=p.forward??1;
-     const base=[d*.106+sway,hip,.013],ankle=[d*.116+side*stride,.104+up*(.116+.085*(p.run||0)),-stride*forward];
+     const base=[d*.106+sway,hip,.013],ankle=[d*.116+side*stride,.104+up*(.116+.085*(p.run||0)),-stride*forward-.391*sit];
      const knee=bend(base,ankle,.403,.382,[0,.1,-1]);
      bone('muslo'+d,base,knee,.403);bone('pierna'+d,knee,ankle,.382);
      put('pie'+d,ankle,.39*u*up,0,-d*.065);
@@ -317,13 +360,16 @@
      if(!staff&&state.angry&&d===1){
        const strike=Math.pow((1+sin(time*10))*.5,4);
        hand=[.239,1.457+.08*sin(5*time),-.374-.236*strike]
-     }else if(!staff&&d===-1&&!cargo){
-       hand=[-.208,1.143+.033*sin(time*4),-.371];put('ticket',[hand[0],hand[1]+.074,hand[2]],-.25,-.12)
+     }else if(!staff&&d===-1&&state.receipt!=null){
+       const reach=state.receipt;
+       hand=[-.18,.99+.147*reach,-.30-.323*reach]
+     }else if(!staff&&d===-1&&!cargo&&!state.empty){
+       hand=[-.208,1.143+.033*sin(time*4)-sit*.381,-.371];put('ticket',[hand[0],hand[1]+.074,hand[2]],-.25,-.12)
      }else if(staff&&state.held&&d===1)hand=[.217,1.184+.017*sin(time*4),-.394];
      if(grip>0)hand=mix(hand,[center[0]+d*((cargo?.w||.392)*.5+.040),center[1]-.037,center[2]+.014],grip);
      const mid=bend(arm,hand,.303,.31,[.42*d,-.82,1]);
      bone('brazo'+d,arm,mid,.303);bone('codo'+d,mid,hand,.31);
-     const relaxed=staff?!(state.held&&d===1):d===1&&!state.angry;
+     const relaxed=staff?!(state.held&&d===1):state.empty||d===1&&!state.angry;
      put('mano'+d,hand,(relaxed?fore-PI/2:.21)*(1-grip)-.054*grip)
    }
  }
@@ -372,6 +418,7 @@
    let people=new Map(),day=-1,walker=null;
    // La caja permanece en las manos del remitente hasta llegar a su ventanilla.
    sim.enMeson=o=>{
+     if(o.arrived!=null)return o.arrived;
      const p=people.get(o.no);
      return !!(p&&p.t.code===o.code&&p.win===o.win&&!p.queue.length)
    };
@@ -456,6 +503,108 @@
      }
    }
  }
+ // Tránsito ambiental independiente de los turnos. Las rutas entran por
+ // el centro de ambas vitrinas y se detienen delante de los productos.
+ function barrio(O,sim){
+   const {actors:a,pose}=O,tracked=new Map(),cartel=QX.sitios.cartel;
+   const routes=[
+     [[-8,-2.74],[9.88,-2.74,2.6],[22,-2.74,1]],
+     [[23,-1.37],[12.85,-1.37,2],[-7,-1.37,3]],
+     [[-7,-11.82],[5.82,-11.82],[5.82,-19.89,5.2],[6.31,-14.53],[6.31,-10.76],[-7,-10.76]],
+     [[17.08,-2.95],[17.08,-13.85],[16.57,-16.84],[16.57,-20.27,4.4],[17.11,-17.01],[16.18,-14.27],[16.18,-3.00],[17.08,-2.95]],
+     [[-8,-14.46],[8.78,-14.46,3.4],[24,-14.46,1]]
+   ].map((points,j)=>{
+     let t=0;
+     const parts=points.slice(1).map(([x,z,wait=0],n)=>{
+       const [fromX,fromZ]=points[n],d=hypot(x-fromX,z-fromZ)/(1.27+.094*j);
+       const v={start:t,d,fromX,fromZ,x,z,end:t+d+wait};t=v.end;return v
+     });
+     return {parts,t}
+   });
+   function human(key,x,z,yaw,sit,state,dt,seed){
+     let p=tracked.get(key);
+     if(!p||hypot(x-p.x,z-p.z)>1.6){
+       p={x,z,yaw,sit,seed};tracked.set(key,p)
+     }
+     const f=1-Math.exp(-dt*18),dx=(x-p.x)*f,dz=(z-p.z)*f;
+     p.x+=dx;p.z+=dz;p.yaw+=giro(p.yaw,yaw)*f;p.sit+=(sit-p.sit)*f;
+     caminar(p,dx,dz,dt);
+     if(hypot(sim.player.x-p.x,sim.player.z-p.z)>.45)persona(O,key,p,state,dt)
+   }
+   function street(dt){
+     routes.forEach(({parts,t},j)=>{
+       const time=(O.clock/60+[6.2,4.4,12.6,1,8.4][j])%t;
+       const u=parts.find(q=>time<q.end)||parts.at(-1),f=clamp((time-u.start)/u.d);
+       const dx=u.x-u.fromX,dz=u.z-u.fromZ;
+       const yaw=f<1?atan2(-dx,-dz):j<2?PI:0;
+       human('publico'+(13+j),u.fromX+dx*f,u.fromZ+dz*f,yaw,0,{empty:true},dt,8+j)
+     })
+   }
+   const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+   const prehension=(pos,yaw,pitch=0)=>{
+     const arm=a.primera1;
+     pose(arm,...pos,yaw);arm.hand=true;arm.pitch=pitch
+   };
+   function print(pos,yaw,pitch,held){
+     const v=a.recibo13;pose(v,...pos,yaw);v.pitch=pitch;v.hand=held
+   }
+   let lastLot,stamp=0,sample=0;
+   return (s,dt)=>{
+     if(s.lot!==lastLot){tracked.clear();lastLot=s.lot}
+     if(stamp!==s.clock){stamp=s.clock;sample=O.clock}
+     const now=stamp+Math.min(100,(O.clock-sample)*1000/60*s.speed);
+     const {flip,people,handOff}=s.shift,me=s.players[s.i],cam=sim.camera();
+     const yaw=sim.player.yaw,pitch=sim.player.pitch,cy=cos(yaw),sy=sin(yaw);
+     const relative=(x,y,z)=>[cam[0]+x*cy+(y*sin(pitch)+z*cos(pitch))*sy,
+       cam[1]+y*cos(pitch)-z*sin(pitch),cam[2]-x*sy+(y*sin(pitch)+z*cos(pitch))*cy];
+     const {x,y,z}=cartel;
+     pose(a.soporte13,x,y,z);
+     const progress=flip?clamp((now-flip.at)/860):0;
+     const angle=flip?(flip.open?0:PI)+PI*smooth((progress-.18)/.60):0;
+     pose(a.cartel13,x,y,z,angle);
+     if(flip?.i===s.i&&progress<1&&!O.hand&&!O.paper){
+       const reach=smooth(progress/.22)*smooth((1-progress)/.23);
+       const side=flip.open?-1:1;
+       const grip=[x+side*.35*cos(angle),y-.097,z-side*.35*sin(angle)+.085];
+       prehension(mix(relative(.29,-.43,-.38),grip,reach),yaw,.13*(1-reach))
+     }
+     street(dt);
+     const handTime=handOff?(now-handOff.at)/1000:2;
+     for(const p of people){
+       const held=handOff?.no===p.no;
+       const phase=held?handTime:2;
+       const state={box:p.box?{w:.392}:null,empty:!p.box&&!p.ticket&&!p.receipt,
+         receipt:p.receipt?smooth(phase/.41)*smooth((1.07-phase)/.44):null};
+       const key='publico'+p.style;
+       human(key,p.x,p.z,p.yaw,p.sit,state,dt,p.style);
+       if(p.receipt&&phase>=.53){
+         const v=a[key+'mano-1'];
+         if(v.visible){
+           const paper=a[key+'ticket'];
+           pose(paper,v.tx,v.door.y+.071,v.tz,atan2(v.sin,v.cos));paper.pitch=-.25
+         }
+       }
+     }
+     a.recibo13.visible=false;
+     if(me.receipt||handOff?.i===s.i&&handTime<1){
+       const giving=!me.receipt,u=giving?clamp(handTime):0;
+       const v=QX.sitios['v'+(me.receipt?.win||handOff.win)];
+       const home=relative(.159,-.103,-.47),end=[v.x+.18,1.153,3.885];
+       const point=mix(home,end,smooth(u/.53));
+       point[1]+=.056*sin(PI*clamp(u/.53));
+       const angle=yaw+giro(yaw,0)*smooth(u/.53);
+       if(u<.53)print(point,angle,(pitch+.165)*(1-smooth(u/.53)),u<.31);
+       const wrist=[point[0]+.073*cos(angle),point[1]-.071,point[2]+.062-.073*sin(angle)];
+       prehension(mix(wrist,relative(.29,-.42,-.41),smooth((u-.54)/.43)),angle,pitch*.32)
+     }else if(s.players[1-s.i]?.receipt&&a.colegamano1.visible){
+       const v=a.colegamano1;print([v.tx,v.door.y+.081,v.tz],atan2(v.sin,v.cos),.12,false)
+     }
+     for(const door of sim.scene.puertas)if(QX.puertaPublica(door.id)){
+       const near=people.some(p=>Math.abs(p.x-door.x)<.79&&p.z<1.85&&p.z>-1.99);
+       door.visitor=!s.locked&&near;door.open=!s.locked&&(near||!!s.doors[door.id])
+     }
+   }
+ }
  function lamp(o,s){
    const {pose,actors}=o,up=s?.truck==='listo',dur=o.rules.maniobraS*1000,open=o.rules.portonS*1000;
    const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>x*x*(3-2*x);
@@ -469,7 +618,8 @@
  // sigue avanzando para completar la puesta de sol mientras se carga el camión.
  QX.luzTurno=(s,rules)=>{
    if(!s||s.practice||s.phase==='prep')return [0,0,0];
-   const e=s.clock/(rules.finAdmisionS*1000);
+   if(s.shift?.morning)return [0,0,0];
+   const e=s.shift?s.t/s.shift.end+Math.max(0,s.clock-s.shift.openAt-s.t)/8000:s.clock/(rules.finAdmisionS*1000);
    const smooth=x=>{const v=clamp(x);return v*v*(3-2*v)};
    const night=smooth((e-.78)/.24);
    return [smooth((e-.46)/.32)*(1-night),night,s.locked?1:0]
@@ -489,7 +639,7 @@
    }
    let warningAt=0;
    let prev='',other=null,otherId='',lastTime=-1,track=null,remoteLabel=null;
-   const crowd=publico(O,sim);
+   const crowd=publico(O,sim),street=barrio(O,sim);
    const rig=Object.keys(a).filter(k=>/^(colega|publico|primera)/.test(k));
    function sync(s,network=false){
      sim.scene.turno=QX.luzTurno(s,rules);
@@ -565,13 +715,13 @@
      const sw=QX.sitios.cierre;
      for(const key of ['cierre','llavecierre','llavecerrado','luzCierre']){
        const v=a[key];pose(v,sw.x,sw.y,sw.z);
-       v.visible=(s.one||!s.practice)&&(key==='cierre'||key==='llavecierre'&&!s.locked||
+       v.visible=!s.shift&&(s.one||!s.practice)&&(key==='cierre'||key==='llavecierre'&&!s.locked||
          key==='llavecerrado'&&!!s.locked||key==='luzCierre'&&!s.locked&&s.truck==='salio')
      }
      for(const d of sim.scene.puertas)if(QX.puertaPublica(d.id)){
        const v=a['cierre'+d.id];
        // Centrar el letrero en una hoja para que el montante no tape el texto.
-       pose(v,d.x+d.leaves[0].w/2,1.852,d.z+.03);v.visible=!!s.locked&&d.t<.04
+       pose(v,d.x+d.leaves[0].w/2,1.852,d.z+.03);v.visible=!s.shift&&!!s.locked&&d.t<.04
      }
      pose(a.apoyo,6.925,.01,9.24,Math.PI);pose(a.mesa,.835,0,5.35);a.mesa.visible=s.upgrade==='mesa';
      for(const [j,[l,h,f,b]] of [...QX.planta.salidas,...QX.planta.llegadas].entries()){
@@ -601,7 +751,7 @@
      const cargo=O.boxes.find(q=>q?.slot==='mano'+w.id);
      other.grip=(other.grip??Number(!!cargo))+(Number(!!cargo)-(other.grip??Number(!!cargo)))*(1-Math.exp(-dt*16));
      const visible=hypot(other.x-sim.player.x,other.y-sim.player.y,other.z-sim.player.z)>.59&&s.online?.[w.id]!==false;
-     if(visible)persona(O,'colega',other,{box:cargo,held:w.life?.held||remoteLabel},dt);
+     if(visible)persona(O,'colega',other,{box:cargo,held:w.life?.held||remoteLabel||w.receipt},dt);
      else if(cargo)a['c'+cargo.j].visible=false;
      if(remoteLabel){
        remoteLabel.visible=visible;
@@ -612,7 +762,7 @@
        }
      }
      }
-     crowd(s,dt);
+     if(s.shift)street(s,dt);else crowd(s,dt);
      const u=O.hand;
      if(u){
        const v=a['c'+u.j],c=v.cos,h=v.sin,cv=cos(v.pitch),sv=sin(v.pitch);
