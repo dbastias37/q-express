@@ -3,7 +3,11 @@
 'use strict';
 const assert=require('node:assert/strict'),start=require('./inicio.cjs'),service=require('../servidor.cjs');
 const path=require('node:path'),fs=require('node:fs'),os=require('node:os');
-const current=require('../tools/base.cjs').config.version>=13;
+const {config:{version}}=require('../tools/base.cjs');
+const current=version>=13,packing=version>=14;
+// Repetir el mismo sorteo de mercancía al reproducir las dos tarjetas.
+// Solo la grabación y la apertura del tercer día usan este valor.
+const fixed=()=>.78;
 function record(practice){
 const tape=[];
 const opt={caminar:true,
@@ -16,7 +20,11 @@ const opt={caminar:true,
  trace(i,action,{ok}){tape.push({i,action,ok})}
 };
 if(current){
- require('./turno13.cjs')({one:false,days:practice?1:2,practice,capture:opt});
+ const random=Math.random;
+ try{
+   if(packing)Math.random=fixed;
+   require('./turno13.cjs')({one:false,days:practice?1:packing?3:2,practice,capture:opt})
+ }finally{Math.random=random}
  return tape
 }
 if(practice){
@@ -68,17 +76,26 @@ try{
    if('delay' in t){time+=t.delay;continue}
    if('at' in t){time=Math.max(time,epoch+t.at);continue}
    if(t.steps){time+=current?t.steps.length*17:Math.ceil(t.steps.length*1000/60);steps+=t.steps.length}else{if(!current)time+=120;actions++}
-   let data=await call({...players[t.i],action:t.action,steps:t.steps,id:'ac'+req});
+   const random=Math.random;let data;
+   try{
+     if(packing&&t.action?.op==='buy'&&t.action.day===1)Math.random=fixed;
+     data=await call({...players[t.i],action:t.action,steps:t.steps,id:'ac'+req})
+   }finally{Math.random=random}
    if(data.correct||t.action&&t.ok!==data.result.ok)throw Error(JSON.stringify({t,req,phase:data.view.phase,elapsed:data.view.t,why:data.result,position:data.view.players[t.i]}));
    assert.equal(data.view.practice,practice);
    assert.equal(data.view.difficulty,'normal');
-   if(current&&t.action?.op==='receipt'&&t.ok){
+   const pour=t.action?.op==='pack'&&t.action.x==='pour'&&t.ok&&data.view.list.some(o=>o.pack?.pours.length===5);
+   if(current&&(t.action?.op==='receipt'&&t.ok||pour)){
      const prev=data.view;
      if(!bridge)svc.rooms.delete(one.code);
      for(const p of players){
        const res=await call({...p,type:'resume'});p.session=res.session;
        assert.deepEqual(res.view.shift.people,prev.shift.people);
-       assert.deepEqual(res.view.players[t.i].receipt,prev.players[t.i].receipt)
+       assert.deepEqual(res.view.players[t.i].receipt,prev.players[t.i].receipt);
+       if(pour){
+         assert.deepEqual(res.view.players[t.i].bundle,prev.players[t.i].bundle);
+         assert.deepEqual(res.view.list.find(o=>o.code===t.action.code).pack,prev.list.find(o=>o.code===t.action.code).pack)
+       }
      }
    }
    if(t.action?.op==='read'){
@@ -94,13 +111,21 @@ try{
    old=data.view.phase
  }
  const [v,w]=await Promise.all(players.map(async p=>(await call(p)).view));
- assert.equal(checks,practice?1:current?9:6);
+ assert.equal(checks,practice?1:packing?17:current?9:6);
  assert.deepEqual(v.history,w.history);
  if(current){
    assert.equal(v.phase,practice?'end':'balance');
    assert(v.locked&&v.closed.every(Boolean));assert.equal(v.shift.people.length,0);
-   if(!practice)assert.deepEqual(v.history.map(d=>[d.stats.delivered,d.stats.loaded,d.claims]),[[3,2,0],[6,3,0]]);
-   console.log('OK · Edición 13 · '+(bridge?'Worker y SQLite':'HTTP')+' · '+(practice?'tutorial':'dos días')+' · fila y recibos al reanudar · '+req+' respuestas · '+steps+' pasos');
+   if(!practice){
+     const totals=[[3,2,0],[6,3,0]];
+     if(packing){
+       totals.push([8,4,0]);
+       assert.equal(v.history[2].audit.packed.length,2);
+       assert(v.history[2].audit.packed.every(q=>q.status==='Cargada'))
+     }
+     assert.deepEqual(v.history.map(d=>[d.stats.delivered,d.stats.loaded,d.claims]),totals)
+   }
+   console.log('OK · Edición '+version+' · '+(bridge?'Worker y SQLite':'HTTP')+' · '+(practice?'tutorial':packing?'tres días con embalaje':'dos días')+' · fila y recibos al reanudar · '+req+' respuestas · '+steps+' pasos');
    return
  }
  assert.equal(v.phase,'end');

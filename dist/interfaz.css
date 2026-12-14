@@ -1196,3 +1196,15 @@ body.mission:has(#finish03) #pocket06{display:none}
 body.mission #desk03 .t10table{overscroll-behavior:contain}
 @media(max-width:660px){.thanks13{top:43%;max-width:76vw}}
 @media(max-height:490px){.thanks13{top:22%;max-width:48vw;font-size:12px;padding:.45em .8em}}
+
+/* Petición del remitente y avance de la caja del mesón. */
+.goods14{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.65em var(--pad11);background:#d5ebe5;color:#104742;font-size:.96em}
+.pack14 .level14{height:6px;background:#ffffff35;border-radius:6px;overflow:hidden;margin-top:7px}
+.pack14 .level14 i{display:block;background:#88efce;height:100%;transition:width .23s ease-out}
+body.mission #carrying.pack14{border-left:4px solid #73e0c0}
+body.mission:has(.pack14) #use{touch-action:none}
+@media(max-width:650px){
+ body.mission #carrying.pack14{right:8px;top:100px;max-width:43vw;font-size:11px;padding:6px;gap:4px}
+ .pack14 svg{display:none}
+ body.mission:has(.pack14) #hud.tactile #use{bottom:145px;max-width:93vw}
+}

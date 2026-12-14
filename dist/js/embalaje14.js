@@ -1,0 +1,128 @@
+// El plan se sortea una vez por jornada y se guarda junto a las órdenes.
+// Local, Node y Worker usan las mismas medidas, plazos y comprobaciones.
+(()=>{
+'use strict';
+const goods={
+ taza:{name:'Taza',text:'una taza de cerámica',g:330,h:.115,w:.13},
+ cactus:{name:'Cactus',text:'un cactus en su macetero',g:540,h:.194,w:.126},
+ planta:{name:'Suculenta',text:'una suculenta',g:460,h:.153,w:.135},
+ vino:{name:'Botella de vino',text:'una botella de vino',g:1260,h:.095,w:.332,big:true},
+ chaleco:{name:'Chaleco',text:'un chaleco doblado',g:630,h:.102,w:.32,big:true},
+ maceta:{name:'Macetero',text:'un macetero pintado a mano',g:1130,h:.184,w:.206,big:true}
+};
+const tools={box:'Caja blanca',foam:'Plumavit',tape:'Cinta Q-Express'};
+const small=Object.keys(goods).filter(k=>!goods[k].big),large=Object.keys(goods).filter(k=>goods[k].big);
+const portions=10,interval=275,fall=490,fold=880,seal=1100,slide=300;
+const pad=w=>'0'+w;
+const surfaces=[];
+for(let w=2;w<=4;w++){
+ const center=QX.puestos[w-1].x-.695;
+ const x=QX.puestos[w-1].x;
+ const site=(name,x,y,z,r)=>QX.sitios[name+w]={id:name+w,x,y,z,r,ignore:'mesón'};
+ site('drawer',x,.675,4.987,.335);
+ site('handle',x,.555,5.331,.108);
+ site('stock',x-.208,.716,5.145,.137);
+ site('foam',x+.077,.732,5.153,.092);
+ site('tape',x+.292,.722,5.15,.092);
+ site('goods',center-.125,1.108,3.97,.19);
+ const mat=site('pack',center-.595,.95,4.676,.27);surfaces.push(mat);
+ site('work',mat.x,1.2,mat.z,.26)
+}
+function generate(day,total,random=Math.random){
+ if(day<2)return {};
+ const pick=a=>a[Math.floor(random()*a.length)];
+ const indexes=Array.from({length:total},(_,n)=>n);
+ const count=Math.round(total*Math.min(.68,.5+.04*(day-2)));
+ const plan={};
+ for(let j=0;j<count;j++){
+   const [index]=indexes.splice(day===2&&!j?0:Math.floor(random()*indexes.length),1);
+   const type=random(),a=pick(small);
+   const items=type<.33?[pick(large)]:type<.56?[a]:[a,pick(small.filter(k=>k!==a))];
+   plan[index]={items,phrase:Math.floor(random()*4)}
+ }
+ return plan
+}
+function create({items,phrase}){
+ return {items,phrase,inside:0,pours:[],tare:215,net:items.reduce((n,id)=>n+goods[id].g,0)}
+}
+const contents=p=>p.items.map(k=>goods[k].name).join(' + ');
+function text(p,city){
+ const what=p.items.map(k=>goods[k].text).join(' y ');
+ return [
+   'Traje '+what+' para enviar a '+city+'. ¿Me lo podrían embalar, por favor?',
+   'No encontré una caja en la casa. ¿Me ayudan a empacar '+what+' para '+city+'?',
+   'Voy a mandar '+what+' a '+city+'. ¿Podrían armarme el paquete acá?',
+   'Es un regalo para alguien en '+city+'. Traje '+what+'. ¿Me lo embalan con cuidado?'
+ ][p.phrase]
+}
+const progress=p=>p.pours.length/portions;
+function wait(p,clock){
+ return Math.max(0,(p.tapeAt!=null?p.tapeAt+seal:p.foldAt!=null?p.foldAt+fold:
+    p.pours.length?p.pours.at(-1)+(p.pours.length===portions?fall:interval):
+    p.dropAt!=null?p.dropAt+fall:p.placedAt!=null?p.placedAt+400:0)-clock)
+}
+// Una sola descripción del siguiente paso alimenta la flecha, la mira y las reglas.
+function step(p,w,hand,drawer,clock){
+ if(!p||p.agreedAt==null||p.done)return null;
+ const work='work'+w;
+ const task=(op,target,title,detail)=>({op,target,title,detail,win:w});
+ const kit=(type,prompt)=>drawer?.open?
+   task(type,(type==='box'?'stock':type)+w,'Sacar '+tools[type].toLowerCase().replace('q-express','Q-Express'),prompt):
+   task('open','drawer'+w,'Abrir cajón de embalaje','Bajo el PC '+pad(w)+' · '+tools[type]);
+ if(p.tapeAt!=null)return task('wait',work,'Sellando la caja…','Después llévala a la balanza 04');
+ if(hand){
+   switch(hand.what){
+     case 'box':return task('place',work,'Poner caja en el mesón','Ventanilla '+pad(w)+' · Sobre el tapete');
+     case 'item':return task('drop',work,'Guardar '+goods[p.items[p.inside]].name.toLowerCase(),'Dentro de la caja · '+(p.inside+1)+' de '+p.items.length);
+     case 'foam':return task('pour',work,'Mantén E para echar plumavit','Suelta para pausar · '+Math.round(progress(p)*100)+' %');
+     case 'tape':return task('seal',work,'Sellar con cinta Q-Express','Sobre la unión de las solapas')
+   }
+ }
+ if(p.placedAt==null)return kit('box','Apunta a las cajas blancas');
+ if(wait(p,clock))return task('wait',work,p.foldAt!=null?'Cerrando solapas…':p.pours.length?'Asentando el relleno…':'Acomodando…','Ventanilla '+pad(w));
+ if(p.inside<p.items.length)return task('item','goods'+w,'Tomar '+goods[p.items[p.inside]].name.toLowerCase(),'Del cliente · '+(p.inside+1)+' de '+p.items.length);
+ if(p.pours.length<portions)return kit('foam','Toma el dosificador del centro');
+ if(p.foldAt==null)return task('fold',work,'Cerrar las solapas','Relleno completo');
+ return kit('tape','El rollo está a la derecha')
+}
+function command({s,b,p,w,x,near,check,free,log,active}){
+ check(s.drawers&&[2,3,4].includes(w)&&s.phase==='live','Usa un puesto de envíos durante la atención');
+ const drawer=s.drawers[w],pack=b?.pack;
+ const move=open=>{
+   drawer.open=open;drawer.at=s.clock;log('drawer14','',w)
+ };
+ if(x==='open'||x==='shut'){
+   free();check(drawer.open===(x==='shut'),'El cajón ya cambió de posición');
+   near((drawer.open?'handle':'drawer')+w);
+   check(s.clock-drawer.at>=slide,'Espera el cajón');move(!drawer.open);return ''
+ }
+ check(pack&&b.loc==='turno'&&active.some(o=>o.code===b.id&&o.win===w),'Ese envío no está en este puesto');
+ const hand=p.bundle;
+ if(!hand)free();
+ else check(hand.code===b.id&&hand.win===w,'Termina lo que tienes en las manos');
+ const next=step(pack,w,hand,drawer,s.clock);
+ check(next&&next.op===x&&x!=='wait','Sigue el paso indicado para este envío');
+ near(next.target);
+ check(!wait(pack,s.clock),'Espera que termine el movimiento');
+ const hold=what=>{p.bundle={what,code:b.id,win:w,at:s.clock};log('tomar',b.id)};
+ switch(x){
+   case 'box':case 'foam':case 'tape':
+     check(s.clock-drawer.at>=slide,'Espera que se abra el cajón');
+     hold(x);move(false);break;
+   case 'place':
+     pack.placedAt=s.clock;p.bundle=null;log('carton14',b.id);break;
+   case 'item':hold('item');break;
+   case 'drop':
+     p.bundle=null;pack.inside++;pack.dropAt=s.clock;log('objeto14',b.id,pack.items[pack.inside-1]);break;
+   case 'pour':
+     pack.pours.push(s.clock);log('espuma14',b.id,pack.pours.length);
+     if(pack.pours.length===portions)p.bundle=null;
+     break;
+   case 'fold':pack.foldAt=s.clock;log('doblar14',b.id);break;
+   case 'seal':
+     p.bundle=null;pack.tapeAt=s.clock;log('cinta14',b.id);break
+ }
+ return ''
+}
+QX.embalaje={goods,tools,surfaces,generate,create,contents,text,step,wait,command,progress,portions,interval,fall,fold,seal,slide};
+})();

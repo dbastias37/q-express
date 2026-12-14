@@ -1,7 +1,7 @@
 // El cliente no suministra hora ni elige el trabajador de una orden de red.
 // Una única solicitud en curso conserva el orden de los pasos y de las acciones.
 QX.conexion=function({sim,config,onView,onError,onDisconnect}){
- let auth,local,base,player=0,steps=[],pending=[],running=false,stopped=false,view,offline=false,force=true,last=0,seq=0;
+ let transient=false,auth,local,base,player=0,steps=[],pending=[],running=false,stopped=false,view,offline=false,force=true,last=0,seq=0;
  const store=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
  const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
  const pos=()=>{let {x,y,z,yaw,pitch}=sim.player;return {x,y,z,yaw,pitch}};
@@ -20,7 +20,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    if(['balance','end','lost'].includes(s.phase)||Date.now()-last>1400)saveLocal()
  }
  function saveLocal(){
-   if(!local)return;last=Date.now();
+   if(!local||transient)return;last=Date.now();
    const s=local.state;
    if(s.practice)return;
    if(s.history.length)try{localStorage.setItem('qx3:historial:ensayo',JSON.stringify(s.history))}catch{}
@@ -65,9 +65,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  return {
   get solo(){return !!local},get id(){return player},get code(){return auth?.code},
   get saved(){return read('qx9:individual')?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
-  async local(speed,resume=false,practice=false,one=true,difficulty='normal'){
+  async local(speed,resume=false,practice=false,one=true,difficulty='normal',sample=null){
     if(!config.jornadas)Object.assign(config,await(await fetch('datos/jornadas.json')).json());
-    const old=resume?read(one?'qx9:individual':'qx3:partida'):null;
+    transient=!!sample;
+    const old=sample?{s:sample}:resume?read(one?'qx9:individual':'qx3:partida'):null;
     force=true;steps=[];
     local=QX.partida(config,{sim,state:old?.s,speed,solo:true,practice,one,difficulty});player=old?.player||0;base=old?.base||Date.now();
     // La campaña individual se congela al volver al menú. Una práctica
@@ -99,6 +100,6 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     })
   },
   step:push,
-  stop(clear=false){if(!clear&&local?.state.one)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!local.state.practice)store(local.state.one?'qx9:individual':'qx3:partida',null)}
+  stop(clear=false){if(!clear&&local?.state.one)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice)store(local.state.one?'qx9:individual':'qx3:partida',null)}
  }
 };

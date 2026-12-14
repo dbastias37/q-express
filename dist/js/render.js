@@ -342,7 +342,7 @@ QX.pintor=function(canvas,scene,assets){
    }
    for(let b of batches){
     const ref=b.leaf>=100?scene.actores[b.leaf-100]:null;
-    if(scene.inspection&&!ref?.copies)continue;
+    if(ref?.wrapped||scene.inspection&&(!ref?.copies||ref.key.startsWith('m14')))continue;
     for(const actor of ref?.copies||[ref]){
     if(actor&&(!actor.visible||!actor.hand&&!frustum.intersectsSphere(actor.tx,actor.door.y,actor.tz,actor.radius||.74)))continue;
     if(b.leaf<0&&!frustum.intersectsSphere(...b.mid,b.r))continue;

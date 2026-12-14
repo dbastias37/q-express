@@ -32,7 +32,7 @@
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
  const key=new Set(),joy={x:0,y:0,id:-1},coarse=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil');
  const help=$('help'),tip=$('use'),diag=$('diag'),touch=$('touch'),dot=$('reticle');
- let aim=null,active=false,dirty=true,drag=false,dev=!mission&&params.has('dev'),measure=!mission&&params.has('medir');
+ let pouring=null,aim=null,active=false,dirty=true,drag=false,dev=!mission&&params.has('dev'),measure=!mission&&params.has('medir');
  const dragOnly=typeof canvas.requestPointerLock!=='function';
  // Un panel libera el ratón temporalmente. Una denegación (p. ej. tras Esc)
  // no debe convertir el resto de la partida en modo de arrastre.
@@ -103,6 +103,32 @@
        source.connect(filter);filter.connect(amp);amp.connect(audio.destination);
        source.start(t,Math.random()*.4);source.stop(t+len+.01)
      };
+     if(id==='drawer14'){stroke(0,.22,660,.17);stroke(.18,.135,230,.34,'lowpass')}
+     if(id==='carton14'||id==='doblar14'){
+       const n=id==='carton14'?1:4;
+       for(let j=0;j<n;j++){stroke(j*.19,.15,1370,.105);stroke(j*.19+.04,.177,309,.27,'lowpass')}
+     }
+     if(id==='objeto14'){
+       const soft=kg==='chaleco';
+       stroke(.29,.232,soft?693:323,.29,'lowpass');stroke(.311,.13,soft?1540:2150,soft?.04:.115)
+     }
+     if(id==='espuma14'){
+       // Pequeños impactos huecos, cada uno con su propio tono y ataque.
+       for(let n=0;n<5;n++){
+         const delay=.105+.054*n+Math.random()*.02,t=audio.currentTime+delay;
+         const v=audio.createOscillator(),amp=audio.createGain();
+         const pitch=320+Math.random()*210+kg*17;
+         v.frequency.setValueAtTime(pitch*1.52,t);v.frequency.exponentialRampToValueAtTime(pitch*.51,t+.042);
+         amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.042+Math.random()*.03,t+.004);
+         amp.gain.exponentialRampToValueAtTime(.0001,t+.064);v.connect(amp);amp.connect(audio.destination);
+         v.start(t);v.stop(t+.07);stroke(delay,.073,2100+Math.random()*1400,.073)
+       }
+     }
+     if(id==='cinta14'){
+       stroke(.02,.17,460,.21);
+       for(let j=0;j<17;j++)stroke(.1+j*.044,.132,1980+Math.random()*2100,.105);
+       stroke(.862,.104,5130,.224);stroke(.908,.17,438,.22)
+     }
      if(id==='impresora'){for(let i=0;i<12;i++)stroke(i*.062,.143,1870+i%2*320,.053);stroke(.77,.13,760,.12)}
      if(id==='apoyo'){stroke(0,.355,217-Math.min(110,kg*9),.38,'lowpass');stroke(.01,.144,750,.12)}
      if(id==='tomar'){stroke(0,.238,790,.07);stroke(.068,.24,1440,.054)}
@@ -148,7 +174,7 @@
    if(j)route.innerHTML=j.id+' · '+j.q.code+' · '+(j.to?j.to.tipo==='subir'?'A bodega':'A despacho':'Al camión')+'<i style="width:'+100*j.age/j.duration+'%"></i>'
  }
  function show(on){active=on;help.hidden=mission||active;dirty=true}
-  function clear(){key.clear();drag=false;joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
+  function clear(){pouring=null;key.clear();drag=false;joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
  function look(dx,dy){
    if(!Number.isFinite(dx+dy)||shop.active||panel.active)return;
    a.yaw-=dx*.002;a.pitch=Math.max(-1.546,Math.min(1.546,a.pitch-dy*.002));dirty=true
@@ -159,12 +185,36 @@
    if(action){if(['pc','ticket','list','door','generator'].includes(action.kind))tone('press');action.run()}else avisar('Acércate y apunta al objeto');
    dirty=true;show(true)
  }
- tap.onclick=use;
+ // Se interrumpe al soltar, perder el foco o apartar la mira. Un toque
+ // breve también sirve para echar una sola porción en pantallas táctiles.
+ function holdPour(source){
+   if(panel.active||shop.active)return false;
+   const action=focused();
+   if(!action?.hold)return false;
+   pouring={source,code:action.hold};action.run();return true
+ }
+ function updatePour(){
+   if(!pouring)return;
+   const act=panel.active||shop.active?null:focused();
+   if(act?.hold!==pouring.code){pouring=null;return}
+   if(act.ready)act.run()
+ }
+ for(const el of [tap,tip]){
+   let held=false;
+   el.addEventListener('pointerdown',e=>{
+     held=e.button===0&&holdPour(e.pointerId);
+     if(held){el.setPointerCapture?.(e.pointerId);e.preventDefault()}
+   });
+   el.onclick=e=>{if(!held||!e.detail)use();held=false}
+ }
+ for(const name of ['pointercancel','pointerup','lostpointercapture'])document.addEventListener(name,e=>{
+   if(pouring?.source===e.pointerId)pouring=null
+ },true);
  function paint(still=false){
    if(O.rev!==previousRev){previousRev=O.rev;live.update()}
-   const view=panel.view();O.view(...view);if(mission)panel.scene();const frameView=shop.render(view);render.draw(frameView[0],frameView[1],frameView[2],frameView[3]||1,still);
+   const view=panel.view();O.view(...view);if(mission)panel.scene(view);const frameView=shop.render(view);render.draw(frameView[0],frameView[1],frameView[2],frameView[3]||1,still);
  }
- tip.onclick=use;
+
  canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
    show(true);drag=e.pointerId;canvas.setPointerCapture?.(drag);
@@ -229,16 +279,16 @@
    if(!/^(Key[WASDE]|Shift(Left|Right)|Arrow(Up|Down|Left|Right))$/.test(e.code))return;
    e.preventDefault();if(e.repeat)return;
    if(retry)sim.centrarRaton();
-   if(e.code==='KeyE')use();else{key.add(e.code);show(true)}
+   if(e.code==='KeyE'){if(!holdPour('E'))use()}else{key.add(e.code);show(true)}
  });
- document.addEventListener('keyup',e=>key.delete(e.code));
+ document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
  addEventListener('blur',clear);
  const down=k=>Number(key.has(k));
  let pending=0,acc=0,last=null,delta=[],times=[],prev=0,metrics={},total=0;
  function frame(t){
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
    if(!document.hidden){
-    panel.update(d);shop.update(d);acc+=d;
+    panel.update(d);shop.update(d);updatePour();acc+=d;
     while(acc+1e-9>=sim.dt){
      const f=down('KeyW')-down('KeyS')-joy.y,s=down('KeyD')-down('KeyA')+joy.x;
      let h=down('ArrowRight')-down('ArrowLeft'),v=down('ArrowDown')-down('ArrowUp');

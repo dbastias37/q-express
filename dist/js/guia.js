@@ -116,6 +116,14 @@ function suggest(s,solo=false,touch=false){
    return scan('Abrir la sucursal',(touch?'Camina con la palanca. ':'Avanza con WASD. ')+'Sube y pulsa E en el lector que está junto a la puerta.')
  }
  if(me.receipt)return window('Entregar el recibo',me.receipt.win,'La caja se queda en la sucursal. Mira al cliente en la 0'+me.receipt.win+' y pulsa E para pasarle el recibo de '+me.receipt.code+'.');
+ if(s.drawers&&(!D||one&&me.bundle)&&!h&&!tag&&!me.life.held){
+   const jobs=list.filter(o=>o.win&&o.pack&&!o.waiting);
+   const job=jobs.find(o=>o.code===me.bundle?.code)||jobs.sort((a,b)=>Math.abs(anchors['work'+a.win].x-me.x)-Math.abs(anchors['work'+b.win].x-me.x))[0];
+   if(job&&(me.bundle||one||!s.expired&&!s.met.some(Boolean)&&s.deadline-s.t>18000)){
+     const w=job.win,q=QX.embalaje.step(job.pack,w,me.bundle,s.drawers[w],s.clock);
+     if(q)return {...choose('Embalaje · 0'+w,q.title+'. '+q.detail+'.',q.target,q.op==='pour'?'Plumavit':q.title),packing:job.code}
+   }
+ }
  if(s.shift?.ready)return D&&!one?swap('Abrir al público','Atención gira el cartel.','Pide a Atención que gire el cartel de la entrada.'):sign(true);
  if(s.shift&&closing&&!s.locked&&(!s.tasks.length||s.truck!=='listo')&&!h&&!tag){
    if(s.shift.people.some(p=>p.z>-.6))return pause('Último cliente','Espera a que salga la última persona antes de girar el cartel.');
@@ -221,6 +229,7 @@ function suggest(s,solo=false,touch=false){
      const w=o.win||[4,3,2].find(w=>!list.some(t=>t.win===w));
      if(!w)return null;
      if(!o.win)return window('Llamar para envío',w,'Pulsa E en la 0'+w+' para llamar a '+o.no+'. En la 04 tendrás la balanza al lado.');
+     if(o.waiting&&o.pack)return window('Embalaje',w,'Pulsa E en la 0'+w+' y acepta la solicitud de embalaje de '+o.no+'.');
      if(o.waiting)return window('Recibir la caja',w,'Pulsa E otra vez donde llamaste. Recibe '+o.code+' con las manos vacías.');
      if(b&&QX.sitioCaja(b))return grab('Continuar envío',b,'Recoge '+o.code+' para terminar su recepción.');
    }else return retiro(o,b)

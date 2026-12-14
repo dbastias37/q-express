@@ -8,7 +8,7 @@ const count=Math.ceil(seats.n/2); // Dejar una silla libre entre bultos.
 const seatX=n=>seats.x+2*n*seats.paso;
 const distance=(p,x,z)=>hypot(p.x-x,p.z-z);
 const space=(all,p,x,z)=>all.every(q=>q===p||distance(q,x,z)>=.83);
-const pool=Array.from({length:12},(_,j)=>j+1);
+const pool=[1,18,2,19,3,20,4,21,5,22,6,23,7,8,9,10,11,12];
 function freeSeat(s){
  return Array.from({length:count},(_,j)=>j).find(j=>!s.people.some(p=>p.seat===j))
 }
@@ -19,7 +19,7 @@ function enter(s,o){
  const offset=(s.day*3+Number(o.no.slice(1))-24)%pool.length;
  const style=pool.map((_,i)=>pool[(i+offset)%pool.length]).find(n=>!s.people.some(p=>p.style===n));
  s.people.push({no:o.no,style,seat:freeSeat(s),x:16.84,z:-1.68,yaw:PI,sit:0,
-   step:'entrada',win:0,box:o.type==='envio',ticket:o.type==='retiro'})
+   step:'entrada',win:0,box:o.type==='envio'&&!s.box?.[o.code]?.pack,ticket:o.type==='retiro'})
 }
 function call(p,w){p.win=w}
 function finish(s,o){
