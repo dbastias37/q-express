@@ -13,7 +13,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  const chosen=p=>gifts()?.[p.toy?'dopamine':'ocho'];
  const giftNote=p=>chosen(p)!=null?'Ya elegiste '+catalogo[chosen(p)].name:'Una elección gratis por tienda';
  const inStore=()=>a.z< -12.56&&a.x>.53&&a.x<22.3;
- const busy=()=>O.hand||O.paper;
+ const busy=()=>O.hand||O.paper||state()?.players[state().i]?.receipt;
  if(demo){
    Object.assign(a,{x:toys?J.X:16.65,y:0,z:-6.6,yaw:0,pitch:.026});
    a.y=sim.floor(a.x,a.z);Object.assign(life(),{stress:46,energy:55});

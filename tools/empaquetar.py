@@ -6,7 +6,7 @@ import io
 import sys
 
 root = Path(__file__).resolve().parents[1]
-out = (Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / 'Q-Express_12_GitHub_Render.zip').resolve()
+out = (Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / 'Q-Express_13_GitHub_Render.zip').resolve()
 if root in out.parents:
     raise SystemExit('Elige un destino fuera del proyecto.')
 # El repositorio incluye todas las dependencias del juego y de npm test.

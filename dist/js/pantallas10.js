@@ -13,7 +13,7 @@
  };
  const symbol=k=>'<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg></i>';
  // Code 39 para identificadores de guía G-000-Q201. La zona muda queda en el SVG.
- const glyphs={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',R:'wnnnnnwwn',G:'nnnnnwwnw',Q:'nnnnnnwww','-':'nwnnnnwnw','*':'nwnnwnwnn'};
+ const glyphs={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',A:'wnnnnwnnw',C:'wnwnnwnnn',L:'nnwnnnnww',P:'nnwnwnnwn',S:'nnwnnnwwn',V:'nwwnnnnnw',R:'wnnnnnwwn',G:'nnnnnwwnw',Q:'nnnnnnwww','-':'nwnnnnwnw','*':'nwnnwnwnn'};
  function barcode(id){
    let x=10,rects='';
    for(const char of '*'+id+'*'){
@@ -31,14 +31,14 @@
  QX.ingreso12=({s,code,btn,esc,arrived})=>{
    const o=s.list.find(o=>o.code===code&&o.waiting);
    if(!o)return '';
-   const busy=s.boxes.some(b=>b.loc==='mano'+s.i||b.guide?.loc==='papel'+s.i)||s.players[s.i].life?.held;
+   const busy=s.players[s.i].receipt||s.boxes.some(b=>b.loc==='mano'+s.i||b.guide?.loc==='papel'+s.i)||s.players[s.i].life?.held;
    return '<article class="slip11" role="dialog" aria-labelledby="in12">'+
      '<header><span class="inlineLogo"></span>Q-Express <small>VENTANILLA '+pad(o.win)+'</small></header>'+
      '<div class="paper11"><h2 id="in12">Solicitud de envío</h2>'+
      '<div class="ticket11"><div><small>Turno</small><b>'+esc(o.no)+'</b></div><div><small>Encomienda</small><b>'+esc(o.code)+'</b></div></div>'+
      '<div class="meta11"><b>'+esc(QX.centros[o.center])+'</b><span>Declara '+QX.kg(o.declared)+'</span></div></div>'+
      (arrived?quote(o,esc):'<p role="status">El cliente se acerca al mesón…</p>')+
-     '<p>'+(busy?'Deja lo que llevas en la mano antes de recibir la caja.':'Pesa la encomienda en la 04 y comprueba la declaración antes de imprimir.')+'</p>'+
+     '<p>'+(busy?'Deja lo que llevas en la mano antes de recibir la caja.':s.practice?'Pesa en la 04 y pega la guía. Después emite el recibo en el PC de este mesón.':'Pesa en la 04, valida la declaración y pega la guía. Vuelve a este PC para emitir el recibo.')+'</p>'+
      '<footer>'+btn('close','Volver','quiet')+btn('receive:'+esc(o.code),'Recibir caja','gold',!!busy||!arrived)+'</footer></article>'
  };
  // Un trámite cuenta al entregar el retiro o al llegar el envío al camión.
@@ -70,6 +70,7 @@
      '<div><b>Q-Express</b><small>SUCURSAL ASTRA</small></div><div><b>Día '+(s.day+1)+'</b><small>LOTE '+esc(h.lot)+'</small></div></header>'+
      '<div class="content03"><section class="heading12"><h2 id="closingTitle12">'+(won?'¡Cinco estrellas!':'Boleta de cierre')+'</h2>'+
      '<span>'+esc(h.day)+' · '+esc(h.medal)+' · '+h.points+' / '+h.max+' pts</span></section>'+
+     (s.shift?'<div class="forecast13">'+(s.rating===5?'★ ¡Cinco estrellas! · ':'')+'Mañana · '+QX.volumen13(s.day+1).retiros+' cajas y '+QX.volumen13(s.day+1).envios+' envíos</div>':'')+
      receipt+'<div class="audit12"><b>✓ Auditoría '+a.ok+'/'+a.total+'</b><span>Pesos corregidos '+a.adjusted.length+' · Bloqueos de cámara '+a.stops+'</span></div>'+
      card+details+shop+(won?'<p>¡Misión cumplida! Las últimas ocho reseñas son de cinco estrellas.</p>':'')+'</div>'+
      '<footer>'+(won?btn('exit','Volver al menú','gold'):btn('buy:ahorro','Guardar PA y pasar al día '+next+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
@@ -81,7 +82,7 @@
    const row=s.rows.find(v=>v.codigo===code),b=s.boxes.find(v=>v.id===code);
    const weight=row?.gramos??b?.g;
    const place=row?.first?'Primera repisa · '+row.first:b?.loc==='mano'+s.i?'En tus manos':/^a[0-2]$/.test(b?.loc)?'Llegadas · A'+(+b.loc[1]+1):'Ventanilla 01';
-   const help=s.practice?'Busca la caja con este código y entrégala en la 01. Si ya llegó, puedes llevarla directo desde A. Las repisas sirven para esperar.':'Comprueba que el código coincida con la caja antes de entregarla.';
+   const help=s.practice&&!s.shift?'Busca la caja con este código y entrégala en la 01. Si ya llegó, puedes llevarla directo desde A. Las repisas sirven para esperar.':'Comprueba que el código coincida con la caja antes de entregarla.';
    return '<article class="slip11" role="dialog" aria-labelledby="slipTitle11">'+
      '<header><span class="inlineLogo"></span>Q-Express <small>VENTANILLA 01</small></header>'+
      '<div class="paper11"><h2 id="slipTitle11">Boleta de retiro</h2>'+
@@ -104,6 +105,10 @@
        const label=!o.read?'Leer boleta':action==='serve'?'Entregar':'Ver boleta';
        return '<div class="t10pair"><div><small>Retiro'+(o.read?' · '+esc(o.code):'')+'</small><strong>'+esc(o.no)+'</strong></div>'+
          btn(action+':'+esc(o.code),(action==='receipt'?symbol('page'):icon('box'))+label,'t10main')+'</div>'
+     }
+     if(s.shift&&hit&&!b.accepted){
+       return '<div class="t10pair"><div><small>Guía pegada · '+esc(o.code)+'</small><strong>'+esc(o.no)+'</strong></div>'+
+         btn('emit:'+esc(o.code),symbol('page')+'Emitir recibo','t10main',!!(hand||paper||s.players[s.i].receipt||s.players[s.i].life?.held))+'</div>'
      }
      const ready=o.waiting?!hand&&!paper&&!s.players[s.i].life?.held:hit&&(b===hand||sim&&QX.aMano(sim,sim.player,QX.sitioCaja(b)));
      const verb=o.waiting?'Recibir caja':hit?'Recibir envío':'Falta pegar guía';
@@ -231,7 +236,7 @@
 
 /* Ficha de sucursal en el teléfono. El promedio y el historial vienen de la partida. */
 QX.resenas10=function({s,btn,esc,final}){
- const all=s.reviews||[],recent=all.slice(-8),won=s.phase==='end';
+ const all=s.reviews||[],recent=all.slice(-8),won=s.phase==='end'||!!s.shift&&s.rating===5;
  const score=s.rating==null?'—':s.rating.toFixed(1).replace('.',',');
  const star='<path d="M12 1.8 15 8l6.9 1-5 4.9 1.2 6.9-6.1-3.3-6.1 3.3 1.2-6.9L2.1 9 9 8Z"/>';
  const row='<svg viewBox="0 0 120 24" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<g transform="translate('+i*24+')">'+star+'</g>').join('')+'</svg>';

@@ -3,6 +3,7 @@
 'use strict';
 const assert=require('node:assert/strict'),start=require('./inicio.cjs'),service=require('../servidor.cjs');
 const path=require('node:path'),fs=require('node:fs'),os=require('node:os');
+const current=require('../tools/base.cjs').config.version>=13;
 function record(practice){
 const tape=[];
 const opt={caminar:true,
@@ -14,6 +15,10 @@ const opt={caminar:true,
  onTime(t,before){tape.push(before===null?{at:t}:{delay:t-before})},
  trace(i,action,{ok}){tape.push({i,action,ok})}
 };
+if(current){
+ require('./turno13.cjs')({one:false,days:practice?1:2,practice,capture:opt});
+ return tape
+}
 if(practice){
  const {sim,QX:q,config}=require('../tools/base.cjs');
  const g=q.partida(config,{sim,solo:true,practice:true});
@@ -62,17 +67,26 @@ try{
  for(let t of tape){
    if('delay' in t){time+=t.delay;continue}
    if('at' in t){time=Math.max(time,epoch+t.at);continue}
-   if(t.steps){time+=Math.ceil(t.steps.length*1000/60);steps+=t.steps.length}else{time+=120;actions++}
+   if(t.steps){time+=current?t.steps.length*17:Math.ceil(t.steps.length*1000/60);steps+=t.steps.length}else{if(!current)time+=120;actions++}
    let data=await call({...players[t.i],action:t.action,steps:t.steps,id:'ac'+req});
    if(data.correct||t.action&&t.ok!==data.result.ok)throw Error(JSON.stringify({t,req,phase:data.view.phase,elapsed:data.view.t,why:data.result,position:data.view.players[t.i]}));
    assert.equal(data.view.practice,practice);
    assert.equal(data.view.difficulty,'normal');
+   if(current&&t.action?.op==='receipt'&&t.ok){
+     const prev=data.view;
+     if(!bridge)svc.rooms.delete(one.code);
+     for(const p of players){
+       const res=await call({...p,type:'resume'});p.session=res.session;
+       assert.deepEqual(res.view.shift.people,prev.shift.people);
+       assert.deepEqual(res.view.players[t.i].receipt,prev.players[t.i].receipt)
+     }
+   }
    if(t.action?.op==='read'){
      assert.equal(t.action.k,1);
      assert(data.view.list.find(o=>o.code===t.action.code)?.read);
      checks++
    }
-   if(practice){
+   if(practice&&!current){
      const tip=require('../tools/base.cjs').QX.consejo(data.view,false);
      assert.notEqual(tip.hot,'swap');assert.equal(data.view.t,0)
    }
@@ -80,8 +94,16 @@ try{
    old=data.view.phase
  }
  const [v,w]=await Promise.all(players.map(async p=>(await call(p)).view));
- assert.equal(checks,practice?1:6);
- assert.deepEqual(v.history,w.history);assert.equal(v.phase,'end');
+ assert.equal(checks,practice?1:current?9:6);
+ assert.deepEqual(v.history,w.history);
+ if(current){
+   assert.equal(v.phase,practice?'end':'balance');
+   assert(v.locked&&v.closed.every(Boolean));assert.equal(v.shift.people.length,0);
+   if(!practice)assert.deepEqual(v.history.map(d=>[d.stats.delivered,d.stats.loaded,d.claims]),[[3,2,0],[6,3,0]]);
+   console.log('OK · Edición 13 · '+(bridge?'Worker y SQLite':'HTTP')+' · '+(practice?'tutorial':'dos días')+' · fila y recibos al reanudar · '+req+' respuestas · '+steps+' pasos');
+   return
+ }
+ assert.equal(v.phase,'end');
  if(practice){
    assert(v.closed.every(Boolean));assert.equal(v.swaps,1);assert.equal(v.money,0);
    assert.equal(v.history.length,0);assert.equal(v.t,0);assert.equal(v.stats?.loaded??w.stats?.loaded,1);

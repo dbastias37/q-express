@@ -1,7 +1,7 @@
 /* El equipamiento comparte las coordenadas con los puntos de acción y las superficies. */
 QX.tamanos=[[.30,.22,.16],[.45,.32,.27],[.60,.40,.36]];
 QX.cupos=40;
-QX.centros=['Valparaíso','Rancagua','Concepción'];
+QX.centros=['Valparaíso','Santiago','Concepción'];
 QX.puestos=QX.planta.vanos.map(([a,b],i)=>{
  const x=(a+b)/2+(i?.695:.921);
  return {x,y:1.274,z:4.347,w:.433,i,printer:x-.552,button:x+.339}

@@ -103,23 +103,34 @@ function suggest(s,solo=false,touch=false){
  if(one&&practice&&s.samples){
    const rest=descanso();if(rest)return rest
  }
+ const sign=(start)=>choose(start?'Abrir al público':'Cerrar el local',
+   (me.y>2?'Baja a Atención. ':'')+'Pasa por Personal y gira con E el cartel junto a la entrada. '+(start?'ABIERTO debe mirar a la calle.':'CERRADO debe mirar a la calle.'),
+   'cartel',start?'Abrir · Entrada':'Cerrar · Entrada');
  if(phase==='prep'){
    if(!me.punched)return choose('Fichar',(touch?'Desliza para mirar.':'Mira con el ratón.')+' Apunta al reloj bajo la flecha y pulsa E para pasar tu tarjeta.','ficha','Reloj de Personal');
    if(!me.ready)return choose('Confirmar','Tarjeta registrada. Pulsa E otra vez en el reloj para confirmar que estás listo.','ficha','Confirmar');
+   if(s.shift)return swap('Fichar en Personal','Confirma también la otra tarjeta.','Espera que tu compañero fiche en Personal.');
    if(one)return cross('Abrir');
    if(!s.players.every(p=>p.ready))return swap('Segunda tarjeta','Ahora ficha al otro trabajador.','Tu tarjeta está lista. Falta que tu compañero fiche y confirme.');
    if(!D)return solo?swap('Abrir','A Despacho le toca subir y validar su tarjeta.'):down('Esperar la apertura','Acércate a Documentos. Despacho abre arriba y el camión tocará la bocina.');
    return scan('Abrir la sucursal',(touch?'Camina con la palanca. ':'Avanza con WASD. ')+'Sube y pulsa E en el lector que está junto a la puerta.')
  }
+ if(me.receipt)return window('Entregar el recibo',me.receipt.win,'La caja se queda en la sucursal. Mira al cliente en la 0'+me.receipt.win+' y pulsa E para pasarle el recibo de '+me.receipt.code+'.');
+ if(s.shift?.ready)return D&&!one?swap('Abrir al público','Atención gira el cartel.','Pide a Atención que gire el cartel de la entrada.'):sign(true);
+ if(s.shift&&closing&&!s.locked&&(!s.tasks.length||s.truck!=='listo')&&!h&&!tag){
+   if(s.shift.people.some(p=>p.z>-.6))return pause('Último cliente','Espera a que salga la última persona antes de girar el cartel.');
+   return D&&!one?swap('Cerrar al público','Atención puede girar el cartel.','Atención puede cerrar el cartel aunque el camión siga aquí.'):sign(false)
+ }
  if(s.reboot)return pause('Recuperar acceso','El sistema reinicia. Quedan '+Math.ceil((s.reboot-s.clock)/1000)+' s.');
  if(s.expired&&closing)return scan('Recuperar acceso','Activa el lector de arriba. En el cierre no hace falta otro relevo.');
  if(closing&&s.truck==='salio'&&(one||!practice)&&!s.locked)return choose('Cerrar el local','El camión se fue. Vuelve a Personal y pulsa E sobre el interruptor que está encima del reloj.','cierre','Cerrar el local');
  if(closing&&s.truck==='salio')return s.closed[i]?swap('Cerrar','Confirma con el segundo trabajador.','Ya firmaste. Falta la segunda firma.'):next('Cerrar','Pulsa Firmar salida para terminar la jornada.','confirm');
+ if(s.shift&&closing&&s.truck==='saliendo')return pause('Salida','El camión está saliendo. Cuando cruce el portón, firma la salida.');
  if(closing&&s.truck==='saliendo')return pause('Salida',one||!practice?'Cuando salga el camión, cierra el local en Personal y firma la salida.':'Mira el portón. Cuando salga el camión, ambos deberán firmar.');
  if(s.met.every(Boolean))return D?swap('Validar relevo','Sube con Atención hasta el lector.','Espera a que Atención valide arriba. Después intercambian puestos.'):scan('Validar relevo','Sube tú y pasa la tarjeta arriba. Al validar pasarás a Despacho.');
  const rescue=!D&&list.some(o=>o.red&&o.win&&(h?.id===o.code&&(h.kind==='R'&&h.inStore||h.guide?.loc==='pegada')||
    !s.met.some(Boolean)&&s.deadline-s.t>13000&&(o.type==='envio'||boxes.some(b=>b.id===o.code&&QX.sitioCaja(b)))));
- if(!one&&!closing&&(s.expired||s.met.some(Boolean)||(practice?!s.admission:s.deadline-s.t<=30000&&!rescue))){
+ if(!one&&!closing&&!s.shift?.morning&&(s.expired||s.met.some(Boolean)||(practice?!s.admission:s.deadline-s.t<=30000&&!rescue))){
    if(s.met[i])return swap('Relevo','Deja a este trabajador aquí. Confirma con el otro en la misma marca.','Quédate aquí. Tu compañero debe confirmar en la misma marca.');
    if((tag||h)&&!s.expired){
      const k=['apoyo1','apoyo2'].find(k=>!any(k)&&!boxes.some(b=>b.guide?.loc===k));
@@ -150,7 +161,7 @@ function suggest(s,solo=false,touch=false){
      if(action)return action;
      const shelf=row(h)?.first||'L'+(h.center+1);
      const k=[shelf,'L1','L2','L3'].flatMap(l=>[5,6,4,7,9,10,8,11,1,2,0,3].map(j=>l+'.'+j)).find(k=>!any(k));
-     return choose('Almacenar mientras esperas','Todavía no es el turno de '+h.id+'. Puedes dejarla en '+codeOf(k)+' con E para tener las manos libres.',k,codeOf(k)+' · Hueco libre')
+     return choose('Guardar en Llegadas','Guarda '+h.id+' en '+codeOf(k)+' con E para tener las manos libres.',k,codeOf(k)+' · Hueco libre')
    }
    if(h.guide?.loc==='pegada'&&o)return window('Aceptar el envío',o.win,'Vuelve con '+h.id+' a la 0'+o.win+' y pulsa E para confirmar la recepción. Todavía falta cargarla.');
    if(scale)return choose('Despejar la balanza','Deja '+h.id+' en el mesón y termina el envío de la balanza.','base4','Mesón');
@@ -161,6 +172,7 @@ function suggest(s,solo=false,touch=false){
      const action=retiro(pickup,boxes.find(b=>b.id===pickup.code));
      if(action)return action
    }
+   if(s.shift?.morning&&one&&s.busyA.every(Boolean))return cross('Vaciar los canales A');
    if(incoming)return grab('Recibir de Atención',incoming,'Saca '+incoming.id+' de '+codeOf(incoming.loc)+' con E. Mira el canal B de su etiqueta.');
    if(boca)return grab('Tomar la llegada',boca,'Llegó '+boca.id+'. Apunta a la caja dentro de '+boca.channel+' y pulsa E para tomarla.');
    const loose=boxes.find(b=>(b.floor?.y>2||b.loc.startsWith('apoyo'))&&(b.accepted||b.pass||b.kind==='R'&&!b.inStore));
@@ -181,7 +193,15 @@ function suggest(s,solo=false,touch=false){
    if(closing)return swap('Cierre','Atención debe completar el cierre en D1.',s.tasks[0]||'Pide a Atención que libere el camión en D1.');
    if(one)return cross('Volver a Atención');
    if(list.length&&solo)return swap('Turno en espera','Atención tiene un cliente. '+list[0].no+' · '+list[0].code+'.');
+   if(s.shift)return pause('Supervisar',list.length?'Hay '+list.length+' turnos pendientes. Coordina los envíos por A con Atención.':'Inventario al día. Revisa las salidas de A para cargar el camión.');
    return pause('Supervisar',list.length?'Avisa a Atención del turno '+list[0].no+' y del código '+list[0].code+'. Solo tú ves la espera.':'Inventario al día. Vigila la fila y las bocas A. Un pitido te avisa de la espera.')
+ }
+ if(s.shift){
+   const ready=boxes.find(b=>b.kind==='Q'&&!b.accepted&&b.guide?.loc==='pegada');
+   if(ready){
+     const w=job(ready.id)?.win;
+     if(w)return choose('Emitir el recibo','Deja la caja etiquetada en la balanza. En el PC 0'+w+' pulsa «Emitir recibo» para '+ready.id+'.','pc'+w,'PC 0'+w+' · Recibo')
+   }
  }
  if(scale){
    const g=scale.guide;
@@ -225,6 +245,7 @@ function suggest(s,solo=false,touch=false){
  if(!s.delivered||wrong||rows.some(v=>v.ack!==v.mark))return down('Presentar la lista',wrong?'Corrige el código en D1 y actualiza la lista.':'Lleva la tablilla a Documentos. Pulsa E en D1 y elige Entregar lista para obtener el acuse.');
  if(one&&(cargo||incoming||boca||boxes.some(b=>b.floor?.y>2)))return cross('Subir a Despacho');
  if(one&&s.trip.some(j=>!j.to))return pause('Cargar al camión','Espera la confirmación de carga.');
+ if(s.shift&&!solo&&!s.sent)return pause('Inventario','Confirma la primera repisa con Despacho y espera el inventario. Después podrás girar el cartel.');
  if(practice&&!solo&&(!s.sent||s.differences.length))return pause('Esperar inventario','Confirma la primera repisa con Despacho. El primer turno llegará cuando el inventario cuadre.');
  if(solo&&(!s.sent||s.differences.length))return swap('Auditoría','En Despacho abre el PC. '+inventory);
  if(cargo||s.busyA?.some(Boolean)||boxes.some(b=>b.loc==='mano'+(1-i)&&b.accepted))return swap('Cargar al camión','Despacho debe recoger el envío y cargarlo por B.','Avisa que el envío está listo para subir a B.');
@@ -272,6 +293,7 @@ QX.ayudaPanel=function(s,mode,w,dest){
  if(!s?.order)return at('Primero retira la orden en D1. Ahí están los códigos declarados por el chofer.');
  const diff=s.differences,rows=s.rows;
  if(mode==='list'||mode==='D1'){
+   if(s.shift&&mode==='D1'&&s.phase==='close'&&!s.tasks.length)return at('Libera el camión. '+(s.locked?'Después firma tu salida.':'Gira el cartel de entrada y firma.'),'release');
    if(mode==='D1'&&s.phase==='close'&&!s.tasks.length)return at('Ya cuadró todo. Libera el camión.'+(s.one||!s.practice?' Cuando salga, cierra el local en Personal y firma la salida.':' Esperen a que salga antes de firmar.'),'release');
    if(s.stats?.delivered&&pendingVisit(s,s.players[s.i]))return at('Cierra la tablilla y completa las visitas a las tiendas. Hay una muestra gratis en cada una.','close');
    const wrong=diff.find(x=>x.includes('tablilla'))?.split(' ')[0];
@@ -305,6 +327,7 @@ QX.ayudaPanel=function(s,mode,w,dest){
    return at('Ya hay acuse. Enviar cruza tu inventario con la lista y las cajas. Revisa antes de enviar. Una diferencia resta puntos de aprobación.','record')
  }
  const b=s.boxes.find(v=>v.loc==='peso'),o=s.list.find(o=>o.win===w);
+ if(s.shift&&o&&w>1&&s.boxes.some(v=>v.id===o.code&&v.guide?.loc==='pegada'))return at('Emite el recibo. Luego mira al cliente y entrégaselo en mano con E.','emit:'+o.code);
  if(w===1&&o&&!o.read)return at('Abre la boleta de '+o.no+', revisa el código y confirma «Boleta leída».','receipt:'+o.code);
  if(b&&!b.guide){
    if(s.clock<b.scale.at)return at('Espera a que el peso deje de oscilar.');

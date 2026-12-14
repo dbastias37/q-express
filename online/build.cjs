@@ -19,7 +19,7 @@ let parts=[
  'const CANNON=(()=>{let module={exports:{}},exports=module.exports;\n'+read('dist/qbits/cannon.min.js')+'\nreturn module.exports})();',
  read('dist/qbits/frame-clock.js'),read('dist/qbits/physics-manager.js'),
  read('dist/js/planta.js'),'const QX=globalThis.QX;',
- ...['equipo','movimiento','operacion','puestos','tienda','juguetes06','jornada'].map(x=>read('dist/js/'+x+'.js')),
+ ...['equipo','movimiento','operacion','puestos','tienda','juguetes06','fila13','jornada'].map(x=>read('dist/js/'+x+'.js')),
  read('tools/autoridad.cjs').replace('module.exports={motor,check};',''),
  'const config='+JSON.stringify(config)+',obstaculos='+JSON.stringify(obs)+',puertas='+JSON.stringify(gates)+';',
  'const files='+JSON.stringify(files)+';',read('online/worker.js')

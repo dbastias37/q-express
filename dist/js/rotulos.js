@@ -68,7 +68,7 @@ QX.rotulos=function(O){
     b(0,231,w,45,'#143c67');t('Q-Express',16,262,25);t('Turnos   '+(st?.list.length||0),471,262,23,W,700,'right')
   });
   paint('inventario',JSON.stringify(rows.map(v=>[v.codigo,v.entry]))+st?.sent,(t,b,w,h)=>{
-    b(0,0,w,h,W);b(0,0,w,50,'#156343');t('Inventario de Despacho',17,35,31);
+    b(0,0,w,h,W);b(0,0,w,50,'#156343');t('Inventario de Despacho',17,35,31);if(rows.length>3)t(rows.length+' cajas',473,35,25,W,700,'right');
     b(0,50,w,48,'#dcece5');
     ['#','Código','Canal','Repisa'].forEach((v,j)=>t(v,[11,65,211,347][j],83,23,P));
     for(let j=0;j<3;j++){
@@ -79,7 +79,7 @@ QX.rotulos=function(O){
     for(const x of [45,193,330])b(x,50,2,180,'#b4ccc2');
     b(0,230,w,46,'#156343');t(st?.sent?'Enviado':'Plantilla de inventario',16,261,23);
   });
-  if(O.mission)QX.carteles(paint);
+  if(O.mission)QX.carteles(paint,st);
   const {turn,peso}=O;
   if(O.mission){const list=O.estado?.list||[];paint('tv',JSON.stringify(list.map(t=>[t.no,t.win,t.red])),(t,b,w,h)=>{t('TURNO',25,54,29,A);t('VENTANILLA',315,54,29,A);if(!list.length)t('Sin turnos',26,179,58);list.slice(0,3).forEach((o,j)=>{const y=126+76*j;t(o.no,27,y,59);t(o.red?'RECLAMO 0'+o.win:o.win?'0'+o.win:'En espera',306,y,o.red?32:47,o.red?'#ff9087':W,700,'left',233)})})}else paint('tv',turn.n+'-'+turn.i,(t,b,w,h)=>{
    t('T U R N O',42,72,31); t('VENTANILLA',353,72,23,W,700,'left',184);

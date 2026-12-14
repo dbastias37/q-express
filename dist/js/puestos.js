@@ -3,6 +3,7 @@
  const points=QX.sitios={};
  function at(id,x,y,z,r=.42,ignore=null,rot=0){return points[id]={id,x,y,z,r,ignore,rot}}
  at('ficha',4.49,1.44,4.64,.56);at('pie',8.83,1.05,9.47,.98);
+ at('cartel',15.30,1.58,.385,.40);
  at('cierre',4.49,1.975,4.64,.33);
  at('lector',9.62,4.17,13.72,.76);at('D1',18.86,1.20,5.6,.66,'D1');
  at('pc',11.48,3.963,10.34,.59);at('peso',15.52,1.0935,4.49,.52);
