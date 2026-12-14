@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es-CL">
 <head>
-<meta charset="utf-8"><title>Q-Express · 18.2</title>
+<meta charset="utf-8"><title>Q-Express · 19</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#103b46">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByb2xlPSJpbWciPjx0aXRsZT5RLWV4cHJlc3Mg4oCiIHPDrW1ib2xvPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyIDQpIHNjYWxlKDEpIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiMxMDNCNDYiIGQ9Ik0yMyAzSDU5UTc5IDMgNzkgMjNWNTlRNzkgNzkgNTkgNzlIMjNRMyA3OSAzIDU5VjIzUTMgMyAyMyAzWk0yNyAyMFEyMCAyMCAyMCAyN1Y1NVEyMCA2MiAyNyA2Mkg1NVE2MiA2MiA2MiA1NVYyN1E2MiAyMCA1NSAyMEg0OFYzN0w0MSAzM0wzNCAzN1YyMFoiLz48cGF0aCBmaWxsPSIjRkZCQTM5IiBkPSJNMzkgNDhINjJMOTEgODJINjhaIi8+PC9nPjwvc3ZnPg==">
@@ -1587,6 +1587,90 @@ body.reading18 #critical{pointer-events:none;top:auto;bottom:4px;left:0;max-widt
  body.demo05 #game:has(#hud.tactile) #tap{bottom:16px}
  body.demo05 #game:has(#hud.tactile) #toggle{display:none}
 }
+
+/* Dúo local. Las dos mitades conservan su propia relación de aspecto. */
+#desk03:is(.duo19,.config19,.turnos19){background:linear-gradient(90deg,#03191fee 0%,#062931c2 41%,#08212b4f 78%),linear-gradient(0deg,#051b26c9,transparent 40%);justify-content:flex-start;padding:3vh 8vw;color:white}
+#desk03:is(.duo19,.config19,.turnos19) .card03{width:min(525px,86vw);background:none;box-shadow:none;overflow:visible}
+#desk03:is(.duo19,.config19,.turnos19) .card03>header{padding:0;background:none;margin-bottom:1.8vh}
+#desk03:is(.duo19,.config19,.turnos19) .content03{padding:3px 5px 6px 3px;gap:6px;scrollbar-width:thin}
+#desk03:is(.duo19,.config19,.turnos19) h2{font-size:clamp(29px,5.9vh,54px);letter-spacing:-.05em;line-height:1.05}
+#desk03:is(.duo19,.config19,.turnos19) .card03>header small{text-transform:uppercase;letter-spacing:.15em;font-size:12px}
+#desk03:is(.duo19,.config19,.turnos19) .x03{background:#092b33bd}
+#desk03.duo19 .choices{gap:14px}
+#desk03.duo19 .via19{background:#0b323bf5;border:1px solid #aad4d76b;text-align:left;padding:23px 22px;justify-content:space-between;gap:21px;border-radius:12px}
+#desk03.duo19 .via19:is(:hover,:focus-visible){border-color:#ffc453;background:#124650;box-shadow:0 0 0 1px #ffc453}
+#desk03 .via19 svg{width:36px;height:34px;flex-shrink:0;color:#ffbf44}
+#desk03 .via19 span{flex:1;display:grid;gap:5px}
+#desk03 .via19 strong{font-size:clamp(19px,3.1vh,27px);letter-spacing:-.03em}
+#desk03 .via19 small{color:#cbe1e2;font-weight:400;font-size:15px}
+#desk03 .via19 b{color:#ffbd49;font-size:28px}
+#desk03.duo19 .turnos19{color:#d3e5e4;background:none;text-decoration:underline;text-underline-offset:4px;font-size:15px;justify-self:start;padding:0 4px;min-height:34px}
+#desk03:is(.config19,.turnos19) .choose10{margin:0}
+#desk03:is(.config19,.turnos19) .choose10 button{font-size:17px}
+#desk03:is(.config19,.turnos19) :is(.quiet,.warn){color:#ffce75;min-height:28px;text-align:left;justify-content:flex-start;padding:0}
+#desk03 .warn:empty{display:none}
+#desk03 .seats19,#desk03 .layout19{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p19,.id19{--player:#ffc044}
+.p19-1,.id19.id1{--player:#69e3d0}
+#desk03 .p19{background:#082d36ed;border-top:3px solid var(--player);border-radius:9px;padding:14px 16px}
+#desk03 .p19 header{justify-content:flex-start;line-height:1;font-size:19px;letter-spacing:-.02em}
+.p19 b,.id19 b{color:#082e38;background:var(--player);border-radius:5px;font-size:14px;display:inline-grid;place-items:center;min-width:32px;padding:4px 6px;line-height:1.15}
+.p19>span{color:var(--player);font-size:14px;display:block;margin-top:7px}
+#desk03 .p19 p{font-size:15px;line-height:1.42;margin-top:6px}
+#desk03 .layout19 button{border:1px solid #cde7e86b;background:#082a33d9;font-size:15px;min-height:38px;padding:8px}
+#desk03 .pad19{font-size:14px;color:#d4e8eb;line-height:1.3;margin-block:2px}
+#desk03.config19 .choices{gap:9px;margin:2px 0}
+#desk03.config19 .choices>button{min-height:44px}
+#dividida19{position:fixed;inset:0;display:grid;grid-template-rows:38px 1fr;color:#fff;background:#071f27;z-index:10}
+#head19,#views19{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px}
+#head19{align-items:center;position:relative;font-size:14px}
+.id19,.buttons19,#head19 button{display:flex;align-items:center;gap:9px}
+.id19{grid-row:1;padding:0 13px}
+.id19 span{color:#b9d4d7;font-size:13px}
+.id19.id1,.reverse19 .id19.id0{grid-column:2;flex-direction:row-reverse}
+.id19.id0,.reverse19 .id19.id1{grid-column:1;flex-direction:row}
+#head19 .buttons19{display:flex;gap:4px;position:absolute;left:50%;transform:translateX(-50%)}
+#head19 button{color:#dcedef;font-size:13px;padding:5px 11px;background:#ffffff12;border-radius:6px;white-space:nowrap;height:29px;gap:6px}
+#head19 button:hover{background:#ffffff2b}
+#head19 kbd{color:#ffc24c;background:none;border:0;display:inline;padding:0;font-size:12px;width:auto;height:auto}
+#views19{min-height:0;grid-template-rows:minmax(0,1fr)}
+#views19 iframe{display:block;width:100%;height:100%;border:0;background:var(--ink)}
+.reverse19 #views19 iframe:first-child{order:1}
+#help19{position:absolute;inset:0;display:grid;place-items:center;background:#00181fd9;z-index:2}
+#help19 section{width:min(660px,94vw);max-height:95vh;overflow:auto;padding:clamp(14px,3vh,28px);border:1px solid #77aea974;border-radius:14px;background:#0b313a;box-shadow:0 15px 58px #0004}
+#help19 small{color:var(--sun);letter-spacing:.13em;font-weight:700}
+#help19 h2{font-size:clamp(23px,4vh,34px);letter-spacing:-.03em}
+#help19 table{margin-top:1.5vh;width:100%;text-align:left;border-collapse:collapse;font-size:clamp(12px,1.98vh,16px)}
+#help19 :is(td,th){border-bottom:1px solid #b3dcd729;padding:clamp(2px,.55vh,6px) 5px}
+#help19 th:nth-child(2){color:var(--sun)}
+#help19 th:nth-child(n+3){color:#69e3d0}
+#help19 p{margin:1.1vh 0;font-size:14px;color:#c5dfe3}
+#help19 footer{display:flex;justify-content:space-between;align-items:center;margin-top:2vh}
+#help19 button{padding:11px 18px;border:1px solid #ffffff80;border-radius:7px}
+#help19 #continue19{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+#notice19{position:absolute;left:50%;top:55px;transform:translateX(-50%);background:#05262eef;border:1px solid #70dacc;border-radius:8px;padding:10px 22px;font-size:15px;text-align:center;z-index:3}
+.split19 #desk03 .focused19{outline:3px solid #ffb62e!important;outline-offset:-2px;box-shadow:0 0 0 2px #0b303d!important}
+.split19 #desk03 .focused19.gold{outline-color:#0f3b44!important;outline-offset:-5px}
+.split19 #desk03 select.focused19{background:#ffefb8}
+.split19 #use kbd{width:auto;min-width:33px;padding:0 7px;font-size:15px}
+.split19.j19-1 #room{cursor:default}
+.split19.j19-1 #use kbd{background:#69e3d0;border-bottom-color:#299989}
+@media(max-width:950px){#head19 .id19 span{display:none}}
+@media(max-width:640px){#head19 .id19 strong,#head19 button span{display:none}#head19 button{padding:4px 8px}.id19{padding:0 8px}}
+@media(max-width:550px){
+ #desk03:is(.duo19,.config19,.turnos19){padding:3vh 4vw}
+ #desk03:is(.duo19,.config19,.turnos19) .card03{width:92vw}
+ #desk03 .p19{padding:12px 8px}#desk03 .p19 header{font-size:15px;gap:5px}
+ #desk03 .p19 p,#desk03 .p19>span{font-size:13px}#desk03 .via19{gap:12px;padding:14px}
+}
+@media(min-width:681px) and (max-width:1010px){
+ .split19 #ui03 #tip03{width:calc(100vw - 360px);font-size:15px}
+}
+@media(max-width:680px) and (orientation:portrait){
+ .split19 #ui03 #tip03{bottom:86px;width:94vw;font-size:15px;padding:.45em .65em}
+ body.split19.mission:not(.inShop05) #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,90px) + 95px)}
+ .split19 #ui03 #tip03 .foto{width:2.35em}
+}
 </style>
 <!-- IBM Plex
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
@@ -2319,7 +2403,7 @@ const sitios=barrios.map(([nombre,titulo,detalle],i)=>{
      [[2.9,-.53,6],[7.45,.12,5],[11.65,-.53,6]],[[3.15,-.36,9],[10.14,-.35,8]],[[2.94,-.46,6],[7.54,-.46,6],[12.06,-.46,5]]][i]
  }
 });
-const raw=globalThis.LIBRERIA18?'0':typeof location==='object'?new URLSearchParams(location.search).get('sede'):globalThis.QX_MAPA;
+const raw=globalThis.QXLocal19?globalThis.QXLocal19.sede:globalThis.LIBRERIA18?'0':typeof location==='object'?new URLSearchParams(location.search).get('sede'):globalThis.QX_MAPA;
 const id=Number.isInteger(+raw)&&sitios[+raw]?+raw:0,p=QX.planta,local=sitios[id];
 const sector=(s,k)=>{
  if(s<2||!(/^[LS][1-9]/).test(k))return k;
@@ -6666,6 +6750,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  }
  function details(){
    const {g,kind,open}=inspection,p=catalogo[g.id];
+   const key=k=>globalThis.QXLocal19?.keyName?.(k)||k;
    const action=kind==='buy'?(gifts()?'Elegir gratis':'Comprar por '+QX.clp(p.price)):kind==='pick'?'Recoger':verbs(g);
    const viewOnly=kind==='buy'&&chosen(p)!=null;
    const note=gifts()?(kind==='buy'?giftNote(p):p.readable?'Guarda la lectura con B.':p.toy?'Guárdalo en el centro del bolsillo.':'Déjalo en el mesón o bota el envase en el basurero.'):'Sueldo disponible &nbsp; <b>'+QX.clp(life().balance)+'</b>';
@@ -6673,7 +6758,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    label.innerHTML=(p.readable?'<div class="print05 imprint18"><span>Para el que lee</span><small>'+p.vol+'</small></div>':p.toy?'<div class="print05 pir06"><span>DOPAMINE MAXXING</span> <small>JUGUETES</small></div>':'<div class="print05"><span>OCHO</span> <small>AUTOSERVICIO</small></div>')+prices(p,g,kind)+
     '<div class="meta05">'+(g.empty?'Envase usado':p.speed+' &nbsp; · &nbsp; '+p.grams+' g')+'</div>'+
     (p.readable?'<div class="preview06 faces18"><button data-look="front">Portada</button><button data-look="spine">Lomo</button><button data-look="back">Reverso</button></div>':'')+
-    (p.toy&&!g.broken?'<div class="preview06"><button data-look="wrap">'+(open?'Ver paquete':'Ver juguete')+' · R</button><button data-look="test">Probar · F</button></div><small class="extra06">La prueba no gasta usos ni da beneficios.</small>':'')+
+    (p.toy&&!g.broken?'<div class="preview06"><button data-look="wrap">'+(open?'Ver paquete':'Ver juguete')+' · '+key('R')+'</button><button data-look="test">Probar · '+key('F')+'</button></div><small class="extra06">La prueba no gasta usos ni da beneficios.</small>':'')+
     (ice(p)&&!g.empty?'<button class="unwrap05" data-look="wrap">'+(open?'Ver envoltorio':'Ver helado')+'</button>':'')+
     (viewOnly||kind==='hand'&&(g.empty||g.broken)?'':'<button class="take05" data-look="take"><kbd>E</kbd>'+action+'</button>')+
     '<small class="saldo05">'+note+'</small>'
@@ -12982,7 +13067,7 @@ QX.ambient10=function(){
      '<footer>'+btn('close','Volver','quiet')+btn('receive:'+esc(o.code),o.pack?'Sí, lo embalamos':'Recibir caja','gold',!!busy||!arrived)+'</footer></article>'
  };
  // Un trámite cuenta al entregar el retiro o al llegar el envío al camión.
- QX.cierre12=({s,btn,esc,config,local})=>{
+ QX.cierre12=({s,btn,esc,config,local,split})=>{
    const h=s.history.at(-1),v=h.stats,a=h.audit||s.audit,won=s.phase==='end';
    const last=s.reviews.filter(r=>r.day===s.day+1&&r.code).at(-1);
    const score=s.rating==null?'—':s.rating.toFixed(1).replace('.',',');
@@ -13018,7 +13103,7 @@ QX.ambient10=function(){
      (s.shift&&!s.test&&prox?'<div class="forecast13">'+(s.rating===5?'★ ¡Cinco estrellas! · ':'')+'Mañana · '+QX.fecha(prox.i)+'<br>'+prox.C+' cajas y '+prox.E+' envíos · '+prox.titulo+'</div>':'')+
      receipt+'<div class="audit12"><b>✓ Auditoría '+a.ok+'/'+a.total+'</b><span>Pesos corregidos '+a.adjusted.length+' · Bloqueos de cámara '+a.stops+'</span></div>'+
      card+details+(s.camp&&!s.test&&s.one&&(h.mejor||h.medal)!=='Oro'?btn('medal16','Repetir para mejorar la medalla · Sin cobros ni premios','quiet'):'')+shop+(won?'<p>¡Misión cumplida! Las últimas ocho reseñas son de cinco estrellas.</p>':'')+'</div>'+
-     '<footer>'+(s.test?btn('exit','Volver al menú')+btn('repeat16','Repetir el mismo plan','gold'):fin?btn('mapExit','Volver al mapa')+btn('final17','Volver a ver el final','gold'):won?btn('exit','Volver al menú','gold'):(week&&s.one?btn('mapSave','Guardar y salir al mapa'):'')+btn('buy:ahorro',(week?'Ir a '+QX.sedes[s.camp.sede+1].nombre:s.migrarA!=null?'Pasar a '+QX.fecha(s.migrarA):'Guardar PA y pasar al día '+next)+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
+     '<footer>'+(s.test?btn('exit','Volver al menú')+btn('repeat16','Repetir el mismo plan','gold'):fin?btn('mapExit',split?'Volver al menú':'Volver al mapa')+btn('final17','Volver a ver el final','gold'):won?btn('exit','Volver al menú','gold'):(week&&s.one?btn('mapSave','Guardar y salir al mapa'):'')+btn('buy:ahorro',(week?'Ir a '+QX.sedes[s.camp.sede+1].nombre:s.migrarA!=null?'Pasar a '+QX.fecha(s.migrarA):'Guardar PA y pasar al día '+next)+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
  };
  // Boleta de la persona que se presentó en retiros. Solo el servidor valida la lectura.
  QX.boleta11=({s,code,btn,esc})=>{
@@ -13176,7 +13261,7 @@ QX.ambient10=function(){
    if(typeof MutationObserver==='function')new MutationObserver(()=>{
      if(!lastCell)return;
      const sel=desk.querySelector('.term10 select[data-cell="'+lastCell+'"]');lastCell='';
-     if(sel&&document.activeElement===document.body)sel.focus({preventScroll:true})
+     if(sel&&!globalThis.QXLocal19?.i&&document.activeElement===document.body)sel.focus({preventScroll:true})
    }).observe(desk,{childList:true})
  }
 })();
@@ -13257,6 +13342,8 @@ QX.resenas10=function({s,btn,esc,final}){
 <script>
 QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,foley,soundscape}){
  const $=id=>document.getElementById(id),hud=$('hud'),a=sim.player,icon=basic.icon,r=config.reglas,u=words.interfaz;
+ const seat=window.QXLocal19;
+ let reverse19=false,dispatch19=false;
  const scenes=Object.fromEntries(words.escenas.map(v=>[v.id,v]));
  const fmt=n=>String(n).padStart(2,'0'),clock=v=>fmt(Math.floor(v/60000))+':'+fmt(Math.floor(v/1000)%60);
  const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -13310,7 +13397,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  const rating=()=>s.rating==null?'—':s.rating.toFixed(1).replace('.',',');
  function levels(){
    const d=level();
-   return '<fieldset class="choose10"><legend>Dificultad</legend><div>'+r.dificultades.map(t=>'<button type="button" data-c="level:'+t.id+'" aria-pressed="'+(t.id===d.id)+'">'+t.nombre+'</button>').join('')+'</div><small>'+'Día 1 · 3 retiros y 2 envíos · '+clock(d.duracionAtencionS*1000)+' de atención'+(mode==='coop'?' · '+d.permisoS+' s por permiso':'')+'</small></fieldset>'
+   return '<fieldset class="choose10"><legend>Dificultad</legend><div>'+r.dificultades.map(t=>'<button type="button" data-c="level:'+t.id+'" aria-pressed="'+(t.id===d.id)+'">'+t.nombre+'</button>').join('')+'</div><small>'+'Día 1 · 3 retiros y 2 envíos · '+clock(d.duracionAtencionS*1000)+' de atención'+(['coop','config19','turnos19'].includes(mode)?' · '+d.permisoS+' s por permiso':'')+'</small></fieldset>'
  }
  function playlist(){
    return '<section class="album10"><small>AMBIENT &nbsp; / &nbsp; '+(1+(soundscape?.index||0))+' DE 4</small><strong>'+esc(soundscape?.title)+'</strong><div class="row">'+btn('music',musicOn?'Pausar música':'Activar música')+btn('track','Siguiente pista ›')+btn('mute',muted?'Activar sonido':'Silenciar todo')+'</div></section>'
@@ -13321,7 +13408,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  $('game').insertAdjacentHTML('beforeend','<div id="desk03" hidden></div><div id="stamp04" hidden role="status"></div><div id="beacon04" hidden aria-hidden="true"><div><span id="point04"></span><svg viewBox="0 0 40 34"><path d="M3 11 14 11 14 2 26 2 26 11 37 11 20 30Z" stroke-linejoin="round"/></svg></div></div><div id="ui03"></div><div id="critical"></div><div id="offline03" hidden>Se perdió la conexión. Recuperando la tarjeta…</div>');
  const desk=$('desk03'),ui=$('ui03'),critical=$('critical');
  QX.enlazarTerminal10?.(desk);
- const connection=QX.conexion({sim,config,onView:receive,onDisconnect(v){netError=v;$('offline03').hidden=!v;clear()},onError(msg){warning=msg;open('offline')}});
+ const connection=seat?seat.link(sim,receive):QX.conexion({sim,config,onView:receive,onDisconnect(v){netError=v;$('offline03').hidden=!v;clear()},onError(msg){warning=msg;open('offline')}});
  function beep(n=1,hz=900,volume=.035,len=.115,world=null,wave='sine'){
    if(muted)return;
    try{
@@ -13341,13 +13428,13 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }
  const beacon=$('beacon04'),quietMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  let cinema=0,selected=0,tip=null,elapsed=0,prevCaption='',lastStage='';
- const front=()=>!s&&['menu','modes','solo','coop','tutorial','story','map16','lab16'].includes(mode);
+ const front=()=>!s&&['menu','modes','solo','coop','duo19','config19','turnos19','tutorial','story','map16','lab16'].includes(mode);
  function playIntro(){
    if(trained()||getPref('trained')||soloSaved()){open('modes');return}
    beep(2,640,.038,.13);beep(2,805,.019,.13);
    story(['llamada'],()=>{beep(1,365,.035,.2);open('modes')})
  }
- const paths=[['solo','1 jugador','Campaña individual'],['coop','Dúo','Campaña cooperativa'],['tutorial','Tutorial','1 o 2 jugadores']];
+ const paths=[['solo','1 jugador','Campaña individual'],['duo19','Dúo','Online o pantalla dividida'],['tutorial','Tutorial','1 o 2 jugadores']];
  let trainingRoom=params?.get?.('tutorial')==='2';
  function options(){return QX.selector09(paths,selected,coarse)}
  function select(n){
@@ -13465,21 +13552,21 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }
  function sound(e){
    if(e.priv!==null){if((D||s.one)&&e.priv===i&&s.list.some(o=>o.code===e.code))beep(e.v,1180,.069,.14);return}
-   if(e.kind==='golpe'||e.kind==='protesta'){
+   if((e.kind==='golpe'||e.kind==='protesta')&&!seat?.i){
      let pt=QX.sitios['v'+e.v];beep(e.kind==='golpe'?1:3,e.kind==='golpe'?97:180,.23,.28,pt,'triangle');beep(1,363,.041,.21,pt,'sawtooth')
    }
-   if(e.kind==='opinion'){fx('arrival');if(!mode)avisar('Nueva reseña · '+e.v+' ★ · '+rating()+' de 5')}
-   if(e.kind==='descarga'){fx('arrival');avisar('Segunda descarga · '+e.code+' en '+e.v)}
-   if(e.kind==='llego')fx('arrival');
-   if(e.kind==='bocina'){beep(2,296,.12,.41,QX.sitios.D1,'square');beep(2,370,.11,.42,QX.sitios.D1)}
-   if(e.kind==='permiso'||e.kind==='caida')beep(2,390,.075,.26,null,'triangle');
-   if(e.kind==='recibo')foley('papel');
+   if(e.kind==='opinion'){if(!seat?.i)fx('arrival');if(!mode)avisar('Nueva reseña · '+e.v+' ★ · '+rating()+' de 5')}
+   if(e.kind==='descarga'){if(!seat?.i)fx('arrival');avisar('Segunda descarga · '+e.code+' en '+e.v)}
+   if(e.kind==='llego'&&!seat?.i)fx('arrival');
+   if(e.kind==='bocina'&&!seat?.i){beep(2,296,.12,.41,QX.sitios.D1,'square');beep(2,370,.11,.42,QX.sitios.D1)}
+   if(!seat?.i&&(e.kind==='permiso'||e.kind==='caida'))beep(2,390,.075,.26,null,'triangle');
+   if(e.kind==='recibo'&&!seat?.i)foley('papel');
    if(!muted&&(!D||s.one)&&['drawer14','carton14','doblar14','espuma14','cinta14','objeto14'].includes(e.kind))foley(e.kind,e.v);
    if(e.kind==='sellada14'&&!D)avisar(e.code+' · Caja sellada. Pésala en la '+(QX.numero(e.v===6?6:4)+'.'));
    if(e.kind==='apertura'&&s.shift)stamp('ABIERTO','Primer turno en camino');
-   if(e.kind==='llamar')beep(2,690,.08,.2,QX.sitios['v'+e.v]);
-   if(['inicio','relevo','orden','acuse','atendido','activo','cierre'].includes(e.kind))beep(1,742);
-   if(!muted&&['tomar','papel','apoyo','impresora','pegar','canal'].includes(e.kind))foley(e.kind);
+   if(e.kind==='llamar'&&!seat?.i)beep(2,690,.08,.2,QX.sitios['v'+e.v]);
+   if(!seat?.i&&['inicio','relevo','orden','acuse','atendido','activo','cierre'].includes(e.kind))beep(1,742);
+   if(!muted&&!seat?.i&&['tomar','papel','apoyo','impresora','pegar','canal'].includes(e.kind))foley(e.kind);
    if(['envio_cancelado','devolucion'].includes(e.kind)&&(!D||e.kind==='devolucion'))avisar(line(e.kind,{codigo:e.code,canal:e.v}),'aviso');
    if(e.kind==='llego'&&e.v!=='Camión'&&!mode)avisar(e.code+' · '+e.v);
    if(e.kind==='atendido'){
@@ -13518,6 +13605,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    fade.textContent='';fade.style.cssText='display:flex;z-index:1200;position:fixed;inset:0;background:black;pointer-events:auto;opacity:0;transition:opacity .92s ease';
    requestAnimationFrame(()=>requestAnimationFrame(()=>fade.style.opacity='1'));
    setTimeout(()=>{
+     if(seat)return seat.final();
      const volver=s?.one?'mapa':connection.solo?'duo':'red';
      const sala=connection.code;connection.stop();link16({final:'historia',regreso:volver,...(sala?{sala}:{})})
    },1220)
@@ -13627,6 +13715,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }
  function close(focus=true){talk=null;if(quietMotion){zoom=0;camera=null}mode='';desk.hidden=true;desk.replaceChildren();hud.hidden=false;clear();draw();if(s)status();if(focus)sim.centrarRaton?.()}
  function exitMenu(){
+   if(seat)return seat.exit();
    connection.stop();if(params?.has('visita')||params?.has('sede')||params?.has('mapa')||params?.has('laboratorio'))return link16({inicio:1});
    const url=new URL(location.href);url.searchParams.delete('sala');url.searchParams.delete('tutorial');url.searchParams.delete('banco');url.searchParams.delete('tienda');url.searchParams.delete('dopamine');url.searchParams.set('inicio','1');if(location.href===url.href)location.reload();else location.href=url.href
  }
@@ -13668,12 +13757,21 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      heading='Tutorial';sub='Con Vero · Sin reloj';
      body='<p>Practica sin reloj. En solitario, harás una ronda con Vero y visitarás OCHO y DOPAMINE MAXXING. También puedes pasar por la librería.'+(soloSaved()?' La partida guardada se conserva.':' Al terminar empieza el día 1.')+'</p><div class="choices">'+
        btn('practice','1 jugador','gold')+btn('practice2','2 jugadores')+'</div>'
+   }else if(mode==='duo19'){
+     heading=trainingRoom?'Tutorial en dúo':'Dúo';sub=trainingRoom?'2 jugadores · Sin reloj':'Campaña cooperativa';
+     body=QX.dividida19.options(btn)
+   }else if(mode==='config19'){
+     heading='Pantalla dividida';sub=trainingRoom?'Tutorial · Sin reloj':'Dúo · Un computador';
+     body=(trainingRoom?'':levels()+incButton())+QX.dividida19.setup({btn,practice:trainingRoom,dispatch:dispatch19,reverse:reverse19})+'<p class="warn">'+esc(warning)+'</p>'
+   }else if(mode==='turnos19'){
+     heading='Por turnos';sub='Dúo · Un teclado';
+     body=(trainingRoom?'':levels()+incButton())+'<p>Con los paneles cerrados, pulsa Tab para cambiar de operario.</p><div class="choices">'+(!trainingRoom&&connection.sharedSave&&connection.sharedSave!=='end'?btn('sharedResume','Continuar por turnos'):'')+btn('shared','Jugar por turnos','gold')+'</div><p class="warn">'+esc(warning)+'</p>'
    }else if(mode==='coop'){
-     heading=trainingRoom?'Tutorial en dúo':'Dúo';sub=trainingRoom?'2 jugadores · Sin reloj':'Campaña · 2 jugadores';
+     heading='Jugar online';sub=trainingRoom?'Tutorial · Sin reloj':'Dúo · Dos dispositivos';
      body=server?'<p>'+(trainingRoom?'Practiquen juntos con Vero. ':'')+'Crea una sala y comparte el código o el enlace. Cada persona juega en su propio dispositivo.</p><div class="choices">'+btn('create',trainingRoom?'Crear sala de tutorial':'Crear sala','gold')+'<div class="row"><input id="joinCode" maxlength="6" placeholder="CÓDIGO" value="'+esc(lobbyCode)+'" aria-label="Código de sala" autocomplete="off" autocapitalize="characters">'+btn('join','Unirme')+'</div></div>':
-      '<p>Para jugar en dos dispositivos, abre el juego desde el servidor incluido en el ZIP. En este archivo también pueden turnarse en el mismo equipo.</p>';
-     if(!trainingRoom)body=levels()+body+'<p>En una sala manda la dificultad de quien la creó.</p>';
-     body+=(trainingRoom?'':incButton())+'<div class="choices local09">'+(!trainingRoom&&connection.sharedSave&&connection.sharedSave!=='end'?btn('sharedResume','Continuar por turnos'):'')+btn('shared','Jugar por turnos en este equipo')+'</div><p class="warn">'+esc(warning)+'</p>'
+      '<p>Para crear o unirte a una sala, abre Q-Express desde el servidor. Aquí puedes jugar en pantalla dividida.</p>';
+     if(!trainingRoom&&server)body=levels()+body+'<p>En una sala manda la dificultad de quien la creó.</p>';
+     body+=(trainingRoom||!server?'':incButton())+'<p class="warn">'+esc(warning)+'</p>'
    }else if(mode==='offline'){
      heading='Sesión desconectada';body='<p>'+esc(warning)+'</p>';fixed=true;foot=btn('exit',u.volver)
    }else if(mode==='role'){
@@ -13685,10 +13783,10 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }else if(mode==='reviews'){
      out=QX.resenas10({s,btn,esc,icon,final:['balance','end'].includes(s.phase)})
    }else if(mode==='result'){
-     out=QX.cierre12({s,btn,esc,config,local:connection.solo})
+     out=QX.cierre12({s,btn,esc,config,local:connection.solo,split:!!seat})
    }else if(mode==='info'){
-     heading='Bitácora de '+role(me.role);sub=s.name+' · '+(connection.code?'Sala '+connection.code:s.one?'1 jugador':'Dúo por turnos');
-     body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla en Atención. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>'+
+     heading='Bitácora de '+role(me.role);sub=s.name+' · '+(seat?'Pantalla dividida':connection.code?'Sala '+connection.code:s.one?'1 jugador':'Dúo por turnos');
+     body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 muestra los controles y pausa a los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla en Atención. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
       '<p>La 01 está junto a la entrada. Personal queda antes de la última ventanilla, al lado de la salida. La escalera está al centro. D1 al extremo derecho del mesón. A comunica ambos pisos. B comunica con el camión.</p>'+
       (s.shift?'<p>El camión llega a las 07:00. Pide cada caja por B, bájala por A y guárdala en L. Entrega la lista en D1 y envía el inventario de Despacho. Cruza por Personal y gira el cartel con E junto a la entrada. Ahí comienza el tiempo de atención.</p>'+
       '<p>Llama al siguiente turno con «Llamar siguiente» en el PC. '+QX.distribucion+' Pesa en la '+QX.numero(4)+' y pega la guía. '+(s.scene>=2?'La '+QX.numero(6)+' tiene su propia balanza. ':'')+'Emite el recibo en el PC donde llamaste y entrégalo con E. Sube la caja por A y cárgala por B.</p>'+
@@ -13697,7 +13795,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
       '<p>Para un retiro, llama desde el PC '+QX.numero(1)+' y lee la boleta. Puedes entregar la caja desde A o dejarla en una repisa hasta que la pidan. Si entregas directo, revisa la fila <b>Directo</b> en el PC.</p>'+
       (s.one?'<p>Tu tarjeta sirve en ambos pisos. Sube para usar los canales B y el PC de inventario. Baja para atender la fila y entregar la lista en D1. Tras la salida del camión, cierra con el interruptor encima del reloj de Personal y firma.</p>':'<p>Para el relevo, dejen las cajas en los apoyos junto a la escalera. Ambos confirman abajo y quien atendía sube al lector.</p>')+
       (s.practice?'<p>En este tutorial puedes practicar sin límite de tiempo. Tus puntos y tu saldo de campaña se mantienen intactos.</p>':'<p>La meta es cerrar con cinco estrellas en las últimas ocho opiniones del celular desde el día 2. La medalla de oro del día requiere 90 % de rendimiento. En '+level().nombre+' cada atención vale 100 puntos antes de '+level().naranja+' s, 70 desde '+level().naranja+' s y 40 desde '+level().rojo+' s. Un abandono vale cero. Los reclamos pueden romper la ventana. La jornada termina en derrota si queda gente al cierre.</p>'))+
-      (touring()?'<p>En OCHO elige una bebida o un helado y en DOPAMINE MAXXING un juguete. Cada tienda te regala una muestra. Usa E para probarlos y Q para guardar el juguete. En Para el que lee hay una lectura gratis opcional. Las muestras solo duran esta ronda.</p>':'<p>Cruza la calle para encontrar OCHO y DOPAMINE MAXXING. Recibes '+QX.clp(QX.tienda.salary)+' por turno y '+QX.clp(QX.tienda.bonus)+' por trámite pagado. Tu sueldo está en pesos chilenos. La empresa otorga 20 puntos de aprobación (PA) por trámite para mejorar la sucursal. Usa E para comprar, abrir o usar. Con I inspeccionas y con Q eliges o guardas juguetes. Déjalos en un mesón con E para compartirlos. Cada uso los desgasta. El beneficio se activa cada 90 s. El estrés alto y la energía baja reducen tu velocidad.</p>')+(s.one?'':connection.solo?'<p>Tab cambia de trabajador al salir del panel. Las manos y los permisos se conservan.</p>':btn('share','Copiar enlace de sala'))+
+      (touring()?'<p>En OCHO elige una bebida o un helado y en DOPAMINE MAXXING un juguete. Cada tienda te regala una muestra. Usa E para probarlos y Q para guardar el juguete. En Para el que lee hay una lectura gratis opcional. Las muestras solo duran esta ronda.</p>':'<p>Cruza la calle para encontrar OCHO y DOPAMINE MAXXING. Recibes '+QX.clp(QX.tienda.salary)+' por turno y '+QX.clp(QX.tienda.bonus)+' por trámite pagado. Tu sueldo está en pesos chilenos. La empresa otorga 20 puntos de aprobación (PA) por trámite para mejorar la sucursal. Usa E para comprar, abrir o usar. Con I inspeccionas y con Q eliges o guardas juguetes. Déjalos en un mesón con E para compartirlos. Cada uso los desgasta. El beneficio se activa cada 90 s. El estrés alto y la energía baja reducen tu velocidad.</p>')+(seat||s.one?'':connection.solo?'<p>Tab cambia de trabajador al salir del panel. Las manos y los permisos se conservan.</p>':btn('share','Copiar enlace de sala'))+
       (s.phase==='close'?closeReport():'')+'<div class="row">'+btn('hints',help?'Ocultar ayuda':'Mostrar ayuda')+btn('instant',instant?'Texto instantáneo ✓':'Texto progresivo')+'</div>';
      foot=(s.test?btn('repeat16','Repetir el mismo plan'):'')+btn('exit',u.volver,'quiet')+btn('close','Volver al puesto','gold')
    }else if(mode==='list'||mode==='D1'){
@@ -13728,6 +13826,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(!out)out='<div class="card03"><header><div><small>'+sub+'</small><h2>'+heading+'</h2></div>'+(!fixed?btn('close',icon('close')+'<span class="sr03">Cerrar</span>','x03'):'')+'</header><div class="content03">'+body+'</div>'+(foot?'<footer>'+foot+'</footer>':'')+'</div>';
    const customer=['shipment','receipt'].includes(mode)&&s?.list.find(o=>o.code===receiptCode)?.person;
    if(customer)out=out.replace('«'+esc(customer.text)+'»',ink('client13','«'+customer.text+'»'));
+   if(seat?.keys)out=seat.keys(out);
    if(prev!==out){
      prev=out;let scroll=desk.querySelector('.t10table,.content03,.r10list')?.scrollTop||0,focus=document.activeElement?.dataset?.c;
      desk.className=cl;desk.innerHTML=out;
@@ -13780,7 +13879,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    const criticalText=(alarm?'<div class="relay">'+alarm+'</div>':'')+danger.map(o=>'<div class="urgent '+(o.red?'red':'orange')+'">'+(showCoach()?portrait('alerta'):'')+'<b>'+(s.one&&!o.red?o.code+' · '+o.seconds+' s para el reclamo':(D||s.one)?(o.red?QX.numero(o.win)+' · ':'')+line(o.red?'rojo':'naranjo',{codigo:o.code,segundos:o.seconds,limite:o.limit}):o.code+' · ¡Están golpeando en la '+QX.numero(o.win)+'!')+'</b></div>').join('');
    if(criticalText!==tv){critical.innerHTML=tv=criticalText}desk.classList.toggle('withAlerts',!!criticalText);
    if(mode)return;
-   tip=QX.consejo(s,connection.solo,coarse);helper=tip.text;
+   tip=QX.consejo(s,connection.solo,coarse);helper=seat?.keys?.(tip.text)??tip.text;
    if(s.practice&&lastStage!==lesson()){if(lastStage)beep(1,820,.02,.1);lastStage=lesson()}
    const packaging=tip.packing&&s.list.find(o=>o.code===tip.packing);
    const visible=s.shift?s.list.slice().sort((a,b)=>Number(!!b.win)-Number(!!a.win)).slice(0,window.innerHeight<500?3:6):s.list;
@@ -13790,13 +13889,13 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    const audit=s.order&&s.audit?'<div class="count03 status12 '+(s.differences.length?'bad':s.audit.ok===s.audit.total?'ok':'')+'">'+
      'Auditoría <b>'+s.audit.ok+' / '+s.audit.total+'</b> · '+(s.differences.length?'Revisar '+esc(s.differences[0].split(' ')[0]):!s.delivered?'Lista D1':!s.sent?'PC de Despacho':'Conciliada')+'</div>':'';
    const closingHint=s.shift&&!s.locked?'Girar cartel de entrada':s.truck==='salio'?'Cerrar en Personal':s.truck==='saliendo'?'Camión saliendo…':s.tasks.length?'Revisar cierre · '+s.tasks.length:'Liberar camión en D1';
-   const out='<section id="staff"><div class="inlineLogo"></div><div><small>'+(s.camp?badge16():s.name)+(s.mejorando?' · Solo medalla':'')+' · '+(s.one?'1 jugador':connection.solo?'Op. 0'+(i+1):connection.code)+'</small><strong>'+role(me.role)+'</strong></div><div><small>'+(s.practice?'Sin reloj':lvl.nombre)+'</small><strong>'+message+'</strong></div>'+(run&&!s.one?'<div class="'+(arm?'amber':'')+'"><small>Permiso</small><strong>'+(s.expired?'Caído':sec+' s')+'</strong></div>':'')+'</section>'+
+   const out='<section id="staff"><div class="inlineLogo"></div><div><small>'+(s.camp?badge16():s.name)+(s.mejorando?' · Solo medalla':'')+' · '+(seat?'J'+(i+1):s.one?'1 jugador':connection.solo?'Op. 0'+(i+1):connection.code)+'</small><strong>'+role(me.role)+'</strong></div><div><small>'+(s.practice?'Sin reloj':lvl.nombre)+'</small><strong>'+message+'</strong></div>'+(run&&!s.one?'<div class="'+(arm?'amber':'')+'"><small>Permiso</small><strong>'+(s.expired?'Caído':sec+' s')+'</strong></div>':'')+'</section>'+
      '<section id="quick">'+(s.test?btn('exit','Prueba · Sin progreso &nbsp; ✕','test16'):'')+(connection.solo&&!s.one?btn('swap','Cambiar puesto <kbd>Tab</kbd>'):'')+(!D&&s.order?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
      '<section id="line03">'+(prep?s.players.map(v=>'<div class="fila"><b>0'+(v.id+1)+'</b><span>'+role(v.role)+'</span><strong>'+(v.ready?'Listo':v.punched?'Fichó':'—')+'</strong></div>').join(''):
        (!s.practice?'<div class="count03 prestige07">Día '+(s.camp?s.camp.dia+'/7':s.day+1)+' · '+(s.descarga?'Descarga':'Rendimiento')+' <b>'+(s.descarga?(s.descarga.recibida?'✓':s.descarga.disponible?s.descarga.codigo+' · '+s.descarga.canal:clock(s.descarga.enS*1000-s.t)):s.prestige==null?'—':s.prestige+' %')+'</b></div>':'')+(s.shift?'<div class="count03 status13">'+(s.shift.morning?(s.shift.ready?'Listo · Gira el cartel':'Camión · '+s.shift.arrivals+' cajas'):(s.shift.total-s.shift.left-s.list.length)+' / '+s.shift.total+' atendidos'+(extra?' · +'+extra+' en fila':''))+'</div>':'<div class="glass03">Vidrio <span>'+Array.from({length:lvl.resistenciaVentana},(_,j)=>'<i class="'+(j<s.damage.length?'cracked':'')+'"></i>').join('')+'</span></div>')+queue+
        ((D||s.one)?'<div class="count03">Entradas '+s.stats.received+' / '+(s.rows.length||'—')+' &nbsp; · &nbsp; Cargas '+s.stats.loaded+'</div>':'')+audit)+'</section>'+
      (packaging?packStatus(packaging):'')+
-     (me.label16?'<div id="carrying">Rótulo '+me.label16+' · Pegar con E</div>':'')+(me.receipt?'<div id="carrying">'+icon('tag')+'<span><b>Recibo '+esc(me.receipt.code)+'</b><small>E · Entregar en la '+QX.numero(me.receipt.win)+'</small></span></div>':'')+
+     (me.label16?'<div id="carrying">Rótulo '+me.label16+' · Pegar con '+(seat?.keyName?.('E')||'E')+'</div>':'')+(me.receipt?'<div id="carrying">'+icon('tag')+'<span><b>Recibo '+esc(me.receipt.code)+'</b><small>'+(seat?.keyName?.('E')||'E')+' · Entregar en la '+QX.numero(me.receipt.win)+'</small></span></div>':'')+
      (farewell?'<div class="thanks13"><b>'+esc(farewell.name)+'</b>'+ink('thanks13',farewell.text)+'</div>':'')+
      (h?'<div id="carrying">'+icon(hand()?'box':'tag')+'<span><b>'+h.id+'</b> · '+(hand()&&h.kind==='Q'&&!h.guide?'Declara '+QX.kg(h.declared??h.g):QX.kg(h.g))+'<small>'+(h.pass?'Devolver · '+h.channel:paper()?'Guía · '+QX.centros[h.center]:h.kind==='Q'?QX.centros[h.center]+' · '+h.channel:'Retiro · '+(s.list.find(o=>o.code===h.id)?.win?'0'+s.list.find(o=>o.code===h.id).win:'Llegadas'))+'</small></span></div>':'')+
      (touring()&&s.stats.delivered&&(!selectedBoth()||me.life.held)?'<section id="tourStops11">'+tourCards()+'</section>':'')+
@@ -13856,7 +13955,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  async function click(cmd){
    if(!cmd)return;
    let [k,x,y]=cmd.split(':');
-   if(k==='exit'){exitMenu();return}
+   if(k==='exit'||seat&&k==='mapExit'){exitMenu();return}
    if(k==='solo'){open('map16');return}
    if(k==='config16'){open('solo');return}
    if(k==='toModes'){open('modes');return}
@@ -13899,24 +13998,39 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(k==='summary'){open('result');return}
    if(k==='music'||k==='track'){
      if(k==='track'){soundscape?.next();musicOn=true}else musicOn=!musicOn;
-     soundscape?.music(musicOn);savePref('noMusic',!musicOn);
+     soundscape?.music(musicOn);savePref('noMusic',!musicOn);seat?.syncAudio();
      if(musicOn&&!muted)soundscape?.start();
      if(mode)render();else avisar(musicOn?'♫ '+soundscape?.title:'Música en pausa');return
    }
    if(mode==='lost')return;
-   if(k==='close'){if(mode==='reviews'&&['balance','end'].includes(s.phase))open('result');else if(mode==='coop'&&trainingRoom)open('tutorial');else if(['solo','coop','tutorial'].includes(mode))open('modes');else close();return}
+   if(k==='close'){
+     if(['coop','config19','turnos19'].includes(mode)){warning='';open('duo19');return}
+     if(mode==='duo19'){open(trainingRoom?'tutorial':'modes');return}
+     if(mode==='reviews'&&['balance','end'].includes(s.phase))open('result');else if(['solo','tutorial'].includes(mode))open('modes');else close();return}
    if(k==='mute'||k==='instant'){
-     if(k==='mute'){muted=!muted;savePref('mute',muted);soundscape?.mute(muted);if(!muted)soundscape?.start();if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}}else{instant=!instant;savePref('fast',instant);if(instant&&mode==='story')revealed=pages[page].text.length;if(instant&&inks.helpText09)tickInk('helpText09')}
+     if(k==='mute'){muted=!muted;savePref('mute',muted);soundscape?.mute(muted);seat?.syncAudio();if(!muted)soundscape?.start();if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}}else{instant=!instant;savePref('fast',instant);if(instant&&mode==='story')revealed=pages[page].text.length;if(instant&&inks.helpText09)tickInk('helpText09')}
      render();write(0);return
    }
    if(k==='next'){next();return}
    if(k==='skip'){if(!pages[page].cold)skip=true;after();return}
    if(k==='libreria18'){link16({sede:pick16,banco:1,libreria:1});return}
    if(k==='sandbox'){const url=new URL(location.href);for(const key of ['sala','tutorial','tienda','dopamine','laboratorio','mapa','sede','volver'])url.searchParams.delete(key);url.searchParams.set('banco','');location.href=url.href;return}
-   if(k==='coop'||k==='practice2'){trainingRoom=k==='practice2';warning='';lobbyCode='';open('coop');return}
+   if(k==='duo19'||k==='practice2'){trainingRoom=k==='practice2';warning='';lobbyCode='';open('duo19');return}
+   if(['coop','config19','turnos19'].includes(k)){warning='';open(k);return}
+   if(k==='sides19'||k==='roles19'){
+     if(k==='sides19')reverse19=!reverse19;else dispatch19=!dispatch19;
+     render();return
+   }
+   if(k==='start19'||k==='resume19'){
+     if(k==='start19'&&!trainingRoom&&QX.dividida19.saved()&&!window.confirm('¿Reemplazar la partida en pantalla dividida de esta pestaña?'))return;
+     if(!QX.dividida19.start({resume:k==='resume19',practice:trainingRoom,difficulty,incidencias:inc16,reverse:reverse19,dispatch:dispatch19})){
+       warning='La partida ya no está disponible en esta pestaña.';render()
+     }
+     return
+   }
    if(['solo','tutorial','info','list'].includes(k)){open(k);return}
    if(k==='hints'){help=!help;status();draw();if(mode)render();return}
-   if(k==='swap'){if(!busy&&!s.one){clear();connection.swap()}return}
+   if(k==='swap'){if(!seat&&!busy&&!s.one){clear();connection.swap()}return}
    if(k==='share'){
      let url=new URL(location.href);url.searchParams.set('sala',connection.code);
      try{await navigator.clipboard.writeText(url.href);avisar('Enlace copiado · '+connection.code)}
@@ -13991,7 +14105,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      if(mode==='trained'&&k==='Enter'){e.preventDefault();exitMenu();return true}
      if(mode==='story'&&k==='Escape'&&!pages[page].mandatory){e.preventDefault();click('skip');return true}
      if(mode==='story'&&(k==='KeyE'||k==='Enter'&&!e.target.closest?.('button'))){e.preventDefault();next()}
-     else if(k==='Escape'&&['list','D1','pc','win','info','seal16','solo','coop','tutorial','reviews','receipt','shipment'].includes(mode)){e.preventDefault();click('close')}
+     else if(k==='Escape'&&['list','D1','pc','win','info','seal16','solo','coop','duo19','config19','turnos19','tutorial','reviews','receipt','shipment'].includes(mode)){e.preventDefault();click('close')}
      else if(mode==='list'&&k==='KeyT')close();
      else if(mode==='win'&&k==='KeyE'){
        e.preventDefault();
@@ -13999,10 +14113,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
        else click('print')
      }
      else if(mode==='coop'&&k==='Enter'&&e.target===$('joinCode')){e.preventDefault();click('join')}
-     else if(['solo','coop','tutorial','role'].includes(mode)){
+     else if(['solo','coop','duo19','config19','turnos19','tutorial','role'].includes(mode)){
        let picks=[...desk.querySelectorAll('.choices button:not([disabled])')];
        if(['ArrowUp','ArrowDown'].includes(k)&&picks.length){e.preventDefault();let n=picks.indexOf(document.activeElement);picks[n<0?0:(n+(k==='ArrowUp'?-1:1)+picks.length)%picks.length].focus()}
-       if(k==='Enter'&&!e.target.closest?.('button,input')&&picks.length){e.preventDefault();click(picks[0].dataset.c)}
+       if(k==='Enter'&&!e.target.closest?.('button,input')&&picks.length){
+         e.preventDefault();click(mode==='config19'?picks.find(el=>el.classList.contains('gold')).dataset.c:picks[0].dataset.c)
+       }
      }
      return true
    }
@@ -14083,7 +14199,14 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    desk.style.setProperty('--monW',fit+1+'px');desk.style.setProperty('--monH',fit*9/16+1+'px');
    return [eye.map((v,j)=>v+(dst[j]-v)*e),a.yaw+Math.atan2(Math.sin(-a.yaw),Math.cos(-a.yaw))*e,a.pitch*(1-e)]
  }
- if(params?.has('visita')&&QX.planes[Number(params.get('visita'))]){
+ if(seat){
+   seat.audioChanged=()=>{
+     musicOn=!getPref('noMusic');muted=getPref('mute');
+     if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}
+     if(mode==='info')render()
+   }
+ }
+ else if(params?.has('visita')&&QX.planes[Number(params.get('visita'))]){
    const day=Number(params.get('visita')),tour=params.get('modo')==='tour';
    difficulty=QX.nivel10(r,params.get('nivel')).id;inc16=params.get('casos')!=='0';
    if(QX.mapa(day).i!==QX.local.i)entrar16(day,tour);
@@ -14100,7 +14223,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }else if(params?.has('inicio')&&!params.has('sala')){
    const url=new URL(location.href);url.searchParams.delete('inicio');try{history.replaceState(null,'',url)}catch{}open('modes')
  }else open('menu');
- if(!window.PACK)fetch('servicio.json').then(r=>r.ok?r.json():{}).then(v=>{
+ if(!seat&&!window.PACK)fetch('servicio.json').then(r=>r.ok?r.json():{}).then(v=>{
    server=!!v.salas;
    if(server&&params.has('sala')&&mode==='menu'){lobbyCode=params.get('sala').replace(/[^a-zA-Z2-9]/g,'').slice(0,6);open('coop')}
    else if(mode==='coop')render()
@@ -14344,6 +14467,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    $('volver17').onclick=()=>{
      if(preview)return exit({laboratorio:1});
      const regreso=params.get('regreso');
+     if(regreso==='dividida')return exit({sede:5,dividida:params.get('divididaFinal')});
      exit({sede:5,volver:regreso==='red'?'red':regreso==='duo'?'duo':'solo',...(regreso==='red'?{sala:params.get('sala')}:{})})
    };
    $('menu17').onclick=()=>exit({inicio:1})
@@ -14372,10 +14496,480 @@ QX.despedida17=async function({canvas,get,img,params}){
 
 </script>
 <script>
+// Un teclado físico, dos juegos de teclas. El foco del navegador y el bloqueo
+// del ratón pueden estar en cualquiera de las vistas cuando llega un keyup.
+(()=>{
+ 'use strict';
+ const right={
+   ArrowUp:'KeyW',ArrowLeft:'KeyA',ArrowDown:'KeyS',ArrowRight:'KeyD',
+   KeyI:'ArrowUp',KeyJ:'ArrowLeft',KeyK:'ArrowDown',KeyL:'ArrowRight',
+   Enter:'KeyE',NumpadEnter:'KeyE',ShiftRight:'ShiftRight',Backspace:'Escape',
+   KeyO:'KeyT',KeyP:'KeyR',KeyU:'KeyI',KeyY:'KeyQ',KeyN:'KeyB',Period:'KeyH',
+   Comma:'KeyF',Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',Numpad4:'Digit4'
+ };
+ const left={KeyC:'KeyI',KeyZ:'ArrowLeft',KeyX:'ArrowRight',KeyG:'ArrowUp',KeyV:'ArrowDown'};
+ const moves={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight'};
+ const bindings=[
+   ['Caminar','W A S D','Flechas','Stick izquierdo'],
+   ['Mirar','Ratón','I J K L','Stick derecho'],
+   ['Correr','Mayús izq.','Mayús der.','Gatillo izq. o L3'],
+   ['Acción / Aceptar','E','Enter','A / ✕ o RT'],
+   ['Volver / Ayuda','Esc','Retroceso','B / ○'],
+   ['Tablilla','T','O','X / □'],
+   ['Inspeccionar','C','U','Y / △'],
+   ['Bolsillo','Q','Y','LB / L1'],
+   ['Reseñas / Envase','R','P','RB / R1'],
+   ['Guardar lectura','B','N','Cruceta ↓'],
+   ['Ayudas','H','Punto','Cruceta ↑'],
+   ['Probar juguete','F','Coma','Select']
+ ];
+ function help(){
+   return '<section><small>Q-EXPRESS &nbsp; / &nbsp; DÚO LOCAL</small><h2>Partida en pausa</h2>'+
+     '<table><thead><tr><th>Acción</th><th>J1</th><th>J2</th><th>J2 · Control</th></tr></thead><tbody>'+
+     bindings.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+
+     '</tbody></table><p>En los paneles, usa las teclas de movimiento o la cruceta. En el inventario, sube o baja para elegir fila y usa izquierda o derecha para asignar la repisa.</p>'+
+     '<p>J1 puede mirar también con Z, X, G y V. F6 invierte los lados. F1 o Start pausa a los dos.</p>'+
+     '<footer><button id="exit19">Volver al menú</button><button id="continue19">Seguir jugando</button></footer></section>'
+ }
+ // El indicador de selección es independiente del foco nativo. Se conserva
+ // por identificador cuando la jornada vuelve a construir el panel.
+ function cursor(seat){
+   let mode='',selected='',node=null,root;
+   function list(){
+     root=seat.frame.contentDocument.getElementById('desk03');
+     if(mode!==seat.input.panel.mode){mode=seat.input.panel.mode;selected=''}
+     return [...root.querySelectorAll('button:not([disabled]),select[data-cell]')].filter(b=>b.getClientRects().length)
+   }
+   const id=b=>b?.dataset.c||b?.dataset.cell;
+   function mark(b){
+     if(node!==b)node?.classList.remove('focused19');
+     node=b;selected=id(b)||'';
+     if(!b)return;
+     b.classList.add('focused19');
+     if(b.tagName==='SELECT')b.dispatchEvent(new seat.frame.contentWindow.Event('focusin',{bubbles:true}));
+     b.scrollIntoView({block:'nearest',inline:'nearest'})
+   }
+   function refresh(){
+     if(!seat.input.panel.active||mode!==seat.input.panel.mode){mark(null);return}
+     if(selected&&!node?.isConnected)mark(list().find(b=>id(b)===selected))
+   }
+   function press(code){
+     if(!seat.input.panel.active||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE','Tab'].includes(code))return false;
+     const buttons=list();
+     if(mode==='story'&&code==='KeyE'&&!selected)return false;
+     let n=buttons.findIndex(b=>id(b)===selected),b=buttons[n];
+     if(!buttons.length)return false;
+     if(code==='KeyE'){
+       if(!b){
+         b=buttons.find(x=>/^read:|^receive:|^call$|^next$|^retry$/.test(id(x)))||
+           buttons.find(x=>x.tagName==='SELECT')||buttons.find(x=>!['close','exit','loss','share'].includes(id(x)))||buttons[0];
+         if(['story','receipt','shipment'].includes(mode)&&id(b)==='close')return false;
+         if(!['read','receive','call','next'].includes(id(b)?.split(':')[0])){mark(b);return true}
+       }
+       if(b.tagName!=='SELECT'){b.click();return true}
+       code='ArrowRight'
+     }
+     const dir=code==='ArrowUp'||code==='ArrowLeft'?-1:1;
+     if(b?.tagName==='SELECT'&&['ArrowLeft','ArrowRight'].includes(code)){
+       const opts=[...b.options].filter(o=>!o.disabled);
+       const current=opts.findIndex(o=>o.selected);
+       b.value=opts[current<0?(dir>0?0:opts.length-1):(current+dir+opts.length)%opts.length].value;
+       b.dispatchEvent(new seat.frame.contentWindow.Event('change',{bubbles:true}));
+       refresh();return true
+     }
+     if(n<0){
+       n=dir>0?buttons.findIndex(x=>x.tagName==='SELECT'||!['close','exit','skip'].includes(id(x))):buttons.length-1;
+       if(n<0)n=0
+     }else n=(n+dir+buttons.length)%buttons.length;
+     mark(buttons[n]);return true
+   }
+   return {press,refresh,reset:()=>mark(null)}
+ }
+ function stick(pad,start){
+   const x=pad.axes[start]||0,y=pad.axes[start+1]||0,len=Math.hypot(x,y);
+   if(len<=.17)return [0,0];
+   const v=Math.min(1,(len-.17)/.83)/len;
+   return [x*v,y*v]
+ }
+ // Los avisos muestran el dispositivo que J2 está usando. Guardar los
+ // valores originales evita transformar dos veces un mismo atajo.
+ const names=[
+   {I:'C'},
+   {E:'Enter',Q:'Y',T:'O',I:'U',F:'Coma',R:'P',B:'N',H:'Punto',Esc:'Retroceso'},
+   {E:'A / ✕',Q:'LB',T:'X / □',I:'Y / △',F:'Select',R:'RB',B:'↓',H:'↑',Esc:'B / ○'}
+ ];
+ function labels(seat){
+   const doc=seat.frame.contentDocument;
+   const key=k=>names[seat.i+(seat.usingPad?1:0)][k]||k;
+   function update(){
+     for(const el of doc.querySelectorAll('#game kbd')){
+       const k=el.dataset.original19??=el.textContent,v=key(k);
+       if(el.textContent!==v)el.textContent=v
+     }
+     const wheel=doc.getElementById('help06');
+     if(wheel)wheel.textContent=key('Q')+' · Elegir   /   Centro · Guardar   /   '+key('Esc')+' · Volver'
+   }
+   // Sólo adaptar instrucciones. La letra B de un canal o una columna
+   // del inventario siempre conserva su nombre.
+   seat.keys=text=>text?.replace(/(\b(?:con|Con|pulsa|Pulsa|Usa|usa|Mantén|mantén|presiona|Presiona) |^)(E|T|Q|I|R|B|H|F|Esc)\b/g,
+     (_,prefix,k)=>prefix+key(k)).replace(/\bWASD\b/g,seat.i?(seat.usingPad?'el stick izquierdo':'las flechas'):'WASD')
+     .replace('Mira con el ratón.',seat.i?(seat.usingPad?'Mira con el stick derecho.':'Mira con I, J, K y L.'):'Mira con el ratón.');
+   seat.keyName=key;
+   const observer=new MutationObserver(changes=>{
+     if(changes.some(c=>[...c.addedNodes].some(n=>n.nodeType===1&&(n.tagName==='KBD'||n.querySelector('kbd')))))update()
+   });
+   observer.observe(doc.getElementById('game'),{childList:true,subtree:true});
+   seat.refreshKeys=update;update()
+ }
+ function router({seats,pause,swap,tell,byId}){
+   const generated=new WeakSet(),held=new Map(),cursors=seats.map(cursor);
+   const padState=seats[1].pad={x:0,y:0,h:0,v:0,run:false};
+   let active=false,padId=null,lastButtons=[],repeatAt=0,lastDir='',ignorePad=false;
+   function send(i,code,down,repeat=false,shift=false){
+     const seat=seats[i];
+     if(!seat.input)return;
+     if(down&&seat.paused)return;
+     const {panel,shop}=seat.input;
+     if(down&&(shop.active||panel.active)){
+       const alt=moves[code]||code;
+       if(!shop.active&&cursors[i].press(alt))return;
+       code=alt
+     }
+     const w=seat.frame.contentWindow;
+     const event=new w.KeyboardEvent(down?'keydown':'keyup',{key:code.replace(/^Key|^Digit/,''),code,
+       bubbles:true,cancelable:true,repeat,shiftKey:shift});
+     generated.add(event);w.document.body.dispatchEvent(event)
+   }
+   function route(e){
+     if(generated.has(e))return;
+     const down=e.type==='keydown',k=e.code;
+     if(down&&(e.metaKey||e.ctrlKey||e.altKey))return;
+     if(!active)return;
+     if(seats[0].paused){
+       if(e.target.ownerDocument!==document){e.stopImmediatePropagation();e.preventDefault()}
+       if(down&&!e.repeat&&['F1','Escape','Backspace'].includes(k)){e.preventDefault();pause(false)}
+       return
+     }
+     if(k==='F1'||k==='F6'){
+       e.preventDefault();e.stopImmediatePropagation();
+       if(down&&!e.repeat){if(k==='F6')swap();else pause(true)}
+       return
+     }
+     e.preventDefault();e.stopImmediatePropagation();
+     const i=Object.hasOwn(right,k)?1:0,code=right[k]||left[k]||k;
+     if(!down){release(k);return}
+     if(i===1)device(false);
+     if(e.repeat){
+       if(held.has(k)&&(seats[i].input.panel.active||seats[i].input.shop.active)&&
+           (moves[code]||code.startsWith('Arrow')))send(i,code,true,true);
+       return
+     }
+     press(k,i,code,held.has('ShiftLeft'))
+   }
+   function press(source,i,code,shift=false){
+     if(held.has(source))return;
+     held.set(source,{i,code});
+     send(i,code,true,false,shift)
+   }
+   function release(source){
+     const item=held.get(source);if(!item)return;
+     held.delete(source);
+     if(![...held.values()].some(x=>x.i===item.i&&x.code===item.code))send(item.i,item.code,false)
+   }
+   function listen(w){
+     for(const type of ['keydown','keyup'])w.addEventListener(type,route,true)
+   }
+   function resetStick(){
+     Object.assign(padState,{x:0,y:0,h:0,v:0,run:false});lastDir='';repeatAt=0
+   }
+   function clear(){
+     for(const key of [...held.keys()])release(key);
+     resetStick();ignorePad=padId!==null;
+     for(const seat of seats)seat.input?.clear()
+   }
+   function device(pad){
+     if(seats[1].usingPad===pad)return;
+     seats[1].usingPad=pad;seats[1].refreshKeys?.();
+     byId('device19').textContent=pad?'Control':'Teclado';
+     byId('hint19').textContent=pad?'Sticks · A / ✕':'Flechas · IJKL · Enter'
+   }
+   function changeDevice(pad){
+     for(const key of [...held.keys()])if(key.startsWith('pad'))release(key);
+     resetStick();ignorePad=false;lastButtons=[];padId=pad?.index??null;
+     device(!!pad);
+     if(pad)tell('Control conectado · Jugador 2');
+     else tell('Control desconectado · J2 puede seguir con el teclado')
+   }
+   function update(t){
+     if(!active){
+       for(const seat of seats){
+         labels(seat);listen(seat.frame.contentWindow);
+         seat.frame.contentDocument.addEventListener('pointerdown',()=>cursors[seat.i].reset(),true)
+       }
+       active=true
+     }
+     for(const c of cursors)c.refresh();
+     let pad;
+     try{pad=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected&&p.axes.length>=4&&p.buttons.length>=4)}catch{}
+     if((pad?.index??null)!==padId)changeDevice(pad);
+     if(!pad)return;
+     const b=pad.buttons.map(v=>v.pressed||v.value>.55),was=lastButtons;
+     lastButtons=b;
+     const [x,y]=stick(pad,0),[h,v]=stick(pad,2);
+     if(ignorePad){if(!b.some(Boolean)&&!x&&!y&&!h&&!v)ignorePad=false;return}
+     if(h||v||x||y||b.some(Boolean))device(true);
+     if(b[9]&&!was[9]){pause(!seats[0].paused);return}
+     if(seats[0].paused){if((b[0]&&!was[0])||(b[1]&&!was[1]))pause(false);return}
+     const {panel,shop}=seats[1].input,menu=panel.active||shop.active;
+     if(menu){
+       const dir=b[12]?'ArrowUp':b[13]?'ArrowDown':b[14]?'ArrowLeft':b[15]?'ArrowRight':
+         Math.max(Math.abs(x),Math.abs(y))<.55?'':Math.abs(x)>Math.abs(y)?x>0?'ArrowRight':'ArrowLeft':y>0?'ArrowDown':'ArrowUp';
+       if(dir&&(dir!==lastDir||t>=repeatAt)){
+         send(1,dir,true);send(1,dir,false);repeatAt=t+(dir===lastDir?175:415)
+       }
+       lastDir=dir;Object.assign(padState,{x:0,y:0,h:0,v:0,run:false})
+     }else{
+       lastDir='';Object.assign(padState,{x,y,h:h*Math.abs(h),v:v*Math.abs(v),run:!!(b[6]||b[10])})
+     }
+     const keys=['KeyE','Escape','KeyT','KeyI','KeyQ','KeyR',null,'KeyE','KeyF',null,null,null,'KeyH','KeyB','Digit1','Digit2'];
+     keys.forEach((code,n)=>{
+       if(!code)return;
+       if(b[n]&&!was[n]&&(!menu||n<12))press('pad'+n,1,code);
+       if(!b[n]&&was[n])release('pad'+n)
+     })
+   }
+   listen(window);
+   addEventListener('blur',()=>{if(!document.hasFocus())clear()});
+   return {update,clear}
+ }
+ QX.controles19={router,help,stick}
+})();
+
+</script>
+<script>
+// Dos vistas de la misma jornada. Cada documento conserva su propio HUD, sus
+// medidas de proyección y su contexto WebGL. Sólo el anfitrión mueve el reloj.
+(()=>{
+ 'use strict';
+ const slot='qx19:dividida';
+ function saved(){
+   try{
+     const data=JSON.parse(sessionStorage.getItem(slot));
+     if(data?.s?.players?.length===2&&!data.s.one&&!data.s.practice&&QX.planes[data.s.day]&&data.id)return data
+   }catch{}
+ }
+ function navigate(params){
+   const url=new URL(location.href);
+   url.search=new URLSearchParams(params);
+   location.replace(url.href)
+ }
+ function start({resume,practice,difficulty,incidencias,reverse,dispatch}){
+   const old=resume&&saved();
+   if(resume&&!old)return false;
+   const id=old?.id||Date.now().toString(36);
+   navigate({dividida:id,sede:old?QX.mapa(old.s.day).i:0,...practice&&{practica:1},
+     nivel:difficulty,casos:+incidencias,lados:+!!(old?old.reverse:reverse),despacho:+dispatch});
+   return true
+ }
+ const icon=local=>'<svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+
+    (local?'<rect x="1.5" y="2" width="29" height="20" rx="3"/><path d="M16 2v20m-7 4h14M16 22v4M6 10h6m-3-3v6m11-1h3m1-4h3"/>':
+    '<circle cx="16" cy="14" r="12"/><ellipse cx="16" cy="14" rx="5.8" ry="12"/><path d="M4 14h24M6 7h20M6 21h20"/>')+'</svg>';
+ function options(btn){
+   const choice=(code,local,label,description)=>btn(code,icon(local)+'<span><strong>'+label+'</strong><small>'+description+'</small></span><b>›</b>','via19');
+   return '<div class="choices">'+choice('coop',false,'Jugar online','Crea una sala o entra con un código.')+
+     choice('config19',true,'Pantalla dividida','Dos personas en un mismo computador.')+
+     btn('turnos19','Jugar por turnos con Tab','turnos19')+'</div>'
+ }
+ function setup({btn,practice,dispatch,reverse}){
+   const player=i=>'<section class="p19 p19-'+i+'"><header><b>J'+(i+1)+'</b><strong>'+((i===0)===dispatch?'Despacho':'Atención')+'</strong></header>'+
+     '<span>'+(i?'Teclado o control':'Teclado y ratón')+'</span><p>'+(i?'Flechas · caminar<br>I J K L · mirar<br>Enter · acción':'W A S D · caminar<br>Ratón · mirar<br>E · acción')+'</p></section>';
+   const prior=!practice&&saved();
+   return '<div class="seats19">'+player(+reverse)+player(+!reverse)+'</div><div class="choices">'+
+     '<div class="layout19">'+btn('sides19','⇄ Invertir lados')+btn('roles19','Cambiar puestos')+'</div>'+
+     '<p class="pad19">J2 puede usar ambos sticks y A / ✕ para actuar. Pulsa un botón del control para conectarlo.</p>'+
+     (prior?btn('resume19','Continuar · '+QX.fecha(prior.s.day),'gold'):'')+
+     btn('start19',practice?'Iniciar práctica':prior?'Nueva partida':'Empezar en dúo',prior?'':'gold')+'</div>'
+ }
+ // La partida usa las validaciones de una sala, con dos tarjetas distintas.
+ // Se copia sólo la pose. Ningún cliente puede sobrescribir manos o permisos.
+ function session({qx,config,seats,state,practice,difficulty,incidencias,dispatch,onSave,onMove,now}){
+   const game=qx.partida(config,{sim:seats[0].sim,state,duoPractice:practice,difficulty,incidencias,speed:config.reglas.velocidadCooperativo});
+   const s=game.state;
+   if(!state){
+     for(const i of [0,1])game.command(i,{op:'role',x:(i===0)===dispatch?'D':'A'});
+     // El punto de reinicio inicial se crea antes de repartir los puestos.
+     if(s.inicio16)for(const p of s.players)s.inicio16.players[p.id].role=p.role
+   }
+   let stamp='',epoch=now(),offset=s.clock,lastSave=0,moving=false,paused=false;
+   const running=()=>s.phase==='live'||s.phase==='close';
+   const time=()=>running()?offset+Math.round((now()-epoch)*s.speed):s.clock;
+   function poses(){
+     for(const {sim,i} of seats){
+       const {x,y,z,yaw,pitch}=sim.player;
+       Object.assign(s.players[i],{x,y,z,yaw,pitch})
+     }
+   }
+   function save(){
+     if(!s.practice){lastSave=now();onSave(s)}
+   }
+   function publish(force){
+     const next=s.day+'/'+s.attempt;
+     if(stamp!==next){
+       stamp=next;offset=s.clock;epoch=now();
+       for(const {sim,i} of seats)Object.assign(sim.player,s.players[i],{side:0,bob:0,phase:0,distance:0,gait:0})
+     }
+     if(force||now()-lastSave>1450||!['live','close','prep'].includes(s.phase))save();
+     const views=[game.view(0),game.view(1)];
+     if((views[0].scene??0)!==qx.local.i){
+       moving=true;onMove(views[0].scene??0);return
+     }
+     for(const seat of seats)seat.receive(views[seat.i])
+   }
+   function command(i,c){
+     if(moving||paused)return {ok:false,msg:'Partida en pausa'};
+     poses();
+     const before=running(),result=game.command(i,c,time());
+     if(!before&&running()){offset=s.clock;epoch=now()}
+     publish(true);
+     return result
+   }
+   function tick(){
+     if(moving||paused||!['prep','live','close'].includes(s.phase))return;
+     poses();game.advance(time());publish(false)
+   }
+   function pause(value){
+     if(value===paused||moving)return;
+     if(value){tick();save()}
+     paused=value;epoch=now();offset=s.clock
+   }
+   publish(true);
+   return {tick,command,save,pause,get paused(){return paused}}
+ }
+ function memo(fn){
+   const cache=new Map();
+   return path=>{if(!cache.has(path))cache.set(path,fn(path));return cache.get(path)}
+ }
+ // La plantilla proviene del propio juego. Los datos y las imágenes del HTML
+ // autónomo se comparten por referencia, sin duplicar el paquete por vista.
+ function template(){
+   const head=Array.from(document.head.querySelectorAll('meta,style,link[rel="stylesheet"]'),el=>el.outerHTML).join('');
+   const nodes=Array.from(document.body.children).filter(el=>el.tagName!=='SCRIPT').map(el=>el.outerHTML).join('');
+   const js=Array.from(document.scripts).filter(el=>el.src||!el.textContent.startsWith('window.PACK=')).map(el=>el.outerHTML).join('\n');
+   return i=>'<!doctype html><html lang="es-CL"><head>'+head+'</head><body class="split19 j19-'+i+'">'+nodes+
+     '<script>window.QXLocal19=parent.QX.sala19['+i+'];window.PACK=parent.PACK;<\/script>'+js+'</body></html>'
+ }
+ function host(params,get,img,done){
+   const id=params.get('dividida'),practice=params.has('practica'),prior=saved();
+   const old=!practice&&prior?.id===id?prior:null;
+   const getData=memo(get),getImage=memo(img),audio=QX.ambient10();
+   const page=template(),byId=k=>document.getElementById(k);
+   const board=document.createElement('main');
+   let game,reverse=old?old.reverse:params.get('lados')==='1',leaving=false,failed=false;
+   const help=QX.controles19.help;
+   board.id='dividida19';
+   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>Teclado y ratón</strong><span>WASD · E</span></div>'+
+     '<div class="buttons19"><button id="swap19" title="Invertir lados (F6)" aria-label="Invertir lados">⇄ <span>Lados</span></button><button id="pause19">Controles <kbd>F1</kbd></button></div>'+
+     '<div class="id19 id1"><b>J2</b><strong id="device19">Teclado</strong><span id="hint19">Flechas · IJKL · Enter</span></div></header>'+
+     '<div id="views19"></div><div id="help19" role="dialog" aria-modal="true" aria-label="Controles" hidden>'+help()+'</div>'+
+     '<div id="notice19" role="status" hidden></div>';
+   document.body.append(board);
+   const views=byId('views19'),modal=byId('help19'),notice=byId('notice19');
+   let noticeTimer;
+   function tell(msg){
+     notice.textContent=msg;notice.hidden=false;clearTimeout(noticeTimer);
+     noticeTimer=setTimeout(()=>notice.hidden=true,3900)
+   }
+   function fail(e){
+     if(failed||leaving)return;failed=true;console.error(e);
+     byId('llegada')?.remove();
+     modal.hidden=false;
+     modal.innerHTML='<section><h2>No se pudo iniciar el dúo</h2><p></p><button>Volver al menú</button></section>';
+     modal.querySelector('p').textContent=e.message;
+     modal.querySelector('button').onclick=()=>navigate({inicio:1})
+   }
+   let warned=false;
+   function onSave(s){
+     try{sessionStorage.setItem(slot,JSON.stringify({s,id,reverse}))}
+     catch{if(!warned){warned=true;tell('Sin espacio para guardar el dúo. Mantén esta pestaña abierta.')}}
+   }
+   function leave(next={inicio:1}){
+     if(leaving)return;
+     leaving=true;game?.save();audio.stop();navigate(next)
+   }
+   function relocate(sede){
+     if(saved()?.id!==id){fail(Error('No se pudo guardar el traslado a la nueva sucursal.'));return}
+     leave({dividida:id,sede})
+   }
+   const controls=QX.controles19;
+   const seats=QX.sala19=[0,1].map(i=>({
+     i,sede:QX.local.i,audio,get:getData,img:getImage,fail,
+     get paused(){return !!game?.paused||leaving||failed},
+     link(sim,receive){
+       this.sim=sim;this.receive=receive;
+       return {id:i,solo:false,step(){},command:c=>game.command(i,c)}
+     },
+     syncAudio:()=>seats[1-i].audioChanged?.(),
+     exit:()=>leave(),final:()=>leave({final:'historia',regreso:'dividida',divididaFinal:id}),
+     ready(input){
+       this.input=input;
+       return new Promise(resolve=>{this.resolve=resolve;if(seats.every(v=>v.input))launch().catch(fail)})
+     },
+     painted(){
+       this.drawn=true;
+       if(seats.every(v=>v.drawn))done()
+     }
+   }));
+   const setOrder=()=>board.classList.toggle('reverse19',reverse);
+   function swap(){
+     reverse=!reverse;setOrder();game?.save()
+   }
+   function pause(value){
+     if(!game||failed||game.paused===value)return;
+     inputs.clear();
+     if(value)for(const seat of seats)seat.sim.liberarRaton();
+     game.pause(value);modal.hidden=!value;
+     if(value)byId('continue19').focus({preventScroll:true})
+   }
+   const inputs=controls.router({seats,swap,pause,tell,byId});
+   byId('swap19').onclick=swap;byId('pause19').onclick=()=>pause(true);
+   byId('continue19').onclick=()=>pause(false);byId('exit19').onclick=()=>leave();
+   addEventListener('pagehide',()=>{game?.save();inputs.clear();audio.stop()});
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+   async function launch(){
+     const config=await getData('datos/jornadas.json');
+     const qx=seats[0].frame.contentWindow.QX;
+     game=session({qx,config,seats,state:old?.s,practice,difficulty:params.get('nivel')||'normal',
+        incidencias:params.get('casos')!=='0',dispatch:params.get('despacho')==='1',
+        now:()=>performance.now(),onSave,onMove:relocate});
+     if(leaving)return;
+     for(const seat of seats)seat.resolve();
+     let last=0;
+     function frame(t){
+       if(leaving||failed)return;
+       if(!document.hidden){
+         inputs.update(t);
+         if(t-last>=48){last=t;game.tick()}
+       }
+       requestAnimationFrame(frame)
+     }
+     requestAnimationFrame(frame)
+   }
+   setOrder();
+   for(const seat of seats){
+     const frame=seat.frame=document.createElement('iframe');
+     frame.title='Jugador '+(seat.i+1);frame.srcdoc=page(seat.i);
+     views.append(frame)
+   }
+ }
+ QX.dividida19={saved,options,setup,start,host,session}
+})();
+
+</script>
+<script>
 (async function(){
  'use strict';
  const $=id=>document.getElementById(id),canvas=$('room'),params=new URLSearchParams(location.search);
- const llegada=$('llegada');
+ const llegada=$('llegada'),seat=window.QXLocal19;
  const espera=ms=>new Promise(done=>setTimeout(done,ms));
  function retirar(){
    llegada.remove();
@@ -14390,6 +14984,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    // Esperar el primer dibujo real, también si la red o WebGL tardan más
    // que el recorrido. El tiempo que ya pasó cuenta para la duración mínima.
    if(!llegada.isConnected)return;
+   if(seat){retirar();seat.painted();return}
    try{
      if(matchMedia('(prefers-reduced-motion: reduce)').matches||!llegada.animate)return;
      const partes=llegada.querySelectorAll('.viaje,.avance');
@@ -14406,11 +15001,14 @@ QX.despedida17=async function({canvas,get,img,params}){
    }finally{retirar()}
  }
  if(window.LIBRERIA18){params.set('banco','1');params.set('libreria','1')}
- const get=async path=>{
+ const get=seat?.get|| (async path=>{
    if(window.PACK)return PACK[path];
    const r=await fetch(path);if(!r.ok)throw Error('No se pudo cargar '+path);return r.json()
- };
- const img=path=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(path));im.src=window.PACK?PACK[path]:path});
+ });
+ const img=seat?.img|| (path=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(path));im.src=window.PACK?PACK[path]:path}));
+ if(!seat&&params.has('dividida')){
+   QX.dividida19.host(params,get,img,destino);return
+ }
  [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=await Promise.all(['manga18','kiosco18','historias18'].map(k=>img('marca/'+k+'.webp')));
  if(window.FINAL17||params.has('final')){
     if(QX.local.i){params.set('sede','0');location.replace('?'+params);return}
@@ -14422,7 +15020,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  const mission=QX.mision=!params.has('banco');
  const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
- const soundscape=QX.ambient10();
+ const soundscape=seat?.audio||QX.ambient10();
  const muted=()=>{try{return localStorage.getItem('qx3:mute')==='1'}catch{return false}};
  soundscape.mute(muted());
  try{soundscape.music(localStorage.getItem('qx3:noMusic')!=='1')}catch{}
@@ -14442,7 +15040,8 @@ QX.despedida17=async function({canvas,get,img,params}){
  const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live});
  if(!params.has('dev'))scene.caras.length=0;
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
- const key=new Set(),joy={x:0,y:0,id:-1},coarse=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil');
+ const key=new Set(),joy={x:0,y:0,id:-1},pad=seat?.pad;
+ const coarse=!seat&&(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil'));
  const help=$('help'),tip=$('use'),diag=$('diag'),touch=$('touch'),dot=$('reticle');
  let pouring=null,aim=null,active=false,dirty=true,drag=false,dev=!mission&&params.has('dev'),measure=!mission&&params.has('medir');
  const dragOnly=typeof canvas.requestPointerLock!=='function';
@@ -14458,21 +15057,21 @@ QX.despedida17=async function({canvas,get,img,params}){
    locking=false;retry=wantsLook;show(false)
  }
  sim.centrarRaton=()=>{
-   if(!mouse||dragOnly||document.hidden||!document.hasFocus())return;
+   if(seat?.i===1||seat?.paused||!mouse||dragOnly||document.hidden||!document.hasFocus())return;
    wantsLook=true;retry=false;
    canvas.focus({preventScroll:true});
    if(locking||document.pointerLockElement===canvas)return;
    locking=true;
    try{canvas.requestPointerLock()?.catch(refused)}catch{refused()}
  };
- const scale=+(params.get('escala')||1),maxPixels=coarse?1140000:2880000;
+ const scale=+(params.get('escala')||1),maxPixels=seat?1200000:coarse?1140000:2880000;
  function size(){
    const r=Math.min(1.6,devicePixelRatio,Math.sqrt(maxPixels/(innerWidth*innerHeight)))*Math.max(.4,Math.min(1.5,scale));
    canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);dirty=true
  }
  addEventListener('resize',size);size();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();retirar();$('message').textContent='Se interrumpió la imagen. Recuperando WebGL…';$('message').hidden=false});
- canvas.addEventListener('webglcontextrestored',()=>location.reload());
+ canvas.addEventListener('webglcontextrestored',()=>seat?parent.location.reload():location.reload());
  const hud=$('hud'),tap=$('tap'),carried=$('inhand'),route=$('route');
  let timer,previousRev=-1,previousCargo='',audio,px=0,py=0;
  function avisar(msg,tipo=''){
@@ -14573,7 +15172,10 @@ QX.despedida17=async function({canvas,get,img,params}){
    shop.display();if(panel.active||shop.active)return;
    let action=focused(),label=action?.label,signature=label+'|'+action?.detail;
    if(aim!==signature){
-     if(label)tip.querySelector('span').innerHTML=label+(action.detail?'<small>'+action.detail+'</small>':'');
+     if(label){
+       const detail=seat?.keys?.(action.detail)??action.detail;
+       tip.querySelector('span').innerHTML=label+(detail?'<small>'+detail+'</small>':'')
+     }
      dot.classList.toggle('on',!!action);tap.classList.toggle('on',!!action);
      tip.hidden=!label;aim=signature
    }
@@ -14590,7 +15192,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  function show(on){active=on;help.hidden=mission||active;dirty=true}
   function clear(){pouring=null;key.clear();drag=false;joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
  function look(dx,dy){
-   if(!Number.isFinite(dx+dy)||shop.active||panel.active)return;
+   if(seat?.paused||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
    a.yaw-=dx*.002;a.pitch=Math.max(-1.546,Math.min(1.546,a.pitch-dy*.002));dirty=true
  }
  function use(){
@@ -14630,9 +15232,15 @@ QX.despedida17=async function({canvas,get,img,params}){
  }
 
  canvas.addEventListener('pointerdown',e=>{
-   if(e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
-   show(true);drag=e.pointerId;canvas.setPointerCapture?.(drag);
-   if(e.pointerType==='mouse')sim.centrarRaton()
+   if(seat?.paused||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
+   show(true);
+   if(document.pointerLockElement===canvas)return;
+   drag=e.pointerId;canvas.setPointerCapture?.(drag);
+   if(e.pointerType==='mouse'){
+     // El primer clic también enfoca la vista de J1 antes de pedir el puntero.
+     if(seat)canvas.focus({preventScroll:true});
+     sim.centrarRaton()
+   }
  });
  canvas.addEventListener('pointerup',()=>drag=false);
  canvas.addEventListener('pointercancel',()=>drag=false);
@@ -14692,22 +15300,24 @@ QX.despedida17=async function({canvas,get,img,params}){
    if(e.code==='F3'){e.preventDefault();diag.hidden=!diag.hidden;prev=0;delta.length=times.length=0;dirty=true;return}
    if(!/^(Key[WASDE]|Shift(Left|Right)|Arrow(Up|Down|Left|Right))$/.test(e.code))return;
    e.preventDefault();if(e.repeat)return;
-   if(retry)sim.centrarRaton();
+   if(retry&&!seat?.i)sim.centrarRaton();
    if(e.code==='KeyE'){if(!holdPour('E'))use()}else{key.add(e.code);show(true)}
  });
  document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
- addEventListener('blur',clear);
+ if(!seat)addEventListener('blur',clear);
+ if(pad)sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:Math.min(1,Math.hypot(pad.x,pad.y));
  const down=k=>Number(key.has(k));
  let pending=0,acc=0,last=null,delta=[],times=[],prev=0,metrics={},total=0;
  function frame(t){
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
-   if(!document.hidden){
+   if(!document.hidden&&!seat?.paused){
     panel.update(d);shop.update(d);updatePour();acc+=d;
     while(acc+1e-9>=sim.dt){
-     const f=down('KeyW')-down('KeyS')-joy.y,s=down('KeyD')-down('KeyA')+joy.x;
+     const analog=pad&&!panel.active&&!shop.active?pad:null;
+     const f=down('KeyW')-down('KeyS')-joy.y-(analog?.y||0),s=down('KeyD')-down('KeyA')+joy.x+(analog?.x||0);
      let h=down('ArrowRight')-down('ArrowLeft'),v=down('ArrowDown')-down('ArrowUp');
-     if(h||v)look(h*16,v*14);
-     let moved=sim.tick(f,s,down('ShiftRight')||down('ShiftLeft')||Math.hypot(joy.x,joy.y)>.87);
+     if(h||v||analog?.h||analog?.v)look(h*16+(analog?.h||0)*22,v*14+(analog?.v||0)*17);
+     let moved=sim.tick(f,s,!!analog?.run||down('ShiftRight')||down('ShiftLeft')||Math.hypot(joy.x,joy.y)>.87);
      if(a.distance<lastStep)lastStep=a.distance;
      if(!panel.active&&!shop.active&&a.distance-lastStep>=.67){lastStep=a.distance;soundscape.fx('step')}
      if(mission)panel.step();
@@ -14738,6 +15348,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  }
  document.addEventListener('visibilitychange',()=>{last=null;acc=0;prev=0;clear();dirty=true});
  if(!mission&&(dev||measure))window.inspeccion={shop,sim,render,metrics,scene,O,panel,use,redraw:()=>dirty=true};
+ if(seat)await seat.ready({panel,shop,clear});
  $('game').hidden=false;$('message').hidden=true;show(false);
  // La escena se dibuja debajo de la cortina antes de habilitar controles y reloj.
  await new Promise(done=>requestAnimationFrame(done));
@@ -14746,6 +15357,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  await destino();
  requestAnimationFrame(frame)
 })().catch(e=>{
+ if(window.QXLocal19)return window.QXLocal19.fail(e);
  document.getElementById('llegada')?.remove();
  document.getElementById('game').removeAttribute('inert');
  console.error(e);const msg=document.getElementById('message');

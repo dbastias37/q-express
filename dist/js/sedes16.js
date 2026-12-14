@@ -75,7 +75,7 @@ const sitios=barrios.map(([nombre,titulo,detalle],i)=>{
      [[2.9,-.53,6],[7.45,.12,5],[11.65,-.53,6]],[[3.15,-.36,9],[10.14,-.35,8]],[[2.94,-.46,6],[7.54,-.46,6],[12.06,-.46,5]]][i]
  }
 });
-const raw=globalThis.LIBRERIA18?'0':typeof location==='object'?new URLSearchParams(location.search).get('sede'):globalThis.QX_MAPA;
+const raw=globalThis.QXLocal19?globalThis.QXLocal19.sede:globalThis.LIBRERIA18?'0':typeof location==='object'?new URLSearchParams(location.search).get('sede'):globalThis.QX_MAPA;
 const id=Number.isInteger(+raw)&&sitios[+raw]?+raw:0,p=QX.planta,local=sitios[id];
 const sector=(s,k)=>{
  if(s<2||!(/^[LS][1-9]/).test(k))return k;

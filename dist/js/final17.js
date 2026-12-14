@@ -231,6 +231,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    $('volver17').onclick=()=>{
      if(preview)return exit({laboratorio:1});
      const regreso=params.get('regreso');
+     if(regreso==='dividida')return exit({sede:5,dividida:params.get('divididaFinal')});
      exit({sede:5,volver:regreso==='red'?'red':regreso==='duo'?'duo':'solo',...(regreso==='red'?{sala:params.get('sala')}:{})})
    };
    $('menu17').onclick=()=>exit({inicio:1})

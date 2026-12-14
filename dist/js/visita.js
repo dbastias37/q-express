@@ -1,7 +1,7 @@
 (async function(){
  'use strict';
  const $=id=>document.getElementById(id),canvas=$('room'),params=new URLSearchParams(location.search);
- const llegada=$('llegada');
+ const llegada=$('llegada'),seat=window.QXLocal19;
  const espera=ms=>new Promise(done=>setTimeout(done,ms));
  function retirar(){
    llegada.remove();
@@ -16,6 +16,7 @@
    // Esperar el primer dibujo real, también si la red o WebGL tardan más
    // que el recorrido. El tiempo que ya pasó cuenta para la duración mínima.
    if(!llegada.isConnected)return;
+   if(seat){retirar();seat.painted();return}
    try{
      if(matchMedia('(prefers-reduced-motion: reduce)').matches||!llegada.animate)return;
      const partes=llegada.querySelectorAll('.viaje,.avance');
@@ -32,11 +33,14 @@
    }finally{retirar()}
  }
  if(window.LIBRERIA18){params.set('banco','1');params.set('libreria','1')}
- const get=async path=>{
+ const get=seat?.get|| (async path=>{
    if(window.PACK)return PACK[path];
    const r=await fetch(path);if(!r.ok)throw Error('No se pudo cargar '+path);return r.json()
- };
- const img=path=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(path));im.src=window.PACK?PACK[path]:path});
+ });
+ const img=seat?.img|| (path=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(path));im.src=window.PACK?PACK[path]:path}));
+ if(!seat&&params.has('dividida')){
+   QX.dividida19.host(params,get,img,destino);return
+ }
  [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=await Promise.all(['manga18','kiosco18','historias18'].map(k=>img('marca/'+k+'.webp')));
  if(window.FINAL17||params.has('final')){
     if(QX.local.i){params.set('sede','0');location.replace('?'+params);return}
@@ -48,7 +52,7 @@
  const mission=QX.mision=!params.has('banco');
  const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
- const soundscape=QX.ambient10();
+ const soundscape=seat?.audio||QX.ambient10();
  const muted=()=>{try{return localStorage.getItem('qx3:mute')==='1'}catch{return false}};
  soundscape.mute(muted());
  try{soundscape.music(localStorage.getItem('qx3:noMusic')!=='1')}catch{}
@@ -68,7 +72,8 @@
  const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live});
  if(!params.has('dev'))scene.caras.length=0;
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
- const key=new Set(),joy={x:0,y:0,id:-1},coarse=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil');
+ const key=new Set(),joy={x:0,y:0,id:-1},pad=seat?.pad;
+ const coarse=!seat&&(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil'));
  const help=$('help'),tip=$('use'),diag=$('diag'),touch=$('touch'),dot=$('reticle');
  let pouring=null,aim=null,active=false,dirty=true,drag=false,dev=!mission&&params.has('dev'),measure=!mission&&params.has('medir');
  const dragOnly=typeof canvas.requestPointerLock!=='function';
@@ -84,21 +89,21 @@
    locking=false;retry=wantsLook;show(false)
  }
  sim.centrarRaton=()=>{
-   if(!mouse||dragOnly||document.hidden||!document.hasFocus())return;
+   if(seat?.i===1||seat?.paused||!mouse||dragOnly||document.hidden||!document.hasFocus())return;
    wantsLook=true;retry=false;
    canvas.focus({preventScroll:true});
    if(locking||document.pointerLockElement===canvas)return;
    locking=true;
    try{canvas.requestPointerLock()?.catch(refused)}catch{refused()}
  };
- const scale=+(params.get('escala')||1),maxPixels=coarse?1140000:2880000;
+ const scale=+(params.get('escala')||1),maxPixels=seat?1200000:coarse?1140000:2880000;
  function size(){
    const r=Math.min(1.6,devicePixelRatio,Math.sqrt(maxPixels/(innerWidth*innerHeight)))*Math.max(.4,Math.min(1.5,scale));
    canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);dirty=true
  }
  addEventListener('resize',size);size();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();retirar();$('message').textContent='Se interrumpió la imagen. Recuperando WebGL…';$('message').hidden=false});
- canvas.addEventListener('webglcontextrestored',()=>location.reload());
+ canvas.addEventListener('webglcontextrestored',()=>seat?parent.location.reload():location.reload());
  const hud=$('hud'),tap=$('tap'),carried=$('inhand'),route=$('route');
  let timer,previousRev=-1,previousCargo='',audio,px=0,py=0;
  function avisar(msg,tipo=''){
@@ -199,7 +204,10 @@
    shop.display();if(panel.active||shop.active)return;
    let action=focused(),label=action?.label,signature=label+'|'+action?.detail;
    if(aim!==signature){
-     if(label)tip.querySelector('span').innerHTML=label+(action.detail?'<small>'+action.detail+'</small>':'');
+     if(label){
+       const detail=seat?.keys?.(action.detail)??action.detail;
+       tip.querySelector('span').innerHTML=label+(detail?'<small>'+detail+'</small>':'')
+     }
      dot.classList.toggle('on',!!action);tap.classList.toggle('on',!!action);
      tip.hidden=!label;aim=signature
    }
@@ -216,7 +224,7 @@
  function show(on){active=on;help.hidden=mission||active;dirty=true}
   function clear(){pouring=null;key.clear();drag=false;joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
  function look(dx,dy){
-   if(!Number.isFinite(dx+dy)||shop.active||panel.active)return;
+   if(seat?.paused||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
    a.yaw-=dx*.002;a.pitch=Math.max(-1.546,Math.min(1.546,a.pitch-dy*.002));dirty=true
  }
  function use(){
@@ -256,9 +264,15 @@
  }
 
  canvas.addEventListener('pointerdown',e=>{
-   if(e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
-   show(true);drag=e.pointerId;canvas.setPointerCapture?.(drag);
-   if(e.pointerType==='mouse')sim.centrarRaton()
+   if(seat?.paused||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
+   show(true);
+   if(document.pointerLockElement===canvas)return;
+   drag=e.pointerId;canvas.setPointerCapture?.(drag);
+   if(e.pointerType==='mouse'){
+     // El primer clic también enfoca la vista de J1 antes de pedir el puntero.
+     if(seat)canvas.focus({preventScroll:true});
+     sim.centrarRaton()
+   }
  });
  canvas.addEventListener('pointerup',()=>drag=false);
  canvas.addEventListener('pointercancel',()=>drag=false);
@@ -318,22 +332,24 @@
    if(e.code==='F3'){e.preventDefault();diag.hidden=!diag.hidden;prev=0;delta.length=times.length=0;dirty=true;return}
    if(!/^(Key[WASDE]|Shift(Left|Right)|Arrow(Up|Down|Left|Right))$/.test(e.code))return;
    e.preventDefault();if(e.repeat)return;
-   if(retry)sim.centrarRaton();
+   if(retry&&!seat?.i)sim.centrarRaton();
    if(e.code==='KeyE'){if(!holdPour('E'))use()}else{key.add(e.code);show(true)}
  });
  document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
- addEventListener('blur',clear);
+ if(!seat)addEventListener('blur',clear);
+ if(pad)sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:Math.min(1,Math.hypot(pad.x,pad.y));
  const down=k=>Number(key.has(k));
  let pending=0,acc=0,last=null,delta=[],times=[],prev=0,metrics={},total=0;
  function frame(t){
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
-   if(!document.hidden){
+   if(!document.hidden&&!seat?.paused){
     panel.update(d);shop.update(d);updatePour();acc+=d;
     while(acc+1e-9>=sim.dt){
-     const f=down('KeyW')-down('KeyS')-joy.y,s=down('KeyD')-down('KeyA')+joy.x;
+     const analog=pad&&!panel.active&&!shop.active?pad:null;
+     const f=down('KeyW')-down('KeyS')-joy.y-(analog?.y||0),s=down('KeyD')-down('KeyA')+joy.x+(analog?.x||0);
      let h=down('ArrowRight')-down('ArrowLeft'),v=down('ArrowDown')-down('ArrowUp');
-     if(h||v)look(h*16,v*14);
-     let moved=sim.tick(f,s,down('ShiftRight')||down('ShiftLeft')||Math.hypot(joy.x,joy.y)>.87);
+     if(h||v||analog?.h||analog?.v)look(h*16+(analog?.h||0)*22,v*14+(analog?.v||0)*17);
+     let moved=sim.tick(f,s,!!analog?.run||down('ShiftRight')||down('ShiftLeft')||Math.hypot(joy.x,joy.y)>.87);
      if(a.distance<lastStep)lastStep=a.distance;
      if(!panel.active&&!shop.active&&a.distance-lastStep>=.67){lastStep=a.distance;soundscape.fx('step')}
      if(mission)panel.step();
@@ -364,6 +380,7 @@
  }
  document.addEventListener('visibilitychange',()=>{last=null;acc=0;prev=0;clear();dirty=true});
  if(!mission&&(dev||measure))window.inspeccion={shop,sim,render,metrics,scene,O,panel,use,redraw:()=>dirty=true};
+ if(seat)await seat.ready({panel,shop,clear});
  $('game').hidden=false;$('message').hidden=true;show(false);
  // La escena se dibuja debajo de la cortina antes de habilitar controles y reloj.
  await new Promise(done=>requestAnimationFrame(done));
@@ -372,6 +389,7 @@
  await destino();
  requestAnimationFrame(frame)
 })().catch(e=>{
+ if(window.QXLocal19)return window.QXLocal19.fail(e);
  document.getElementById('llegada')?.remove();
  document.getElementById('game').removeAttribute('inert');
  console.error(e);const msg=document.getElementById('message');

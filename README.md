@@ -1,4 +1,27 @@
-# Q-Express 18.2 · Llegando a destino
+# Q-Express 19 · Dúo en pantalla dividida
+
+En **Dúo → Pantalla dividida**, elijan la dificultad y pulsen **Empezar en dúo**. Los dos juegan a la vez en el mismo computador, con una división vertical. El botón **Cambiar puestos** permite elegir quién empieza en Atención y quién en Despacho. **Invertir lados** cambia la posición de las cámaras. Durante la partida también pueden intercambiarlas con **F6**. Para practicar, usen **Tutorial → 2 jugadores → Pantalla dividida**.
+
+Ambos empiezan mirando el lector de Personal. Cada persona ficha y confirma con dos pulsaciones de su botón de acción. En la campaña, el camión llega cuando están listas las dos tarjetas. Si una persona abre la tablilla o el PC, la otra puede seguir trabajando. Los relevos, ambas firmas y el acuerdo sobre las mejoras funcionan igual que en una sala online.
+
+| Acción | J1 · Izquierda | J2 · Derecha | J2 · Control estándar |
+| --- | --- | --- | --- |
+| Caminar | WASD | Flechas | Stick izquierdo |
+| Mirar | Clic y ratón, o Z/X y G/V | IJKL | Stick derecho |
+| Correr | Mayús izquierda | Mayús derecha | Gatillo izquierdo o L3 |
+| Actuar y confirmar | E | Enter | A / ✕ o gatillo derecho |
+| Volver o consultar la bitácora | Esc | Retroceso | B / ○ |
+| Tablilla | T | O | X / □ |
+| Inspeccionar | C | U | Y / △ |
+| Bolsillo | Q | Y | LB / L1 |
+| Reseñas o envase | R | P | RB / R1 |
+| Guardar lectura | B | N | Cruceta abajo |
+
+Pulsa un botón del control para que el navegador lo detecte. J2 puede volver al teclado en cualquier momento. En los paneles usa las teclas de movimiento o la cruceta y confirma con la acción. En el PC de inventario usa arriba y abajo para recorrer filas e izquierda y derecha para elegir una repisa. Si el teclado bloquea combinaciones simultáneas, usa un control para J2.
+
+**F1** o **Start** abre los controles y pausa a los dos. **Volver al menú** permite continuar desde la misma pestaña. La campaña dividida se guarda en la sesión de esa pestaña, en `qx19:dividida`. La campaña individual, la modalidad por turnos, el tutorial y las salas online son independientes. El HTML autónomo funciona sin servidor para los modos locales.
+
+## Llegando a destino
 
 Al abrir el juego, la silueta del camión recorre la barra «Llegando a destino». El avance es ilustrativo. El menú aparece después de dibujar la primera escena. Si está activada la opción de reducir movimiento del sistema, el camión permanece quieto y el menú aparece en cuanto la escena esté lista.
 
@@ -80,7 +103,7 @@ Al terminar, puedes repetir el final, ir al menú o ver el balance de los 42 dí
 
 ## Jugar en red
 
-El ZIP incluye el servidor Node y `render.yaml` para un solo servicio web. El HTML autónomo permite Dúo por turnos en el mismo equipo. La red necesita abrir la dirección del servidor.
+El ZIP incluye el servidor Node y `render.yaml` para un solo servicio web. El HTML autónomo permite Dúo en pantalla dividida o por turnos en el mismo equipo. La red necesita abrir la dirección del servidor.
 
 ### Jugar en pareja
 
@@ -91,7 +114,7 @@ El ZIP incluye el servidor Node y `render.yaml` para un solo servicio web. El HT
    ```
 
 2. Deja abierta esa terminal. En ambos equipos abre la misma URL que aparece junto a **Red local**. Si los dos navegadores están en el mismo computador, usa [localhost](http://localhost:8080/). La dirección localhost solo lleva al propio equipo.
-3. Para la campaña elige **Dúo → Crear sala**. Para la práctica elige **Tutorial → 2 jugadores → Crear sala de tutorial**. Comparte el código de seis caracteres de la pantalla de puestos. La segunda persona abre la misma modalidad, escribe el código y pulsa **Unirme**. También pueden usar el enlace de invitación. Usa otra ventana independiente o un perfil diferente en vez de duplicar una pestaña con su tarjeta.
+3. Para la campaña elige **Dúo → Jugar online → Crear sala**. Para la práctica elige **Tutorial → 2 jugadores → Jugar online → Crear sala de tutorial**. Comparte el código de seis caracteres de la pantalla de puestos. La segunda persona abre la misma modalidad, escribe el código y pulsa **Unirme**. También pueden usar el enlace de invitación. Usa otra ventana independiente o un perfil diferente en vez de duplicar una pestaña con su tarjeta.
 4. Elijan puestos distintos. Cada uno apunta al lector de **Personal**, pulsa E para fichar y vuelve a pulsar E para confirmar. Pueden leer la introducción por separado. Con las dos tarjetas listas llega el camión. El permiso empieza cuando abren con el cartel.
 5. Pueden coordinarse por voz con Discord. El juego no transmite el micrófono. Al terminar, detén el servidor con Ctrl+C.
 
@@ -140,10 +163,13 @@ npm test
 npm run test:online
 npm run test:17
 npm run test:18
+npm run test:19
 npm run portable
-python3 tools/portable.py ../Q-Express_18.2_Libreria.html --libreria
-python3 tools/empaquetar.py ../Q-Express_18.2_GitHub_Render.zip
+python3 tools/portable.py ../Q-Express_19_Libreria.html --libreria
+python3 tools/empaquetar.py ../Q-Express_19_GitHub_Render.zip
 ```
+
+La prueba `pruebas/dividida19.cjs` verifica los dos fichajes, las vistas privadas de la orden, el paso de una caja entre pisos, el reloj compartido, la pausa, la reanudación, los reintentos y los votos de traslado. El módulo `dist/js/dividida19.js` mantiene una sola partida y `dist/js/controles19.js` asigna las entradas a cada cámara. Para generar la versión compacta del repositorio usa `python3 tools/portable.py Q-Express.html --compacto` con FFmpeg.
 
 La prueba `pruebas/libreria18.cjs` recorre las seis entradas, apunta a los estantes, comprueba el cobro, los intercambios entre jugadores y los doce juegos de lápiz. La prueba `pruebas/npc181.cjs` comprueba la geometría compartida, el saludo, el seguimiento de la mirada y la independencia entre Lía y la clienta de estilo 22 en las seis sucursales. El modelo y la postura de la librera se definen en `escena03.js`. La tienda se define en `local18.js`, `arte18.js` y `libreria18.js`. Las páginas y los ejercicios se encuentran en `lector18.js` y `retos18.js`. La copia generada con `--libreria` abre solo la visita de prueba a Cordillera. Su botón Reiniciar repone el dinero y las lecturas de prueba.
 
@@ -162,3 +188,7 @@ npm run portable
 ```
 
 El archivo `render.yaml` configura un único servicio de Node. El arranque es `npm start` y la ruta de comprobación es `/servicio.json`. El despliegue automático del archivo de configuración está desactivado.
+
+### Prueba de pantalla dividida en Chromium
+
+Con Playwright y Chromium instalados en el entorno de desarrollo, ejecuta `node pruebas/navegador19.cjs` para iniciar un servidor de prueba temporal, o `node pruebas/navegador19.cjs Q-Express.html` para probar el archivo autónomo. La variable opcional `QX_CHROMIUM` selecciona el ejecutable del navegador. Esta prueba comprueba la asignación de teclas y simula un control estándar. Para probar un control físico, pulsa un botón en la partida y comprueba que el encabezado de J2 cambie a «Control».

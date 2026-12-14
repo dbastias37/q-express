@@ -212,6 +212,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  }
  function details(){
    const {g,kind,open}=inspection,p=catalogo[g.id];
+   const key=k=>globalThis.QXLocal19?.keyName?.(k)||k;
    const action=kind==='buy'?(gifts()?'Elegir gratis':'Comprar por '+QX.clp(p.price)):kind==='pick'?'Recoger':verbs(g);
    const viewOnly=kind==='buy'&&chosen(p)!=null;
    const note=gifts()?(kind==='buy'?giftNote(p):p.readable?'Guarda la lectura con B.':p.toy?'Guárdalo en el centro del bolsillo.':'Déjalo en el mesón o bota el envase en el basurero.'):'Sueldo disponible &nbsp; <b>'+QX.clp(life().balance)+'</b>';
@@ -219,7 +220,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    label.innerHTML=(p.readable?'<div class="print05 imprint18"><span>Para el que lee</span><small>'+p.vol+'</small></div>':p.toy?'<div class="print05 pir06"><span>DOPAMINE MAXXING</span> <small>JUGUETES</small></div>':'<div class="print05"><span>OCHO</span> <small>AUTOSERVICIO</small></div>')+prices(p,g,kind)+
     '<div class="meta05">'+(g.empty?'Envase usado':p.speed+' &nbsp; · &nbsp; '+p.grams+' g')+'</div>'+
     (p.readable?'<div class="preview06 faces18"><button data-look="front">Portada</button><button data-look="spine">Lomo</button><button data-look="back">Reverso</button></div>':'')+
-    (p.toy&&!g.broken?'<div class="preview06"><button data-look="wrap">'+(open?'Ver paquete':'Ver juguete')+' · R</button><button data-look="test">Probar · F</button></div><small class="extra06">La prueba no gasta usos ni da beneficios.</small>':'')+
+    (p.toy&&!g.broken?'<div class="preview06"><button data-look="wrap">'+(open?'Ver paquete':'Ver juguete')+' · '+key('R')+'</button><button data-look="test">Probar · '+key('F')+'</button></div><small class="extra06">La prueba no gasta usos ni da beneficios.</small>':'')+
     (ice(p)&&!g.empty?'<button class="unwrap05" data-look="wrap">'+(open?'Ver envoltorio':'Ver helado')+'</button>':'')+
     (viewOnly||kind==='hand'&&(g.empty||g.broken)?'':'<button class="take05" data-look="take"><kbd>E</kbd>'+action+'</button>')+
     '<small class="saldo05">'+note+'</small>'

@@ -44,7 +44,7 @@
      '<footer>'+btn('close','Volver','quiet')+btn('receive:'+esc(o.code),o.pack?'Sí, lo embalamos':'Recibir caja','gold',!!busy||!arrived)+'</footer></article>'
  };
  // Un trámite cuenta al entregar el retiro o al llegar el envío al camión.
- QX.cierre12=({s,btn,esc,config,local})=>{
+ QX.cierre12=({s,btn,esc,config,local,split})=>{
    const h=s.history.at(-1),v=h.stats,a=h.audit||s.audit,won=s.phase==='end';
    const last=s.reviews.filter(r=>r.day===s.day+1&&r.code).at(-1);
    const score=s.rating==null?'—':s.rating.toFixed(1).replace('.',',');
@@ -80,7 +80,7 @@
      (s.shift&&!s.test&&prox?'<div class="forecast13">'+(s.rating===5?'★ ¡Cinco estrellas! · ':'')+'Mañana · '+QX.fecha(prox.i)+'<br>'+prox.C+' cajas y '+prox.E+' envíos · '+prox.titulo+'</div>':'')+
      receipt+'<div class="audit12"><b>✓ Auditoría '+a.ok+'/'+a.total+'</b><span>Pesos corregidos '+a.adjusted.length+' · Bloqueos de cámara '+a.stops+'</span></div>'+
      card+details+(s.camp&&!s.test&&s.one&&(h.mejor||h.medal)!=='Oro'?btn('medal16','Repetir para mejorar la medalla · Sin cobros ni premios','quiet'):'')+shop+(won?'<p>¡Misión cumplida! Las últimas ocho reseñas son de cinco estrellas.</p>':'')+'</div>'+
-     '<footer>'+(s.test?btn('exit','Volver al menú')+btn('repeat16','Repetir el mismo plan','gold'):fin?btn('mapExit','Volver al mapa')+btn('final17','Volver a ver el final','gold'):won?btn('exit','Volver al menú','gold'):(week&&s.one?btn('mapSave','Guardar y salir al mapa'):'')+btn('buy:ahorro',(week?'Ir a '+QX.sedes[s.camp.sede+1].nombre:s.migrarA!=null?'Pasar a '+QX.fecha(s.migrarA):'Guardar PA y pasar al día '+next)+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
+     '<footer>'+(s.test?btn('exit','Volver al menú')+btn('repeat16','Repetir el mismo plan','gold'):fin?btn('mapExit',split?'Volver al menú':'Volver al mapa')+btn('final17','Volver a ver el final','gold'):won?btn('exit','Volver al menú','gold'):(week&&s.one?btn('mapSave','Guardar y salir al mapa'):'')+btn('buy:ahorro',(week?'Ir a '+QX.sedes[s.camp.sede+1].nombre:s.migrarA!=null?'Pasar a '+QX.fecha(s.migrarA):'Guardar PA y pasar al día '+next)+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
  };
  // Boleta de la persona que se presentó en retiros. Solo el servidor valida la lectura.
  QX.boleta11=({s,code,btn,esc})=>{
@@ -238,7 +238,7 @@
    if(typeof MutationObserver==='function')new MutationObserver(()=>{
      if(!lastCell)return;
      const sel=desk.querySelector('.term10 select[data-cell="'+lastCell+'"]');lastCell='';
-     if(sel&&document.activeElement===document.body)sel.focus({preventScroll:true})
+     if(sel&&!globalThis.QXLocal19?.i&&document.activeElement===document.body)sel.focus({preventScroll:true})
    }).observe(desk,{childList:true})
  }
 })();
