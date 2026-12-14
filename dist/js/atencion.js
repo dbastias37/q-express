@@ -1,14 +1,14 @@
 QX.partes.push(o=>{
 const {p,PI,N,E,S,W,P,A,I,G,K,AL,ST,WH,rand,at,tilt,group,box,block,face,xy,sign,plaque,beam,tube,pole,hit,wall,light,anchor,door,leaf}=o;
 // El plano de la pantalla mira hacia +Z.
-function monitor(x,y,z,w=.53){
+function monitor(x,y,z,w=.53,puesto=0){
  at(x,y,z,0,()=>{
   let h=w*9/16;
   box(0,.014,0,.245,.028,.158,G,'metal',.009);box(0,.156,-.025,.051,.293,.038,K,'metal');
   box(0,.32,0,w+.027,h+.037,.044,G,'metal',.01);
   box(0,.32,-.03,w*.56,h*.56,.038,K,'metal',.014);
   box(0,.324,.023,w,h,.007,'#173941','metal');
-  sign(y>2?'@inventario':'@guia',0,.324,.027,w,0,h,'graphic');
+  sign(y>2?'@inventario':puesto===6?'@guia6':'@guia',0,.324,.027,w,0,h,'graphic');
   box(w*.45,.314-h/2,.0235,.009,.003,.003,'#89d3c9','light');
   for(let i=0;i<11;i++)box(-.098+.019*i,.365,-.051,.006,.031,.004,'#101c20')
  })
@@ -27,7 +27,7 @@ group('mostrador',()=>{
  const z=p.hall[3],Z=p.servicio[2],m=(z+Z)/2,[l,r]=p.personal,Y=p.cubierta;
  for(let [a,b] of [[0,l],[r,p.hall[1]]]){
    let j=a;
-   for(let [i,[x,X]] of p.vanos.entries()){
+   for(let [i,[x,X]] of [...p.vanos.entries()].sort((a,b)=>a[1][0]-b[1][0])){
      if(x<a||X>b)continue;
      wall(j,x,0,p.techo,z,Z);
      wall(x,X,2.29,p.techo,z,Z);
@@ -43,7 +43,7 @@ group('mostrador',()=>{
        box(c,2.214,z-.235,w,.019,.037,G,'metal');
        anchor(id,c,1.11,m);
        let dx=c+(i?.695:.921);
-       monitor(dx,Y,4.32,.433);
+       monitor(dx,Y,4.32,.433,i+1);
        pole(dx-.195,Y+.001,4.16,.007,.037,ST);
        box(dx,Y+.012,4.69,.36,.023,.134,G,'metal',.008);
        box(dx,Y+.025,4.69,.34,.004,.116,'#516268');
@@ -71,19 +71,19 @@ group('mostrador',()=>{
      sign('simbolo',(x+X)/2,.49,z-.131,.27,N,.27)
    }
  }
+ for(const [scale,xx] of Object.entries(QX.local.balanzas))at(xx-15.52,0,0,0,()=>{
  box(15.52,Y+.052,4.49,.66,.104,.505,G,'metal',.019);box(15.52,Y+.123,4.49,.624,.041,.471,AL,'satin',.014);
  pole(15.8,Y+.06,4.31,.482,.015,ST);
  box(15.8,Y+.49,4.31,.353,.154,.061,G,'metal',.012);
- sign('@peso',15.8,Y+.49,4.342,.318,0,.119,'screen');
+ sign('@'+scale,15.8,Y+.49,4.342,.318,0,.119,'screen');});
  box(9.65,3.251,4.111,19.3,.4,.075,P,'metal');
  for(let x of [2,9.7,17.3])sign('logo_inverso',x,3.249,4.151,1.34,S,1.34*91/470);
  for(let x of [4.58,7.72,11.43,14.94,18.7])box(x,1.97,4.078,.018,1.922,.018,'#c4cecc')
 });
 group('espera',()=>{
  const q=p.sillas;
- for(let i=0;i<q.n;i++){
-   const x=q.x+q.paso*i;
-   at(x,0,q.z,0,()=>{
+ for(const [i,[x,z]] of p.asientos.entries()){
+   at(x,0,z,0,()=>{
     for(let u of [-1,1]){
       for(let a of [-1,1]){
         let b=[u*.228,.03,a*.204];
@@ -116,12 +116,12 @@ group('espera',()=>{
 });
 group('identidad',()=>{
  // Recessed petrol panel behind the public ticket machine.
- const x=17.118;
+ if(!QX.local.i){const x=17.118;
  box(x,1.85,3.914,3.298,2.561,.056,P,'metal');
  for(let i=0;i<22;i++)box(15.537+i*.15,1.849,3.882,.012,2.557,.012,'#184b56','metal');
  box(x,2.46,3.864,2.766,.666,.056,P,'brand');
  sign('logo_inverso',x,2.466,3.833,2.144,N,2.144*91/470,'graphic');
- box(x,2.078,3.845,2.01,.017,.027,A,'light');
+ box(x,2.078,3.845,2.01,.017,.027,A,'light');}
  block(.001,.067,.45,2.85,.452,3.37,'#e6e9e2','metal');
  hit(0,.067,.452,3.37,.45,2.85,'panel');
  sign('simbolo',.072,1.721,1.91,1.182,E,1.182);

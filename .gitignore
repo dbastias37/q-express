@@ -18,3 +18,7 @@ Thumbs.db
 /trailer/test/
 /trailer/footage/
 /trailer/*.mp4
+# El HTML autónomo se genera con npm run portable
+/Q-Express.html
+/Q-Express_17*.html
+/Q-Express_17*.zip

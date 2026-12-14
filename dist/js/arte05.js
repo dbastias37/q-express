@@ -39,7 +39,7 @@ QX.arteOcho=function(scale=1){
  const signs={
   ocho:[R,'OCHO',W],fresco:['#fffaf0','REFRESCA   tu turno',K],agua:['#0b797c','AGUAS    /    '+QX.clp(QX.tienda.familias.agua.price),W],
   energia:['#55257b','ENERGÉTICAS    /    '+QX.clp(QX.tienda.familias.lata.price),W],hielo:['#ed4c32','HELADOS    /    '+QX.clp(QX.tienda.familias.helado.price),W],
-  caja:[R,'PAGO  AL  TOMAR',W],basura:[W,'ENVASES',K],gondola:['#182328','DESPENSA',W],
+  caja:[R,'PAGO  AL  TOMAR',W],gondola:['#182328','DESPENSA',W],
   salir:['#182328','SALIDA    •    Q-EXPRESS',W],paso:[R,'ABIERTO   24 H',W],turno:['#182328','AUTOSERVICIO',Y]
  };
  for(let [key,[bg,label,fg]] of Object.entries(signs))area('o'+key,(w,h)=>{

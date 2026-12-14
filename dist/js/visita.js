@@ -6,7 +6,12 @@
    const r=await fetch(path);if(!r.ok)throw Error('No se pudo cargar '+path);return r.json()
  };
  const img=path=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(path));im.src=window.PACK?PACK[path]:path});
- const [json,im,meta,luz]=await Promise.all([get('marca/atlas.json'),img('marca/atlas.png'),get('luz.json'),img('luz.webp').catch(()=>null)]);
+ if(window.FINAL17||params.has('final')){
+    if(QX.local.i){params.set('sede','0');location.replace('?'+params);return}
+    return QX.despedida17({canvas,get,img,params})
+ }
+ const lum='luz'+(QX.local.i||'');
+ const [json,im,meta,luz]=await Promise.all([get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null)]);
  const mission=QX.mision=!params.has('banco');
  const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
@@ -27,7 +32,7 @@
  if(params.has('despacho'))Object.assign(a,{x:12.125,z:11.933,y:2.88,yaw:.365,pitch:-.30});
  if(params.has('canales'))Object.assign(a,{x:16.75,z:10.95,y:2.88,yaw:-Math.PI/2,pitch:-.22});
  }else Object.assign(a,{x:2.88,z:1.64,yaw:-1.79,pitch:.015});
- const render=QX.pintor(canvas,scene,{json,im,meta,luz,live});
+ const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live});
  if(!params.has('dev'))scene.caras.length=0;
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
  const key=new Set(),joy={x:0,y:0,id:-1},coarse=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil');

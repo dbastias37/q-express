@@ -2,7 +2,7 @@
 // de la jornada. El monitor no modifica inventarios, pedidos ni guías por su cuenta.
 (()=>{
  'use strict';
- const pad=n=>String(n).padStart(2,'0');
+ const pad=QX.numero;
  const paths={
    scale:'M3 19v-4h18v4H3ZM7 15l1-8h8l1 8M10 4h4M12 4v3M8 19v1M16 19v1',
    disk:'M4 3h13l4 4v14H3V3h1ZM7 3v6h9V3M7 21v-8h10v8M13 6h.1',
@@ -37,9 +37,10 @@
      '<div class="paper11"><h2 id="in12">'+(o.pack?'Envío con embalaje':'Solicitud de envío')+'</h2>'+
      '<div class="ticket11"><div><small>Turno</small><b>'+esc(o.no)+'</b></div><div><small>Encomienda</small><b>'+esc(o.code)+'</b></div></div>'+
      '<div class="meta11"><b>'+esc(QX.centros[o.center])+'</b><span>Declara '+QX.kg(o.declared)+'</span></div></div>'+
+     (s.cases?.G?.code===code?'<div class="goods14"><b>Referencia · '+esc(s.cases.G.original)+'</b></div>':'')+
      (o.pack?'<div class="goods14"><span>'+o.pack.items.length+' '+(o.pack.items.length>1?'objetos':'objeto')+'</span><b>'+esc(QX.embalaje.contents(o.pack))+'</b></div>':'')+
      (arrived?quote(o,esc):'<p role="status">El cliente se acerca al mesón…</p>')+
-     '<p>'+(busy?'Deja lo que llevas en la mano para continuar.':o.pack?'Tras aceptar, mira bajo el PC '+pad(o.win)+' y abre el cajón con E. Coloca una caja de cartón en el tapete de la izquierda.':s.practice?'Pesa en la 04 y pega la guía. Después emite el recibo en el PC de este mesón.':'Pesa en la 04, valida la declaración y pega la guía. Vuelve a este PC para emitir el recibo.')+'</p>'+
+     '<p>'+(busy?'Deja lo que llevas en la mano para continuar.':o.pack?'Tras aceptar, mira bajo el PC '+pad(o.win)+' y abre el cajón con E. Coloca una caja de cartón en el tapete de la izquierda.':s.practice?'Pesa en la '+QX.numero(4)+' y pega la guía. Después emite el recibo en el PC de este mesón.':'Pesa en la '+QX.numero(o.win===6?6:4)+', valida la declaración y pega la guía. Vuelve a este PC para emitir el recibo.')+'</p>'+
      '<footer>'+btn('close','Volver','quiet')+btn('receive:'+esc(o.code),o.pack?'Sí, lo embalamos':'Recibir caja','gold',!!busy||!arrived)+'</footer></article>'
  };
  // Un trámite cuenta al entregar el retiro o al llegar el envío al camión.
@@ -51,43 +52,46 @@
    const receipt='<section class="tally12">'+
      line('Retiros entregados',v.delivered)+line('Envíos recibidos en mesón',v.accepted)+line('Envíos cargados al camión',v.loaded)+
      (a.packed?.length?line('De los cargados, embalados aquí',a.packed.filter(q=>q.status==='Cargada').length):'')+
-     line('Devoluciones',v.returned)+line('Reclamos por abandono',h.claims)+
+     line('Devoluciones',v.returned)+line('Reclamos',h.claims)+
      '<div class="total12">'+line('Pedidos completados',v.delivered+v.loaded)+'</div></section>';
    const card='<section class="rating12"><div><strong>'+score+' <span>★</span></strong><b>Nota de la sucursal</b>'+btn('reviews','Ver reseñas','quiet')+'</div>'+
      (last?'<blockquote>«'+esc(last.text)+'»<cite>'+esc(last.name)+' · '+esc(last.code)+' · '+last.stars+' de 5 ★</cite></blockquote>':'')+'</section>';
    const wage=h.wages[s.i];
    const details='<details><summary>Ver movimientos y jornadas anteriores</summary>'+
      line('Ingresos de la sucursal','+'+h.income+' PA')+h.costs.map(c=>line(esc(c.code)+' · '+esc(c.cause),'−'+c.cost+' PA')).join('')+
-     line('Ganancia del día','+'+h.net+' PA')+line('Tu sueldo y bonos',QX.clp(wage.earned))+line('Gastaste',QX.clp(wage.spent))+line('Tu saldo',QX.clp(wage.balance))+
+     (s.test?line('Prueba sin progreso','0 PA'):line('Ganancia del día','+'+h.net+' PA'))+line('Tu sueldo y bonos',QX.clp(wage.earned))+line('Gastaste',QX.clp(wage.spent))+line('Tu saldo',QX.clp(wage.balance))+
      line('Llegadas del camión',v.received)+line('Errores de registro',h.errors)+line('Rescates en rojo',esc(h.rescued.join(', ')||'Ninguno'))+
      (a.packed||[]).map(q=>line(esc(q.code)+' · '+esc(q.items),QX.kg(q.g)+' · '+q.channel)).join('')+
      a.adjusted.map(q=>line(esc(q.code)+' · Peso corregido',QX.kg(q.declared)+' → '+QX.kg(q.g))).join('')+
-     s.history.slice(-8).reverse().map(day=>line(esc(day.day)+' · '+day.average+' s de espera media',day.points+' / '+day.max+' pts')).join('')+'</details>';
-   const next=s.day+2,other=s.votes[1-s.i],upgrade=id=>config.mejoras.find(u=>u.id===id)?.nombre;
+     s.history.slice(-8).reverse().map(day=>line(esc(day.day)+' · '+(day.average??0)+' s de espera media',day.points+' / '+day.max+' pts')).join('')+'</details>';
+   const fin=s.completed17,week=!!s.camp&&s.camp.dia===7,prox=QX.planes[s.migrarA??(s.day+1)];
+   const next=s.camp?s.camp.dia+1:s.day+2,other=s.votes[1-s.i],upgrade=id=>config.mejoras.find(u=>u.id===id)?.nombre;
    const opts=config.mejoras.filter(u=>!u.automaticaTras).map(u=>btn('buy:'+u.id,esc(u.nombre)+' · '+u.precio+' PA'+(s.votes[s.i]===u.id?' ✓':''),'',s.money<u.precio)).join('');
-   const shop=won?'':('<div class="upgrades12">'+
+   const shop=won||fin||s.test?'':('<div class="upgrades12">'+
      '<strong>Saldo de la sucursal · '+s.money+' PA</strong><small>'+(s.day===0?'Instalamos los números de repisa gratis. ':'')+
      (local?'Puedes usar tus puntos en una mejora para mañana.':'Elijan la misma opción. Tu compañero eligió '+esc(upgrade(other)||(other==='ahorro'?'guardar PA':'aún nada'))+'.')+'</small>'+
      '<div>'+opts+'</div></div>');
    return '<article class="closing12" aria-labelledby="closingTitle12" role="dialog"><header><span class="inlineLogo"></span>'+
-     '<div><b>Q-Express</b><small>SUCURSAL ASTRA</small></div><div><b>Día '+(s.day+1)+'</b><small>LOTE '+esc(h.lot)+'</small></div></header>'+
-     '<div class="content03"><section class="heading12"><h2 id="closingTitle12">'+(won?'¡Cinco estrellas!':'Boleta de cierre')+'</h2>'+
-     '<span>'+esc(h.day)+' · '+esc(h.medal)+' · '+h.points+' / '+h.max+' pts</span></section>'+
-     (s.shift?'<div class="forecast13">'+(s.rating===5?'★ ¡Cinco estrellas! · ':'')+'Mañana · '+QX.volumen13(s.day+1).retiros+' cajas y '+QX.volumen13(s.day+1).envios+' envíos</div>':'')+
+     '<div><b>Q-Express</b><small>'+esc(s.name.toUpperCase())+'</small></div><div><b>Día '+(s.camp?s.camp.dia+' de 7':s.day+1)+'</b><small>LOTE '+esc(h.lot)+'</small></div></header>'+
+     '<div class="content03"><section class="heading12"><h2 id="closingTitle12">'+(s.test?'Prueba · Sin progreso':fin?'El último despacho':week?'Cierre semanal':won?'¡Cinco estrellas!':'Boleta de cierre')+'</h2>'+
+     '<span>'+esc(h.day)+' · '+esc(h.medal)+(h.mejor?' · Mejor medalla '+esc(h.mejor):'')+' · '+h.points+' / '+h.max+' pts</span></section>'+
+     (week&&!s.test?QX.ruta16.semana(s,btn):'')+
+     (s.cases?.G?.status==='reclamo'&&!week?'<div class="warning16">Reclamo · '+QX.ruta16.gInfo(s.cases.G)+'<br>Responde mañana en D1.</div>':'')+
+     (s.shift&&!s.test&&prox?'<div class="forecast13">'+(s.rating===5?'★ ¡Cinco estrellas! · ':'')+'Mañana · '+QX.fecha(prox.i)+'<br>'+prox.C+' cajas y '+prox.E+' envíos · '+prox.titulo+'</div>':'')+
      receipt+'<div class="audit12"><b>✓ Auditoría '+a.ok+'/'+a.total+'</b><span>Pesos corregidos '+a.adjusted.length+' · Bloqueos de cámara '+a.stops+'</span></div>'+
-     card+details+shop+(won?'<p>¡Misión cumplida! Las últimas ocho reseñas son de cinco estrellas.</p>':'')+'</div>'+
-     '<footer>'+(won?btn('exit','Volver al menú','gold'):btn('buy:ahorro','Guardar PA y pasar al día '+next+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
+     card+details+(s.camp&&!s.test&&s.one&&(h.mejor||h.medal)!=='Oro'?btn('medal16','Repetir para mejorar la medalla · Sin cobros ni premios','quiet'):'')+shop+(won?'<p>¡Misión cumplida! Las últimas ocho reseñas son de cinco estrellas.</p>':'')+'</div>'+
+     '<footer>'+(s.test?btn('exit','Volver al menú')+btn('repeat16','Repetir el mismo plan','gold'):fin?btn('mapExit','Volver al mapa')+btn('final17','Volver a ver el final','gold'):won?btn('exit','Volver al menú','gold'):(week&&s.one?btn('mapSave','Guardar y salir al mapa'):'')+btn('buy:ahorro',(week?'Ir a '+QX.sedes[s.camp.sede+1].nombre:s.migrarA!=null?'Pasar a '+QX.fecha(s.migrarA):'Guardar PA y pasar al día '+next)+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
  };
- // Boleta de la persona que se presentó en 01. Solo el servidor valida la lectura.
+ // Boleta de la persona que se presentó en retiros. Solo el servidor valida la lectura.
  QX.boleta11=({s,code,btn,esc})=>{
-   const o=s.list.find(v=>v.win===1&&v.type==='retiro'&&v.code===code);
+   const o=s.list.find(v=>QX.retiro(v.win)&&v.type==='retiro'&&v.code===code);
    if(!o)return '<article class="slip11"><h2>Turno finalizado</h2>'+btn('close','Volver','gold')+'</article>';
    const row=s.rows.find(v=>v.codigo===code),b=s.boxes.find(v=>v.id===code);
    const weight=row?.gramos??b?.g;
-   const place=row?.first?'Primera repisa · '+row.first:b?.loc==='mano'+s.i?'En tus manos':/^a[0-2]$/.test(b?.loc)?'Llegadas · A'+(+b.loc[1]+1):'Ventanilla 01';
-   const help=s.practice&&!s.shift?'Busca la caja con este código y entrégala en la 01. Si ya llegó, puedes llevarla directo desde A. Las repisas sirven para esperar.':'Comprueba que el código coincida con la caja antes de entregarla.';
+   const place=row?.first?'Primera repisa · '+QX.sector(s.scene,row.first):b?.loc==='mano'+s.i?'En tus manos':/^a[0-3]$/.test(b?.loc)?'Llegadas · A'+(+b.loc[1]+1):'Ventanilla '+pad(o.win);
+   const help=s.practice&&!s.shift?'Busca la caja con este código y entrégala en la '+QX.numero(1)+'. Si ya llegó, puedes llevarla directo desde A. Las repisas sirven para esperar.':'Comprueba que el código coincida con la caja antes de entregarla.';
    return '<article class="slip11" role="dialog" aria-labelledby="slipTitle11">'+
-     '<header><span class="inlineLogo"></span>Q-Express <small>VENTANILLA 01</small></header>'+
+     '<header><span class="inlineLogo"></span>Q-Express <small>VENTANILLA '+pad(o.win)+'</small></header>'+
      '<div class="paper11"><h2 id="slipTitle11">Boleta de retiro</h2>'+
      '<div class="ticket11"><div><small>Turno</small><b>'+esc(o.no)+'</b></div><div><small>Código de caja</small><b>'+esc(code)+'</b></div></div>'+
      barcode(code)+'<div class="meta11"><b>'+esc(place)+'</b><span>'+(weight?QX.kg(weight):'')+'</span></div></div>'+
@@ -96,14 +100,14 @@
  function counter({s,win,dest,weight,btn,esc,icon,sim}){
    const at=loc=>s.boxes.find(b=>b.loc===loc),hand=at('mano'+s.i);
    const paper=s.boxes.find(b=>b.guide?.loc==='papel'+s.i);
-   const q=at('peso'),guide=q?.guide,stable=q?.scale&&s.clock>=q.scale.at;
+   const plat=at(QX.balanza(win)),q=!plat?.window||plat.window===win?plat:null,guide=q?.guide,stable=q?.scale&&s.clock>=q.scale.at;
    const busy=s.boxes.find(b=>b.guide?.printer===win&&['imprimiendo','imp'+win,'papel'+s.i].includes(b.guide.loc));
    const active=s.list.filter(o=>o.win===win);
-   const pending=s.list.filter(o=>!o.win&&(o.type==='retiro')===(win===1));
-   const task=win===1?'Retiro':'Envío';
+   const pending=s.list.filter(o=>!o.win&&(o.type==='retiro')===(QX.retiro(win)));
+   const task=QX.retiro(win)?'Retiro':'Envío';
    const turns=active.length?active.map(o=>{
      const b=s.boxes.find(v=>v.id===o.code),hit=b?.guide?.loc==='pegada';
-     if(win===1){
+     if(QX.retiro(win)){
        const action=!o.read||hand?.id!==o.code?'receipt':'serve';
        const label=!o.read?'Leer boleta':action==='serve'?'Entregar':'Ver boleta';
        return '<div class="t10pair"><div><small>Retiro'+(o.read?' · '+esc(o.code):'')+'</small><strong>'+esc(o.no)+'</strong></div>'+
@@ -127,16 +131,17 @@
    const line=busy?busy.guide.loc==='imprimiendo'?'Imprimiendo '+busy.id:busy.guide.loc==='papel'+s.i?'Pega la guía de '+busy.id:'Retira la guía de '+busy.id:guide?'Emitida en el PC '+pad(guide.printer):'Disponible';
    const route='<div class="t10targets" role="group" aria-label="Centro de destino">'+
      QX.centros.map((n,j)=>btn('dest:'+j,'<b>B'+(j+1)+'</b>'+esc(n),chosen===j?wrong?'t10wrong':'t10pick':'',!q||!!guide)).join('')+'</div>';
+   const G=s.cases?.G,qRef=G&&q&&q.id===G.code?'<div class="ref16"><b>'+(G.status==='resuelta'?'✓ Conforme':'⚠ Por revisar')+'</b><br>Comprobante · '+esc(G.original)+'<br>Guía · '+esc(G.status==='resuelta'?G.original:G.previa)+(!guide&&G.status==='pendiente'?btn('fix16:'+q.id,'Corregir referencia','t10main'):'')+'</div>':'';
    const label='<div class="t10paper"><div class="t10courier"><div><span class="t10brand"></span>Q-express</div><b>ENVÍO</b></div>'+
       '<div class="t10parcel"><strong>'+esc(q?.id||'—')+'</strong><b>'+(stable?QX.kg(q.scale.g):'— kg')+'</b></div>'+
       '<div class="t10city"><b>'+(chosen>=0?'B'+(chosen+1):'—')+'</b><span>'+esc(chosen>=0?QX.centros[chosen]:'Sin destino')+'</span></div>'+
-      (id?barcode(id)+'<div class="t10serial">'+esc(id)+'</div>':'<div class="t10waiting">Sin caja en la balanza</div>')+'</div>';
+      (qRef|| (id?barcode(id)+'<div class="t10serial">'+esc(id)+'</div>':'<div class="t10waiting">Sin caja en la balanza</div>'))+'</div>';
    const verify=q&&!s.practice&&q.declared!=null&&!guide;
    const weighing=verify?'<div class="match12" role="group" aria-label="Validar peso"><span>Declarado <b>'+QX.kg(q.declared)+'</b></span>'+
      btn('weight:same','Coincide',weight==='same'?'t10pick':'',!stable)+
      btn('weight:adjust','Corregir',weight==='adjust'?'t10pick':'',!stable)+'</div>':'';
    const html='<div class="t10columns"><div class="t10work">'+turns+
-     '<div class="t10weigh"><div class="t10pair"><div><small>'+symbol('scale')+'Balanza 04</small><strong>'+(stable?QX.kg(q.scale.g):'— kg')+'</strong></div>'+
+     '<div class="t10weigh"><div class="t10pair"><div><small>'+symbol('scale')+'Balanza '+QX.numero(win===6?6:4)+'</small><strong>'+(stable?QX.kg(q.scale.g):'— kg')+'</strong></div>'+
      '<div><small>'+(q?esc(q.id)+' · '+(stable?'Estable':'Midiendo…'):'Plataforma libre')+'</small><strong>'+esc(requested||'—')+'</strong></div></div>'+
      weighing+'<div class="t10destination">Centro de destino'+(wrong?'<em>Revisa el destino</em>':'')+'</div>'+route+'</div></div>'+
      '<div class="t10preview"><div class="t10caption">'+icon('tag')+'Vista previa de etiqueta</div>'+label+'</div></div>';
@@ -154,18 +159,18 @@
    const caption=!s.order?'Esperando orden':bad?'Revisar diferencias':same?'Conciliado':s.saved?'Borrador guardado':filled?'Cambios sin guardar':'Sin registrar';
    const formula='<div class="t10fx"><output data-cell-name>D'+(idx+2)+'</output><i>fx</i><output data-cell-value>'+esc(s.rows[idx]?.entry||'')+'</output><span>'+symbol('lock')+'Solo se edita la columna D</span></div>';
    const row=(r,j)=>{
-     const k=esc(r.codigo),opts=['L1','L2','L3','Falta'];
+     const k=esc(r.codigo),opts=[...QX.planta.llegadas.map((_,j)=>'L'+(j+1)),'Falta'];
      if(r.direct)opts.push('Directo');
      if(r.emptyReturn)opts.push('Devuelta sin guardar');
      if(r.incident)opts.push('Incidencia');
-     const label=r.direct?'Entrega directa':s.one&&r.first?'Primera repisa '+r.first:r.missing?'Faltante de origen':r.received?'Recibida en B':'Pendiente';
+     const label=r.direct?'Entrega directa':s.one&&r.first?'Primera repisa '+QX.sector(s.scene,r.first):r.missing?'Faltante de origen':r.received?(r.codigo===s.cases?.R?.code?(s.cases.R.status==='resuelta'?'✓ Rótulo conforme':'⚠ Por revisar'):'Recibida en B'):'Pendiente';
      const conflict=s.differences.some(x=>x.startsWith(r.codigo));
      const result=conflict?'Revisar':!r.sent?'—':r.sent!==r.entry?'Cambio pendiente':r.sent;
      return '<tr data-row="'+k+'" class="'+(j===idx?'t10active ':'')+(conflict?'t10error':'')+'">'+
        '<th scope="row">'+(j+2)+'</th><td><b>'+k+'</b></td><td>'+esc(r.canal)+'</td><td>'+QX.kg(r.gramos)+'</td>'+
-       '<td class="t10edit"><select aria-label="Registro de '+k+'" title="1, 2 o 3 para la repisa y 4 para Falta. Usa Tab para pasar de fila." data-cell="D'+(j+2)+'">'+
+       '<td class="t10edit"><select aria-label="Registro de '+k+'" title="Elige el número de repisa. Usa Tab para pasar de fila." data-cell="D'+(j+2)+'">'+
        '<option value="" disabled '+(!r.entry?'selected':'')+'>Elegir…</option>'+
-       opts.map(v=>'<option '+(r.entry===v?'selected':'')+'>'+v+'</option>').join('')+'</select>'+
+       opts.map(v=>'<option value="'+v+'" '+(r.entry===v?'selected':'')+'>'+QX.sector(s.scene,v)+'</option>').join('')+'</select>'+
        opts.map(v=>'<button data-c="draft:'+k+':'+v+'" hidden type="button">'+v+'</button>').join('')+'</td>'+
        '<td>'+esc(label)+(r.pass?'<small>'+esc(r.pass)+'</small>':'')+(r.where?'<small>'+esc(r.where)+'</small>':'')+
        (r.loss?btn('loss:'+k,'Informar extravío','t10lost'):'')+'</td><td>'+esc(result)+'</td></tr>'
@@ -176,7 +181,7 @@
       '<tr><th>1</th><th>Código</th><th>Canal</th><th>Peso</th><th>'+symbol('pen')+'Registro</th><th>Recepción</th><th>Central</th></tr></thead>'+
       '<tbody>'+(s.order?s.rows.map(row).join(''):'<tr><td colspan="7">Primero recibe la orden del camión en D1.</td></tr>')+'</tbody></table></div>';
    const html='<div class="t10tools"><span>'+symbol('page')+'Lote '+esc(s.lot)+'</span>'+
-      '<span class="t10file">Auditoría · '+(s.audit?.ok||0)+' / '+n+'</span><span class="t10state">'+esc(caption)+'</span>'+
+      '<span class="t10file">Revisadas '+filled+' de '+n+'</span>'+btn('pend16','Pendientes','jump16',pick<0)+'<span class="t10state">'+esc(caption)+'</span>'+
       btn('save',symbol('disk')+'Guardar','',!s.order||s.saved)+'</div>'+formula+table+
       (bad?'<div class="t10warn">'+s.differences.map(esc).join(' · ')+'</div>':'')+
       (s.phase==='close'&&closeReport?'<div class="t10report">'+closeReport()+'</div>':'');
@@ -226,7 +231,7 @@
        const cells=[...desk.querySelectorAll('.term10 select[data-cell]')];
        const k=cells.indexOf(sel)+(e.key==='ArrowLeft'?-1:1);
        if(cells[k]){e.preventDefault();cells[k].focus()}
-     }else if(/^[1234]$/.test(e.key)){
+     }else if(/^[1-6]$/.test(e.key)&&+e.key<sel.options.length){
        e.preventDefault();sel.selectedIndex=+e.key;sel.dispatchEvent(new Event('change',{bubbles:true}))
      }
    });

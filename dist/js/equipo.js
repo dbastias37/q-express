@@ -1,6 +1,6 @@
 /* El equipamiento comparte las coordenadas con los puntos de acción y las superficies. */
 QX.tamanos=[[.30,.22,.16],[.45,.32,.27],[.60,.40,.36]];
-QX.cupos=40;
+QX.cupos=QX.local.i>=3?78:40;
 QX.centros=['Valparaíso','Santiago','Concepción'];
 QX.puestos=QX.planta.vanos.map(([a,b],i)=>{
  const x=(a+b)/2+(i?.695:.921);
@@ -8,18 +8,20 @@ QX.puestos=QX.planta.vanos.map(([a,b],i)=>{
 });
 QX.escritorio={x:11.48,y:3.963,z:10.307,w:.626,i:4};
 QX.canales=[];
-for(let i=0;i<3;i++){
+for(const i of QX.local.A){
  const p=QX.planta;
- QX.canales.push({id:'a'+i,k:i,tipo:'subir',name:'A'+(i+1),x:p.A.centros[i],y:1.05,z:p.A.z-.407,rot:Math.PI},
- {id:'u'+i,k:i,tipo:'bajar',name:'A'+(i+1),x:p.A.arriba[0]+.328+i*.655,y:p.alto+.233,z:10.787,rot:0},
- {id:'b'+i,k:i,tipo:'camión',name:'B'+(i+1),x:18.47,y:p.alto+1.05,z:p.B.centros[i],rot:-Math.PI/2});
+ QX.canales.push({id:'a'+i,k:i,tipo:'subir',name:'A'+(i+1),x:p.A.centros[i],y:1.05,z:(i===3?QX.local.a4[1]:p.A.z)-.407,rot:Math.PI},
+ {id:'u'+i,k:i,tipo:'bajar',name:'A'+(i+1),x:(i===3?p.A.arriba[0]:15.75+i*.655)+.328,y:p.alto+.233,z:10.787,rot:0});
+ if(i<3)QX.canales.push({id:'b'+i,k:i,tipo:'camión',name:'B'+(i+1),x:18.47,y:p.alto+1.05,z:p.B.centros[i],rot:-Math.PI/2});
 }
 // Agrupar las superficies que cambian en un solo atlas de información.
 QX.regiones={tv:[4,1012,563,310],guia:[573,1012,490,276],inventario:[1070,1012,490,276],peso:[1566,1012,474,178],
  banco:[4,1332,520,178],llamar:[530,1332,320,106],termica:[858,1332,275,86],papel:[1140,1332,320,422],
  entrada:[1470,1332,540,138],salida:[1470,1480,540,138],comun:[1470,1627,540,138],serie:[4,1534,503,100]};
-for(let j=0;j<QX.cupos;j++)for(let i=0;i<2;i++)QX.regiones[(i?'e':'g')+j]=[204*(j%10)+3,Math.floor(j/10)*126+3+i*504,198,120];
+for(let j=0;j<QX.cupos;j++)for(let i=0;i<2;i++)QX.regiones[(i?'e':'g')+j]=QX.cupos>40?[146*(j%14)+3,Math.floor(j/14)*84+3+i*504,140,78]:[204*(j%10)+3,Math.floor(j/10)*126+3+i*504,198,120];
 for(let j=0;j<9;j++)QX.regiones['l'+j]=[4+222*j,1792,214,74];
+if(QX.local.i>=2)QX.regiones.guia6=QX.regiones.banco;
+QX.regiones.l9=[534,1612,204,32];QX.regiones.l10=[740,1612,204,32];QX.regiones.peso6=[855,1425,272,92];
 QX.partes.push(o=>{
  const {p,PI,N,E,S,W,P,A,I,G,K,AL,ST,WH,at,tilt,group,box,block,sign,pole,actor}=o;
  group('equipo',()=>{
@@ -44,14 +46,14 @@ QX.partes.push(o=>{
    })
   }
   // Dispensador y zona de salida junto a la báscula.
-  box(16.665,.979,4.59,.976,.054,.641,G,'metal',.012);
+  if(!QX.local.i){box(16.665,.979,4.59,.976,.054,.641,G,'metal',.012);
   box(16.665,1.009,4.59,.912,.012,.583,ST,'metal');
   for(let x of [16.228,17.102])box(x,1.024,4.59,.026,.021,.552,A);
   box(16.665,1.327,4.218,1.001,.753,.29,P,'metal',.022);
   box(16.665,1.243,4.367,.796,.449,.028,K,'metal',.007);
   box(16.665,1.456,4.389,.781,.012,.044,'#89f9d8','light');
-  sign('@banco',16.665,1.578,4.367,.669,0,.201);
-  for(let j=0;j<5;j++)box(16.665,1.088+.071*j,4.383,.759,.004,.003,'#22343d');
+  sign('@banco',16.665,1.578,4.367,.669,0,.201);}
+  if(!QX.local.i)for(let j=0;j<5;j++)box(16.665,1.088+.071*j,4.383,.759,.004,.003,'#22343d');
   // Bandejas que sobresalen lo suficiente para recibir una caja grande.
   for(let [j,t] of QX.canales.entries()){
    at(t.x,t.y,t.z,t.rot,()=>{

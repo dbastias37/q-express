@@ -422,7 +422,7 @@ QX.meson14=function(O,sim){
    const me=s.players[s.i],cy=cos(yaw),sy=sin(yaw);
    const relative=(x,y,z)=>[cam[0]+x*cy+(y*sin(pitch)+z*cos(pitch))*sy,
      cam[1]+y*cos(pitch)-z*sin(pitch),cam[2]-x*sy+(y*sin(pitch)+z*cos(pitch))*cy];
-   for(let w=2;w<=4;w++)drawer(w,s.drawers[w],t);
+   for(const w of QX.local.envios)drawer(w,s.drawers[w],t);
    // Conservar el cartón, el precinto de la marca y la guía que le
    // corresponde en balanza, manos, conductos y repisas.
    for(const q of O.boxes)if(q?.wrapped){

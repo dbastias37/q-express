@@ -1,9 +1,9 @@
 // Todo lo que cambia en la misión se dibuja como pieza móvil. Ninguna
 // sombra de estos actores se graba en el atlas precalculado.
 (()=>{
- const signs=['TARJETA','RELEVO','APOYO','D1','M1','M2','!  RECLAMO','01','02','03','04','ENTRADA','L1','L2','L3','S1','S2','S3'];
+ const signs=['TARJETA','RELEVO','APOYO','D1','M1','M2','!  RECLAMO',...[1,2,3,4].map(QX.numero),'ENTRADA','L1','L2','L3','S1','S2','S3'];
  for(let i=0;i<signs.length;i++)QX.regiones['astro'+i]=[3+i%9*226,1876+Math.floor(i/9)*84,222,79];
- QX.regiones.vigilancia=[532,1456,590,153];
+ QX.regiones.vigilancia=[532,1456,QX.local.i>=2?307:590,153];
  QX.regiones.cierre=[1566,1200,230,108];
  QX.regiones.cerrado=[1805,1200,230,108];
  QX.carteles=(paint,s)=>{
@@ -14,7 +14,7 @@
      b(0,0,w,h,'#08705d');b(0,h-10,w,10,'#78dfba');
      t('ABIERTO',w/2,102,94,'#ffffff',800,'center',w-36)
    });
-   const code=s?.players.find(v=>v.receipt)?.receipt?.code||s?.shift?.handOff?.code||'Q-EXPRESS';
+   const code=s?.players.find(v=>v.label16)?.label16||s?.players.find(v=>v.receipt)?.receipt?.code||s?.shift?.handOff?.code||'Q-EXPRESS';
    paint('serie',code,(t,b,w,h)=>{
      b(0,0,w,h,'#fffdf4');t(code,w/2,80,88,'#103b46',800,'center',w-10)
    });
@@ -120,28 +120,30 @@
  piece('ordenD1',()=>{box(0,.002,0,.04,.064,.77,'#62ffbe','light');sign('@astro3',-.055,.035,0,.29,-PI/2,.095)});
  for(const [idx,[l,h,f,b]] of [...o.p.salidas,...o.p.llegadas].entries()){
    piece('nums'+idx,()=>{
-     const w=(idx<3?h-l:b-f)/2;
+     const count=QX.local.filas,number=idx%count+1,letter=idx<count?'S':'L';
+     const signId=number>3?letter+number:'@astro'+((letter==='S'?14:11)+number);
+     const w=(idx<count?h-l:b-f)/2;
      for(let d of [-1,1]){
        at(0,0,0,d>0?0:PI,()=>{
          for(const x of [-w*.54,w*.54]){
            box(x,0,.405,.682,.259,.035,P,'metal',.009);
-           sign('@astro'+(idx<3?15+idx:9+idx),x,0,.427,.644,0,.229,'screen')
+           sign(signId,x,0,.427,.644,0,.229,'screen')
          }
        });
-       sign('@astro'+(idx<3?15+idx:9+idx),w*d,0,0,.67,d*PI/2,.239,'screen')
+       sign(signId,w*d,0,0,.67,d*PI/2,.239,'screen')
      }
    },2.6);
-   if(idx>=3)piece('led'+idx,()=>{
+   if(idx>=QX.local.filas)piece('led'+idx,()=>{
      for(let d of [-1,1]){box(0,.016,d*.435,3.38,.075,.055,'#56ffca','light');box(d*1.64,-.868,0,.046,1.75,.88,'#67ffcd','light')}
    },2.6)
  }
- for(let k=1;k<=4;k++){
+ for(let k=1;k<=QX.local.ventanas;k++){
    piece('alarma'+k,()=>{
      box(0,0,0,1.23,.337,.04,'#dd3e1e','light');
      sign('@astro6',0,0,.027,1.165,0,.321,'screen');
      for(let d of [-1,1])pole(d*.642,-.136,0,.27,.031,'#ff593a','light');
    });
-   piece('vent'+k,()=>sign('@astro'+(k+6),0,0,0,.38,0,.135,'screen'));
+   piece('vent'+k,()=>sign(k>4?'0'+k:'@astro'+(k+6),0,0,0,.38,0,.135,'screen'));
  }
  for(let j=0;j<6;j++)piece('grieta'+j,()=>{
    for(let n=0;n<8;n++){
@@ -609,6 +611,13 @@
      [[17.08,-2.95],[17.08,-13.85],[16.57,-16.84],[16.57,-20.27,4.4],[17.11,-17.01],[16.18,-14.27],[16.18,-3.00],[17.08,-2.95]],
      [[-8,-14.46],[8.78,-14.46,3.4],[24,-14.46,1]]
    ].map((points,j)=>{
+     const f=QX.local.frente;
+     if(f){
+       if(j===0)points=[[-8,-2.31],[9.88,-2.31,2.7],[22,-2.31,1]];
+       if(j===1)points=[[23,-1.96],[13.86,-1.96,2],[-7,-1.96,3]];
+       if(j===2)points=points.map(([x,z,t])=>[x<0?x:x+QX.local.juguetes,z,t]);
+       if(j===3){const x=QX.tienda.center,c=QX.local.cebra;points=[[c,-3.99],[c,-13.98],[x,-13.98],[x,-20.27,4.4],[x,-14.31],[c,-14.31],[c,-3.99]]}
+     }
      let t=0;
      const parts=points.slice(1).map(([x,z,wait=0],n)=>{
        const [fromX,fromZ]=points[n],d=hypot(x-fromX,z-fromZ)/(1.27+.094*j);
@@ -628,11 +637,11 @@
    }
    function street(dt){
      routes.forEach(({parts,t},j)=>{
-       const time=(O.clock/60+[6.2,4.4,12.6,1,8.4][j])%t;
+       const time=(O.clock/60+QX.local.i*(j+1)*2.9+[6.2,4.4,12.6,1,8.4][j])%t;
        const u=parts.find(q=>time<q.end)||parts.at(-1),f=clamp((time-u.start)/u.d);
        const dx=u.x-u.fromX,dz=u.z-u.fromZ;
        const yaw=f<1?atan2(-dx,-dz):j<2?PI:0;
-       human('publico'+(13+j),u.fromX+dx*f,u.fromZ+dz*f,yaw,0,{empty:true},dt,8+j)
+       human('publico'+(13+(j+QX.local.i)%5),u.fromX+dx*f,u.fromZ+dz*f,yaw,0,{empty:true},dt,8+j)
      })
    }
    const smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
@@ -690,6 +699,7 @@
        }
      }
      a.recibo13.visible=false;
+     if(me.label16)print(relative(.22,-.20,-.5),yaw,pitch-.24,true);
      if(me.receipt||handOff?.i===s.i&&handTime<1){
        const giving=!me.receipt,u=giving?clamp(handTime):0;
        const v=QX.sitios['v'+(me.receipt?.win||handOff.win)];
@@ -771,7 +781,7 @@
          if(ch){
            Object.assign(q,{x:ch.x+Math.sin(ch.rot)*O.front(ch),y:ch.y+.002,z:ch.z+Math.cos(ch.rot)*O.front(ch),rot:ch.rot,place:'boca',where:ch})
          }else if(pos){
-           O.put(q,b.floor?'piso':b.loc==='peso'?'balanza':pos.ignore||b.loc,pos.x,pos.y,pos.z,pos.rot||0,.037)
+           O.put(q,b.floor?'piso':b.loc.startsWith('peso')?'balanza':pos.ignore||b.loc,pos.x,pos.y,pos.z,pos.rot||0,.037)
          }else if(b.loc==='mano'+s.i){
              const v=a['c'+q.j],cam=sim.camera();
              if(v.visible&&hypot(v.tx-cam[0],v.door.y-cam[1],v.tz-cam[2])<2.65){
@@ -788,6 +798,7 @@
            if(y.to)y.to.busy=y;if(y.from)y.from.busy=y;O.animate(y)
          }
        }
+       q.rotulo=b.rotulo;q.wrap=b.wrap;
        q.label=g?.loc==='pegada'?g:b.pass?{id:b.pass,g:b.g,center:b.center}:null;
        q.ticket=null;a['e'+q.j].visible=false;
        if(g&&!q.label){
@@ -833,8 +844,8 @@
      }
      pose(a.apoyo,6.925,.01,9.24,Math.PI);pose(a.mesa,.835,0,5.35);a.mesa.visible=s.upgrade==='mesa';
      for(const [j,[l,h,f,b]] of [...QX.planta.salidas,...QX.planta.llegadas].entries()){
-       pose(a['nums'+j],(l+h)/2,1.996,(f+b)/2,j<3?0:Math.PI/2);a['nums'+j].visible=s.numbers;
-       if(j>=3){pose(a['led'+j],(l+h)/2,1.845,(f+b)/2,Math.PI/2);a['led'+j].visible=s.lit.includes('L'+(j-2))}
+       pose(a['nums'+j],(l+h)/2,1.996,(f+b)/2,j<QX.local.filas?0:Math.PI/2);a['nums'+j].visible=s.numbers;
+       if(j>=QX.local.filas){pose(a['led'+j],(l+h)/2,1.845,(f+b)/2,Math.PI/2);a['led'+j].visible=s.lit.includes('L'+(j-QX.local.filas+1))}
      }
      QX.planta.vanos.forEach(([l,h],j)=>{
        const k=j+1;

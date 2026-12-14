@@ -133,7 +133,7 @@
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "En el PC 01 elige «Llamar siguiente». Busca {codigo} y confirma Entregar en el mesón."
+        "En el PC 04 elige «Llamar siguiente». Busca {codigo} y confirma Entregar en el mesón."
       ]
     },
     {
@@ -142,7 +142,7 @@
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Pesa {codigo} en la 04. Pega la guía, emite el recibo en el PC y pásaselo al cliente con E."
+        "Pesa {codigo} en la 01. Pega la guía, emite el recibo en el PC y pásaselo al cliente con E."
       ]
     },
     {

@@ -3,21 +3,25 @@ const {p,PI,N,E,S,W,P,A,I,G,K,AL,ST,WH,rand,at,tilt,group,box,block,face,xy,sign
 group('calle',()=>{
  let [x,X,z,Z]=p.calle;
  hit(-.36,0,-15.6,0);hit(X,X+.36,-15.6,0);
- hit(0,1.08,-15.73,-15.39);hit(10.68,11.79,-15.73,-15.39);hit(21.51,X,-15.73,-15.39);
+ if(QX.local.i){
+   const [a,b]=[QX.tienda.center,QX.dopamine.X].sort((x,y)=>x-y);
+   hit(-2,a-4.7,-15.73,-15.39);hit(a+4.7,b-4.7,-15.73,-15.39);hit(b+4.7,29,-15.73,-15.39);
+ }else{hit(0,1.08,-15.73,-15.39);hit(10.68,11.79,-15.73,-15.39);hit(21.51,X,-15.73,-15.39);}
  // Resguardo del carril de maniobra de la sucursal.
  hit(19.49,19.54,-12.55,-3.99,0,3,'carril de carga');hit(19.49,X,-12.55,-12.49,0,3,'carril de carga');
  for(let i=0;i<8;i++)box(19.48,-.143,-4.9-i*.99,.10,.005,.62,A);
- for(let j=0;j<10;j++)box(16.65,-.140,-5.22-j*.721,2.65,.007,.381,'#faf6e4','mat');
- for(let j=0;j<3;j++)for(let a of [-1,1])box(16.65,-.0001,a<0?-4.03+j*.102:-12.84-j*.102,2.67,.009,.073,'#f4ab1d','satin');
+ for(let j=0;j<10;j++)box(QX.local.cebra,-.140,-5.22-j*.721,2.65,.007,.381,'#faf6e4','mat');
+ for(let j=0;j<3;j++)for(let a of [-1,1])box(QX.local.cebra,-.0001,a<0?-4.03+j*.102:-12.84-j*.102,2.67,.009,.073,'#f4ab1d','satin');
  block(-24,50,-.194,-.002,-4.165,-.029,'#ebe8df','crete');
  for(let i=-7;i<35;i+=1.053)box(i,-.001,-2.097,.009,.0017,4.128,'#979995');
  for(let i=-4;i<0;i+=.5)box(14,-.0011,i,44,.0015,.009,'#989e9b');
  for(let i=-7;i<35;i+=1.22)box(i,-.094,-4.205,1.216,.188,.218,'#ced0cb','crete',.014);
  block(-36,54,-.42,-.147,-14,-4.276,'#757e85','crete');
- for(let i=-23;i<52;i+=5.6)if(Math.abs(i-16.65)>2.65)box(i,-.145,-8.043,2.48,.003,.119,'#efe6c4');
+ for(let i=-23;i<52;i+=5.6)if(Math.abs(i-QX.local.cebra)>2.65)box(i,-.145,-8.043,2.48,.003,.119,'#efe6c4');
  box(11,-.146,-4.681,74,.002,.097,'#f7ce68');
  block(-32,56,-.201,-.002,-15.55,-12.682,WH,'crete');
  for(let x of [.281,4.7,14.93,19.719,26.037]){
+   if(QX.local.i&&(x===4.7||x===14.93))continue;
    pole(x,0,-3.715,.872,.075,G,'metal',12);pole(x,.682,-3.715,.106,.077,A);pole(x,0,-3.715,.046,.135,ST);
    hit(x-.085,x+.085,-3.813,-3.629,0,.877,'bolardo')
  }
@@ -49,8 +53,8 @@ group('barrio',()=>{
    box(x,y,-18.723,w+.18,.219,6.352,I);
  }
  for(let seedX=-14;seedX<46;seedX+=6.5){
-   const x=seedX===12?11.24:seedX===5.5?.21:seedX;
-   if(x>14&&x<19)continue;
+   const x=seedX===12?(QX.local.i===1?8.66:11.24):seedX===5.5?.21:seedX;
+   if(Math.abs(x-QX.tienda.center)<2||Math.abs(x-QX.dopamine.X)<2||Math.abs(x-QX.local.cebra)<1.7)continue;
    let z=-13.493;hit(x-.16,x+.16,z-.16,z+.16,0,3,'árbol');
    pole(x,0,z,3.115,.153,'#725642','mat',7,.088);
    for(let i=0;i<7;i++){

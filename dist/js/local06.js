@@ -1,6 +1,6 @@
 /* DOPAMINE MAXXING · juguetería de la galería. X crece de izquierda a derecha. */
 (()=>{
-const {X,Z,items}=QX.dopamine,F=-15.42,B=-21.84,L=1.08,R=10.68;
+const dx=QX.local.juguetes,X=5.88,Z=QX.dopamine.Z,items=QX.dopamine.items.map(o=>({...o,x:o.x-dx})),F=-15.42,B=-21.84,L=1.08,R=10.68;
 const keys={logo:[3,3,1124,245],sub:[3,255,1124,79],sale:[1133,3,444,331],city:[1583,3,460,331],
   side:[4,344,510,110],kiosk:[522,344,492,110],exit:[1022,344,523,110],hours:[1553,344,490,110],
   back:[4,1680,400,360],ticket:[410,1680,415,360],mount:[832,1680,403,360],sea:[1242,1680,403,360],label:[1650,1680,392,360]};
@@ -18,7 +18,7 @@ QX.partes.push(o=>{
  const ink='#282947',honey='#ffbb22',coral='#f95371',berry='#982458',mint='#13aba2',paper='#fff8e7',oak='#e6b181',violet='#735ac0',aqua='#bbe9db';
  const colors=[coral,mint,honey,violet];
  const plate=(k,x,y,z,w,h,a=0)=>sign('@p6'+k,x,y,z,w,a,h,'vinyl');
- group('DOPAMINE MAXXING',()=>{
+ at(dx,0,0,0,()=>{group('DOPAMINE MAXXING',()=>{
    // Edificio, vitrina y acceso a nivel.
    block(-3.36,10.04,3.99,10.81,B-.56,F-.16,'#e4c7ad','crete');
    block(-3.36,1.04,0,4,B,F-.12,'#cfac92','crete');block(-2.6,.87,.08,3.22,F-.21,F-.065,ink);
@@ -153,7 +153,7 @@ QX.partes.push(o=>{
        box(0,2.174,0,3.486,.293,.537,ink,'satin');plate('side',0,2.176,.271,2.02,.235)
      })
    }
-   for(const [k,ar] of QX.tienda.counters.slice(-2).entries()){
+   for(const [k,ar] of QX.tienda.counters.slice(-2).map(([a,b,...t])=>[a-dx,b-dx,...t]).entries()){
       const [a,b,c,d,y,id]=ar;hit(a,b,c,d,0,y,id);
       const x=(a+b)/2,z=(c+d)/2;
       box(x,y*.5-.026,z,b-a-.062,y-.052,d-c-.06,k?coral:mint,'satin',.056);
@@ -169,6 +169,6 @@ QX.partes.push(o=>{
       }
    }
  });
-});
+});});
 })();
 

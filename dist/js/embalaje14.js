@@ -21,9 +21,9 @@ const goods={
 const tools={box:'Caja de cartón',foam:'Plumavit',tape:'Cinta Q-Express'};
 const small=Object.keys(goods).filter(k=>!goods[k].big),large=Object.keys(goods).filter(k=>goods[k].big);
 const portions=10,interval=275,fall=490,fold=880,seal=1100,slide=300;
-const pad=w=>'0'+w;
+const pad=QX.numero;
 const surfaces=[];
-for(let w=2;w<=4;w++){
+for(const w of QX.local.envios){
  const center=QX.puestos[w-1].x-.695;
  const x=QX.puestos[w-1].x;
  const site=(name,x,y,z,r)=>QX.sitios[name+w]={id:name+w,x,y,z,r,ignore:'mesón'};
@@ -85,7 +85,7 @@ function step(p,w,hand,drawer,clock){
  const kit=(type,prompt)=>drawer?.open?
    task(type,(type==='box'?'stock':type)+w,'Sacar '+tools[type].toLowerCase().replace('q-express','Q-Express'),prompt):
    task('open','drawer'+w,'Abrir cajón de embalaje','Bajo el PC '+pad(w)+' · '+tools[type]);
- if(p.tapeAt!=null)return task('wait',work,'Sellando la caja…','Después llévala a la balanza 04');
+ if(p.tapeAt!=null)return task('wait',work,'Sellando la caja…','Después llévala a la balanza '+QX.numero(w===6?6:4));
  if(hand){
    switch(hand.what){
      case 'box':return task('place',work,'Poner caja en el mesón','Ventanilla '+pad(w)+' · Sobre el tapete');
@@ -102,7 +102,7 @@ function step(p,w,hand,drawer,clock){
  return kit('tape','El rollo está a la derecha')
 }
 function command({s,b,p,w,x,near,check,free,log,active}){
- check(s.drawers&&[2,3,4].includes(w)&&s.phase==='live','Usa un puesto de envíos durante la atención');
+ check(s.drawers&&QX.local.envios.includes(w)&&s.phase==='live','Usa un puesto de envíos durante la atención');
  const drawer=s.drawers[w],pack=b?.pack;
  const move=open=>{
    drawer.open=open;drawer.at=s.clock;log('drawer14','',w)

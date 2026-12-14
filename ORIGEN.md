@@ -62,3 +62,9 @@ Las cuatro partituras, sus sintetizadores y los efectos se programaron para este
 La ronda individual usa la sucursal, los personajes, la marca y los dos locales de la edición 10. La boleta de retiro se arma con los datos del turno. El juego dibuja el código de barras en SVG y valida la lectura en el motor de la jornada. Las dos muestras se eligen en los mismos estantes y con los mismos controles que las compras de la campaña.
 
 El navegador recuerda el final de la práctica individual con la clave local `qx3:soloRound11`. La partida individual se guarda por separado en la sesión de la pestaña con la clave `qx9:individual`. Una repetición iniciada desde Tutorial conserva la campaña en curso. El progreso depende del navegador, del origen de la página y de que se permita el almacenamiento local.
+
+## El último despacho · Edición 17
+
+Alameda, Puerto y Pudahuel usan los generadores de geometría y la identidad gráfica de Q-Express. La película se dibuja en la sucursal Cordillera con los retratos existentes de Verónica y del Operador 01. El texto y la placa se componen en tiempo de ejecución.
+
+*Mañana, aunque llueva* es una composición instrumental sintetizada para el cierre. El último movimiento recupera el tema de *Sol de cordillera* del repertorio del juego. La partitura y el sintetizador se encuentran en `tools/invierno.py`. El archivo `dist/audio/invierno.mp3` se incluye para reproducirlo sin dependencias externas.

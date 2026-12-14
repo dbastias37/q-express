@@ -15,12 +15,12 @@ function pack(o){
 async function commandDB(db,b){
  const create=b.type==='create';
  check(create||typeof b.code==='string'&&/^[A-Z2-9]{6}$/.test(b.code),'Revisa el código de la sala');
- service??=motor({config,sim:QX.simular({obstaculos,puertas,piezas:[],p:QX.planta}),secret,now:Date.now,save(){}});
+ service??=motor({config,sim:mundo(0).sim,mundo,secret,now:Date.now,save(){}});
  for(let j=0;j<7;j++){
    const id=create?code():b.code;
    const row=create?null:await db.prepare('SELECT version,estado FROM salas WHERE codigo=?').bind(id).first();
    check(row||create,'Sala inexistente',404);
-   const o=service.init(id,row?JSON.parse(row.estado):{practice:b.practice===true,difficulty:b.difficulty});
+   const o=service.init(id,row?JSON.parse(row.estado):{practice:b.practice===true,difficulty:b.difficulty,incidencias:b.incidencias!==false});
    const {seq,phase,players}=o.game.state,last=o.last.slice(),coords=players.map(({x,z,yaw,pitch})=>[x,z,yaw,pitch]);
    const reply=service.api(o,b),i=reply.i,p=players[i],a=coords[i];
    if(b.type==='sync'&&!b.action&&seq===o.game.state.seq&&phase===o.game.state.phase&&o.last[i]-last[i]<1000&&

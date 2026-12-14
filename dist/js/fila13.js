@@ -4,8 +4,8 @@
 'use strict';
 const {hypot,PI,atan2}=Math;
 const seats=QX.planta.sillas;
-const count=Math.ceil(seats.n/2); // Dejar una silla libre entre bultos.
-const seatX=n=>seats.x+2*n*seats.paso;
+const count=QX.planta.turnos.length; // Dejar una silla libre entre bultos.
+const seatX=n=>QX.planta.turnos[n][0];
 const distance=(p,x,z)=>hypot(p.x-x,p.z-z);
 const space=(all,p,x,z)=>all.every(q=>q===p||distance(q,x,z)>=.83);
 const pool=[1,18,2,19,3,20,4,21,5,22,6,23,7,8,9,10,11,12];
@@ -13,12 +13,12 @@ function freeSeat(s){
  return Array.from({length:count},(_,j)=>j).find(j=>!s.people.some(p=>p.seat===j))
 }
 function available(s){
- return freeSeat(s)!=null&&s.people.length<pool.length&&space(s.people,null,16.84,-1.68)
+ return freeSeat(s)!=null&&s.people.length<pool.length&&space(s.people,null,16.84,-1.68-QX.local.frente)
 }
 function enter(s,o){
  const offset=(s.day*3+Number(o.no.slice(1))-24)%pool.length;
- const style=pool.map((_,i)=>pool[(i+offset)%pool.length]).find(n=>!s.people.some(p=>p.style===n));
- s.people.push({no:o.no,style,seat:freeSeat(s),x:16.84,z:-1.68,yaw:PI,sit:0,
+ const style=o.perfil&&!s.people.some(p=>p.style===o.perfil.style)?o.perfil.style:pool.map((_,i)=>pool[(i+offset)%pool.length]).find(n=>!s.people.some(p=>p.style===n));
+ s.people.push({no:o.no,style,seat:freeSeat(s),x:16.84,z:-1.68-QX.local.frente,yaw:PI,sit:0,
    step:'entrada',win:0,box:o.type==='envio'&&!s.box?.[o.code]?.pack,ticket:o.type==='retiro'})
 }
 function call(p,w){p.win=w}
@@ -48,7 +48,7 @@ function walk(all,p,x,z){
 }
 function update(s,p,t){
  const go=(x,z)=>walk(s.people,p,x,z);
- const free=()=>!s.people.some(q=>['levantar','llamado','meson','salir'].includes(q.step));
+ const free=()=>!s.people.some(q=>['levantar','llamado','meson','salir','despejar','cruzar'].includes(q.step));
  if(p.win&&(p.step==='sentado'||p.step==='fila')&&free()&&!s.people.some(q=>q.win===p.win&&q.step==='entrega'))p.step='levantar';
  switch(p.step){
  case 'entrada':
@@ -59,7 +59,7 @@ function update(s,p,t){
    if(go(seatX(p.seat),lane))p.step='silla';
    break;
  case 'silla':
-   if(go(seatX(p.seat),seats.z+.04)){
+   if(go(seatX(p.seat),QX.planta.turnos[p.seat][1]+.04)){
      p.yaw=PI;p.sit=Math.min(1,p.sit+.125);
      if(p.sit===1)p.step='sentado'
    }
@@ -75,7 +75,15 @@ function update(s,p,t){
    if(go(QX.sitios['v'+p.win].x,3.20)){p.yaw=PI;p.step='atencion'}
    break;
  case 'entrega':
-   if(t>=p.until&&free())p.step='salir';
+   if(t>=p.until&&free())p.step=p.x>16?'despejar':'salir';
+   break;
+ // Quienes salen de la primera ventanilla doblan por el lado interior.
+ // Así cruzan el eje de la entrada antes de incorporarse a la fila de salida.
+ case 'despejar':
+   if(go(p.x,desk))p.step='cruzar';
+   break;
+ case 'cruzar':
+   if(go(15.36,desk))p.step='salir';
    break;
  case 'salir':
    if(go(p.x,lane))p.step='pasillo';
@@ -85,7 +93,7 @@ function update(s,p,t){
    break;
  case 'salida':
    s.visitas.salida=t+670;
-   if(go(exit,-1.79))p.step='fuera'
+   if(go(exit,-1.79-QX.local.frente))p.step='fuera'
  }
 }
 function tick(s){

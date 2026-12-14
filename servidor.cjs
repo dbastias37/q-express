@@ -6,7 +6,7 @@ const {QX,config,sim}=require('./tools/base.cjs');
 const root=path.resolve(__dirname,'dist');
 const secret=()=>crypto.randomBytes(24).toString('base64url');
 const roomId=()=>Array.from({length:6},()=> 'ABCDEFHJKMNPQRSTUVWXYZ23456789'[crypto.randomInt(30)]).join('');
-const types={'.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain'};
+const types={'.mp3':'audio/mpeg','.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain'};
 const {motor,check}=require('./tools/autoridad.cjs');
 function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=Date.now}={}){
  const rooms=new Map();fs.mkdirSync(dir,{recursive:true,mode:0o700});
@@ -16,12 +16,12 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
    fs.writeFileSync(file(code)+'.tmp',JSON.stringify({code,tokens,epoch,state:game.state}),{mode:0o600});
    fs.renameSync(file(code)+'.tmp',file(code));o.lastSave=now()
  }
- const {api:dispatch,advance,init}=motor({config,sim,secret,now,save});
+ const {api:dispatch,advance,init}=motor({config,sim,secret,now,save,mundo:require('./tools/sedes.cjs').mundo});
  function api(b){
    let code=b.code,o;
    if(b.type==='create'){
      do{code=roomId()}while(rooms.has(code)||fs.existsSync(file(code)));
-     o=init(code,{practice:b.practice===true,difficulty:b.difficulty});rooms.set(code,o)
+     o=init(code,{practice:b.practice===true,difficulty:b.difficulty,incidencias:b.incidencias!==false});rooms.set(code,o)
    }else{
      check(typeof code==='string'&&/^[A-Z2-9]{6}$/.test(code),'Revisa el código de seis caracteres');
      o=rooms.get(code);

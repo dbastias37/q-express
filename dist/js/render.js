@@ -243,6 +243,22 @@ QX.pintor=function(canvas,scene,assets){
  }
  // Mantener legibles la señalética, las pantallas y las lámparas del interior.
  void main(){
+   ${assets.cine?`if(tone.w>41.5){
+     // Cordillera al fondo. Horizonte ámbar, nubes de invierno y primeras luces.
+     vec3 d=normalize(p-uCamera);
+     float x=d.x+.11,h=d.y;
+     float streak=sin(x*8.+h*56.)*.012+sin(x*28.-h*40.)*.004;
+     vec3 top=vec3(.055,.098,.199),mid=vec3(.43,.398,.57),sunset=vec3(1.,.565,.342);
+     vec3 sky=mix(sunset,mid,smoothstep(.018,.32,h+streak));
+     sky=mix(sky,top,smoothstep(.15,.64,h+streak));
+     float line=.115+.035*sin(x*8.)+.022*sin(x*19.)+.009*sin(x*58.)+.005*sin(x*111.);
+     sky+=vec3(.36,.124,.055)*exp(-4.7*length(vec2(x-.42,(h-.02)*1.13)));
+     if(h<line)sky=mix(vec3(.115,.15,.23),vec3(.41,.38,.50),smoothstep(.01,.245,h));
+     vec2 v=vec2(x,h)*232.;
+     float star=fract(sin(dot(floor(v),vec2(12.9898,78.233)))*43758.545);
+     sky+=smoothstep(.979,1.,star)*(1.-smoothstep(.0,.24,length(fract(v)-.5)))*smoothstep(.27,.62,h)*.67;
+     gl_FragColor=vec4(sky,1.);return;
+   }`:''}
    material();
    if(turno.x+turno.y+turno.z<.001)return;
    float id=tone.w;
@@ -263,6 +279,9 @@ QX.pintor=function(canvas,scene,assets){
    vec3 col=gl_FragColor.rgb*mix(mix(vec3(1.),tarde,turno.x),noche,turno.y);
    if(id>11.5&&id<12.5&&p.z< -15.4&&p.y>4.&&mod(floor(p.x/1.5)+floor(p.y/2.86),3.)<1.)
      col=mix(col,vec3(.99,.76,.43),turno.y*.82);
+   ${assets.cine?`col*=mix(vec3(1.126,1.025,.904),vec3(1.045,.948,1.096),exterior);
+   if(p.z<-.28&&p.z>-.95&&p.y>2.8)col+=vec3(.11,.082,.046);
+   if(id>8.5&&id<9.5&&abs(p.z)<.32)gl_FragColor.a*=.65;`:''}
    gl_FragColor.rgb=col;
  }`);
  g.linkProgram(prog);
@@ -458,7 +477,7 @@ QX.carasVisibles=function(caras){
 };
 
 QX.lotes=function(scene,assets,map){
- const types={paint:0,wood:1,crete:2,metal:3,kraft:4,satin:5,mat:6,glass:9,film:10,light:11,mirror:12,brand:13,sign:14,graphic:15,screen:16,label:17,tape:18,skyroof:11,retail:21,print:22,wrapper:23,alloy:24,water:25,pet:26,rib:27,lacquer:28,frost:29,stock:30,pulp:30,cream:32,studio:31,vinyl:33,gel:34,blister:35,abs:36,sponge:37,led:38,cheese:39,sombra:40};
+ const types={paint:0,wood:1,crete:2,metal:3,kraft:4,satin:5,mat:6,glass:9,film:10,light:11,mirror:12,brand:13,sign:14,graphic:15,screen:16,label:17,tape:18,skyroof:11,retail:21,print:22,wrapper:23,alloy:24,water:25,pet:26,rib:27,lacquer:28,frost:29,stock:30,pulp:30,cream:32,studio:31,vinyl:33,gel:34,blister:35,abs:36,sponge:37,led:38,cheese:39,sombra:40,crepusculo:42};
  const chunks=new Map(),rgba={};
  const extents=(v,k)=>Math.floor(v[k]/4);
  for(let c of QX.carasVisibles(scene.caras)){

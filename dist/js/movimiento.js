@@ -59,8 +59,8 @@ QX.simular=function(scene,porche=false){
      const v=Math.min(1,(-z-4.01)/.44,(z+12.76)/.45);
      return -.147*Math.max(0,v)
    }
-   if(x>=s.izq&&x<s.der&&z>=s.pie)return U*Math.min(1,(z-s.pie)/(s.fin-s.pie));
-   if(x>=s.der&&z>=p.oficina[2]-.12&&from>U-.28)return U;
+   if(x>=s.izq&&x<s.der&&z>=s.pie&&z<=p.oficina[3])return U*Math.min(1,(z-s.pie)/(s.fin-s.pie));
+   if(x>=s.der&&z<=p.oficina[3]&&z>=p.oficina[2]-.12&&from>U-.28)return U;
    return 0
  }
  function region(x,z,y){

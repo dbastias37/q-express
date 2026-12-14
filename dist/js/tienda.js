@@ -21,16 +21,17 @@ const catalogo=[
  ['helado','Choco Frú','Fruma · Chocolate y crema','70 ml','La cobertura se quiebra antes que el vidrio de la 04.',.177,.034,86,'#673726']
 ].map(([type,name,flavour,vol,joke,h,r,grams,color],id)=>({id,type,name,flavour,vol,joke,h,r,grams,color,...familias[type]}));
 const ice=p=>p?.type==='helado';
-const center=16.65,front=-15.42,back=-22.50,wallZ=-21.68,freezer=[14.32,-18.36];
+const center=16.65+QX.local.ocho,front=-15.42,back=-22.50,wallZ=-21.68,freezer=[14.32+QX.local.ocho,-18.36];
 const bays=catalogo.slice(0,6).map((v,id)=>({id,x:center+(id-2.5)*.92,z:wallZ}));
 const shelves=[.335,.73,1.125,1.52];
-const bins=[[20.86,-16.24],[15.14,-2.12],[.40,2.43],[4.84,12.43]].map(([x,z])=>({x,z,y:.81,ignore:'basurero'}));
+const bins=[[20.86+QX.local.ocho,-16.24],[15.14,-2.12-QX.local.frente],[.40,2.43],[4.84,12.43]].map(([x,z])=>({x,z,y:.81,ignore:'basurero'}));
 const counters=[
  [18.62,20.76,-18.11,-17.39,.964,'mostrador'],
  [12.05,14.43,-16.25,-15.83,1.021,'barra'],
  [.16,2.86,3.63,4.97,.95,'mesón'],[4.28,19.17,3.63,4.97,.95,'mesón'],
  [10.74,10.97,10.12,10.73,3.639,'PC'],[10.35,10.93,11.38,11.64,3.639,'PC']
 ];
+for(const a of counters.slice(0,2)){a[0]+=QX.local.ocho;a[1]+=QX.local.ocho}
 const clamp=(x,min=0,max=100)=>Math.max(min,Math.min(max,x));
 const salary=4500,bonus=1000,cooldown=90;
 const stats=(balance=salary)=>({balance,pocket:[],stress:0,energy:100,held:null,effect:null,rest:0,spent:0,earned:balance});
@@ -88,7 +89,7 @@ function see(sim,p,q,r=2.36){
 function aim(sim,p){
  const [u,v,w]=ray(p),Y=p.y+1.62;
  if(p.z>-15.55||p.y>.15)return;
- if(p.x<11.32)return QX.dopamine.aim(p,[u,v,w],q=>see(sim,p,q));
+ if(Math.abs(p.x-QX.dopamine.X)<4.9)return QX.dopamine.aim(p,[u,v,w],q=>see(sim,p,q));
  if(w<-.02&&p.z>wallZ){
    const d=(wallZ-p.z)/w,x=p.x+u*d,y=Y+v*d;
    const bay=bays.find(b=>Math.abs(b.x-x)<.46);

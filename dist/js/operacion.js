@@ -8,7 +8,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
  world.solver.iterations=14;world.defaultContactMaterial.contactEquationStiffness=1e8;
  const actors=Object.fromEntries(sc.actores.map(v=>[v.key,v]));
  const canales=QX.canales.map(t=>({...t,box:null,busy:null})),boxes=[],racks=[],transitos=[],remesas=[];
- const salida={x:16.665,y:1.015,z:4.59},bascula={x:15.52,y:1.0935,z:4.49};
+ const salida={x:16.665,y:1.015,z:4.59},bascula={x:QX.local.balanzas.peso,y:1.0935,z:4.49};
  const pc=QX.puestos.map(k=>({...k,job:null})), lista={id:1,name:'Cordillera',rows:[],taken:false,sent:null};
  const inv={rows:[],sent:null,saved:false,edited:false}, turn={n:23,i:1,issued:23};
  const peso={g:0,quiet:0,stable:false,items:[]};
@@ -22,10 +22,11 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
  }
  solid(13,0,6,28,21);solid(14.51,2.88,12.535,9.48,5.33);
  solid(1.5,.95,4.275,3,1.41);solid(11.75,.95,4.275,15.10,1.41);
+ if(p.vanos.length>=6)solid(QX.local.balanzas.peso6,1.0935,4.49,.624,.471,.135);
  const platform=solid(bascula.x,bascula.y,bascula.z,.624,.471,.135);
  solid(salida.x,salida.y,salida.z,.94,.61,.062);
  for(const [index,[X,R,F,D]] of [...p.salidas,...p.llegadas].entries()){
-  const long=index>=3,x=(X+R)/2,z=(F+D)/2,id=(long?'L':'S')+(1+index%3);
+  const long=index>=QX.local.filas,x=(X+R)/2,z=(F+D)/2,id=(long?'L':'S')+(1+index%QX.local.filas);
   racks.push({id,long,x,z,X,R,F,D});
   for(let j=0;j<3;j++)solid(x,.178+.529*j,z,R-X,D-F,.03)
  }

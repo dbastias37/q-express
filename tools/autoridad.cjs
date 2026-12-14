@@ -1,7 +1,7 @@
 'use strict';
 const same=(a,b)=>typeof a==='string'&&a===b;
 function check(ok,why,status=400){if(!ok)throw Object.assign(new Error(why),{status})}
-function mover(sim,room,i,steps,now){
+function mover(sim,room,i,steps,now,QX){
  const s=room.game.state,p=s.players[i];
  if(!Array.isArray(steps)||!steps.length||!['prep','close','live'].includes(s.phase))return true;
  const dt=Math.max(0,(now-room.lastMove[i])/1000);room.lastMove[i]=now;
@@ -29,17 +29,23 @@ function mover(sim,room,i,steps,now){
  return true
 }
 
-function motor({config,sim,secret,now,save}){
+function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
+ const index=s=>s?.edition>=16&&!s.practice?Math.min(5,Math.floor(s.day/7)):0;
+ const build=(s,data={})=>{
+   const m=mundo(index(s));
+   return m.QX.partida(config,{sim:m.sim,state:s,duoPractice:data.practice===true,difficulty:data.difficulty,incidencias:data.incidencias!==false,speed:config.reglas.velocidadCooperativo})
+ };
  function init(code,data={}){
    const o={code,tokens:data.tokens||[secret(),null],sessions:[null,null],epoch:data.epoch??now(),last:[0,0],lastMove:[0,0],credit:[.42,.42],lastSave:0,
-    game:QX.partida(config,{sim,state:data.state,duoPractice:data.practice===true,difficulty:data.difficulty,speed:config.reglas.velocidadCooperativo})};
+    game:build(data.state,data)};
    if(data.sessions)for(const k of ["sessions","credit","lastMove","last"])o[k]=data[k];return o
  }
  function advance(o,t,fn){
    const s=o.game.state;
    let at=['live','close'].includes(s.phase)?Math.max(s.clock,Math.round((t-o.epoch)*s.speed)):s.clock;
-   const old=s.phase,seq=s.seq;
+   const old=s.phase,seq=s.seq,map=index(s);
    const result=fn?fn(at):o.game.advance(at);
+   if(index(s)!==map){o.game=build(s);o.credit=[.5,.5];o.lastMove=[t,t]}
    if(old==='prep'&&s.phase==='live')o.epoch=t;
    if(fn||s.seq!==seq||old!==s.phase||t-o.lastSave>3000)save(o);
    return result
@@ -63,7 +69,9 @@ function motor({config,sim,secret,now,save}){
    let result=null,ok=true;
    if(!start){
      check(b.type==='sync','Solicitud desconocida');
-     ok=mover(sim,o,i,b.steps,t);
+     const m=mundo(index(o.game.state));
+     const current=o.game.state;
+     ok=(b.day==null||b.day===current.day)&&(b.attempt==null||b.attempt===current.attempt)&&mover(m.sim,o,i,b.steps,t,m.QX);
      if(b.action){
        check(typeof b.id==='string'&&/^[\w.-]{1,80}$/.test(b.id)&&b.action.day===o.game.state.day,'Acción desactualizada');
        if(ok)result=advance(o,t,at=>o.game.command(i,b.action,at,b.id));

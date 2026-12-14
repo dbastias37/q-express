@@ -64,7 +64,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
     if(prior!==stamp){if(!prior.startsWith(O.peso.g+'-'))select=O.peso.items[0]?.center??0;render()}
    }
    if(shown&&mode==='bank'&&history!==O.rev){
-    if(tab===0){history=O.rev;$('liveWeight').textContent='Balanza 04 · '+(O.peso.g?QX.kg(O.peso.g):'Vacía')}
+    if(tab===0){history=O.rev;$('liveWeight').textContent='Balanza 01 · '+(O.peso.g?QX.kg(O.peso.g):'Vacía')}
     else render()
    }
  }
@@ -81,16 +81,16 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    const mismatch=ready&&q.center!==select;
    const status=m.job?(m.job.place==='imprimiendo'?'Imprimiendo '+m.job.code+'…':'Retira la guía '+m.job.code+' de la bandeja.'):
      busy?'Pega o devuelve la guía.':q?.label?'Esta caja ya tiene etiqueta.':q?.ticket?'Guía emitida en el mesón 0'+(q.ticket.printer+1)+'.':
-     !w.items.length?'Pon una caja en la balanza 04.':!q?'Deja una sola caja en la balanza.':
+     !w.items.length?'Pon una caja en la balanza 01.':!q?'Deja una sola caja en la balanza.':
      !w.stable?'Espera a que se estabilice el peso.':mismatch?'Elige '+QX.centros[q.center]+' para imprimir.':'Impresora '+n+' lista';
    prior=guideState();
    return desktop('tag','Guías de envío','Mesón '+n,`<section class="b10work">
      <div class="b10card">
-       <div class="b10heading">${icon('box')} Balanza 04 <small>${w.stable?'Estable':w.g?'Midiendo':'Libre'}</small></div>
+       <div class="b10heading">${icon('box')} Balanza 01 <small>${w.stable?'Estable':w.g?'Midiendo':'Libre'}</small></div>
        <div class="b10read"><span>${q?'Caja '+q.code:'Sin caja'}</span><strong>${QX.kg(w.g)}</strong></div>
        <label for="dest">Centro de destino</label>
        <select id="dest" ${!ready?'disabled':''} aria-invalid="${!!mismatch}">${q?opt(QX.centros,select):'<option>Sin destino</option>'}</select>
-       <div class="b10note">${q?'Solicitud · '+QX.centros[q.center]:'Usa la plataforma del mesón 04.'}</div>
+       <div class="b10note">${q?'Solicitud · '+QX.centros[q.center]:'Usa la plataforma del mesón 01.'}</div>
      </div>
      <div class="b10preview"><div class="b10caption">${icon('eye')} Vista previa</div>
        <article class="b10tag" aria-label="Vista previa de la etiqueta" aria-live="polite">
@@ -105,14 +105,14 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  function bank(){
    let q=O.trayBox(),w=O.peso;
    history=O.rev;
-   const top=bar('box','Banco de pruebas','Q-express')+'<nav class="tabs">'+tabs.map((x,i)=>btn('tab'+i,x,'',tab===i?'sel':'')).join('')+'</nav>';
+   const top=bar('box','Banco de pruebas','Q-express')+btn('visitar','Visitar sucursales')+'<nav class="tabs">'+tabs.map((x,i)=>btn('tab'+i,x,'',tab===i?'sel':'')).join('')+'</nav>';
    let s='';
-   if(tab===0)s=`<h2>Generar una encomienda</h2><p>La caja sale junto a la balanza del mesón 04. Usa E para tomarla, gira a la izquierda y pulsa E sobre la plataforma metálica.</p>
+   if(tab===0)s=`<h2>Generar una encomienda</h2><p>La caja sale junto a la balanza del mesón 01. Usa E para tomarla, gira a la izquierda y pulsa E sobre la plataforma metálica.</p>
    <div class="fields"><label class="field">Formato<select id="size">${opt(['Pequeña','Mediana','Grande'],testSize)}</select></label>
    <label class="field">Peso en gramos<input id="grams" inputmode="numeric" type="number" min="20" max="30000" step="1" value="${grams}"></label>
    <label class="field">Destino<select id="center">${opt(QX.centros,center)}</select></label></div>
-   <div class="buttons">${btn('make',q?'Bandeja ocupada':'Generar caja','box','primary',!!q)}${btn('sample','Probar impresora 04','printer','secondary')}</div>
-   <div class="strip"><b>${q?'En bandeja · '+q.code+' / '+QX.centros[q.center]:'Bandeja libre'}</b><br><span id="liveWeight">Balanza 04 · ${w.g?QX.kg(w.g):'Vacía'}</span><br>La prueba de impresión usa el peso real de la caja apoyada y emite una guía válida.</div>
+   <div class="buttons">${btn('make',q?'Bandeja ocupada':'Generar caja','box','primary',!!q)}${btn('sample','Probar impresora 01','printer','secondary')}</div>
+   <div class="strip"><b>${q?'En bandeja · '+q.code+' / '+QX.centros[q.center]:'Bandeja libre'}</b><br><span id="liveWeight">Balanza 01 · ${w.g?QX.kg(w.g):'Vacía'}</span><br>La prueba de impresión usa el peso real de la caja apoyada y emite una guía válida.</div>
    <h3>Recorrido de envío</h3><p>Usa un PC del mesón, retira la guía de la impresora que está a su izquierda y pégala en la caja. Envíala por A1, A2 o A3. Sube al despacho, retírala del mismo canal A y deposítala en el B que indique la guía.</p>`;
    if(tab===1)s=`<h2>Lote ${lot()}</h2><p>Recibe cada caja en el despacho, por su compartimiento B. También puedes iniciar la descarga desde este panel.</p>
    ${L.rows.map(({q,received},i)=>{
@@ -189,10 +189,11 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    a.download='Q-express_Lote_'+L.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
  }
  function execute(cmd){
+   if(cmd==='visitar'){const url=new URL(location.href);url.search='?laboratorio=1';location.href=url.href;return}
    if(cmd==='close')close();
    else if(cmd==='call'&&mode==='pc'){O.call(m.i);close()}
    else if(cmd==='print'){if(O.print(m.i,select))close()}
-   else if(cmd==='make'){if(O.spawn(testSize,grams,center)){avisar('Caja disponible junto a la balanza 04','ok');close()}}
+   else if(cmd==='make'){if(O.spawn(testSize,grams,center)){avisar('Caja disponible junto a la balanza 01','ok');close()}}
    else if(cmd==='sample'){let q=O.peso.items[0];if(O.print(3,q?.center,true))close()}
    else if(cmd==='list')open('list');
    else if(cmd==='csv')exportCSV();
