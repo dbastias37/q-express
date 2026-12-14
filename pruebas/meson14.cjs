@@ -53,9 +53,37 @@ for(let j=0;j<=224;j++){
  for(const k of ['open','carton','scoop','roll','zapatilla','figura'])if(count(k))observed.add(k)
 }
 assert.equal(observed.size,6);assert.deepEqual(sim.player,playerBefore);
+// Medir las piezas que realmente se dibujan. Tanto el mango como la boca
+// están sobre el eje central del modelo, antes del cabeceo y el giro.
+function scoopPoint(s,h,d){
+ const c=Math.cos(s.pitch),r=Math.sin(s.pitch),z=h*r+d*c;
+ return [s.tx+z*s.sin,s.door.y+h*c-d*r,s.tz+z*s.cos]
+}
+const gap=(v,[x,y,z])=>Math.hypot(v.tx-x,v.door.y-y,v.tz-z);
+for(const start of [0,28]){
+ const sampleScoop=work=>{
+   const t=start+work-2.47,view=q.arco15(t,16/9);
+   O.view(...view);proj.draw(view,t);
+   assert.equal(count('scoop'),1);
+   return O.actors.m14scoop.copies[0]
+ };
+ const rest=sampleScoop(9.95);
+ for(let j=0;j<=228;j++){
+   const work=10.30+j/60,scoop=sampleScoop(work),hand=O.actors.colegamano1;
+   assert(hand.visible&&gap(hand,scoopPoint(scoop,.046,.14))<1e-6,'Mango separado del guante en '+work);
+   assert(Math.abs(hand.pitch-scoop.pitch)<1e-6&&Math.abs(hand.sin-scoop.sin)<1e-6);
+ }
+ // Justo después de cada emisión, la nueva pieza debe tocar la boca.
+ for(let i=0;i<90;i++){
+   const ms=10850+Math.floor(i/9)*E.interval+i%9*22;
+   const scoop=sampleScoop(ms/1000+1e-7),nut=O.actors['m14nut'+i%4].copies.at(-1);
+   assert(nut&&gap(nut,scoopPoint(scoop,.062,-.092))<1e-5,'Plumavit separado de la pala en '+ms)
+ }
+ assert.deepEqual(sampleScoop(14.55),rest)
+}
 proj.draw();
 assert(!O.actors.colegaB.visible&&!O.actors.colega.visible&&!O.actors.publico10.visible);
-assert.equal(count('mat'),0);
+assert.equal(count('mat'),0);assert.equal(count('scoop'),0);
 console.log('OK · Vuelta de portada de 56 s, dos funcionarios, cámara exterior, cinta continua y rodadura');
 let frames=0,total=0;
 const choices=Object.keys(E.goods).map(k=>[k]);
