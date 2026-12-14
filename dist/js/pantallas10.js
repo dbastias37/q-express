@@ -31,15 +31,16 @@
  QX.ingreso12=({s,code,btn,esc,arrived})=>{
    const o=s.list.find(o=>o.code===code&&o.waiting);
    if(!o)return '';
-   const busy=s.players[s.i].receipt||s.boxes.some(b=>b.loc==='mano'+s.i||b.guide?.loc==='papel'+s.i)||s.players[s.i].life?.held;
+   const busy=s.players[s.i].bundle||s.players[s.i].receipt||s.boxes.some(b=>b.loc==='mano'+s.i||b.guide?.loc==='papel'+s.i)||s.players[s.i].life?.held;
    return '<article class="slip11" role="dialog" aria-labelledby="in12">'+
      '<header><span class="inlineLogo"></span>Q-Express <small>VENTANILLA '+pad(o.win)+'</small></header>'+
-     '<div class="paper11"><h2 id="in12">Solicitud de envío</h2>'+
+     '<div class="paper11"><h2 id="in12">'+(o.pack?'Envío con embalaje':'Solicitud de envío')+'</h2>'+
      '<div class="ticket11"><div><small>Turno</small><b>'+esc(o.no)+'</b></div><div><small>Encomienda</small><b>'+esc(o.code)+'</b></div></div>'+
      '<div class="meta11"><b>'+esc(QX.centros[o.center])+'</b><span>Declara '+QX.kg(o.declared)+'</span></div></div>'+
+     (o.pack?'<div class="goods14"><span>'+o.pack.items.length+' '+(o.pack.items.length>1?'objetos':'objeto')+'</span><b>'+esc(QX.embalaje.contents(o.pack))+'</b></div>':'')+
      (arrived?quote(o,esc):'<p role="status">El cliente se acerca al mesón…</p>')+
-     '<p>'+(busy?'Deja lo que llevas en la mano antes de recibir la caja.':s.practice?'Pesa en la 04 y pega la guía. Después emite el recibo en el PC de este mesón.':'Pesa en la 04, valida la declaración y pega la guía. Vuelve a este PC para emitir el recibo.')+'</p>'+
-     '<footer>'+btn('close','Volver','quiet')+btn('receive:'+esc(o.code),'Recibir caja','gold',!!busy||!arrived)+'</footer></article>'
+     '<p>'+(busy?'Deja lo que llevas en la mano para continuar.':o.pack?'Tras aceptar, mira bajo el PC '+pad(o.win)+' y abre el cajón con E. Coloca una caja blanca en el tapete de la izquierda.':s.practice?'Pesa en la 04 y pega la guía. Después emite el recibo en el PC de este mesón.':'Pesa en la 04, valida la declaración y pega la guía. Vuelve a este PC para emitir el recibo.')+'</p>'+
+     '<footer>'+btn('close','Volver','quiet')+btn('receive:'+esc(o.code),o.pack?'Sí, lo embalamos':'Recibir caja','gold',!!busy||!arrived)+'</footer></article>'
  };
  // Un trámite cuenta al entregar el retiro o al llegar el envío al camión.
  QX.cierre12=({s,btn,esc,config,local})=>{
@@ -49,6 +50,7 @@
    const line=(left,right)=>'<div class="pair12"><span>'+left+'</span><b>'+right+'</b></div>';
    const receipt='<section class="tally12">'+
      line('Retiros entregados',v.delivered)+line('Envíos recibidos en mesón',v.accepted)+line('Envíos cargados al camión',v.loaded)+
+     (a.packed?.length?line('De los cargados, embalados aquí',a.packed.filter(q=>q.status==='Cargada').length):'')+
      line('Devoluciones',v.returned)+line('Reclamos por abandono',h.claims)+
      '<div class="total12">'+line('Pedidos completados',v.delivered+v.loaded)+'</div></section>';
    const card='<section class="rating12"><div><strong>'+score+' <span>★</span></strong><b>Nota de la sucursal</b>'+btn('reviews','Ver reseñas','quiet')+'</div>'+
@@ -58,6 +60,7 @@
      line('Ingresos de la sucursal','+'+h.income+' PA')+h.costs.map(c=>line(esc(c.code)+' · '+esc(c.cause),'−'+c.cost+' PA')).join('')+
      line('Ganancia del día','+'+h.net+' PA')+line('Tu sueldo y bonos',QX.clp(wage.earned))+line('Gastaste',QX.clp(wage.spent))+line('Tu saldo',QX.clp(wage.balance))+
      line('Llegadas del camión',v.received)+line('Errores de registro',h.errors)+line('Rescates en rojo',esc(h.rescued.join(', ')||'Ninguno'))+
+     (a.packed||[]).map(q=>line(esc(q.code)+' · '+esc(q.items),QX.kg(q.g)+' · '+q.channel)).join('')+
      a.adjusted.map(q=>line(esc(q.code)+' · Peso corregido',QX.kg(q.declared)+' → '+QX.kg(q.g))).join('')+
      s.history.slice(-8).reverse().map(day=>line(esc(day.day)+' · '+day.average+' s de espera media',day.points+' / '+day.max+' pts')).join('')+'</details>';
    const next=s.day+2,other=s.votes[1-s.i],upgrade=id=>config.mejoras.find(u=>u.id===id)?.nombre;
@@ -110,8 +113,9 @@
        return '<div class="t10pair"><div><small>Guía pegada · '+esc(o.code)+'</small><strong>'+esc(o.no)+'</strong></div>'+
          btn('emit:'+esc(o.code),symbol('page')+'Emitir recibo','t10main',!!(hand||paper||s.players[s.i].receipt||s.players[s.i].life?.held))+'</div>'
      }
-     const ready=o.waiting?!hand&&!paper&&!s.players[s.i].life?.held:hit&&(b===hand||sim&&QX.aMano(sim,sim.player,QX.sitioCaja(b)));
-     const verb=o.waiting?'Recibir caja':hit?'Recibir envío':'Falta pegar guía';
+     if(o.pack&&!o.waiting)return '<div class="t10pair"><div><small>Embalaje · '+esc(o.code)+'</small><strong>'+esc(o.no)+'</strong></div>'+btn('close',icon('box')+'Volver al mesón','t10main')+'</div>';
+     const ready=o.waiting?!s.players[s.i].bundle&&!hand&&!paper&&!s.players[s.i].life?.held:hit&&(b===hand||sim&&QX.aMano(sim,sim.player,QX.sitioCaja(b)));
+     const verb=o.waiting?(o.pack?'Ver embalaje':'Recibir caja'):hit?'Recibir envío':'Falta pegar guía';
      return '<div class="t10pair"><div><small>'+task+' · '+esc(o.code)+'</small><strong>'+esc(o.no)+'</strong></div>'+
        btn((o.waiting?'shipment':'serve')+':'+esc(o.code),icon('box')+verb,'t10main',!ready)+'</div>'
    }).join(''):'<div class="t10pair"><div><small>'+task+' · En fila</small><strong>'+pending.length+'</strong></div>'+

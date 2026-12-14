@@ -95,7 +95,9 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
      }else{
        const b=s.box[code],n=b.center;
        stage('client');cmd(A(),'receipt',w,null,code,false);
-       cmd(A(),'receive',w,null,code);go(A(),[15.5,5.81]);cmd(A(),'put','peso');f.next(.87);
+       if(b.pack)require('./embalar14.cjs')({s,g,f,i:A(),code,w,stage});
+       else cmd(A(),'receive',w,null,code);
+       go(A(),[15.5,5.81]);cmd(A(),'put','peso');f.next(.87);
        go(A(),[14.04,5.78]);cmd(A(),'print',4,n,code);f.next(1);cmd(A(),'peel',4,null,code);
        go(A(),[15.48,5.78]);cmd(A(),'stick',null,null,code);f.next(.35);cmd(A(),'take',null,null,code,false);
        go(A(),[14.04,5.78]);f.aim(A(),'pc4');stage('emit');cmd(A(),'serve',w,null,code,false);
@@ -108,7 +110,8 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
        f.next(1.2);go(A(),[15.48,5.78]);cmd(A(),'take',null,null,code);
        f.L(n);cmd(A(),'channel','a'+n);f.out(n);f.next(1.81);if(one)up();
        f.U(n);cmd(D(),'take',null,null,code);f.B(n);cmd(D(),'channel','b'+n);f.next(2.21);
-       if(one)down();assert.equal(b.loc,'cargada')
+       if(one)down();assert.equal(b.loc,'cargada');
+       if(b.pack)assert(g.view(A()).audit.packed.some(x=>x.code===code&&x.status==='Cargada'))
      }
      checkPeople(s.people)
    }

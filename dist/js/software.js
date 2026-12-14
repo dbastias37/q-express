@@ -117,7 +117,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    for(let b of batches){
      if(b.pass===1.98)continue;
      const ref=b.leaf>=100?scene.actores[b.leaf-100]:scene.piezas[b.leaf];
-     if(scene.inspection&&!ref?.copies)continue;
+     if(ref?.wrapped||scene.inspection&&(!ref?.copies||ref.key.startsWith('m14')))continue;
      for(const l of ref?.copies||[ref]){
      if(l&&(l.visible===false||b.leaf>=100&&!l.hand&&!fr.intersectsSphere(l.tx,l.door.y,l.tz,l.radius||.74)))continue;
      foreground=!!l?.hand;

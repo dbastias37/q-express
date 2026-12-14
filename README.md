@@ -1,4 +1,4 @@
-# Q-Express · Sucursal Astra · Edición 13
+# Q-Express · Sucursal Astra · Edición 14
 
 *Tu pedido en las mejores manos*
 
@@ -6,7 +6,25 @@
 
 La señora vino por su caja y terminó firmando un reclamo. El sistema lo contó como una entrega. Vero necesita tu ayuda para que la sucursal se gane las cinco estrellas. Pulsa **R** para consultar las reseñas en el celular.
 
-## Edición 13 · El camión de las siete
+## Edición 14 · ¿Me lo pueden embalar?
+
+A partir del **día 3, Valle**, algunos clientes llegan con los objetos en las manos. El primer envío de ese día incluye una solicitud de embalaje. El segundo encargo se sortea entre los otros tres envíos. En los días siguientes la proporción sube gradualmente hasta acercarse a dos de cada tres. El turno se guarda con su contenido y su progreso.
+
+En las ventanillas **02, 03 y 04**, apunta con la mira y pulsa **E** o usa el botón táctil. El reloj sigue corriendo mientras atiendes.
+
+1. Habla con la persona y elige **Sí, lo embalamos**. Puede traer una o dos piezas pequeñas (taza, cactus y suculenta) o una grande (botella de vino, chaleco o macetero).
+2. Abre el cajón **bajo el PC de esa ventanilla**, toma una caja blanca del lado izquierdo y déjala sobre el tapete del mesón.
+3. Toma cada objeto de las manos del cliente y déjalo dentro de la caja. Al mirar al interior podrás ver cómo se acomoda.
+4. Vuelve al cajón y toma el dosificador del centro. Apunta a la caja y **mantén E** hasta llenarla de plumavit. Puedes soltar el botón y retomar donde quedaste.
+5. Cierra las solapas. Saca la cinta Q-Express del lado derecho del cajón y sella la unión. Espera a que termine de pasar el rollo.
+6. Lleva la caja a la balanza 04. El peso incluye 215 g de embalaje. Confirma la ciudad y el peso, imprime la guía, pégala, emite el recibo en el PC de la ventanilla y entrégaselo en mano al cliente.
+7. Sube la caja por un canal A y cárgala por el canal B de su destino. Documentos D1 muestra el avance de cada embalaje. En el cierre se detalla el contenido, el peso y el canal. Cada envío se cuenta una vez, al cargarlo.
+
+La fila incorpora seis atuendos y peinados nuevos de inspiración gótica, techwear y K-pop. En Dúo, la persona de Atención manipula los objetos mientras Despacho sigue recibiendo los envíos. Si retomas una jornada anterior a la edición 14, los nuevos encargos empiezan en la próxima jornada elegible.
+
+El archivo opcional **Q-Express_14_Meson.html** abre directamente la solicitud de una taza y un cactus en la 04. Esta prueba funciona sin conexión y deja intacto el avance de la campaña. Al recargar vuelve al inicio del encargo.
+
+## El camión de las siete
 
 Ficha en Personal y recibe el camión a las 07:00. Descarga y ordena las cajas con la sucursal cerrada. El tiempo de atención comienza cuando giras el cartel de la entrada con **E**. Desde adentro ves **CERRADO** mientras la calle ve **ABIERTO**.
 
@@ -184,16 +202,17 @@ Dentro de un PC, Tab navega por los controles. Para soltar el ratón puedes usar
 
 ## Pruebas y reconstrucción
 
-Ejecuta desde la carpeta principal. Para la prueba adicional de SQLite usa Node 22.13 o posterior. Para generar los dos archivos de distribución usa Python 3.10 o posterior.
+Ejecuta desde la carpeta principal. Para la prueba adicional de SQLite usa Node 22.13 o posterior. Para generar los archivos de distribución usa Python 3.10 o posterior.
 
 ```sh
 npm test
 npm run test:online
 python3 tools/portable.py Q-Express.html
-python3 tools/empaquetar.py ../Q-Express_13_GitHub_Render.zip
+python3 tools/portable.py ../Q-Express_14_Meson.html --meson
+python3 tools/empaquetar.py ../Q-Express_14_GitHub_Render.zip
 ```
 
-`npm test` ensaya la fila, los dos modos de juego, los paneles, el traspaso del recibo y la reanudación por HTTP. Las rutas de versiones anteriores se verifican por separado con su plan histórico.
+`npm test` ensaya la fila, los dos modos de juego, los paneles, 36 combinaciones de contenido y ventanilla, las vistas de ambas tarjetas, la entrega del recibo y la reanudación por HTTP con el relleno a medio completar. Las rutas de versiones anteriores se verifican por separado con su plan histórico.
 
 La prueba `test:online` compila y ejecuta localmente el código del Worker con el adaptador de SQLite. Para construirlo aparte usa `node online/build.cjs ../qx-worker`. El punto de entrada es `server/index.js`. Solo la alternativa Worker necesita una base D1 enlazada como `DB` y la migración de `online/drizzle/`. Render y la red local usan el servidor Node.
 

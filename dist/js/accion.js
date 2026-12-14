@@ -147,6 +147,26 @@ QX.accion03=function(sim,s,send,open){
    if(!me.ready)offer('ficha',me.punched?'Confirmar disponibilidad':'Fichar tarjeta','Personal · Operario '+(i+1),{op:me.punched?'ready':'punch'},-.38);
    if(D&&!s.shift)offer('lector','Validar y abrir la sucursal',s.one?'Tu tarjeta habilita ambos pisos':'Requiere a los dos listos',{op:'validate'},-.25);return best
  }
+ if(!D&&s.drawers&&s.phase==='live'&&!me.receipt&&!h&&!t&&!me.life.held){
+   for(let k=2;k<=4;k++){
+     const drawer=s.drawers[k],o=s.list.find(v=>v.win===k&&v.pack);
+     const held=me.bundle;
+     if(held&&held.win!==k)continue;
+     const next=QX.embalaje.step(o?.pack,k,held,drawer,s.clock);
+     const work=x=>send({op:'pack',k,x,code:o?.code});
+     if(!held&&(!next||next.op!=='open')){
+       const key=drawer.open?'handle':'drawer';
+       offer(key+k,drawer.open?'Cerrar cajón':'Abrir cajón de embalaje','Cajas, plumavit y cinta · 0'+k,()=>work(drawer.open?'shut':'open'),.12)
+     }
+     if(next){
+       const {op,target,title,detail}=next;
+       const waiting=op==='wait'||op==='pour'&&QX.embalaje.wait(o.pack,s.clock)>0;
+       offer(target,title,detail,waiting?()=>{}:()=>work(op),-.47);
+       if(best?.kind===target){best.pack=op;best.hold=op==='pour'&&o.code;best.ready=!waiting}
+     }
+   }
+   if(me.bundle)return best
+ }
  if(!s.one&&!s.shift?.morning&&s.phase==='live'&&(!s.practice||!s.admission))offer('pie',s.met[i]?'Relevo confirmado':'Confirmar relevo',s.met.every(Boolean)?'Atención sube al lector':'Encuentro al pie de la escalera',{op:'meet'},-.1);
  if((s.phase==='close'&&s.expired)||!D&&s.met.every(Boolean))offer('lector',s.expired?'Reiniciar sistema':'Validar nuevo permiso','Lector de Despacho',{op:'validate'},-.26);
  if(s.phase==='close'&&s.truck==='salio'){
@@ -184,7 +204,7 @@ QX.accion03=function(sim,s,send,open){
      };
      const title=o?(w===1?(!o.read?'Leer boleta':!h?'Ver boleta · '+o.code:'Entregar '+o.code):o.waiting?'Recibir caja '+o.code:labeled?'Emitir recibo en PC 0'+w:s.shift?'Tramitar envío · '+o.code:'Recibir envío · '+o.code):'Llamar siguiente';
      const detail='Ventanilla 0'+w+(o?' · '+o.no:'');
-     offer('v'+w,title,detail,act,.03);
+     if(!o?.pack||o.waiting)offer('v'+w,o?.pack?'Solicitud de embalaje':title,detail,act,.03);
      if(s.shift){
        const candidate=s.list.find(t=>!t.win&&(t.type==='retiro')===(w===1));
        const next=o||candidate;

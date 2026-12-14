@@ -180,6 +180,7 @@ function action(sim,s,p,c,occupied){
  if(c.k==='place'){
    const q=support(sim,p,g);
    if(!q)fail('Apunta a un espacio libre');
+   if(s.drawers&&QX.embalaje.surfaces.some(m=>Math.abs(m.x-q.x)<.44&&Math.abs(m.z-q.z)<.4&&Math.abs(m.y-q.y)<.1))fail('Deja libre el tapete de embalaje');
    if(s.goods.some(t=>Math.abs(t.y-q.y)<.28&&Math.hypot(t.x-q.x,t.z-q.z)<(item.toy||QX.dopamine.toy(t)?.245:ice(item)||ice(catalogo[t.id])?.205:.104)))fail('Ese espacio está ocupado');
    if(Object.values(s.box||{}).some(b=>{
      const m=b.floor||QX.sitios?.[b.loc];

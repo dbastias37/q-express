@@ -21,7 +21,7 @@
  }
  at('M1',.485,.91,5.35,.36,'mesa');at('M2',1.185,.91,5.35,.36,'mesa');
  at('apoyo1',7.32,.92,9.24,.47,'apoyo');at('apoyo2',6.53,.92,9.24,.47,'apoyo');
- for(const [i,x] of [1.12,5.61,9.1,13.01,17.79].entries())at('base'+i,x,.95,4.62,.33,'mesón');
+ for(const [i,x] of [1.12,4.81,8.14,12.02,17.79].entries())at('base'+i,x,.95,4.62,.33,'mesón');
  QX.extra=(mesa,x,z,y)=>y<.91&&((mesa&&x<1.85&&z>4.72&&z<5.95)||(x>5.83&&x<8.0&&z>8.65&&z<9.85));
  QX.inicioOperador=i=>({x:i?4.96:4.04,y:0,z:5.87,yaw:i?.36:-.35,pitch:-.14});
  // Las manos deben estar libres de cajas al entrar al tramo inclinado.
