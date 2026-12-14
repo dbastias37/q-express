@@ -1,7 +1,8 @@
 /* Planta y mobiliario de OCHO. Hueco de acceso permanente de 2,30 m.
    El atlas tiene una retícula lógica de 2048 px, escalable a alta densidad. */
 (()=>{
-const {center:X,front:F,back:B,bays,shelves,wallZ:Z,freezer:[fx,fz],bins}=QX.tienda;
+const {front:F,back:B,shelves,wallZ:Z,freezer:[,fz],bins}=QX.tienda;
+const dx=QX.local.ocho,X=16.65,fx=14.32,bays=QX.tienda.bays.map(o=>({...o,x:o.x-dx}));
 const map=QX.regiones;
 for(let i=0;i<5;i++)map["despensa"+i]=[4+i*202,1649,192,136];
 for(let k=0;k<6;k++)map['env'+k]=[2+1024*(k%2),2+420*Math.floor(k/2),1020,416];
@@ -12,8 +13,9 @@ QX.partes.push(o=>{
  const {PI,N,E,W,at,tilt,group,box,block,face,xy,sign,pole,tube,beam,hit,wall,light}=o;
  const L=11.79,R=21.51,C='#182328',steel='#425258',silver='#acbab9',white='#f8f6f0',red='#d93027',gold='#ffb62c',wood='#e4b685',ice='#f1ffff',lit='#fcfff5',charcoal='#0e171d';
  const print=(key,x,y,z,w,h,a=0)=>sign('@o'+key,x,y,z,w,a,h,'retail');
- group('fachada OCHO',()=>{
+ at(dx,0,0,0,()=>{group('fachada OCHO',()=>{
    for(const [a,b] of [[10.72,L],[R,23.37]]){
+     if((dx<=0&&a===R)||(dx>0&&b===L))continue;
      wall(a,b,0,4.06,F-.68,F-.17,'#c2bbae','crete');
      box((a+b)/2,1.48,F-.14,b-a-.3,2.96,.08,steel,'metal');
      for(let j=0;j<29;j++)box((a+b)/2,.075+j*.094,F-.07,b-a-.32,.083,.064,'#858b8e','metal')
@@ -170,11 +172,12 @@ QX.partes.push(o=>{
    box(13.24,.982,-16.04,2.38,.078,.42,wood,'wood',.013);
    hit(12.05,14.43,-16.25,-15.83,0,1.021,'barra');
    for(let x of [12.18,14.30])box(x,.48,-16.04,.071,.96,.342,C,'metal');
-   for(const {x,z} of bins)at(x,0,z,0,()=>{
+ });});
+ group('papeleras',()=>{for(const {x,z} of bins)at(x,0,z,0,()=>{
      hit(-.18,.18,-.18,.18,0,.809,'basurero');
      pole(0,0,0,.773,.167,steel,'metal',20,.20);
      pole(0,.744,0,.076,.209,'#068175','satin',20);pole(0,.82,0,.003,.156,'#081519','mat',22);
-     for(let j=0;j<4;j++)at(0,0,0,j*E,()=>{box(0,.577,.193,.24,.093,.019,white);print('basura',0,.577,.204,.22,.046)})
+     pole(0,.063,0,.028,.175,C,'metal',20);pole(0,.716,0,.03,.204,C,'metal',20)
    })
  })
 });

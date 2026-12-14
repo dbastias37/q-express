@@ -79,7 +79,11 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
      if(!one&&!practice&&s.t+32000>s.deadline){f.relay();assert(!s.expired)}
      go(A(),[w===1?1.5:14.04,5.78]);f.aim(A(),'bot'+w);
      Object.assign(sim.player,s.players[A()]);
-     assert.match(q.accion03(sim,g.view(A()),()=>{})?.label||'',/Llamar/);
+     assert.doesNotMatch(q.accion03(sim,g.view(A()),()=>{})?.label||'',/Llamar/);
+     f.aim(A(),'pc'+w);Object.assign(sim.player,s.players[A()]);
+     let screen=null;
+     const pc=q.accion03(sim,g.view(A()),()=>assert.fail('Llamada fuera del PC'),(k,i)=>{screen=[k,i]});
+     assert.equal(pc?.kind,'pc'+w);pc.run();assert.deepEqual(screen,['win',w]);assert(!order().win);
      cmd(A(),'call',w);cmd(A(),'call',w);
      assert.equal(order().win,w);assert.equal(s.orders.filter(o=>o.win===w&&o.out==null).length,1);
      if(!shipment)cmd(A(),'read',1,null,code);

@@ -41,7 +41,7 @@ assert.equal(O.peso.g,2350);assert(O.peso.stable);
 for(const m of O.pc.slice().reverse()){
  go(m.x,5.82);
  assert.equal(action(m,'Usar PC').pc.i,m.i);
- action({x:m.button,y:1.04,z:4.682},'Llamar siguiente')
+ O.call(m.i)
 }
 assert.equal(O.turn.n,27);go(14.09,5.85);
 assert(!O.print(3,1));assert(O.print(3,0));assert(!O.print(0,0));

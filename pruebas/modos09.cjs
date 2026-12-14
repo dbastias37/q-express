@@ -94,11 +94,11 @@ function individual(practice,{guardar=false,tarde=false,difficulty='normal'}={})
    }
    if(practice){
      assert.equal(s.orders.length,1);assert.equal(s.orders[0].code,'R101');
-     hint('v1')
+     hint('pc1')
    }
    down();
    if(practice){
-     go(1.5,5.99);f.aim(0,'v1');cmd('call',1);hint('v1');
+     go(1.5,5.99);f.aim(0,'pc1');cmd('call',1);hint('v1');f.aim(0,'v1');
      Object.assign(sim.player,s.players[0]);
      let pop;
      q.accion03(sim,g.view(0),c=>cmd(c.op,c.k,c.x,c.code),(...args)=>pop=args).run();
@@ -133,7 +133,7 @@ function individual(practice,{guardar=false,tarde=false,difficulty='normal'}={})
      f.next(480);assert.equal(s.t,0);assert.equal(s.orders.length,2);assert.equal(s.orders[1].code,'Q201');
      assert.deepEqual(g.view(0).differences,[]);assert.equal(s.costs.length,0)
    }
-   if(practice)hint('v4');
+   if(practice)hint('pc4');
    const plan=practice?config.jornadas[0].solicitudes.slice(1,2):q.planTurnos(config,day,q.nivel10(config.reglas,difficulty)).solicitudes;
    for(const req of plan){
      if(!practice)f.at(req.enS);

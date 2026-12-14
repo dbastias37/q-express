@@ -9,6 +9,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    let pixels=cc.getImageData(0,0,c.width,c.height).data;
    let out={w:c.width,h:c.height,buf:pixels};c.width=c.height=1;return out;
  };
+ const booksTexture=read(QX.arteLibreria());let bookSheet=false;
  const toyTexture=read(QX.arteDopamine()),retail=read(QX.arteOcho(1)),art=read(assets.im),illum=baked?read(assets.luz):null;
  const live=assets.live,info=live?read(live.sheet):art;
  let revision=live?.version,foreground=false;
@@ -40,7 +41,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    let y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));
    if(x1<x0||y1<y0)return;
    const ma=(by-cy)/det,na=(cx-bx)/det,mb=(cy-ay)/det,nb=(ax-cx)/det;
-   const id=arr[j+9]|0,tx=id===33?toyTexture:id>23?null:id>=21?retail:id===20?info:id>=14?art:textures[id],base=id<9,alpha=id===34?.23:id===35?.185:id===25?.52:id===26?.22:id===27?.33:id===9?.141:id===10?.79:1;
+   const id=arr[j+9]|0,tx=id===33?(bookSheet?booksTexture:toyTexture):id>23?null:id>=21?retail:id===20?info:id>=14?art:textures[id],base=id<9,alpha=id===34?.23:id===35?.185:id===25?.52:id===26?.22:id===27?.33:id===9?.141:id===10?.79:1;
    const red=arr[j+6]*255,green=arr[j+7]*255,blue=arr[j+8]*255;
    const lit=baked&&base&&a[5]>=0,ambient=base?.815+.15*arr[j+4]-.061*arr[j+5]+.04*arr[j+3]:1;
    for(let y=y0;y<=y1;y++){
@@ -123,7 +124,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
      foreground=!!l?.hand;
      const cv=Math.cos(l?.pitch||0),sv=Math.sin(l?.pitch||0),cr=Math.cos(l?.roll||0),sr=Math.sin(l?.roll||0),size=l?.size||1;
      if(!l&&!fr.intersectsSphere(...b.mid,b.r))continue;
-     let arr=b.data;
+     bookSheet=b.toyBatch===2;let arr=b.data;
      stats.calls++;stats.vertices+=arr.length/14;
      const C=l?l.cos:1,S=l?l.sin:0,X=(l?l.tx:0)-cam[0],Y=(l?l.door.y:0)-cam[1],Z0=(l?l.tz:0)-cam[2];
      const n=b.plane;

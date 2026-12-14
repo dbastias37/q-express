@@ -23,11 +23,40 @@ const final=play({days:3,walk:false,checkpoint(name,s){
 }});
 assert.equal(final.history[2].audit.packed.length,2);
 require('../dist/js/escena03.js');require('../dist/js/meson14.js');require('../dist/js/luz.js');
+require('../dist/js/vitrina15.js');
 const scene=q.construir();
 assert.deepEqual(q.empaquetar(scene),require('../dist/luz.json'));
 sim.scene.actores=scene.actores;
 const O=q.operar(sim,undefined,undefined,true),proj=q.proyectar(O,sim,config.reglas);
 const count=k=>O.actors['m14'+k].copies.length;
+// Toda la marca debe estar en el cilindro y sin letras en espejo.
+const film=scene.caras.filter(c=>c.hoja===100+scene.actores.indexOf(O.actors.m14roll)&&c.key==='cinta');
+assert.equal(film.length,64);
+for(const [j,c] of film.entries()){
+ assert.equal(c.uv[0],1-j/64);
+ assert.equal(c.uv[2],-1/64);
+ assert.equal(c.uv[3],-1);
+ for(const [x,y,z] of c.v){
+   assert(Math.abs(Math.hypot(x,y)-.076)<1e-8);
+   assert.equal(Math.abs(z),.025)
+ }
+}
+assert(Math.abs((q.giroCinta15(.45,0)-q.giroCinta15(.45,1))*.076-.447)<1e-8);
+// Recorrer una vuelta entera sin crear pedidos ni mover la posición de juego.
+const playerBefore=structuredClone(sim.player),observed=new Set();
+for(let j=0;j<=224;j++){
+ const t=j/4,view=q.arco15(t,16/9);
+ assert(view.flat().every(Number.isFinite)&&view[0][2]<0);
+ O.tick();O.view(...view);proj.draw(view,t);
+ assert(O.actors.colega.visible&&O.actors.colegaB.visible&&O.actors.publico10.visible);
+ assert(!O.estado);
+ for(const k of ['open','carton','scoop','roll','zapatilla','figura'])if(count(k))observed.add(k)
+}
+assert.equal(observed.size,6);assert.deepEqual(sim.player,playerBefore);
+proj.draw();
+assert(!O.actors.colegaB.visible&&!O.actors.colega.visible&&!O.actors.publico10.visible);
+assert.equal(count('mat'),0);
+console.log('OK · Vuelta de portada de 56 s, dos funcionarios, cámara exterior, cinta continua y rodadura');
 let frames=0,total=0;
 const choices=Object.keys(E.goods).map(k=>[k]);
 for(const a of small)for(const b of small)if(a!==b)choices.push([a,b]);
@@ -47,14 +76,14 @@ for(const w of [2,3,4])for(const items of choices){
    if(name==='open'&&b.pack.placedAt==null)for(const item of items)assert.equal(count(item),1);
    if(name==='partial')assert.equal([0,1,2,3].reduce((a,k)=>a+count('nut'+k),0),45);
    if(name==='fold')assert.equal([0,1,2,3].reduce((a,k)=>a+count('nut'+k),0),90);
-   if(name==='sealed'){assert.equal(count('white'),1);assert.equal(count('open'),0)}
+   if(name==='sealed'){assert.equal(count('carton'),1);assert.equal(count('open'),0)}
    frames++
  };
  f.go(0,q.sitios['drawer'+w].x-.12,5.78);
  assemble({s,g,f,i:0,code:b.id,w,stage});total++;
  assert.equal(b.loc,'mano0')
 }
-console.log('OK ·',total,'encargos en 02, 03 y 04 ·',frames,'vistas 3D · 6 artículos y 6 pares ordenados · luz y materiales');
+console.log('OK ·',total,'encargos en 02, 03 y 04 ·',frames,'vistas 3D · 14 artículos y 56 pares ordenados · luz y materiales');
 // Comprobar la perspectiva del compañero con objetos en la mano y el
 // traspaso del mismo cartón al pegar la etiqueta sobre la balanza.
 let remote=0,labels=0;
@@ -74,4 +103,4 @@ play({one:false,days:3,checkpoint(name,s,i){
  }
 }});
 assert(remote>20&&labels===2);
-console.log('OK ·',remote,'vistas del compañero con material ·',labels,'cajas blancas etiquetadas');
+console.log('OK ·',remote,'vistas del compañero con material ·',labels,'cajas de cartón etiquetadas');

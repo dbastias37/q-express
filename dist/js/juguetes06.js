@@ -1,7 +1,7 @@
 /* DOPAMINE MAXXING. Datos, desgaste y propiedad compartidos por cliente, servidor y Worker. */
 (()=>{
 'use strict';
-const T=QX.tienda,base=9,X=5.88,Z=-21.06;
+const T=QX.tienda,base=9,X=5.88+QX.local.juguetes,Z=-21.06;
 const groups=[
  {type:'giro',title:'Spinner',action:'Dar impulso',speed:'Giro rápido',price:4000,relief:16,power:23,seconds:9,uses:20,h:.087,r:.044,grams:64,vol:'Ø 87 mm',accent:'#b04712'},
  {type:'gel',title:'Squishy',action:'Apretar',speed:'Alivio suave',price:3000,relief:6,power:5,seconds:68,uses:40,h:.075,r:.039,grams:108,vol:'75 mm',accent:'#a22662'},
@@ -65,7 +65,7 @@ function play(l,s,g,c){
 }
 function aim(p,ray,see){
  const [u,v,w]=ray;
- if(p.x>11.32||p.z<=Z||w>=-.02)return;
+ if(Math.abs(p.x-X)>4.9||p.z<=Z||w>=-.02)return;
  const d=(Z-p.z)/w,x=p.x+d*u,y=p.y+1.62+d*v;
  if(y<.375||y>2.064||d>2.32||!see({x,y,z:Z,ignore:'juguetes'}))return;
  return items.find(o=>Math.abs(o.x-x)<.325)?.id
@@ -76,5 +76,6 @@ function half(g){
 }
 QX.dopamine={X,Z,groups,items,toy,left,owned,reserve,equip,play,aim,half,reset};
 T.counters.push([7.74,9.85,-17.99,-17.25,.96,'caja DOPAMINE MAXXING'],[1.75,3.94,-18.01,-17.26,.90,'isla DOPAMINE MAXXING']);
-T.bins.push({x:10.19,y:.81,z:-16.20,ignore:'basurero'})
+for(const a of T.counters.slice(-2)){a[0]+=QX.local.juguetes;a[1]+=QX.local.juguetes}
+T.bins.push({x:10.19+QX.local.juguetes,y:.81,z:-16.20,ignore:'basurero'})
 })();

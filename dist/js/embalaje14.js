@@ -3,6 +3,14 @@
 (()=>{
 'use strict';
 const goods={
+ discos:{name:'CDs',text:'un juego de CDs',g:175,h:.063,w:.142},
+ estuche:{name:'Cajas de CD',text:'unas cajas de CD',g:285,h:.039,w:.151},
+ figura:{name:'Zorrito',text:'una estatuilla de zorro',g:390,h:.198,w:.146},
+ camara:{name:'Cámara',text:'una cámara de fotos',g:475,h:.116,w:.153},
+ reloj:{name:'Despertador',text:'un reloj despertador',g:305,h:.159,w:.136},
+ zapatilla:{name:'Zapatilla',text:'una zapatilla deportiva',g:345,h:.132,w:.308,big:true},
+ audifonos:{name:'Audífonos',text:'unos audífonos',g:365,h:.118,w:.259,big:true},
+ libros:{name:'Libros',text:'una trilogía de libros',g:1510,h:.116,w:.28,big:true},
  taza:{name:'Taza',text:'una taza de cerámica',g:330,h:.115,w:.13},
  cactus:{name:'Cactus',text:'un cactus en su macetero',g:540,h:.194,w:.126},
  planta:{name:'Suculenta',text:'una suculenta',g:460,h:.153,w:.135},
@@ -10,12 +18,12 @@ const goods={
  chaleco:{name:'Chaleco',text:'un chaleco doblado',g:630,h:.102,w:.32,big:true},
  maceta:{name:'Macetero',text:'un macetero pintado a mano',g:1130,h:.184,w:.206,big:true}
 };
-const tools={box:'Caja blanca',foam:'Plumavit',tape:'Cinta Q-Express'};
+const tools={box:'Caja de cartón',foam:'Plumavit',tape:'Cinta Q-Express'};
 const small=Object.keys(goods).filter(k=>!goods[k].big),large=Object.keys(goods).filter(k=>goods[k].big);
 const portions=10,interval=275,fall=490,fold=880,seal=1100,slide=300;
-const pad=w=>'0'+w;
+const pad=QX.numero;
 const surfaces=[];
-for(let w=2;w<=4;w++){
+for(const w of QX.local.envios){
  const center=QX.puestos[w-1].x-.695;
  const x=QX.puestos[w-1].x;
  const site=(name,x,y,z,r)=>QX.sitios[name+w]={id:name+w,x,y,z,r,ignore:'mesón'};
@@ -30,14 +38,22 @@ for(let w=2;w<=4;w++){
 }
 function generate(day,total,random=Math.random){
  if(day<2)return {};
- const pick=a=>a[Math.floor(random()*a.length)];
+ // Mezclar sin repetir artículos del mismo tamaño hasta agotar su grupo.
+ const bags=new Map();
+ const pick=(group,except)=>{
+   let bag=bags.get(group);
+   if(!bag?.length){bag=group.slice();bags.set(group,bag)}
+   const candidates=bag.filter(k=>k!==except);
+   const id=candidates[Math.floor(random()*candidates.length)];
+   bag.splice(bag.indexOf(id),1);return id
+ };
  const indexes=Array.from({length:total},(_,n)=>n);
  const count=Math.round(total*Math.min(.68,.5+.04*(day-2)));
  const plan={};
  for(let j=0;j<count;j++){
    const [index]=indexes.splice(day===2&&!j?0:Math.floor(random()*indexes.length),1);
-   const type=random(),a=pick(small);
-   const items=type<.33?[pick(large)]:type<.56?[a]:[a,pick(small.filter(k=>k!==a))];
+   const type=random(),a=pick(type<.33?large:small);
+   const items=type<.56?[a]:[a,pick(small,a)];
    plan[index]={items,phrase:Math.floor(random()*4)}
  }
  return plan
@@ -69,7 +85,7 @@ function step(p,w,hand,drawer,clock){
  const kit=(type,prompt)=>drawer?.open?
    task(type,(type==='box'?'stock':type)+w,'Sacar '+tools[type].toLowerCase().replace('q-express','Q-Express'),prompt):
    task('open','drawer'+w,'Abrir cajón de embalaje','Bajo el PC '+pad(w)+' · '+tools[type]);
- if(p.tapeAt!=null)return task('wait',work,'Sellando la caja…','Después llévala a la balanza 04');
+ if(p.tapeAt!=null)return task('wait',work,'Sellando la caja…','Después llévala a la balanza '+QX.numero(w===6?6:4));
  if(hand){
    switch(hand.what){
      case 'box':return task('place',work,'Poner caja en el mesón','Ventanilla '+pad(w)+' · Sobre el tapete');
@@ -78,7 +94,7 @@ function step(p,w,hand,drawer,clock){
      case 'tape':return task('seal',work,'Sellar con cinta Q-Express','Sobre la unión de las solapas')
    }
  }
- if(p.placedAt==null)return kit('box','Apunta a las cajas blancas');
+ if(p.placedAt==null)return kit('box','Apunta a las cajas del lado izquierdo');
  if(wait(p,clock))return task('wait',work,p.foldAt!=null?'Cerrando solapas…':p.pours.length?'Asentando el relleno…':'Acomodando…','Ventanilla '+pad(w));
  if(p.inside<p.items.length)return task('item','goods'+w,'Tomar '+goods[p.items[p.inside]].name.toLowerCase(),'Del cliente · '+(p.inside+1)+' de '+p.items.length);
  if(p.pours.length<portions)return kit('foam','Toma el dosificador del centro');
@@ -86,7 +102,7 @@ function step(p,w,hand,drawer,clock){
  return kit('tape','El rollo está a la derecha')
 }
 function command({s,b,p,w,x,near,check,free,log,active}){
- check(s.drawers&&[2,3,4].includes(w)&&s.phase==='live','Usa un puesto de envíos durante la atención');
+ check(s.drawers&&QX.local.envios.includes(w)&&s.phase==='live','Usa un puesto de envíos durante la atención');
  const drawer=s.drawers[w],pack=b?.pack;
  const move=open=>{
    drawer.open=open;drawer.at=s.clock;log('drawer14','',w)

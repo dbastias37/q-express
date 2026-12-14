@@ -78,9 +78,11 @@ QX.construir=function(p=QX.planta){
  }
  // Leaf vertices in local coordinates. Hinge and translation drive both render and collider.
  function leaf(door,x,z,a,w,d,spin,slide,draw){
+   // La malla de la hoja vive en el espacio del pivote.
+   const origin=t;t=[0,0,0];
    hoja=piezas.length;
    let l={door,hoja,x,z,a,w,d,spin,slide};piezas.push(l);door.leaves.push(l);
-   group(door.id,draw);hoja=-1;
+   group(door.id,draw);hoja=-1;t=origin;
  }
  const actores=[], muestras=[];
  function actor(key,build){

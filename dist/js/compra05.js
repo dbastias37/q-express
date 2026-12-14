@@ -3,19 +3,20 @@
 QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}){
  const J=QX.dopamine,T=QX.tienda,{catalogo,ice}=T,L=QBitsBatteryLiquid,a=sim.player,scene=sim.scene;
  const $=s=>document.getElementById(s),sin=Math.sin,cos=Math.cos,pi=Math.PI;
- const toys=params.has('dopamine')&&!mission,demo=(params.has('tienda')||toys)&&!mission;
+ const Lib=QX.libreria,books=params.has('libreria')&&!mission;
+ const toys=params.has('dopamine')&&!mission,demo=(params.has('tienda')||toys||books)&&!mission;
  const minmax=(v,l,h)=>Math.max(l,Math.min(v,h));
- const bank={players:[{life:T.stats(toys?37500:30000)}],i:0,goods:[],nextGood:0,demo:true,phase:'live'};
+ const bank={players:[{life:T.stats(books?40000:toys?37500:30000)}],i:0,goods:[],nextGood:0,demo:true,phase:'live'};
  const state=()=>mission?O.estado:bank,life=()=>{const s=state();return s?.players[s.i]?.life};
  // La elección la confirma el motor al recoger el producto del estante.
  // Inspeccionarlo o probar el juguete en el visor no consume la muestra.
  const gifts=()=>{const s=state();return s?.one&&s.practice?s.samples:null};
- const chosen=p=>gifts()?.[p.toy?'dopamine':'ocho'];
+ const chosen=p=>gifts()?.[p.readable?'libreria':p.toy?'dopamine':'ocho'];
  const giftNote=p=>chosen(p)!=null?'Ya elegiste '+catalogo[chosen(p)].name:'Una elección gratis por tienda';
- const inStore=()=>a.z< -12.56&&a.x>.53&&a.x<22.3;
- const busy=()=>O.hand||O.paper||state()?.players[state().i]?.receipt||state()?.players[state().i]?.bundle;
+ const inStore=()=>a.z< -12.56&&a.x>.53&&a.x<26.5;
+ const busy=()=>O.hand||O.paper||state()?.players[state().i]?.receipt||state()?.players[state().i]?.bundle||state()?.players[state().i]?.label16;
  if(demo){
-   Object.assign(a,{x:toys?J.X:16.65,y:0,z:-6.6,yaw:0,pitch:.026});
+   Object.assign(a,books?{x:QX.local.i?Lib.door:Lib.X,y:0,z:-12.93,yaw:0,pitch:.215}:{x:toys?J.X:T.center,y:0,z:-6.6,yaw:0,pitch:.026});
    a.y=sim.floor(a.x,a.z);Object.assign(life(),{stress:46,energy:55});
    document.body.classList.add('demo05')
  }
@@ -87,6 +88,8 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  let inspection=null,drag=null,card='',hud='',t=0,prevTime=0,animation=null,redrawAt=0;
  const game=$('game');
  game.insertAdjacentHTML('beforeend',`<section id="vitals05" hidden></section>
+ <aside id="lia18" hidden><b>Lía · Para el que lee</b><span>¡Hola! Recién llegamos al barrio. Pasa a mirar lo que trajimos. ¡Ojalá encuentres algo que te guste!</span></aside>
+ <button id="bag18" hidden></button>
  <section id="card05" hidden></section>
  <section id="study05" hidden role="dialog" aria-label="Inspeccionar producto">
    <div id="stage05"><button class="back05" data-look="close">‹ &nbsp; Volver <kbd>I</kbd></button>
@@ -96,7 +99,19 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  const study=$('study05'),side=$('card05'),panelLife=$('vitals05'),label=$('label05'),stage=$('stage05');
  function inhibited(){return mission&&(!state()||!['prep','live','close'].includes(state().phase))||panel.active}
  const wheel=QX.bolsillo({game,life,inhibited,send,clear,dirty,avisar,busy,gifts});
- let holdKey=null,nextUse=0;
+ let holdKey=null,nextUse=0,said=false,until=0,sleeve=null;
+ const bag=$('bag18'),welcome=$('lia18');
+ const librera=QX.libreraNPC(O,sim);
+ const reader=QX.lector18({game,life,state,sim,clear,dirty,foley,avisar,inhibited,send});
+ const pocket=()=>{const l=life();if(!l||inhibited()||wheel.active||inspection||reader.active)return;
+   if(l.held&&!Lib.is(l.held)||busy())return avisar('Deja primero lo que llevas en la mano');
+   if(l.book||Lib.is(l.held))send('bag',l.held||l.book)
+ };
+ bag.onclick=pocket;
+ function read(g){
+    if(g.open)reader.open(g);
+    else send('unwrap',g).then(r=>{if(r?.ok)sleeve={key:g.key,start:t}})
+ }
  document.addEventListener?.('keyup',e=>{if(e.code==='KeyE')holdKey=null});
  globalThis.addEventListener?.('blur',()=>holdKey=null);
  function preview(){
@@ -113,54 +128,60 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    const found=T.nearby(sim,a,state().goods);
    if(found)return {g:found,kind:'pick'};
    const id=T.aim(sim,a);
-   if(id!=null)return {g:{id,open:false,empty:false},kind:'buy'}
+   if(id!=null)return {g:{id,open:false,empty:false,...catalogo[id].readable&&Lib.fresh(catalogo[id])},kind:'buy'}
  };
  function pieceName(g){
    const p=catalogo[g.id];
    if(g.broken)return p.name+' · Roto';
    return g.empty?(ice(p)?'Palito y envoltorio':p.type==='lata'?'Lata vacía':'Botella vacía'):p.name
  }
- function send(k,g,finger){
+ async function send(k,g,finger,extra={}){
    if(k==='buy'&&chosen(catalogo[g.id])!=null){avisar(giftNote(catalogo[g.id]));return}
-   const cmd={op:'shop',k,id:g.id,key:g.key,finger};
+   const cmd={op:'shop',k,id:g.id,key:g.key,finger,...extra};
    const unwrap=k==='use'&&J.toy(g)&&!g.open;
-   if(mission)panel.shop(cmd);
+   if(mission){const r=await panel.shop(cmd);dirty();return r}
    else{
      try{
        const msg=T.action(sim,bank,aWithLife(),cmd,busy());
        if(k==='buy'){avisar(msg,'ok');foley('tomar')}
+       else if(k==='bag'||k==='unwrap'){avisar(msg);foley(k==='bag'?'tomar':'papel')}
+       else if(['page','ink','read'].includes(k)){if(msg)avisar(msg,'ok')}
        else if(k==='discard'){foley('apoyo',0);avisar(msg)}
        else if(k==='place')foley('apoyo',catalogo[g.id].grams*.001);
        else if(k==='pick'||k==='equip')foley('tomar');
        else if(J.toy(g)){if(msg)avisar(msg);foley(unwrap?'papel':catalogo[g.id].type,g.finger||0)}
        else{avisar(msg);foley(ice(catalogo[g.id])?(g.empty?'helado':'papel'):catalogo[g.id].type)}
-     }catch(e){avisar(e.message,'aviso')}
+     dirty();return {ok:true,msg}
+     }catch(e){avisar(e.message,'aviso');return {ok:false,msg:e.message}}
    }
    dirty()
  }
  function aWithLife(){return {...a,life:life()}}
  function verbs(g){
    const p=catalogo[g.id];
+   if(p.readable)return !g.open?'Retirar el plástico':p.group===2?'Resolver pasatiempos':'Leer '+p.name;
    if(p.toy)return g.open?p.action:'Abrir paquete';
    return ice(p)?g.open?'Comer helado':'Abrir envoltorio':p.type==='lata'?'Beber energética':'Beber agua'
  }
  function select(fallback){
-   if(inhibited()||inspection||wheel.active)return null;
+   if(inhibited()||inspection||wheel.active||reader.active)return null;
    if(fallback?.kind==='cierre'||fallback?.kind==='confirm'){holdKey=null;return fallback}
    const v=aim();
    if(!v)return fallback;
    const {kind,g}=v,p=catalogo[g.id],make=(k,label,detail='')=>({kind:'shop',label,detail,run:()=>send(k,g)});
    if(kind==='pick')return make('pick','Recoger '+pieceName(g),gifts()?'Tu muestra gratis':'Ya pagado');
    if(kind==='buy'){
+     if(p.readable)return {kind:'shop',label:'Ver '+p.name,detail:gifts()?giftNote(p):QX.clp(p.price)+' · Confirma en la ficha',run:inspect};
      if(!gifts())return make('buy','Comprar '+p.name+' · '+QX.clp(p.price),'Se descuenta al tomar');
      if(chosen(p)!=null)return {kind:'shop',label:'Inspeccionar '+p.name,detail:giftNote(p),run:inspect};
      return make('buy','Elegir '+p.name+' gratis','Uno por tienda')
    }
-   if(T.nearby(sim,a,T.bins,true))return make('discard',g.empty||g.broken?'Botar en el basurero':p.toy?'Botar juguete':'Desechar sin consumir','Eliminación definitiva');
-   const place=p.toy&&T.aim(sim,a)!=null?null:T.support(sim,a,g);
+   if(T.nearby(sim,a,T.bins,true))return make('discard',g.empty||g.broken?'Botar en el basurero':p.readable?'Desechar ejemplar':p.toy?'Botar juguete':'Desechar sin consumir','Eliminación definitiva');
+   const place=(p.toy||p.readable)&&T.aim(sim,a)!=null?null:T.support(sim,a,g);
    if(place)return make('place',place.floor?'Soltar en el suelo':'Dejar en el mesón','Puedes recogerlo después');
    if((fallback?.kind==='door'||/^(Abrir|Cerrar) (entrada|salida|personal|despacho|baño)/.test(fallback?.label))&&Math.abs(a.pitch)<.64)return fallback;
    if(a.pitch<-.66&&T.aim(sim,a)==null)return {kind:'shop',label:'Busca un espacio libre',detail:'Apunta más lejos de tus pies',run:()=>avisar('Apunta a un mesón o al suelo despejado')};
+   if(p.readable)return {kind:'shop',label:verbs(g),detail:'B para guardar · Mira abajo para dejarlo',run:()=>read(g)};
    if(g.broken)return {kind:'shop',label:'Se rompió',detail:'Apunta a un basurero o déjalo',run:()=>avisar('El juguete ya no tiene usos')};
    if(p.toy)return make('use',verbs(g),gifts()?(coarse?'Bolsillo y centro para guardar':'Q y centro para guardar'):!g.open?'Q para guardar el paquete':p.family===2?'1 a 4 para elegir dedo · Q para guardar':'Mantén E para repetir · Q para guardar');
    if(g.empty)return {kind:'shop',label:'Envase vacío',detail:'Apunta al mesón, al suelo o al basurero',run:()=>avisar('Mira hacia abajo para soltar o apunta a un basurero')};
@@ -169,6 +190,13 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  }
  function prices(p,g,kind){
    const cost=gifts()?(kind!=='buy'?'Gratis':chosen(p)==null?'1 gratis':'Solo mirar'):(kind==='buy'?QX.clp(p.price):'Pagado');
+   if(p.readable){
+     const mag=p.group===2;
+     const meta=mag?'4 juegos · +3 de alivio por cada par seguido':(!g.open?'Sellado · ':'')+(g.used?'Ya usaste la pausa. Puedes volver a leer.':'Una pausa por ejemplar · Puedes releerlo');
+     return '<div class="row05"><small>'+p.title.toUpperCase()+'</small><b>'+cost+'</b></div><h2>'+p.name+'</h2><strong class="flav05">'+p.flavour+'</strong>'+
+     '<div class="nums05"><span><b>−'+p.relief+'</b>Estrés'+(mag?' / hoja':'')+'</span><span><b>+'+p.power+'</b>Energía</span><span><b>'+p.seconds+' s</b>Efecto</span></div>'+
+     '<small class="nota18">'+meta+'</small><p>'+p.joke+'</p>'
+   }
    if(p.toy){
      const usos=J.left(g),pct=Math.round(100*usos/p.uses);
      return '<div class="row05"><small>'+p.title.toUpperCase()+'</small><b>'+cost+'</b></div>'+
@@ -186,10 +214,11 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    const {g,kind,open}=inspection,p=catalogo[g.id];
    const action=kind==='buy'?(gifts()?'Elegir gratis':'Comprar por '+QX.clp(p.price)):kind==='pick'?'Recoger':verbs(g);
    const viewOnly=kind==='buy'&&chosen(p)!=null;
-   const note=gifts()?(kind==='buy'?giftNote(p):p.toy?'Guárdalo en el centro del bolsillo.':'Déjalo en el mesón o bota el envase en el basurero.'):'Sueldo disponible &nbsp; <b>'+QX.clp(life().balance)+'</b>';
+   const note=gifts()?(kind==='buy'?giftNote(p):p.readable?'Guarda la lectura con B.':p.toy?'Guárdalo en el centro del bolsillo.':'Déjalo en el mesón o bota el envase en el basurero.'):'Sueldo disponible &nbsp; <b>'+QX.clp(life().balance)+'</b>';
    label.style.setProperty('--flavour',p.accent);
-   label.innerHTML=(p.toy?'<div class="print05 pir06"><span>DOPAMINE MAXXING</span> <small>JUGUETES</small></div>':'<div class="print05"><span>OCHO</span> <small>AUTOSERVICIO</small></div>')+prices(p,g,kind)+
+   label.innerHTML=(p.readable?'<div class="print05 imprint18"><span>Para el que lee</span><small>'+p.vol+'</small></div>':p.toy?'<div class="print05 pir06"><span>DOPAMINE MAXXING</span> <small>JUGUETES</small></div>':'<div class="print05"><span>OCHO</span> <small>AUTOSERVICIO</small></div>')+prices(p,g,kind)+
     '<div class="meta05">'+(g.empty?'Envase usado':p.speed+' &nbsp; · &nbsp; '+p.grams+' g')+'</div>'+
+    (p.readable?'<div class="preview06 faces18"><button data-look="front">Portada</button><button data-look="spine">Lomo</button><button data-look="back">Reverso</button></div>':'')+
     (p.toy&&!g.broken?'<div class="preview06"><button data-look="wrap">'+(open?'Ver paquete':'Ver juguete')+' · R</button><button data-look="test">Probar · F</button></div><small class="extra06">La prueba no gasta usos ni da beneficios.</small>':'')+
     (ice(p)&&!g.empty?'<button class="unwrap05" data-look="wrap">'+(open?'Ver envoltorio':'Ver helado')+'</button>':'')+
     (viewOnly||kind==='hand'&&(g.empty||g.broken)?'':'<button class="take05" data-look="take"><kbd>E</kbd>'+action+'</button>')+
@@ -206,6 +235,10 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    const was=inspection;if(!was)return;
    inspection=drag=null;study.hidden=true;scene.inspection=null;clear();
    document.body.classList.remove('inspect05');dirty();
+   if(take&&was.kind==='hand'&&Lib.is(was.g)&&!inhibited()){
+     if(was.g.open)reader.open(was.g,was.lock);else{if(was.lock)sim.centrarRaton?.();read(was.g)}
+     return
+   }
    if(was.lock&&!inhibited())sim.centrarRaton?.();
    if(take&&!inhibited()&&!(was.kind==='hand'&&(was.g.empty||was.g.broken)))send(was.kind==='hand'?'use':was.kind,was.g)
  }
@@ -213,6 +246,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  study.onclick=e=>{
    const cmd=e.target.closest('[data-look]')?.dataset.look;
    if(cmd==='close'||cmd==='take')back(cmd==='take');
+   if(['front','back','spine'].includes(cmd)){inspection.yaw=cmd==='front'?0:cmd==='back'?pi:pi/2;inspection.pitch=0;dirty()}
    if(cmd==='test')preview();
    if(cmd==='wrap'){inspection.open=!inspection.open;details();dirty()}
    if(cmd==='plus'||cmd==='minus')zoom(cmd==='plus'?.12:-.12)
@@ -231,12 +265,13 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  stage.onpointerup=stage.onpointercancel=()=>drag=null;
  side.onclick=inspect;
  function resetDemo(){
-   if(!demo||!life().effect)return;
-   Object.assign(life(),{effect:null,rest:0,stress:46,energy:55});
+   if(!demo||!life().effect&&!life().bursts?.length&&!life().rest)return;
+   Object.assign(life(),{effect:null,bursts:[],rest:0,stress:46,energy:55});
    avisar('Medidores de práctica reiniciados');dirty()
  }
  panelLife.onclick=e=>{if(e.target.closest('[data-reset]'))resetDemo()};
  function key(e){
+   if(reader.active)return reader.key(e);
    if(inspection){
      if(e.code==='Tab')return true;
      if(['Space','Enter'].includes(e.code)&&e.target?.closest?.('button'))return true;
@@ -254,6 +289,9 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      if(e.code==='Equal'||e.code==='Minus')zoom(e.code==='Equal'?.1:-.1);
      dirty();return true
    }
+   if(e.code==='KeyB'&&!inhibited()&&!wheel.active&&(Lib.is(life()?.held)||life()?.book)){
+     e.preventDefault();if(!e.repeat)pocket();return true
+   }
    if(wheel.key(e)){holdKey=null;return true}
    const g=life()?.held;
    if(J.toy(g)&&g.open&&!g.broken&&!inhibited()){
@@ -269,44 +307,65 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    return false
  }
  function display(){
-   const l=life(),hide=!l||inhibited()||!!inspection||wheel.active||$('hud').classList.contains('minimal');
+   const l=life(),hide=!l||inhibited()||!!inspection||wheel.active||reader.active||$('hud').classList.contains('minimal');
+   const carrying=Lib.is(l?.held);
+   bag.hidden=hide||(!carrying&&!l?.book)||!!l.held&&!carrying||!!busy();
+   if(!bag.hidden){
+     const caption=carrying?(l.book?'Cambiar lectura':'Guardar lectura'):'Sacar '+catalogo[l.book.id].name;
+     if(bag.dataset.title!==caption){bag.dataset.title=caption;bag.innerHTML='<kbd>B</kbd> '+caption}
+   }
+   welcome.hidden=hide||t>=until||!Lib.inside(a)||!!aim();
    wheel.display(!hide&&(mission||demo||inStore()||J.owned(l).length>0));
    panelLife.hidden=hide||(!mission&&!demo&&!inStore()&&!l?.held&&!l?.effect);
    const v=hide?null:aim();side.hidden=!v;
    document.body.classList.toggle('inShop05',!hide&&inStore());
    if(!panelLife.hidden){
      const st=Math.round(l.stress),en=Math.round(l.energy);
-     const status=l.effect?(state().phase==='prep'?'Al abrir · ':catalogo[l.effect.id].name+' · ')+Math.ceil(l.effect.left)+' s':l.rest>0?'Próximo beneficio en '+Math.ceil(l.rest)+' s':'';
+     const status=l.bursts?.length?'Pasatiempo · '+Math.ceil(Math.max(...l.bursts.map(q=>q.left)))+' s':l.effect?(state().phase==='prep'?'Al abrir · ':catalogo[l.effect.id].name+' · ')+Math.ceil(l.effect.left)+' s':l.rest>0?'Próximo beneficio en '+Math.ceil(l.rest)+' s':'';
      const html='<div class="cash05"><small>'+(gifts()?'Práctica · CLP':mission?'Sueldo · CLP':'Sueldo de prueba')+'</small><b>'+QX.clp(l.balance)+'</b></div>'+
        [['Estrés',st,st>=70?'#ff745d':'#ffbf51'],['Energía',en,'#70e4b7']].map(([key,value,shade])=>'<div class="gauge05"><span>'+key+'</span><i><em style="width:'+value+'%;background:'+shade+'"></em></i><b>'+value+'</b></div>').join('')+
        (status?'<div class="active05">'+status+'</div>':'')+
-       (demo&&l.effect?'<button data-reset><kbd>N</kbd> Reiniciar medidores</button>':'');
+       (demo&&(l.effect||l.rest||l.bursts?.length)?'<button data-reset><kbd>N</kbd> Reiniciar medidores</button>':'');
      if(html!==hud)panelLife.innerHTML=hud=html
    }
    if(!v)return;
    const {g,kind}=v,p=catalogo[g.id],sig=[kind,p.id,g.empty,g.open,g.used,!!gifts(),chosen(p)].join();
    if(card===sig)return;
-   card=sig;side.style.setProperty('--flavour',p.accent);
+   card=sig;side.classList.toggle('print18',!!p.readable);side.classList.toggle('held18',!!p.readable&&kind==='hand');side.style.setProperty('--flavour',p.accent);
    side.innerHTML=prices(p,g,kind)+'<button><kbd>I</kbd> Inspeccionar en 3D</button>'
  }
  function model(g,xyz,yaw,pitch,hand,dt,sip=0){
+   if(Lib.is(g)){
+     project('book'+g.id,xyz,yaw,pitch,hand);
+     if(!g.open)project('film18',xyz,yaw,pitch,hand);
+     if(hand&&sleeve?.key===g.key&&g.open){
+       const u=Math.min(1,(t-sleeve.start)/.86);
+       const film=project('film18',plus(xyz,basis([-.12*u**3,-.36*u*u,.02*u],yaw,pitch)),yaw-.23*u**3,pitch+u**3*.71,true);
+       film.size=1-.36*Math.max(0,(u-.7)/.3);
+       if(u>=1)sleeve=null
+     }
+     return
+   }
    if(J.toy(g))return toys3D.draw(g,xyz,yaw,pitch,hand,dt,inspection?'studio':'world');
    const p=catalogo[g.id],type=ice(p)?(g.empty?'empty':g.open?'open':'pack'):g.empty?'empty':'pack';
    project(type+p.id,xyz,yaw,pitch,hand);
    if(p.id<3&&(!g.empty||sip>.01))fluid(p,g,xyz,yaw,pitch,hand,dt,g.empty?.887*sip:.887)
  }
  function update(dt){
-   t+=dt;
+   t+=dt;reader.update();
+   if(!said&&!inhibited()&&Lib.inside(a)&&a.z< -15.52){said=true;until=t+6;dirty()}
+   if(until){if(t>=until)until=0;dirty()}
+   else if(!mission&&!panel.active&&!inspection&&!reader.active&&!sim.reducirMovimiento&&t-prevTime>=1/30&&Lib.inside(a))dirty();
    if(!mission&&!panel.active){
      const l=life();
-     if(l.effect||l.rest||demo)T.tick(l,dt,demo);
-     if(t>redrawAt&&(demo||l.rest>0||l.effect)){redrawAt=t+.18;dirty()}
+     if(l.effect||l.rest||demo||l.bursts?.length)T.tick(l,dt,demo);
+     if(t>redrawAt&&(demo||l.rest>0||l.effect||l.bursts?.length)){redrawAt=t+.18;dirty()}
    }
    if(inspection&&inhibited())back();
    if(wheel.active&&inhibited())wheel.close();
    if(holdKey!=null){
      const q=life()?.held;
-     if(inhibited()||inspection||wheel.active||q?.key!==holdKey||q.broken)holdKey=null;
+     if(inhibited()||inspection||reader.active||wheel.active||q?.key!==holdKey||q.broken)holdKey=null;
      else if(t>=nextUse){
        const p=catalogo[q.id];
        if(select(null)?.label===p.action)send('use',q);else holdKey=null;
@@ -321,6 +380,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    toys3D.begin();
    for(const b of drawables)b.copies.length=0;
    scene.inspection=null;
+   librera(dt,until?6-(until-t):0);
    const s=state(),l=life();if(!l||!['prep','live','close'].includes(s.phase)){toys3D.end();return view}
    const aspect=innerWidth/innerHeight,F=1.456*Math.min(1,aspect/1.13);
    if(inspection){
@@ -337,9 +397,9 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    const [cam,yaw,pitch]=view,g=l.held,other=s.players[1-s.i];
    const visible=new Set();
    for(const q of s.goods){
-     const p=catalogo[q.id],flat=ice(p)||p.toy,key=q.key;
+     const p=catalogo[q.id],flat=ice(p)||p.toy||p.readable,key=q.key;
      visible.add(key);
-     const dest=[q.x,q.y+(p.toy?J.half(q):flat?.016:p.h/2)+.002,q.z];
+     const dest=[q.x,q.y+(p.readable?p.deep/2:p.toy?J.half(q):flat?.016:p.h/2)+.002,q.z];
      let drop=falls.get(key);
      if(!drop&&previous.has(key)){
        const from=previous.get(key);
@@ -369,13 +429,19 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      const pos=wrist?.visible?[wrist.tx-.059*sin(d),wrist.door.y+h,wrist.tz-.059*cos(d)]:[other.x-.42*sin(d)+.224*cos(d),other.y+1.08+h,other.z-.42*cos(d)-.224*sin(d)];
      model(q,pos,d+pi,0,false,dt)
    }
-   if(g&&!panel.active){
+   if(g&&!panel.active&&!reader.active){
      visible.add(g.key);
      const p=catalogo[g.id],flat=ice(p),id=g.key+':'+g.open+':'+g.empty;
      if(animation?.id!==id)animation={id,key:g.key,empty:g.empty,start:t,
        consumed:g.empty&&animation?.key===g.key&&!animation.empty};
      const progress=Math.min(1,(t-animation.start)/(animation.consumed?.86:.32));
-     if(p.toy){
+     if(p.readable){
+       const d=.455+p.h*.26,x=Math.min(.238,aspect*d/F*.52);
+       const handPos=plus(cam,basis([x,-.156-.21*(1-progress)+.29*a.bob+.004*sin(t*2.2),-d],yaw,pitch));
+       const y=yaw-.31+.016*sin(t*1.6),v=pitch-.21+.012*sin(t*2);
+       model(g,handPos,y,v,true,dt);previous.set(g.key,handPos);
+       project('grip18',plus(handPos,basis([p.w/2,-p.h*.325,0],y,v)),y,v,true)
+     }else if(p.toy){
        const depth=g.open?.278:.43;
        const drift=.0046*sin(t*2.63)+.31*a.bob;
        const side=Math.min(g.open?.121:.174,aspect*depth/F*.51);
@@ -400,5 +466,5 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    toys3D.end();return view
  }
  sim.ritmo=run=>T.pace(life(),run);
- return {key,update,render,display,select,wheel,toys3D,get active(){return !!inspection||wheel.active},get sample(){return samples},get state(){return state()}};
+ return {key,update,render,display,select,wheel,toys3D,get active(){return !!inspection||wheel.active||reader.active},get sample(){return samples},get state(){return state()}};
 };

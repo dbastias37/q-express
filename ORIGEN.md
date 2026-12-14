@@ -62,3 +62,21 @@ Las cuatro partituras, sus sintetizadores y los efectos se programaron para este
 La ronda individual usa la sucursal, los personajes, la marca y los dos locales de la edición 10. La boleta de retiro se arma con los datos del turno. El juego dibuja el código de barras en SVG y valida la lectura en el motor de la jornada. Las dos muestras se eligen en los mismos estantes y con los mismos controles que las compras de la campaña.
 
 El navegador recuerda el final de la práctica individual con la clave local `qx3:soloRound11`. La partida individual se guarda por separado en la sesión de la pestaña con la clave `qx9:individual`. Una repetición iniciada desde Tutorial conserva la campaña en curso. El progreso depende del navegador, del origen de la página y de que se permita el almacenamiento local.
+
+## El último despacho · Edición 17
+
+Alameda, Puerto y Pudahuel usan los generadores de geometría y la identidad gráfica de Q-Express. La película se dibuja en la sucursal Cordillera con los retratos existentes de Verónica y del Operador 01. El texto y la placa se componen en tiempo de ejecución.
+
+*Mañana, aunque llueva* es una composición instrumental sintetizada para el cierre. El último movimiento recupera el tema de *Sol de cordillera* del repertorio del juego. La partitura y el sintetizador se encuentran en `tools/invierno.py`. El archivo `dist/audio/invierno.mp3` se incluye para reproducirlo sin dependencias externas.
+
+## Para el que lee · Edición 18
+
+La base de esta entrega es el paquete Q-Express 17, El último despacho. El catálogo y el local se integran en los mismos sistemas de compra, iluminación, física e inventario del proyecto.
+
+Las ocho fotografías y capturas facilitadas para la librería sirvieron de referencia para la proporción, los acabados y la distribución de las publicaciones. Las historias y los personajes de los tres mangas son originales de esta edición. Las ilustraciones se crearon con generación de imágenes y se guardaron en tres láminas WebP. Se componen en el navegador con los datos de cada ejemplar, la identidad de la librería, sus lomos, contraportadas y códigos de barras ficticios.
+
+- `dist/marca/manga18.webp` contiene las cubiertas y las dos primeras páginas de los tres mangas.
+- `dist/marca/historias18.webp` contiene las páginas tercera a sexta de cada serie.
+- `dist/marca/kiosco18.webp` contiene las portadas de los tres libros y las tres revistas.
+
+Los textos, las pistas, las cuadrículas y las soluciones forman parte de los archivos del juego. El programa dibuja las letras y las marcas de cada jugador sobre la página. El sonido de pasar hojas y el de escribir se sintetizan durante el juego.

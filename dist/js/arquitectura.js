@@ -2,11 +2,11 @@ QX.partes.push(o=>{
 const {p,PI,N,E,S,W,P,A,I,G,K,AL,ST,WH,rand,at,tilt,group,box,block,face,xy,sign,plaque,beam,tube,pole,hit,wall,light,anchor,door,leaf}=o;
 const [,R,,F]=p.hall,[L,T,,D]=p.porche, C=p.cielo,H=p.techo,U=p.alto, B=p.servicio[2];
 group('envolvente',()=>{
- wall(-.22,0,0,H,-.22,D+.2,I);
+ wall(-.22,0,0,H,-.22-QX.local.frente,D+.2,I);
  wall(T,T+.22,0,H,-.25,D+.2,'#e4e7e7');
  wall(0,T,0,H,D,D+.2,'#eceeeb');
- block(-.3,T+.3,H,H+.14,-.35,D+.25,'#e4e5e2');
- block(0,R,-.13,0,-.06,F+.05,WH,'wood');
+ block(-.3,T+.3,H,H+.14,-.35-QX.local.frente,D+.25,'#e4e5e2');
+ block(0,R,-.13,0,-.06-QX.local.frente,F+.05,WH,'wood');
  block(0,T,-.14,0,F,D,WH,'crete');block(L,T,-.14,0,-.05,F,WH,'crete');
  for(let i=2.4;i<T;i+=2.4)block(i,i+.009,0,.001,i<R?F:0,D,'#909390');
  for(let z=5.7;z<D;z+=2.4)block(0,T,0,.0011,z,z+.011,'#909390');
@@ -14,7 +14,7 @@ group('envolvente',()=>{
  box(R/2,.25,D-.012,R,.5,.024,ST);
  box(.014,.062,F/2,.028,.124,F,ST);
  // White ceiling on a narrow, recessed T grid.
- block(0,R,C+.015,C+.125,-.2,B,'#b9c1c0');
+ block(0,R,C+.015,C+.125,-.2-QX.local.frente,B,'#b9c1c0');
  for(let i=0;i<16;i++)for(let j=0;j<6;j++){
    let x=(i+.5)*R/16,z=(j+.5)*B/6,led=i%2===1&&(j===1||j===4);
    box(x,C+.013,z,R/16-.016,.026,B/6-.015,led?AL:'#f4f4f2');
@@ -22,7 +22,7 @@ group('envolvente',()=>{
  }
  // D1 is a glazed aperture with a low slot. The dividing wall spans both floors.
  const [d,e]=p.D1,l=(L+R)/2,z=(d+e)/2;
- wall(R,L,0,H,-.25,d);wall(R,L,0,H,e,D);wall(R,L,0,1,d,e);wall(R,L,2.12,H,d,e);
+ wall(R,L,0,H,-.25-QX.local.frente,d);wall(R,L,0,H,e,D);wall(R,L,0,1,d,e);wall(R,L,2.12,H,d,e);
  wall(l-.012,l+.012,1.15,2.12,d,e,'#85b9c9','glass','D1');
  for(let x of [R-.01,L+.01]){
    const a=x<R?W:E;
@@ -106,6 +106,11 @@ function vidrio(w,h,y=0,puerta=false){
  }
 }
 group('fachada',()=>{
+ if(QX.local.i){
+  block(0,R,C,C+.02,-QX.local.frente,0,I);
+  for(let x=.6;x<R;x+=1.23)box(x,C-.022,-QX.local.frente/2,1.20,.026,QX.local.frente-.02,WH);
+ }
+ at(0,0,-QX.local.frente,0,()=>{
  const [s1,s2]=p.salida,[e1,e2]=p.entrada,z=-.12;
  const band='#103b46';
  for(let [l,r,n] of [[0,s1,1],[s2,e1,11],[e2,R,1]]){
@@ -121,12 +126,12 @@ group('fachada',()=>{
  box(T/2,H-.045,-.19,T+.64,.2,.44,G,'metal');
  for(let x of [-.065,R+.11,T+.11])box(x,H/2,-.252,.3,H,.25,'#c8d1d0','metal');
  for(let [a,b,key] of [[s1,s2,'salida'],[e1,e2,'entrada']]){
-   const c=(a+b)/2,d=door(key,c,0,z,0),w=(b-a)/2;
+   const c=(a+b)/2,d=door(key,c,0,z-QX.local.frente,0),w=(b-a)/2;
    box(c,2.575,z,b-a,.49,.155,G,'metal');
    for(let side of [-1,1]){
      plaque(key,c,2.565,z+side*.11,b-a-.05,side<0?N:S);
      let pivot=c+side*w;
-     leaf(d,pivot,z,side>0?PI:0,w,.105,side*PI/2,0,()=>{
+     leaf(d,pivot,z-QX.local.frente,side>0?PI:0,w,.105,side*PI/2,0,()=>{
        at(w/2,0,0,0,()=>vidrio(w,2.33,0,true));
        for(let j of [-1,1]){
          pole(w-.128,.745,j*.104,.895,.021,'#c6cece');
@@ -139,7 +144,7 @@ group('fachada',()=>{
    box(c,.004,.73,1.95,.008,1.19,'#405459','mat');
    for(let i=0;i<19;i++)box(c,.0089,.2+i*.059,1.9,.0015,.009,'#34464c')
  }
-});
+});});
 // Service door uses independent tracks. Both leaves clear the 1.10 m gap.
 group('personal',()=>{
  const [a,b]=p.personal,c=(a+b)/2,z=(F+B)/2,d=door('personal',c,0,z,0),w=(b-a)/2;

@@ -2,11 +2,12 @@
 // Prueba el controlador de la tienda y los objetos en la escena sin necesitar una GPU.
 const assert=require('node:assert/strict'),{QX:q}=require('../tools/base.cjs');
 global.QBitsBatteryLiquid=require('../dist/qbits/battery-liquid.js');
-for(const k of ['productos05','modelos06','mano06','bolsillo06','compra05','escena03','luz'])require('../dist/js/'+k+'.js');
+for(const k of ['productos05','modelos06','mano06','bolsillo06','lector18','compra05','escena03','luz'])require('../dist/js/'+k+'.js');
 const ui={};
 function element(id){return ui[id]??={classList:{add(){},remove(){},toggle(){},contains(){return false}},
- style:{setProperty(){}},insertAdjacentHTML(){},setPointerCapture(){},hidden:false}}
+ dataset:{},querySelector:element,style:{setProperty(){}},insertAdjacentHTML(){},setPointerCapture(){},hidden:false}}
 global.document={getElementById:element,body:element('body')};
+global.matchMedia=()=>({matches:false});
 global.innerWidth=1280;global.innerHeight=800;
 q.mision=false;delete require.cache[require.resolve('../dist/qbits/physics-manager.js')];require('../dist/qbits/physics-manager.js');
 const scene=q.construir(),sim=q.simular(scene),a=sim.player,O=q.operar(sim),events=[];

@@ -4,12 +4,48 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  let transient=false,auth,local,base,player=0,steps=[],pending=[],running=false,stopped=false,view,offline=false,force=true,last=0,seq=0;
  const store=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
  const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
+ const backup='qx17:cierre',key='qx17:individual';
+ const leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+ const persist=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+ function valid(data){
+   const s=data?.s;
+   return s&&s.one&&!s.practice&&!s.test&&s.players?.length===1&&s.players[0].life&&s.box&&Array.isArray(s.history)&&
+     (s.edition<16||s.plan16?.lote&&QX.planes[s.day])&&['prep','live','close','balance','lost','end'].includes(s.phase)
+ }
+ function guardado(){
+   for(const data of [leer(key),read(key),leer(backup),leer('qx16:individual'),read('qx16:individual'),leer('qx16:cierre')])if(valid(data)&&!(data.s.phase==='lost'&&data.s.edition<16))return data;
+   const original=read('qx9:individual');
+   if(valid(original)&&!['lost','end'].includes(original.s.phase))return original;
+   const hist=leer('qx3:historial:ensayo');
+   if(!Array.isArray(hist))return null;
+   const h=hist.filter(v=>v&&v.lot!=='000'&&!v.practice&&v.wages?.length===1&&v.medal&&!(v.edition>=16));
+   if(!h.length)return null;
+   const last=h.at(-1),day=Math.min(7,h.length);
+   return {arranque:{day,history:h,money:last.after??last.balance??0,upgrade:last.purchase||'',life:{balance:last.wages[0].balance,pocket:[]}},
+     s:{edition:15,phase:'prep',day,history:h,one:true}}
+ }
+ let writing=false,going=false,warning16=false;
+ function cambio(v){
+    if(going)return true;
+    if((v.scene??0)===QX.local.i)return false;
+    if(local)saveLocal();
+    if(view&&v.camp?.dia===1&&v.phase==='prep'&&view.day!==v.day)store('qx16:llegada',v.day);
+    const url=new URL(location.href);url.search='';
+    url.searchParams.set('sede',v.scene||0);
+    url.searchParams.set('volver',auth?'red':v.one?'solo':'duo');
+    if(auth)url.searchParams.set('sala',auth.code);
+    if(writing){url.search='?mapa=1'}
+    going=true;
+    const layer=document.getElementById('curtain12');
+    if(layer){layer.textContent='Traslado · '+v.name;layer.style.cssText='display:flex;opacity:1;z-index:999;animation:none;background:#02090c;position:fixed;inset:0;align-items:center;justify-content:center;color:white'}
+    setTimeout(()=>location.replace(url.href),420);return true
+ }
  const pos=()=>{let {x,y,z,yaw,pitch}=sim.player;return {x,y,z,yaw,pitch}};
  const reset=()=>Object.assign(sim.player,view.players[player],{side:0,bob:0,phase:0,distance:0,gait:0});
  const now=()=>['live','close'].includes(local.state.phase)?(Date.now()-base)*local.state.speed:local.state.clock;
  function show(v){
-   if(stopped)return;
-   if(!view||v.day!==view.day||v.practice!==view.practice||v.one!==view.one)force=true;
+   if(stopped||cambio(v))return;
+   if(!view||v.day!==view.day||v.attempt!==view.attempt||v.practice!==view.practice||v.one!==view.one)force=true;
    view=v;
    if(force){reset();force=false;steps=[]}
    onView(view)
@@ -22,9 +58,13 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  function saveLocal(){
    if(!local||transient)return;last=Date.now();
    const s=local.state;
-   if(s.practice)return;
-   if(s.history.length)try{localStorage.setItem('qx3:historial:ensayo',JSON.stringify(s.history))}catch{}
-   store(s.one?'qx9:individual':'qx3:partida',{s,base,player})
+   if(s.practice||s.test||s.mejorando)return;
+   const data={s,base,player,version:17};
+   if(!s.one){store('qx3:partida',data);return}
+   if(s.edition<16&&!leer('qx16:original'))persist('qx16:original',read('qx9:individual')||data);
+   const ok=persist(key,data);
+   if(!ok){store(key,data);if(!warning16){warning16=true;onError('No se pudo guardar entre sesiones. Conserva esta pestaña abierta.')}}
+   if(ok&&(s.phase==='balance'||s.phase==='prep'&&!s.players[0].punched))persist(backup,data)
  }
  async function request(data){
    // Dar margen a la primera carga de WebGL al entrar en una sala.
@@ -41,14 +81,14 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    if(precise||!q||Math.hypot(q[0]-x,q[2]-z)>.119||Math.abs(yaw-q[3])>.14||Math.abs(pitch-q[4])>.14)steps.push([x,y,z,yaw,pitch]);
  }
  async function sync(){
-   if(!auth||stopped||running||['lost','end'].includes(view?.phase))return;
+   if(!auth||stopped||running||view?.phase==='end')return;
    running=true;
    // Cerrar cada lote con la posición actual, incluso si el último tramo
    // aún no alcanza la separación de las muestras intermedias.
    const item=pending[0];push(true);
    const batch=steps.splice(0,72);
    try{
-     const a=await request({...auth,type:'sync',steps:batch,...item&&{action:item.action,id:item.id}});
+     const a=await request({...auth,type:'sync',day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
      if(stopped)return;
      if(a.correct||offline)force=true;
      if(offline){offline=false;onDisconnect(false)}
@@ -64,21 +104,21 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  addEventListener('pagehide',saveLocal);
  return {
   get solo(){return !!local},get id(){return player},get code(){return auth?.code},
-  get saved(){return read('qx9:individual')?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
-  async local(speed,resume=false,practice=false,one=true,difficulty='normal',sample=null){
+  get campaign(){return guardado()?.s},get relocating(){return going},mapExit(){writing=true},get saved(){return guardado()?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
+  async local(speed,resume=false,practice=false,one=true,difficulty='normal',sample=null,test=null,incidencias=true){
     if(!config.jornadas)Object.assign(config,await(await fetch('datos/jornadas.json')).json());
-    transient=!!sample;
-    const old=sample?{s:sample}:resume?read(one?'qx9:individual':'qx3:partida'):null;
+    transient=!!sample||!!test;
+    const old=sample?{s:sample}:resume?one?guardado():read('qx3:partida'):null;
     force=true;steps=[];
-    local=QX.partida(config,{sim,state:old?.s,speed,solo:true,practice,one,difficulty});player=old?.player||0;base=old?.base||Date.now();
+    local=QX.partida(config,{sim,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias});player=old?.player||0;base=old?.base||Date.now();
     // La campaña individual se congela al volver al menú. Una práctica
     // aparte no consume el tiempo guardado de quienes esperan en la fila.
     if(old&&one)base=Date.now()-local.state.clock/local.state.speed;
     local.advance(now());show(local.view(player));saveLocal()
   },
-  async connect(type,code,practice=false,difficulty='normal'){
+  async connect(type,code,practice=false,difficulty='normal',incidencias=true){
     let token=read('qx3:'+code);
-    const a=await request({type:token?'resume':type,code,token,...(type==='create'?{practice,difficulty}:{})});
+    const a=await request({type:token?'resume':type,code,token,...(type==='create'?{practice,difficulty,incidencias}:{})});
     auth={token:a.token,session:a.session,code:a.code};store('qx3:'+a.code,a.token);
     player=a.i;show(a.view);return a.code
   },
@@ -92,14 +132,14 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     if(local){
       const s=local.state;Object.assign(s.players[player],pos());
       let before=s.phase,result=local.command(player,c,now());
-      if(before==='prep'&&s.phase==='live')base=Date.now();
+      if((before==='prep'||before==='lost')&&s.phase==='live')base=Date.now();
       show(local.view(player));saveLocal();return result
     }
     return new Promise(resolve=>{
-      pending.push({action:{...c,day:view.day},id:auth.session+'-'+(++seq),resolve});sync()
+      pending.push({action:{...c,day:view.day,attempt:view.attempt},id:auth.session+'-'+(++seq),resolve});sync()
     })
   },
   step:push,
-  stop(clear=false){if(!clear&&local?.state.one)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice)store(local.state.one?'qx9:individual':'qx3:partida',null)}
+  stop(clear=false){if(!clear&&local?.state.one)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice&&!local.state.one)store('qx3:partida',null)}
  }
 };

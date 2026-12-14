@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es-CL">
 <head>
-<meta charset="utf-8"><title>Q-Express · Sucursal Astra · 14</title>
+<meta charset="utf-8"><title>Q-Express · 18.2</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#103b46">
 <link rel="icon" href="marca/simbolo.svg">
@@ -9,9 +9,28 @@
 </head>
 <body>
 <canvas id="room" tabindex="0" aria-label="Sucursal Q-express en primera persona"></canvas>
-<div id="message">Preparando la sucursal…</div>
+<div id="llegada" role="status" aria-live="polite" aria-atomic="true">
+ <div class="tramo">
+  <div class="viaje" aria-hidden="true">
+   <svg viewBox="0 0 192 86" focusable="false">
+    <g fill="currentColor" class="carroceria">
+     <path d="M6 59V8a5 5 0 0 1 5-5h114a4 4 0 0 1 4 4v52Z"/>
+     <path fill-rule="evenodd" d="M133 59V19a4 4 0 0 1 4-4h21q7 0 10 6l11 21 6 5v12h-21a17 17 0 0 0-24 0Zm14-36v17a2 2 0 0 0 2 2h23l-9-17q-1-2-4-2Z"/>
+     <path d="M3 62h19a17 17 0 0 0-3 10H3Zm47 0h88a17 17 0 0 0-3 10H53a17 17 0 0 0-3-10Zm116 0h21q3 0 3 3v5h-21a17 17 0 0 0-3-8Z"/>
+    </g>
+    <g fill="currentColor" fill-rule="evenodd">
+     <path d="M50 72a14 14 0 1 1-28 0 14 14 0 1 1 28 0Zm-9 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/>
+     <path d="M166 72a14 14 0 1 1-28 0 14 14 0 1 1 28 0Zm-9 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/>
+    </g>
+   </svg>
+  </div>
+  <div class="calzada" aria-hidden="true"><div class="avance"></div></div>
+  <strong>Llegando a destino</strong>
+ </div>
+</div>
+<div id="message" role="alert" hidden></div>
 <div id="curtain12" aria-hidden="true"></div>
-<div id="game" hidden>
+<div id="game" hidden inert>
  <div id="hud">
   <button id="bank" title="Abrir banco de pruebas (F2)"><i class="logo"></i><b>Banco de pruebas</b><kbd>F2</kbd></button>
   <div id="right"><button id="board" title="Abrir la tablilla (T)" aria-label="Tablilla"><i data-icon="board"></i><b>Tablilla</b><kbd>T</kbd></button>
@@ -35,6 +54,7 @@
 <script src="qbits/physics-manager.js"></script>
 <script src="marca/materiales.js"></script>
 <script src="js/planta.js"></script>
+<script src="js/sedes16.js"></script>
 <script src="js/geometria.js"></script>
 <script src="js/arquitectura.js"></script>
 <script src="js/atencion.js"></script>
@@ -42,12 +62,18 @@
 <script src="js/despacho.js"></script>
 <script src="js/servicios.js"></script>
 <script src="js/calle.js"></script>
+<script src="js/barrio16.js"></script>
 <script src="js/equipo.js"></script>
 <script src="qbits/battery-liquid.js"></script>
 <script src="js/tienda.js"></script>
 <script src="js/juguetes06.js"></script>
+<script src="js/libreria18.js"></script>
+<script src="js/retos18.js"></script>
+<script src="js/arte18.js"></script>
+<script src="js/lector18.js"></script>
 <script src="js/local05.js"></script>
 <script src="js/local06.js"></script>
+<script src="js/local18.js"></script>
 <script src="js/arte06.js"></script>
 <script src="js/modelos06.js"></script>
 <script src="js/mano06.js"></script>
@@ -66,15 +92,19 @@
 <script src="js/puestos.js"></script>
 <script src="js/fila13.js"></script>
 <script src="js/embalaje14.js"></script>
+<script src="js/semana16.js"></script>
 <script src="js/jornada.js"></script>
 <script src="js/escena03.js"></script>
 <script src="js/meson14.js"></script>
+<script src="js/vitrina15.js"></script>
 <script src="js/conexion.js"></script>
 <script src="js/guia.js"></script>
 <script src="js/selector09.js"></script>
 <script src="js/ambient10.js"></script>
+<script src="js/ruta16.js"></script>
 <script src="js/pantallas10.js"></script>
 <script src="js/mision.js"></script>
+<script src="js/final17.js"></script>
 <script src="js/visita.js"></script>
 </body>
 </html>

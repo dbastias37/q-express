@@ -46,23 +46,21 @@ QX.accion=function(sim,O,open){
    for(let m of O.pc){
      if(!u&&!t){
        const d=aim(m.x,m.y,m.z,.29,2.50);
-       if(d!=null)offer(d,'Usar PC 0'+(m.i+1),'Guías de envío',()=>open('pc',m),'pc');
-       const b=aim(m.button,1.04,4.682,.132,1.94);
-       if(b!=null)offer(b-.04,'Llamar siguiente','Ventanilla 0'+(m.i+1),()=>O.call(m.i),'ticket')
+       if(d!=null)offer(d,'Usar PC '+QX.numero((m.i+1)),'Guías de envío',()=>open('pc',m),'pc')
      }
      const e=aim(m.printer,1.095,4.72,.245,2.53);
-     if(e!=null&&t&&t.printer===m.i)offer(e,'Devolver etiqueta','Bandeja 0'+(m.i+1),()=>O.releasePaper(),'guide');
+     if(e!=null&&t&&t.printer===m.i)offer(e,'Devolver etiqueta','Bandeja '+QX.numero((m.i+1)),()=>O.releasePaper(),'guide');
      if(e!=null&&!t&&(!u||m.job)){
        if(m.job){
         offer(e-.084,m.job.place==='bandeja'?(u?'Pegar guía '+m.job.code:'Retirar guía '+m.job.code):'Imprimiendo…',QX.kg(m.job.g)+' · '+QX.centros[m.job.center],()=>u?O.stick(u,m.job):O.peel(m.job),'guide')
-       }else offer(e,'Preparar etiqueta','Abrir PC 0'+(m.i+1),()=>open('pc',m),'pc')
+       }else offer(e,'Preparar etiqueta','Abrir PC '+QX.numero((m.i+1)),()=>open('pc',m),'pc')
      }
    }
    const {x,y,z}=O.bascula,d=aim(x,y+.02,z,u ? .618 : .34,2.25);
    if(d!=null&&!t&&(u||!O.peso.items.length))offer(d,u?'Pesar '+u.code:'Consultar balanza',O.peso.items.length?'Ocupada · '+QX.kg(O.peso.g):'Plataforma libre',()=>u?O.leave({id:'balanza',x,y,z}):open('pc',O.pc[3]),'scale');
    const tr=O.trayBox();
    let k=aim(16.665,1.467,4.4,.42,2.33);
-   if(k!=null&&!t&&!u)offer(k+(tr ? .52 : .12),tr?'Banco de pruebas':'Generar caja','Dispensador · 04',()=>open('bank'),'generator');
+   if(k!=null&&!t&&!u)offer(k+(tr ? .52 : .12),tr?'Banco de pruebas':'Generar caja','Dispensador · '+QX.numero(4),()=>open('bank'),'generator');
    if(!u&&!t){
      let f=aim(18.84,1.10,5.61,.425,2.1);
      if(f!=null)offer(f,O.lista.taken?'Ver tablilla':'Tomar tablilla','Documentos · Lote '+O.lista.name,()=>open('list'),'list')
@@ -136,7 +134,7 @@ QX.accion03=function(sim,s,send,open){
  if(door&&!(s.locked&&QX.puertaPublica(door.id))&&!(door.id==='despacho'&&p.x<9.7&&s.phase!=='close'&&(s.phase==='prep'||!D||s.expired))){
    min=.98;best={label:(door.open?'Cerrar ':'Abrir ')+door.id,detail:'',run:()=>send({op:'door',k:door.id,x:!door.open})}
  }
- if(s.shift&&p.z>.3&&!s.locked){
+ if(s.shift&&p.z>.3-QX.local.frente&&!s.locked){
    const start=s.shift.morning,can=start?s.shift.ready:s.phase==='close';
    const action=start?'Abrir':'Cerrar';
    offer('cartel',can?'Girar cartel · '+action:'Cartel · '+(start?'Cerrado':'Abierto'),
@@ -148,7 +146,7 @@ QX.accion03=function(sim,s,send,open){
    if(D&&!s.shift)offer('lector','Validar y abrir la sucursal',s.one?'Tu tarjeta habilita ambos pisos':'Requiere a los dos listos',{op:'validate'},-.25);return best
  }
  if(!D&&s.drawers&&s.phase==='live'&&!me.receipt&&!h&&!t&&!me.life.held){
-   for(let k=2;k<=4;k++){
+   for(const k of QX.local.envios){
      const drawer=s.drawers[k],o=s.list.find(v=>v.win===k&&v.pack);
      const held=me.bundle;
      if(held&&held.win!==k)continue;
@@ -156,7 +154,7 @@ QX.accion03=function(sim,s,send,open){
      const work=x=>send({op:'pack',k,x,code:o?.code});
      if(!held&&(!next||next.op!=='open')){
        const key=drawer.open?'handle':'drawer';
-       offer(key+k,drawer.open?'Cerrar cajón':'Abrir cajón de embalaje','Cajas, plumavit y cinta · 0'+k,()=>work(drawer.open?'shut':'open'),.12)
+       offer(key+k,drawer.open?'Cerrar cajón':'Abrir cajón de embalaje','Cajas, plumavit y cinta · '+QX.numero(k),()=>work(drawer.open?'shut':'open'),.12)
      }
      if(next){
        const {op,target,title,detail}=next;
@@ -178,58 +176,61 @@ QX.accion03=function(sim,s,send,open){
  if(D&&!s.expired)offer('pc','Auditar inventario','PC de Despacho',()=>open('pc'));
  if(!D){
    offer('D1',!s.order?'Recibir orden':s.phase==='close'&&!s.tasks.length?'Liberar camión':'Documentos · D1','Lote '+s.lot,()=>!s.order?send({op:'order'},'list'):open('D1'));
-   for(let w=1;w<=4;w++){
+   for(let w=1;w<=QX.local.ventanas;w++){
      const active=s.list.filter(o=>o.win===w),o=active.find(o=>o.code===h?.id)||active[0];
      const show=()=>open('win',w);
      const receipt=me.receipt,issued=receipt?.win===w;
-     const labeled=s.shift&&w>1&&o&&s.boxes.some(v=>v.id===o.code&&v.guide?.loc==='pegada');
+     const labeled=s.shift&&!QX.retiro(w)&&o&&s.boxes.some(v=>v.id===o.code&&v.guide?.loc==='pegada');
      if(receipt){
        if(issued){
          const give={op:'serve',k:w,code:receipt.code};
-         offer('v'+w,'Entregar recibo · '+receipt.code,'En mano · Ventanilla 0'+w,give,-.48,.16);
-         offer('bot'+w,'Entregar recibo · '+receipt.code,'En mano · Ventanilla 0'+w,give,-.23)
+         offer('v'+w,'Entregar recibo · '+receipt.code,'En mano · Ventanilla '+QX.numero(w),give,-.48,.16);
        }
        continue
      }
      const act=()=>{
-       if(!o)return send({op:'call',k:w});
-       if(w===1){
-         if(!o.read||!h)return open('receipt',1,o.code);
-         return send({op:'serve',k:1,code:o.code})
+       if(!o)return;
+       if(QX.retiro(w)){
+         if(!o.read||!h)return open('receipt',w,o.code);
+         return send({op:'serve',k:w,code:o.code})
        }
        if(o.waiting)return open('shipment',w,o.code);
        if(labeled)return show();
        if(h?.guide?.loc==='pegada'&&h?.id===o.code)return send({op:'serve',k:w,code:o.code});
        show()
      };
-     const title=o?(w===1?(!o.read?'Leer boleta':!h?'Ver boleta · '+o.code:'Entregar '+o.code):o.waiting?'Recibir caja '+o.code:labeled?'Emitir recibo en PC 0'+w:s.shift?'Tramitar envío · '+o.code:'Recibir envío · '+o.code):'Llamar siguiente';
-     const detail='Ventanilla 0'+w+(o?' · '+o.no:'');
-     if(!o?.pack||o.waiting)offer('v'+w,o?.pack?'Solicitud de embalaje':title,detail,act,.03);
-     if(s.shift){
-       const candidate=s.list.find(t=>!t.win&&(t.type==='retiro')===(w===1));
-       const next=o||candidate;
-       offer('bot'+w,(o?'Volver a llamar':next?'Llamar '+next.no:'Llamar siguiente'),
-         'Ventanilla 0'+w+(next?.seated?' · En la sala de espera':''),{op:'call',k:w},-.18)
-     }else offer('bot'+w,title,detail,act,-.05);
-     offer('pc'+w,labeled?'Emitir recibo · '+o.code:'Usar PC 0'+w,labeled?'PC 0'+w+' · La caja se queda aquí':'Llamar · Tramitar · Imprimir',show,-.078);
+     const detail='Ventanilla '+QX.numero(w)+(o?' · '+o.no:'');
+     if(o&&(!o.pack||o.waiting)){
+       const title=QX.retiro(w)?(!o.read?'Leer boleta':!h?'Ver boleta · '+o.code:'Entregar '+o.code):
+         o.pack?'Solicitud de embalaje':o.waiting?'Recibir caja '+o.code:labeled?'Emitir recibo en PC '+QX.numero(w):s.shift?'Tramitar envío · '+o.code:'Recibir envío · '+o.code;
+       offer('v'+w,title,detail,act,.03)
+     }
+     const pending=!o&&s.list.some(t=>!t.win&&(t.type==='retiro')===(QX.retiro(w)));
+     offer('pc'+w,labeled?'Emitir recibo · '+o.code:'Usar PC '+QX.numero(w),labeled?'PC '+QX.numero(w)+' · La caja se queda aquí':pending?'Llamar siguiente':'Turnos · Guías · Recibos',show,-.078);
      const b=s.boxes.find(b=>b.guide?.loc==='imp'+w);
-     if(b&&!h&&!t)offer('imp'+w,'Retirar guía '+b.id,'Bandeja 0'+w,{op:'peel',k:w,code:b.id},-.32);
-     if(t?.guide.printer===w)offer('imp'+w,'Devolver guía','Bandeja 0'+w,{op:'returnPaper',k:w,code:t.id},-.25)
+     if(b&&!h&&!t)offer('imp'+w,'Retirar guía '+b.id,'Bandeja '+QX.numero(w),{op:'peel',k:w,code:b.id},-.32);
+     if(t?.guide.printer===w)offer('imp'+w,'Devolver guía','Bandeja '+QX.numero(w),{op:'returnPaper',k:w,code:t.id},-.25)
    }
    if(me.receipt)return best;
-   if(h)offer('peso','Pesar '+h.id,'Balanza · 04',{op:'put',k:'peso'});
+   if(h){const k=QX.balanza(h.window);offer(k,'Pesar '+h.id,'Balanza · '+QX.numero(k==='peso6'?6:4),{op:'put',k})}
  }
  for(const b of s.boxes){
    const m=QX.sitioCaja(b);if(!m)continue;
+   if(!D&&b.rotulo&&b.inStore&&!h&&s.rows.some(r=>r.codigo===b.id&&r.mark==='Revisar')){
+     const pegar=me.label16===b.id;
+     offer(m,pegar?'Pegar rótulo · '+b.id:'⚠ Ampliar sello de origen','Etiqueta lateral · '+b.rotulo,
+       pegar?{op:'attach16',code:b.id}:()=>send({op:'inspect16',code:b.id},'seal16'),-.52,QX.tamanos[b.size][2]*.61);
+     continue
+   }
    if(s.shift&&b.kind==='Q'&&!b.accepted&&b.guide?.loc==='pegada'){
      const win=s.list.find(o=>o.code===b.id)?.win;
-     if(win)offer(m,'Guía pegada · '+b.id,'Ve al PC 0'+win+' y emite el recibo',()=>{},.14,QX.tamanos[b.size][2]*.61);
+     if(win)offer(m,'Guía pegada · '+b.id,'Ve al PC '+QX.numero(win)+' y emite el recibo',()=>{},.14,QX.tamanos[b.size][2]*.61);
      continue
    }
    const more=b.pass?'No entregada · Devolver por '+b.channel:
-     (b.kind==='Q'&&!b.guide&&b.loc!=='peso'?'Declaró '+QX.kg(b.declared??b.g):b.loc==='peso'&&s.clock<b.scale?.at?'Pesando…':QX.kg(b.g))+' · '+QX.centros[b.center];
+     (b.kind==='Q'&&!b.guide&&!b.loc.startsWith('peso')?'Declaró '+QX.kg(b.declared??b.g):b.loc.startsWith('peso')&&s.clock<b.scale?.at?'Pesando…':QX.kg(b.g))+' · '+QX.centros[b.center];
    if(h){if(b.floor)offer(m,'Apilar sobre '+b.id,more,{op:'drop',px:m.x,pz:m.z,code:b.id},0,QX.tamanos[b.size][2]);continue}
-   offer({...m,r:Math.max(.31,Math.min(m.r||0,.46))},t?'Pegar guía en '+b.id:'Tomar '+b.id,more,{op:t?'stick':'take',code:b.id},-.32,QX.tamanos[b.size][2]*.61)
+   offer({...m,r:Math.max(.31,Math.min(m.r||0,.46))},t?'Pegar guía en '+b.id:b.rotulo?'⚠ Por revisar · '+b.rotulo:'Tomar '+b.id,more,{op:t?'stick':'take',code:b.id},-.32,QX.tamanos[b.size][2]*.61)
  }
  for(const k of ['apoyo1','apoyo2']){
    const b=s.boxes.find(q=>q.guide?.loc===k);
@@ -247,7 +248,7 @@ QX.accion03=function(sim,s,send,open){
    for(const m of Object.values(spots)){
      if((/^apoyo/.test(m.id)||!D&&(/^[LS]/.test(m.id)||/^base/.test(m.id)||m.id.startsWith('M')&&s.upgrade==='mesa'))&&!s.boxes.some(b=>b.loc===m.id||b.guide?.loc===m.id)){
        const name=m.ignore==='mesa'?m.id:m.ignore==='apoyo'?'apoyo':m.ignore;
-       offer(m,'Guardar en '+name,h.id+(m.id.includes('.')?' · Nivel '+(1+Math.floor(+m.id.split('.')[1]/4)):''),{op:'put',k:m.id},m.ignore==='mesón'?.48:.09,QX.tamanos[h.size][2]*.5)
+       offer(m,'Guardar en '+QX.sector(QX.local.i,name),h.id+(m.id.includes('.')?' · Nivel '+(1+Math.floor(+m.id.split('.')[1]/4)):''),{op:'put',k:m.id},m.ignore==='mesón'?.48:.09,QX.tamanos[h.size][2]*.5)
      }
    }
    if(!best&&p.pitch<-.28)best={label:'Dejar en el piso',detail:h.id,run:()=>send({op:'drop',px:p.x-Math.sin(p.yaw),pz:p.z-Math.cos(p.yaw)})}

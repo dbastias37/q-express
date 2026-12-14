@@ -1,12 +1,50 @@
 (async function(){
  'use strict';
  const $=id=>document.getElementById(id),canvas=$('room'),params=new URLSearchParams(location.search);
+ const llegada=$('llegada');
+ const espera=ms=>new Promise(done=>setTimeout(done,ms));
+ function retirar(){
+   llegada.remove();
+   $('game').removeAttribute('inert');
+   document.removeEventListener('keydown',bloquear,true)
+ }
+ function bloquear(e){
+   if(llegada.isConnected&&!e.metaKey&&!e.ctrlKey&&!e.altKey)e.stopImmediatePropagation()
+ }
+ document.addEventListener('keydown',bloquear,true);
+ async function destino(){
+   // Esperar el primer dibujo real, también si la red o WebGL tardan más
+   // que el recorrido. El tiempo que ya pasó cuenta para la duración mínima.
+   if(!llegada.isConnected)return;
+   try{
+     if(matchMedia('(prefers-reduced-motion: reduce)').matches||!llegada.animate)return;
+     const partes=llegada.querySelectorAll('.viaje,.avance');
+     const transcurrido=partes[0].getAnimations?.()[0]?.currentTime||0;
+     if(transcurrido<1250)await espera(1250-transcurrido);
+     // Un temporizador puede expirar durante la compilación de shaders.
+     // Esperar el recorrido visible antes de fundir hacia el menú.
+     const viajes=Array.from(partes,parte=>parte.animate(
+       [{transform:getComputedStyle(parte).transform},{transform:'translateX(100%)'}],
+       {duration:520,easing:'cubic-bezier(.28,.52,.25,1)',fill:'forwards'}));
+     await Promise.allSettled(viajes.map(a=>a.finished));
+     if(!llegada.isConnected)return;
+     await llegada.animate([{opacity:1},{opacity:0}],{duration:210,delay:60,fill:'forwards'}).finished.catch(()=>{})
+   }finally{retirar()}
+ }
+ if(window.LIBRERIA18){params.set('banco','1');params.set('libreria','1')}
  const get=async path=>{
    if(window.PACK)return PACK[path];
    const r=await fetch(path);if(!r.ok)throw Error('No se pudo cargar '+path);return r.json()
  };
  const img=path=>new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(path));im.src=window.PACK?PACK[path]:path});
- const [json,im,meta,luz]=await Promise.all([get('marca/atlas.json'),img('marca/atlas.png'),get('luz.json'),img('luz.webp').catch(()=>null)]);
+ [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=await Promise.all(['manga18','kiosco18','historias18'].map(k=>img('marca/'+k+'.webp')));
+ if(window.FINAL17||params.has('final')){
+    if(QX.local.i){params.set('sede','0');location.replace('?'+params);return}
+    await QX.despedida17({canvas,get,img,params});
+    retirar();return
+ }
+ const lum='luz'+(QX.local.i||'');
+ const [json,im,meta,luz]=await Promise.all([get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null)]);
  const mission=QX.mision=!params.has('banco');
  const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
@@ -27,7 +65,7 @@
  if(params.has('despacho'))Object.assign(a,{x:12.125,z:11.933,y:2.88,yaw:.365,pitch:-.30});
  if(params.has('canales'))Object.assign(a,{x:16.75,z:10.95,y:2.88,yaw:-Math.PI/2,pitch:-.22});
  }else Object.assign(a,{x:2.88,z:1.64,yaw:-1.79,pitch:.015});
- const render=QX.pintor(canvas,scene,{json,im,meta,luz,live});
+ const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live});
  if(!params.has('dev'))scene.caras.length=0;
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
  const key=new Set(),joy={x:0,y:0,id:-1},coarse=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil');
@@ -59,7 +97,7 @@
    canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);dirty=true
  }
  addEventListener('resize',size);size();
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('message').textContent='Se interrumpió la imagen. Recuperando WebGL…';$('message').hidden=false});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();retirar();$('message').textContent='Se interrumpió la imagen. Recuperando WebGL…';$('message').hidden=false});
  canvas.addEventListener('webglcontextrestored',()=>location.reload());
  const hud=$('hud'),tap=$('tap'),carried=$('inhand'),route=$('route');
  let timer,previousRev=-1,previousCargo='',audio,px=0,py=0;
@@ -138,6 +176,8 @@
        else {stroke(0,.074,1550,.14);stroke(.055,.08,1050,.084)}
        for(let i=0;i<3;i++){stroke(.195+i*.164,.13,414-55*i,.154);stroke(.24+i*.164,.108,690-32*i,.081)}
      }
+     if(id==='hoja'){stroke(.012,.12,2100,.064,'highpass');stroke(.032,.156,1100,.054)}
+     if(id==='lapiz')stroke(0,.062,1570,.058,'highpass');
      if(id==='helado'){stroke(.225,.141,1880,.154);stroke(.25,.258,940,.096);stroke(.295,.111,3620,.067)}
      if(id==='giro'){stroke(0,.098,1580,.116);stroke(.045,1.48,832,.084);stroke(.062,1.39,2140,.034)}
      if(id==='gel'){stroke(0,.21,556,.172);stroke(.07,.19,742,.107);stroke(.289,.217,353,.114)}
@@ -149,7 +189,7 @@
  const panel=mission?QX.misionUI({O,sim,avisar,clear,draw:()=>dirty=true,basic,config,words,coarse,params,foley,soundscape}):basic;
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
  const focused=()=>shop.select(mission?panel.action():QX.accion(sim,O,panel.open));
- if(!mission){const home=document.createElement('button');home.id='home03';home.innerText='Menú';home.onclick=()=>location.search='?inicio=1';hud.appendChild(home)}
+ if(!mission){const home=document.createElement('button');home.id='home03';home.innerText=window.LIBRERIA18?'Reiniciar':'Menú';home.onclick=()=>{if(window.LIBRERIA18)location.reload();else location.search='?inicio=1'};hud.appendChild(home)}
  const toggle=()=>{
    const off=hud.classList.toggle('minimal'),el=$('toggle');clear();
    el.innerHTML=panel.icon(off?'blind':'eye');el.title=off?'Mostrar controles (H)':'Ocultar controles (H)';el.setAttribute('aria-label',el.title);dirty=true
@@ -324,8 +364,16 @@
  }
  document.addEventListener('visibilitychange',()=>{last=null;acc=0;prev=0;clear();dirty=true});
  if(!mission&&(dev||measure))window.inspeccion={shop,sim,render,metrics,scene,O,panel,use,redraw:()=>dirty=true};
- $('game').hidden=false;$('message').hidden=true;show(false);requestAnimationFrame(frame)
+ $('game').hidden=false;$('message').hidden=true;show(false);
+ // La escena se dibuja debajo de la cortina antes de habilitar controles y reloj.
+ await new Promise(done=>requestAnimationFrame(done));
+ paint();
+ await new Promise(done=>requestAnimationFrame(done));
+ await destino();
+ requestAnimationFrame(frame)
 })().catch(e=>{
+ document.getElementById('llegada')?.remove();
+ document.getElementById('game').removeAttribute('inert');
  console.error(e);const msg=document.getElementById('message');
  msg.hidden=false;msg.textContent=location.protocol==='file:'&&!window.PACK?'Abre el archivo autónomo Q-Express.html o sirve la carpeta dist por HTTP.':e.message
 });

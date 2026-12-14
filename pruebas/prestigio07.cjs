@@ -4,7 +4,7 @@ const start=require('./inicio.cjs');
 require('../dist/js/escena03.js');
 assert.equal(q.clp(4500).replaceAll(/\s/g,''),'$4.500');
 assert.equal(q.tienda.salary,4500);assert.equal(q.tienda.bonus,1000);
-assert.deepEqual([...new Set(q.tienda.catalogo.map(p=>p.price))],[1000,2250,1500,4000,3000,3500]);
+assert.deepEqual([...new Set(q.tienda.catalogo.map(p=>p.price))],[1000,2250,1500,4000,3000,3500,3600,4400,2800]);
 const old=structuredClone(q.partida(config,{sim,solo:true}).state);delete old.moneda;
 Object.assign(old.players[0].life,{balance:14,earned:18,spent:4});old.money=60;
 for(let i=0;i<2;i++){

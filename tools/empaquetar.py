@@ -6,7 +6,7 @@ import io
 import sys
 
 root = Path(__file__).resolve().parents[1]
-out = (Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / 'Q-Express_14_GitHub_Render.zip').resolve()
+out = (Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / 'Q-Express_18.2_GitHub_Render.zip').resolve()
 if root in out.parents:
     raise SystemExit('Elige un destino fuera del proyecto.')
 # El repositorio incluye todas las dependencias del juego y de npm test.
@@ -15,7 +15,8 @@ main = set('''.gitignore README.md ORIGEN.md
     Q-Express.html Iniciar_cooperativo.cmd package.json package-lock.json
     servidor.cjs render.yaml
     tools/autoridad.cjs tools/base.cjs tools/modelo.cjs tools/portable.py tools/meson14.cjs
-    tools/empaquetar.py pruebas/flujo.js'''.split())
+    tools/sedes.cjs tools/bake.sh tools/escena.cjs tools/hornear.cpp
+    tools/invierno.py tools/empaquetar.py pruebas/flujo.js pruebas/resultados17.json'''.split())
 extra = {'DOPAMINE_MAXXING.md', 'TIENDA_05.md', 'BANCO_02.md', 'Diagnostico_Q-Express.md'}
 for folder in ('dist', 'online', 'pruebas', 'sources', 'tools', 'validacion', 'trailer'):
     for path in (root / folder).rglob('*'):

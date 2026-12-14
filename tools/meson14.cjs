@@ -7,7 +7,7 @@ run({days:3,checkpoint(name,s){
  if(sample||s.day!==2||name!=='client')return;
  const state=structuredClone(s),o=state.orders.find(o=>o.win===4&&o.out==null);
  const b=state.box[o.code];
- state.packPlan[0]={items:['taza','cactus'],phrase:0};
+ state.packPlan[0]={items:['figura','estuche'],phrase:0};
  b.pack=q.embalaje.create(state.packPlan[0]);
  b.g=b.declared=b.pack.tare+b.pack.net;
  Object.assign(state.players[0],{x:13.28,z:5.64,yaw:.053,pitch:-.205});

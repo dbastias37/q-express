@@ -78,13 +78,13 @@ function boca(key,x,y,z,a){
   })
  })
 }
-p.A.centros.forEach((x,i)=>boca('A'+(i+1),x,0,p.A.z,N));
+p.A.centros.forEach((x,i)=>boca('A'+(i+1),x,0,i===3?QX.local.a4[1]:p.A.z,N));
 p.B.centros.forEach((z,i)=>boca('B'+(i+1),p.B.x,U,z,W));
 const [x,X,z,Z]=p.A.arriba;
 group('módulo A',()=>{
  wall(x,X,U,U+.73,z,Z,G,'metal');
- for(let i=0;i<3;i++){
-  const cx=x+.328+i*.655;
+ for(const i of QX.local.A){
+  const cx=(i===3?x:15.75+i*.655)+.328;
   box(cx,U+.428,Z,.612,.407,.037,ST,'metal',.015);
   box(cx,U+.442,Z+.023,.56,.332,.021,K);
   box(cx,U+.212,Z+.048,.578,.039,.166,AL,'metal');

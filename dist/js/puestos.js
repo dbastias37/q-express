@@ -3,10 +3,10 @@
  const points=QX.sitios={};
  function at(id,x,y,z,r=.42,ignore=null,rot=0){return points[id]={id,x,y,z,r,ignore,rot}}
  at('ficha',4.49,1.44,4.64,.56);at('pie',8.83,1.05,9.47,.98);
- at('cartel',15.30,1.58,.385,.40);
+ at('cartel',QX.local.i>=2?15.61:15.30,1.58,.385-QX.local.frente,.40);
  at('cierre',4.49,1.975,4.64,.33);
  at('lector',9.62,4.17,13.72,.76);at('D1',18.86,1.20,5.6,.66,'D1');
- at('pc',11.48,3.963,10.34,.59);at('peso',15.52,1.0935,4.49,.52);
+ at('pc',11.48,3.963,10.34,.59);for(const [k,x] of Object.entries(QX.local.balanzas))at(k,x,1.0935,4.49,.52);
  QX.puestos.forEach(({x,y,z,button,printer},i)=>{
    const [l,h]=QX.planta.vanos[i],k=i+1;
    at('v'+k,(l+h)/2-.23,1.23,4.54,.57);
@@ -15,13 +15,13 @@
  });
  for(const c of QX.canales)at(c.id,c.x,c.y,c.z,c.tipo==='bajar'?.303:.49,c.name,c.rot);
  for(let [j,[l,h,f,b]] of [...QX.planta.salidas,...QX.planta.llegadas].entries()){
-   let long=j>=3,id=(long?'L':'S')+(j%3+1);
+   let long=j>=QX.local.filas,id=(long?'L':'S')+(j%QX.local.filas+1);
    for(let n=0;n<3;n++)for(let i=0;i<4;i++)
     at(id+'.'+(n*4+i),(l+h)/2+(long?0:(i-1.5)*.804),.178+.529*n,(f+b)/2+(long?(i-1.5)*.776:0),.36,id,long?Math.PI/2:0)
  }
  at('M1',.485,.91,5.35,.36,'mesa');at('M2',1.185,.91,5.35,.36,'mesa');
  at('apoyo1',7.32,.92,9.24,.47,'apoyo');at('apoyo2',6.53,.92,9.24,.47,'apoyo');
- for(const [i,x] of [1.12,4.81,8.14,12.02,17.79].entries())at('base'+i,x,.95,4.62,.33,'mesón');
+ for(const [i,x] of (QX.local.i?[.63,2.86]:[1.12,4.81,8.14,12.02,17.79]).entries())at('base'+i,x,.95,4.62,.33,'mesón');
  QX.extra=(mesa,x,z,y)=>y<.91&&((mesa&&x<1.85&&z>4.72&&z<5.95)||(x>5.83&&x<8.0&&z>8.65&&z<9.85));
  QX.inicioOperador=i=>({x:i?4.96:4.04,y:0,z:5.87,yaw:i?.36:-.35,pitch:-.14});
  // Las manos deben estar libres de cajas al entrar al tramo inclinado.
