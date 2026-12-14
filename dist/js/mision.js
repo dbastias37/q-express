@@ -1,0 +1,604 @@
+QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,foley,soundscape}){
+ const $=id=>document.getElementById(id),hud=$('hud'),a=sim.player,icon=basic.icon,r=config.reglas,u=words.interfaz;
+ const scenes=Object.fromEntries(words.escenas.map(v=>[v.id,v]));
+ const fmt=n=>String(n).padStart(2,'0'),clock=v=>fmt(Math.floor(v/60000))+':'+fmt(Math.floor(v/1000)%60);
+ const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ const line=(id,p={})=>scenes[id].paginas[0].replace(/\{(\w+)\}/g,(_,k)=>p[k]??'');
+ const role=v=>v==='D'?'Despacho':v==='A'?'Atención':'Elegir puesto';
+ const btn=(code,text,cl='',off=false)=>'<button type="button" class="'+cl+'" data-c="'+code+'" '+(off?'disabled':'')+'>'+text+'</button>';
+ const portrait=h=>'<div class="foto '+h+'" aria-label="Retrato de Vero"></div>';
+ const getPref=key=>{try{return localStorage.getItem('qx3:'+key)==='1'}catch{return false}};
+ const savePref=(k,v)=>{try{localStorage.setItem('qx3:'+k,v?'1':'0')}catch{}};
+ let s,me,D=false,i=0,mode='',win=0,zoom=0,camera=null,prev='',pages=[],page=0,revealed=0,after,skip=false;
+ let muted=getPref('mute'),instant=getPref('fast'),audio,events=new Set(),acted=false,readyRole=false,server=false,netError=false,help=true;
+ let lastSound=0,prevHelp='',helper='',prevTilt=0,dest=-1,busy=false,lobbyCode='',warning='',tv='';
+ let soloSpeed=.5,replay=false,changingDay=false,receiptCode='',restShown=false;
+ const trained=()=>getPref('soloRound11');
+ const soloSaved=()=>connection.saved&&!['lost','end'].includes(connection.saved);
+ const touring=()=>s?.one&&s.practice;
+ const selectedBoth=()=>s?.samples?.ocho!=null&&s?.samples?.dopamine!=null;
+ const showCoach=()=>help&&s?.practice;
+ const canSign=()=>s?.phase==='close'&&s.truck==='salio'&&(s.locked||s.practice&&!s.one);
+ let difficulty='normal',musicOn=!getPref('noMusic');
+ const level=()=>QX.nivel10(r,s?.difficulty||difficulty);
+ const fx=name=>{if(!muted&&name)soundscape?.fx(name)};
+ const rating=()=>s.rating==null?'—':s.rating.toFixed(1).replace('.',',');
+ function levels(){
+   const d=level();
+   return '<fieldset class="choose10"><legend>Dificultad</legend><div>'+r.dificultades.map(t=>'<button type="button" data-c="level:'+t.id+'" aria-pressed="'+(t.id===d.id)+'">'+t.nombre+'</button>').join('')+'</div><small>'+d.abandonoS+' s de paciencia · '+clock(d.duracionAtencionS*1000)+' de jornada'+(mode==='coop'?' · '+d.permisoS+' s por permiso':'')+'</small></fieldset>'
+ }
+ function playlist(){
+   return '<section class="album10"><small>AMBIENT &nbsp; / &nbsp; '+(1+(soundscape?.index||0))+' DE 4</small><strong>'+esc(soundscape?.title)+'</strong><div class="row">'+btn('music',musicOn?'Pausar música':'Activar música')+btn('track','Siguiente pista ›')+btn('mute',muted?'Activar sonido':'Silenciar todo')+'</div></section>'
+ }
+ const projections=QX.proyectar(O,sim,r);
+ document.body.classList.add('mission');if(coarse)document.body.classList.add('touch03');
+ $('bank').hidden=true;$('right').hidden=true;
+ $('game').insertAdjacentHTML('beforeend','<div id="desk03" hidden></div><div id="stamp04" hidden role="status"></div><div id="beacon04" hidden aria-hidden="true"><div><span id="point04"></span><svg viewBox="0 0 40 34"><path d="M3 11 14 11 14 2 26 2 26 11 37 11 20 30Z" stroke-linejoin="round"/></svg></div></div><div id="ui03"></div><div id="critical"></div><div id="offline03" hidden>Se perdió la conexión. Recuperando la tarjeta…</div>');
+ const desk=$('desk03'),ui=$('ui03'),critical=$('critical');
+ QX.enlazarTerminal10?.(desk);
+ const connection=QX.conexion({sim,config,onView:receive,onDisconnect(v){netError=v;$('offline03').hidden=!v;clear()},onError(msg){warning=msg;open('offline')}});
+ function beep(n=1,hz=900,volume=.035,len=.115,world=null,wave='sine'){
+   if(muted)return;
+   try{
+    audio=audio||new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{});
+    for(let k=0;k<n;k++){
+      const v=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+k*(len+.073);
+      v.type=wave;v.frequency.value=hz;v.connect(gain);let output=gain,amp=volume;
+      if(world){
+        const dx=world.x-a.x,dz=world.z-a.z,d=Math.hypot(dx,dz,world.y-a.y-1.62)||1;
+        const pan=audio.createStereoPanner();pan.pan.value=(dx*Math.cos(a.yaw)-dz*Math.sin(a.yaw))/d;
+        gain.connect(pan);output=pan;amp/=1+d*.153
+      }
+      output.connect(audio.destination);gain.gain.setValueAtTime(.00001,t);
+      gain.gain.exponentialRampToValueAtTime(amp,t+.007);gain.gain.exponentialRampToValueAtTime(.00001,t+len);v.start(t);v.stop(t+len+.01)
+    }
+   }catch{}
+ }
+ const beacon=$('beacon04'),quietMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ let cinema=0,selected=0,tip=null,elapsed=0,prevCaption='',lastStage='';
+ const front=()=>['menu','modes','solo','coop','tutorial'].includes(mode);
+ function playIntro(){
+   if(trained()||getPref('trained')||soloSaved()){open('modes');return}
+   beep(2,640,.038,.13);beep(2,805,.019,.13);
+   story(['llamada'],()=>{beep(1,365,.035,.2);open('modes')})
+ }
+ const paths=[['solo','1 jugador','Campaña individual'],['coop','Dúo','Campaña cooperativa'],['tutorial','Tutorial','1 o 2 jugadores']];
+ let trainingRoom=params?.get?.('tutorial')==='2';
+ function options(){return QX.selector09(paths,selected,coarse)}
+ function select(n){
+   if(n===selected)return;
+   selected=(n+paths.length)%paths.length;beep(1,560+selected*60,.019,.06);
+   desk.querySelectorAll('.route04 button').forEach((b,j)=>{
+     b.classList.toggle('selected04',j===selected);
+     b.setAttribute('aria-current',j===selected?'true':'false')
+   })
+ }
+ desk.onfocusin=e=>{if(mode==='modes'){const n=paths.findIndex(x=>x[0]===e.target.dataset?.c);if(n>=0)select(n)}};
+ desk.onpointerover=e=>{if(mode==='modes'){let k=e.target.closest('button')?.dataset.c,n=paths.findIndex(x=>x[0]===k);if(n>=0)select(n)}};
+ // Reservamos las líneas completas antes de revelar la primera letra.
+ // El reloj de cada pista sobrevive al redibujado del HUD y sus contadores.
+ const inks={};
+ function ink(id,text){
+   return '<span id="'+id+'" class="ink09" aria-label="'+esc(text)+'"><span aria-hidden="true"></span><span aria-hidden="true" style="visibility:hidden">'+esc(text)+'</span></span>'
+ }
+ function paragraph(){
+   const reserve=pages.map(v=>'<span aria-hidden="true" class="measure09" data-paragraph="'+esc(v.text)+'"></span>').join('');
+   return '<p class="page09" data-c="next">'+reserve+ink('speech',pages[page].text)+'</p>'
+ }
+ function paintInk(id,text,n){
+   const el=$(id);if(!el?.firstElementChild)return;
+   const count=Math.min(text.length,Math.max(1,Math.floor(n)));
+   if(el._shown===count)return;
+   if(!instant&&count>1&&count<text.length&&performance.now()-lastSound>44){
+     fx('type');lastSound=performance.now()
+   }
+   el._shown=count;
+   el.firstElementChild.textContent=text.slice(0,count);
+   el.lastElementChild.textContent=text.slice(count)
+ }
+ function guideInk(id,text){
+   const last=inks[id];
+   const start=last?.text===text?last.start:performance.now();
+   inks[id]={text,start};tickInk(id)
+ }
+ function tickInk(id){
+   const job=inks[id];if(!job)return;
+   const n=(instant||quietMotion)?job.text.length:(performance.now()-job.start)*.052+1;
+   paintInk(id,job.text,n);job.done=n>=job.text.length
+ }
+ function radio(){
+   return '<article class="rec04"><header><span class="pulse04"></span> MENSAJE DE VERO <small>07:48</small></header><h2 class="caller07">'+portrait(page===1?'alerta':page===4?'complice':'atenta')+'Verónica Soto</h2><div class="wav04" aria-hidden="true">'+Array.from({length:47},(_,n)=>'<i style="--h:'+Math.round(20+68*Math.abs(Math.sin(n*.39)*Math.cos(n*.16)))+'%;--i:'+n+'"></i>').join('')+'</div>'+paragraph()+'<div class="track04">'+pages.map((v,j)=>'<i class="'+(j<=page?'read':'')+'"></i>').join('')+'</div></article><footer>'+btn('skip','Omitir mensaje')+btn('mute',muted?'Activar sonido':'Silenciar')+'<button id="next03" data-c="next">Siguiente</button></footer>'
+ }
+ function showPoint(view){
+   const t=(!mode&&!netError&&help&&s&&['prep','live','close'].includes(s.phase))?QX.rumbo(tip,a):null;
+   // Al apuntar a una muestra válida, la ficha del artículo sustituye la flecha del local.
+   const shopping=touring()&&(tip?.target==='ocho'||tip?.target==='dopamine');
+   const hasChoice=shopping&&a.z< -15.55&&(a.x<11.32)===(tip.target==='dopamine')&&QX.tienda.aim(sim,a)!=null;
+   beacon.hidden=!t||hasChoice;if(beacon.hidden)return;
+   const {x,y,d,dir}=QX.proyectarPista(t,view,window.innerWidth,window.innerHeight);
+   beacon.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0)';
+   beacon.style.setProperty('--shift',Math.max(-x+Math.min(145,window.innerWidth*.43),Math.min(0,window.innerWidth-x-Math.min(145,window.innerWidth*.43)))+'px');
+   const caption=t.label+(t.piso?' · '+t.piso:'')+' · '+(d<2.5?d.toFixed(1).replace('.',','):Math.round(d))+' m';
+   if(caption!==prevCaption){prevCaption=caption;$('point04').textContent=caption}
+   const cls=dir||((y<85||y<window.innerHeight*.21&&x<340)?'below10':'');
+   if(beacon.className!==cls)beacon.className=cls
+ }
+ function lesson(){
+   if(!s.practice)return '';
+   if(s.one){
+     const n=s.phase==='prep'?1:!s.order||!s.stats.delivered&&!s.list.length?2:!s.stats.delivered?3:
+       !selectedBoth()?4:!s.sent||s.differences.length?5:s.phase==='close'?7:6;
+     return n+'/7 · '
+   }
+   const n=s.phase==='prep'?0:!s.order?1:!s.delivered?2:!s.sent||s.differences.length?3:s.phase==='close'?7:!s.admission?6:s.list.some(o=>o.type==='retiro')?4:5;
+   return (n+1)+'/8 · '
+ }
+ function tourCards(){
+   const card=(id,name,desc)=>'<div class="stop11 '+(id!=null?'checked11':'')+'"><span>'+(id!=null?'✓':'')+'</span><div><strong>'+name+'</strong><small>'+esc(id!=null?QX.tienda.catalogo[id].name:desc)+'</small></div></div>';
+   return card(s.samples.ocho,'OCHO','Una bebida o helado')+card(s.samples.dopamine,'DOPAMINE MAXXING','Un juguete')
+ }
+ function guidePopup(rest){
+   const lead=rest?'Tu descanso':'Una ronda de práctica';
+   const pending=s.samples.ocho!=null?'DOPAMINE MAXXING':s.samples.dopamine!=null?'OCHO':'';
+   const text=rest?(pending?'Ya elegiste una muestra. Cruza por el paso de cebra y visita '+pending+' para elegir la que te falta.':'Cruza por el paso de cebra. Visita las dos tiendas en el orden que quieras y elige un producto gratis en cada una.'):
+      'Yo te acompaño esta vez. Con tu tarjeta puedes abrir el local, trabajar en los dos pisos y cerrar tú solo.';
+   const detail=rest?'Usa E para comer, beber o relajarte con el juguete. Deja el envase en el basurero o en un mesón. Guarda el juguete con Q.':
+     (replay?'Al terminar podrás volver al menú. Tu campaña guardada se conserva.':'Al firmar la salida empieza el día 1. Se conserva tu dificultad y el reloj arranca cuando tú abras.');
+   return '<article class="tour11"><header>'+portrait(rest?'complice':'atenta')+'<div><small>VERO &nbsp; / &nbsp; '+(rest?'VISITA A LAS TIENDAS':'1 JUGADOR · SIN RELOJ')+'</small><h2>'+lead+'</h2></div></header>'+
+     '<p>'+text+'</p>'+(rest?'<section>'+tourCards()+'</section>':'<ul><li>Recibe y entrega una caja con su boleta.</li><li>Elige una muestra en cada tienda.</li><li>Registra el inventario, despacha un envío y cierra.</li></ul>')+
+     '<p>'+detail+'</p><footer>'+btn(rest?'restNext':'guideGo',rest?'Ir a las tiendas':'Empezar la práctica','gold')+'</footer></article>'
+ }
+ // Reiniciar toda la partida evita arrastrar dinero, objetos, pedidos, reloj
+ // o eventos de la inducción. El día 1 empieza en Personal, antes de abrir.
+ async function dayOne(){
+   if(changingDay)return;
+   changingDay=true;
+   try{
+     events.clear();stampUntil=0;lastStage='';prevHelp='';prevCaption='';tip=null;helper='';help=true;
+     for(const key of Object.keys(inks))delete inks[key];
+     await connection.local(soloSpeed,false,false,true,difficulty);
+     $('toast').hidden=true;close();stamp('Día 1 · '+s.name,'Local cerrado · Ficha para abrir');
+   }catch(error){warning=error.message;open('offline')}
+   finally{changingDay=false}
+ }
+ let stampUntil=0;
+ function stamp(code,text){
+   stampUntil=performance.now()+1810;
+   const receipt=$('stamp04');
+   receipt.innerHTML='<strong>✓ &nbsp; '+esc(code)+'</strong><span>'+esc(text)+'</span>';
+   receipt.hidden=!!mode;beep(1,977,.017,.26,null,'triangle')
+ }
+ function sound(e){
+   if(e.priv!==null){if((D||s.one)&&e.priv===i&&s.list.some(o=>o.code===e.code))beep(e.v,1180,.069,.14);return}
+   if(e.kind==='golpe'||e.kind==='protesta'){
+     let pt=QX.sitios['v'+e.v];beep(e.kind==='golpe'?1:3,e.kind==='golpe'?97:180,.23,.28,pt,'triangle');beep(1,363,.041,.21,pt,'sawtooth')
+   }
+   if(e.kind==='opinion'){fx('arrival');if(!mode)avisar('Nueva reseña · '+e.v+' ★ · '+rating()+' de 5')}
+   if(e.kind==='descarga'){fx('arrival');avisar('Segunda descarga · '+e.code+' en '+e.v)}
+   if(e.kind==='llego')fx('arrival');
+   if(e.kind==='bocina'){beep(2,296,.12,.41,QX.sitios.D1,'square');beep(2,370,.11,.42,QX.sitios.D1)}
+   if(e.kind==='permiso'||e.kind==='caida')beep(2,390,.075,.26,null,'triangle');
+   if(e.kind==='llamar')beep(2,690,.08,.2,QX.sitios['v'+e.v]);
+   if(['inicio','relevo','orden','acuse','atendido','activo','cierre'].includes(e.kind))beep(1,742);
+   if(!muted&&['tomar','papel','apoyo','impresora','pegar','canal'].includes(e.kind))foley(e.kind);
+   if(['envio_cancelado','devolucion'].includes(e.kind)&&(!D||e.kind==='devolucion'))avisar(line(e.kind,{codigo:e.code,canal:e.v}),'aviso');
+   if(e.kind==='llego'&&e.v!=='Camión'&&!mode)avisar(e.code+' · '+e.v);
+   if(e.kind==='atendido')stamp(e.code,e.code.startsWith('R')?'Retiro entregado':'Envío aceptado');
+   if(e.kind==='cargaCompleta'||e.kind==='retornoCompleto')stamp(e.code,e.kind==='cargaCompleta'?'Carga confirmada':'Retorno confirmado');
+   if(e.kind==='relevo')stamp(role(me.role),'Acceso renovado');
+   if(e.kind==='inventario'&&!s.differences.length)stamp('Lote '+s.lot,'Inventario conciliado');
+ }
+ const hand=()=>s?.boxes.find(b=>b.loc==='mano'+i),paper=()=>s?.boxes.find(b=>b.guide?.loc==='papel'+i);
+ const pc=()=>s.boxes.find(b=>b.loc==='peso');
+ function receive(v){
+   const first=!s,change=first||s.day!==v.day,phase=first||s.phase!==v.phase,swap=!first&&(s.i!==v.i||s.players[s.i].role!==v.players[v.i].role);
+   s=v;i=s.i;me=s.players[i];D=me.role==='D';
+   document.body.classList.toggle('touring11',!!touring());
+   projections.sync(s,!connection.solo);draw();
+   if(s.phase==='lost'){
+     if(mode!=='lost'){
+       foley('stop');if(audio)audio.close().catch(()=>{});audio=null;beep(1,s.reason==='ventana'?85:532,.23,.62,null,s.reason==='ventana'?'sawtooth':'triangle');
+       $('toast').hidden=$('diag').hidden=$('offline03').hidden=true;open('lost')
+     }
+     return
+   }
+   if(s.phase==='balance'||s.phase==='end'){
+     if(s.practice){
+       savePref('trained',true);
+       if(s.one){
+         savePref('soloRound11',true);
+         if(!replay){
+           if(phase){beep(3,885);queueMicrotask(dayOne)}
+           return
+         }
+       }
+       if(mode!=='trained'){beep(3,885);open('trained')}return
+     }
+     if(phase){beep(3,840);open('reviews')}
+     else if(mode==='result'||mode==='reviews')render();return
+   }
+   if(change&&!first){
+     close();
+     if(!s.one)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
+     else stamp('Día '+(s.day+1)+' · '+s.name,s.descarga?'Doble descarga · 2.ª tanda en B3 a los '+s.descarga.enS+' s':'Local cerrado · Ficha para abrir')
+   }
+   if(swap){
+     if(['pc','win','list','D1','info','receipt'].includes(mode))close();
+     $('toast').hidden=true;clear();prevHelp='';
+   }
+   if(s.expired&&['pc','win'].includes(mode))close();
+   if(mode==='receipt'&&!s.list.some(o=>o.win===1&&o.code===receiptCode)){close();avisar('La boleta ya no está vigente.','aviso')}
+   for(let e of s.events)if(!events.has(e.id)){
+     events.add(e.id);if(!swap&&s.clock-e.at<1500)sound(e)
+   }
+   if(phase&&s.phase==='close'&&!first)avisar('Hall vacío · Cierre sin reloj');
+   if(s.phase==='prep'&&mode==='role'&&me.role&&!readyRole){readyRole=true;roleStory()}
+   if(mode&&mode!=='story')render();
+   status()
+ }
+ function roleStory(){
+   const ids=[D?'preparar_arriba':'preparar_abajo'];
+
+   if(skip)close();else story(ids,close)
+ }
+ function story(ids,next,mandatory=false){
+   pages=ids.flatMap(id=>scenes[id].paginas.map(text=>({text,cold:id==='llamada',exp:scenes[id].expresion,mandatory})));
+   if(s?.one&&ids[0]==='inicio_costa')pages[0].text='Hoy llegan dos retiros con quince segundos de diferencia. Tenlos listos en la mesa si la compraste.';
+   if(ids[0]==='inicio_descarga')pages[0].text='Hay una segunda descarga a los '+s.descarga.enS+' segundos. Sigue atendiendo y ordena '+s.descarga.codigo+' cuando llegue a '+s.descarga.canal+'. Actualiza la lista y el inventario.';
+   page=0;after=next;startPage()
+ }
+ function startPage(){elapsed=0;revealed=instant?pages[page].text.length:1;open('story');write(0)}
+ function write(dt){
+   if(mode!=='story')return;
+   const v=pages[page];
+   elapsed+=dt;
+   revealed=Math.min(v.text.length,revealed+dt*(v.cold?26:u.caracteresPorSegundo));
+   paintInk('speech',v.text,revealed);$('next03').textContent=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Empezar  ›':u.avanzar+'  ›';
+   if(v.cold&&elapsed>1.68+v.text.length/20)next();
+ }
+ function next(){
+   if(revealed<pages[page].text.length){revealed=pages[page].text.length;write(0)}
+   else{if(page+1<pages.length){page++;startPage()}else after()}
+ }
+ function open(k,w=0,code=''){
+   if(k==='receipt'){receiptCode=code;fx('paper')}
+   if(document.pointerLockElement)document.exitPointerLock();
+   if(['guide11','rest11','receipt','trained','result','list','win','pc','D1','story','role'].includes(k))$('toast').hidden=true;
+   clear();beacon.hidden=true;mode=k;win=w;prev='';desk.hidden=false;hud.hidden=true;
+   if(k==='win'||k==='pc'){camera=k==='pc'?QX.escritorio:QX.puestos[w-1];dest=-1;desk.style.setProperty('--progress',quietMotion?'1':'0');zoom=quietMotion?1:0;fx('open')}
+   else camera=null;
+   if(!camera)zoom=0;
+   render();if(s)status();draw()
+ }
+ function close(){if(quietMotion){zoom=0;camera=null}mode='';desk.hidden=true;desk.replaceChildren();hud.hidden=false;clear();draw();if(s)status()}
+ function exitMenu(){
+   connection.stop(['lost','end'].includes(s?.phase));
+   const url=new URL(location.href);url.searchParams.delete('sala');url.searchParams.delete('tutorial');url.searchParams.delete('banco');url.searchParams.delete('tienda');url.searchParams.delete('dopamine');url.searchParams.set('inicio','1');if(location.href===url.href)location.reload();else location.href=url.href
+ }
+ function render(){
+   let out='',cl=mode,sub='',heading='',body='',foot='',fixed=false;
+   if(mode==='menu'){
+    out='<button data-c="begin" class="begin04"><span class="title04"><span class="brand04" role="img" aria-label="Q-Express"></span><em>'+esc(config.sucursal.lema)+'</em></span><span class="start04">'+(coarse?'Toca para comenzar':'Presiona <kbd>Enter</kbd> para comenzar')+'</span></button>';
+   }else if(mode==='modes'){
+     out=options()
+   }else if(mode==='guide11'||mode==='rest11'){
+     out=guidePopup(mode==='rest11')
+   }else if(mode==='receipt'){
+     out=QX.boleta11({s,code:receiptCode,btn,esc})
+   }else if(mode==='trained'){
+     const final=s.one?'Cerraste el local. Tu campaña guardada sigue disponible en 1 jugador.':'En campaña el permiso depende de la dificultad. Cuando quede medio minuto, júntense al pie de la escalera. Solo Despacho oye las alertas de espera.';
+     out='<article class="done04"><small>TUTORIAL COMPLETO &nbsp; '+(s.one?'1 JUGADOR':'2 JUGADORES')+'</small><h2>Estás en buenas manos.</h2><p>Un retiro entregado, un envío cargado y un inventario que cuadra. Ya sabes más que el gerente que escribió el manual.</p><p>'+final+'</p>'+btn('exit','Volver a los modos  ›','gold')+'</article>'
+   }else if(mode==='lost'){
+     const m=words.derrotas[s.reason];
+     out='<article style="--fade:'+u.fundidoDerrotaMs+'ms"><h1>'+m.titulo+'</h1><h2>'+m.causa+'.</h2><p>'+m.texto+'</p><p>'+m.remate+'</p>'+btn('exit',u.volver,'gold')+'</article>'
+   }else if(mode==='story'){
+     const v=pages[page];if(v.cold){cl='radio04';out=radio()}else out='<div class="phone"><div class="credential">'+portrait(v.exp)+'<div class="stripe"></div><b>'+words.guia.nombre+'</b><small>'+words.guia.cargo+'</small></div><div class="speecharea"><header><strong>EN LÍNEA &nbsp; / &nbsp; VERO</strong><span>'+fmt(page+1)+' / '+fmt(pages.length)+'</span></header>'+paragraph()+'<div class="preferences">'+btn('mute',muted?'Sonido desactivado':'Sonido activado','quiet')+btn('instant',instant?'Texto instantáneo ✓':'Texto instantáneo','quiet')+'</div><footer>'+(v.mandatory?'<span></span>':btn('skip',u.omitir,'quiet'))+'<button id="next03" class="gold" data-c="next"></button></footer></div></div>'
+   }else if(mode==='solo'){
+     heading='1 jugador';sub='Campaña · Meta de 5 estrellas';
+     body='<p>'+(trained()?'Abres y cierras con tu tarjeta. Vero estará en Ayuda cuando la necesites.':'Primero harás una sola ronda sin reloj con Vero. Después empieza el día 1 con la dificultad y el ritmo que elijas.')+'</p>'+levels()+
+       '<div class="choices">'+r.velocidadesEnsayo.map((v,j)=>btn('start:'+j,v===1?'Jugar con reloj normal':'Jugar a medio tiempo',j?'':'gold')).join('')+
+       (soloSaved()?btn('resume','Continuar partida guardada'):'')+'</div><p class="warn">'+esc(warning)+'</p>'
+   }else if(mode==='tutorial'){
+     heading='Tutorial';sub='Con Vero · Sin reloj';
+     body='<p>Practica sin reloj. En solitario, harás una ronda con Vero y visitarás las dos tiendas.'+(soloSaved()?' La partida guardada se conserva.':' Al terminar empieza el día 1.')+'</p><div class="choices">'+
+       btn('practice','1 jugador','gold')+btn('practice2','2 jugadores')+'</div>'
+   }else if(mode==='coop'){
+     heading=trainingRoom?'Tutorial en dúo':'Dúo';sub=trainingRoom?'2 jugadores · Sin reloj':'Campaña · 2 jugadores';
+     body=server?'<p>'+(trainingRoom?'Practiquen juntos con Vero. ':'')+'Crea una sala y comparte el código o el enlace. Cada persona juega en su propio dispositivo.</p><div class="choices">'+btn('create',trainingRoom?'Crear sala de tutorial':'Crear sala','gold')+'<div class="row"><input id="joinCode" maxlength="6" placeholder="CÓDIGO" value="'+esc(lobbyCode)+'" aria-label="Código de sala" autocomplete="off" autocapitalize="characters">'+btn('join','Unirme')+'</div></div>':
+      '<p>Para jugar en dos dispositivos, abre el juego desde el servidor incluido en el ZIP. En este archivo también pueden turnarse en el mismo equipo.</p>';
+     if(!trainingRoom)body=levels()+body+'<p>En una sala manda la dificultad de quien la creó.</p>';
+     body+='<div class="choices local09">'+(!trainingRoom&&connection.sharedSave&&!['lost','end'].includes(connection.sharedSave)?btn('sharedResume','Continuar por turnos'):'')+btn('shared','Jugar por turnos en este equipo')+'</div><p class="warn">'+esc(warning)+'</p>'
+   }else if(mode==='offline'){
+     heading='Sesión desconectada';body='<p>'+esc(warning)+'</p>';fixed=true;foot=btn('exit',u.volver)
+   }else if(mode==='role'){
+     heading='Elige tu puesto';sub=s.practice?'Tutorial · 2 jugadores · Sin reloj':level().nombre+' · Antes de abrir · Sin reloj';fixed=true;
+     const other=s.players[1-i];
+     body=(!connection.solo?'<div class="share">Sala <b>'+connection.code+'</b> '+btn('share','Copiar enlace')+'</div><p>'+(s.online?.[1-i]?'Compañero conectado · '+role(other.role):'Esperando al compañero…')+'</p>':'')+
+      '<div class="choices">'+btn('role:A','Atención · Primer piso','gold',other.role==='A')+btn('role:D','Despacho · Segundo piso','',other.role==='D')+'</div>';
+     foot=btn('exit',u.volver,'quiet')
+   }else if(mode==='reviews'){
+     out=QX.resenas10({s,btn,esc,icon,final:['balance','end'].includes(s.phase)})
+   }else if(mode==='result'){
+     const result=s.history.at(-1);fixed=true;heading=s.phase==='end'?'¡Cinco estrellas!':result.day+' · '+result.medal;sub=rating()+' ★ · Rendimiento '+(s.prestige??0)+' % · '+result.points+' / '+result.max+' puntos';
+     body='<div class="row">'+btn('reviews','Ver reseñas · '+rating()+' ★')+'</div><p>'+(s.phase==='end'?'Las ocho últimas opiniones le dieron cinco estrellas a Q-Express. ¡Misión cumplida!':'Cada nueva opinión reemplaza a la más antigua de las ocho que cuentan. Sigue hasta cerrar con 5,0 ★.')+'</p><p>Sueldo personal en pesos chilenos · '+QX.clp(me.life.earned)+' con el saldo anterior. Gastaste '+QX.clp(me.life.spent)+' y te quedan <b>'+QX.clp(me.life.balance)+'</b>.</p><div class="delta"><b>'+s.money+' PA</b> · Aprobación de la empresa</div><p>'+result.bill.length+' trámites pagados · +'+result.income+' PA. Tras los descuentos '+(s.one?'ganaste':'ganaron')+' '+result.net+' puntos de aprobación para mejorar la sucursal.</p>'+
+       '<p>Rescates en rojo · '+(result.rescued.join(', ')||'Ninguno')+'</p>'+result.costs.map(c=>'<p>'+c.code+' · '+c.cause+' · −'+c.cost+' PA</p>').join('')+
+       '<div class="ledger">'+s.history.slice(-8).map(h=>'<div><b>'+h.day+' · '+h.points+' pts</b><br>'+h.average+' s de espera media · '+h.claims+' reclamos · '+h.errors+' errores · '+(s.one?'':h.swaps+' relevos · ')+(h.after??h.balance)+' PA</div>').join('')+'</div>';
+     if(s.phase==='balance'){
+       body+='<p>'+(s.day===0?'Instalamos números grandes sin costo. ':'')+(s.one?'Elige una opción':'Elijan la misma opción')+' para la próxima jornada.</p><div class="choices purchase">'+[...config.mejoras.filter(v=>!v.automaticaTras),{id:'ahorro',nombre:'Guardar los PA',precio:0}].map(v=>btn('buy:'+v.id,v.nombre+(v.precio?' · '+v.precio+' PA':'')+(s.votes[i]===v.id?' ✓':''),s.votes[i]===v.id?'gold':'',s.money<v.precio)).join('')+'</div>'+
+         (connection.solo?'':'<small>Elección del compañero · '+(s.votes[1-i]||'pendiente')+'</small>')
+     }else{body+='<p><b>Fin de la campaña · '+s.history.length+' '+(s.history.length===1?'jornada':'jornadas')+'</b></p>';foot=btn('exit',u.volver,'gold')}
+   }else if(mode==='info'){
+     heading='Bitácora de '+role(me.role);sub=s.name+' · '+(connection.code?'Sala '+connection.code:s.one?'1 jugador':'Dúo por turnos');
+     body='<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla en Atención. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>'+
+      '<p>Personal y fichaje entre 01 y 02. Escalera al centro, frente a 03. D1 a la derecha de la balanza 04. A comunica ambos pisos. B comunica con el camión.</p>'+
+      '<p>Para un retiro, llama en la 01 y lee la boleta. Puedes entregar la caja desde A o dejarla en una repisa hasta que la pidan. Si entregas directo, revisa la fila <b>Directo</b> en el PC.</p>'+
+      (s.one?'<p>Tu tarjeta sirve en ambos pisos. Sube para usar los canales B y el PC de inventario. Baja para atender la fila y entregar la lista en D1. Tras la salida del camión, cierra con el interruptor encima del reloj de Personal y firma.</p>':'<p>Para el relevo, dejen las cajas en los apoyos junto a la escalera. Ambos confirman abajo y quien atendía sube al lector.</p>')+
+      (s.practice?'<p>En este tutorial puedes practicar sin límite de tiempo. Tus puntos y tu saldo de campaña se mantienen intactos.</p>':'<p>La meta es cerrar con cinco estrellas en las últimas ocho opiniones del celular. La medalla de oro del día requiere 90 % de rendimiento. En '+level().nombre+' cada atención vale 100 puntos antes de '+level().naranja+' s, 70 desde '+level().naranja+' s y 40 desde '+level().rojo+' s. Un abandono vale cero. Los reclamos pueden romper la ventana. La jornada termina en derrota si queda gente al cierre.</p>')+
+      (touring()?'<p>Visita las dos tiendas. En OCHO elige una bebida o un helado y en DOPAMINE MAXXING un juguete. Cada tienda te regala una muestra. Usa E para probarlos y Q para guardar el juguete. Las muestras solo duran esta ronda.</p>':'<p>Cruza la calle para encontrar OCHO y, a su izquierda, DOPAMINE MAXXING. Recibes '+QX.clp(QX.tienda.salary)+' por turno y '+QX.clp(QX.tienda.bonus)+' por trámite pagado. Tu sueldo está en pesos chilenos. La empresa otorga 20 puntos de aprobación (PA) por trámite para mejorar la sucursal. Usa E para comprar, abrir o usar. Con I inspeccionas y con Q eliges o guardas juguetes. Déjalos en un mesón con E para compartirlos. Cada uso los desgasta. El beneficio se activa cada 90 s. El estrés alto y la energía baja reducen tu velocidad.</p>')+(s.one?'':connection.solo?'<p>Tab cambia de trabajador al salir del panel. Las manos y los permisos se conservan.</p>':btn('share','Copiar enlace de sala'))+
+      (s.phase==='close'?closeReport():'')+'<div class="row">'+btn('hints',help?'Ocultar ayuda':'Mostrar ayuda')+btn('instant',instant?'Texto instantáneo ✓':'Texto progresivo')+'</div>';
+     foot=btn('exit',u.volver,'quiet')+btn('close','Volver al puesto','gold')
+   }else if(mode==='list'||mode==='D1'){
+     const dock=mode==='D1';
+     sub=s.name+' / Lote '+s.lot;heading=dock?'Documentos · D1':'Tablilla de Atención';
+     body=(!s.order?'<p>Espera la recepción de la orden en D1.</p>':'<div class="audit">'+
+       s.rows.map(row=>{
+        const k=row.codigo,opts=['Conforme','Revisar','Falta'];
+        return '<section data-row="'+k+'"><div><b>'+k+'</b> · '+row.canal+' · '+QX.kg(row.gramos)+'<small> '+(row.direct?'Entrega directa':row.first?'Primera repisa '+row.first:'')+(row.pass?' · '+row.pass:'')+'</small></div><div class="row">'+opts.map((v,j)=>btn('mark'+':'+k+':'+v,v,row.mark===v?'selected s'+j:'light')).join('')+'</div>'+
+         (row.where?'<small>Ubicación · '+row.where+'</small>':'')+'</section>'
+       }).join('')+'</div>')+'<p class="warn">'+s.differences.join(' · ')+'</p>'+
+       (s.delivered?'<small>Acuse D1 · '+(s.rows.map(v=>v.codigo+' '+v.ack).join(' · '))+'</small>':'')+
+       (s.sent?'<small> · Inventario enviado</small>':'')+(s.phase==='close'?closeReport():'');
+     if(dock)foot=btn('present',s.delivered?'Actualizar lista':'Entregar lista','',!s.downloaded||s.rows.some(v=>!['Conforme','Falta'].includes(v.mark)))+
+      (s.phase==='close'?btn('release','Liberar camión','gold',s.tasks.length>0||s.truck!=='listo'):'');
+     else foot=btn('close','Guardar y volver','gold')
+   }else if(mode!=='pc'&&mode!=='win')return;
+   let coach;
+   if(showCoach()&&['list','D1','pc','win'].includes(mode)){
+     coach=QX.ayudaPanel(s,mode,win,dest);
+     if(mode==='pc'&&connection.solo&&!s.one&&coach.row){
+       const row=s.rows.find(v=>v.codigo===coach.row);
+       if(row&&!row.direct&&!row.missing&&!row.incident&&!row.emptyReturn)coach.text+=coarse?' Si lo olvidaste, levántate, cambia a Atención y consulta la tablilla.':' Si lo olvidaste, cierra el PC, cambia con Tab y abre la tablilla con T.'
+     }
+     body='<aside class="coach04">'+portrait('atenta')+'<span><b>Vero</b> '+ink('coachText09',coach.text)+'</span></aside>'+body
+   }
+   if(mode==='win'||mode==='pc')out=QX.terminal10({s,mode,win,dest,btn,esc,icon,coachHTML:body,closeReport,sim});
+   if(!out)out='<div class="card03"><header><div><small>'+sub+'</small><h2>'+heading+'</h2></div>'+(!fixed?btn('close',icon('close')+'<span class="sr03">Cerrar</span>','x03'):'')+'</header><div class="content03">'+body+'</div>'+(foot?'<footer>'+foot+'</footer>':'')+'</div>';
+   if(prev!==out){
+     prev=out;let scroll=desk.querySelector('.content03,.r10list')?.scrollTop||0,focus=document.activeElement?.dataset?.c;
+     desk.className=cl;desk.innerHTML=out;
+     if(coach){
+       guideInk('coachText09',coach.text);
+       if(coach.row)desk.querySelector('[data-row="'+coach.row+'"]')?.classList.add('focus04');
+       if(coach.code)desk.querySelector('[data-c="'+coach.code+'"]')?.classList.add('action04')
+     }
+     let el=desk.querySelector('.content03,.r10list');if(el)el.scrollTop=scroll;
+     if(focus)Array.from(desk.querySelectorAll('button')).find(b=>b.dataset.c===focus)?.focus({preventScroll:true});
+   }
+ }
+ function closeReport(){
+   const q=s.stats;
+   return '<div class="ledger"><b>'+q.received+' recibidas · '+q.delivered+' entregadas · '+q.returned+' devueltas</b><div>'+q.accepted+' envíos aceptados · '+q.loaded+' cargados</div>'+s.tasks.map(v=>'<div>'+v+'</div>').join('')+'</div>'
+ }
+ // Reservar sitio para la acción E aunque la pista ocupe varias líneas.
+ const measureHelp=window.ResizeObserver&&new ResizeObserver(([row])=>{
+   if(row?.target?.isConnected)$('game').style.setProperty('--helpHeight',Math.ceil(row.target.offsetHeight)+'px')
+ });
+ function status(){
+   if(!s)return;
+   const playing=['live','close','prep'].includes(s.phase),run=s.phase==='live'&&!s.practice,prep=s.phase==='prep';
+   const hide=!playing||['role','story','offline','guide11','rest11'].includes(mode);
+   ui.hidden=hide||!!mode;critical.hidden=hide;
+   if(hide||mode)beacon.hidden=true;
+   $('stamp04').hidden=hide||!!mode||stampUntil<performance.now();
+   if(hide)return;
+   const lvl=level();
+   const sec=Math.max(0,Math.ceil((s.deadline-s.t)/1000)),arm=run&&!s.one&&sec<=r.anticipacionAvisosPermisoS[0];
+   let alarm='';
+   if(netError)alarm='Recuperando la conexión…';
+   else if(s.reboot)alarm='Reinicio · '+Math.ceil((s.reboot-s.clock)/1000)+' s';
+   else if(s.expired)alarm=s.phase==='close'?'Sistema caído · Lector superior':s.met.every(Boolean)?'Sistema caído · Atención sube a reiniciar':'Sistema caído · Confirmen al pie de la escalera';
+   else if(arm)alarm='Relevo · '+sec+' s · '+(s.met.every(Boolean)?'Validar arriba':'Pie de escalera');
+   if(s.online&&!s.online[1-i])alarm+=(alarm?' · ':'')+'Compañero sin conexión';
+   const danger=s.list.filter(o=>o.red||o.level===1);
+   critical.classList.toggle('compact',!!mode);
+   const criticalText=(alarm?'<div class="relay">'+alarm+'</div>':'')+danger.map(o=>'<div class="urgent '+(o.red?'red':'orange')+'">'+(showCoach()?portrait('alerta'):'')+'<b>'+(s.one&&!o.red?o.code+' · '+o.seconds+' s para el reclamo':(D||s.one)?(o.red?'0'+o.win+' · ':'')+line(o.red?'rojo':'naranjo',{codigo:o.code,segundos:o.seconds,limite:o.limit}):o.code+' · ¡Están golpeando en la 0'+o.win+'!')+'</b></div>').join('');
+   if(criticalText!==tv){critical.innerHTML=tv=criticalText}desk.classList.toggle('withAlerts',!!criticalText);
+   if(mode)return;
+   tip=QX.consejo(s,connection.solo,coarse);helper=tip.text;
+   if(s.practice&&lastStage!==lesson()){if(lastStage)beep(1,820,.02,.1);lastStage=lesson()}
+   const queue=s.list.map(o=>'<div class="fila '+(o.red?'red':(D||s.one)?['green','orange'][o.level]:'')+'"><strong>'+o.no+'</strong><b>'+(o.type==='retiro'&&!o.read?'Boleta':o.code)+'</b><span>'+(o.win?'0'+o.win:o.type==='retiro'?'Retiro':'Envío')+'</span>'+((D||s.one)?'<strong>'+o.wait+' s</strong>':'')+'</div>').join('');
+   const h=hand()||paper(),notice=canSign(),message=prep?(s.one&&!s.practice?'Día '+(s.day+1):'Preparación'):s.practice?(s.phase==='close'?'Cierre':'En curso'):run?clock(lvl.duracionAtencionS*1000-s.t):'Cierre libre';
+   const out='<section id="staff"><div class="inlineLogo"></div><div><small>'+s.name+' · '+(s.one?'1 jugador':connection.solo?'Op. 0'+(i+1):connection.code)+'</small><strong>'+role(me.role)+'</strong></div><div><small>'+(s.practice?'Sin reloj':lvl.nombre)+'</small><strong>'+message+'</strong></div>'+(run&&!s.one?'<div class="'+(arm?'amber':'')+'"><small>Permiso</small><strong>'+(s.expired?'Caído':sec+' s')+'</strong></div>':'')+'</section>'+
+     '<section id="quick">'+(connection.solo&&!s.one?btn('swap','Cambiar puesto <kbd>Tab</kbd>'):'')+(!D&&s.order?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
+     '<section id="line03">'+(prep?s.players.map(v=>'<div class="fila"><b>0'+(v.id+1)+'</b><span>'+role(v.role)+'</span><strong>'+(v.ready?'Listo':v.punched?'Fichó':'—')+'</strong></div>').join(''):
+       (!s.practice?'<div class="count03 prestige07">Día '+(s.day+1)+' · '+(s.descarga?'Descarga':'Rendimiento')+' <b>'+(s.descarga?(s.descarga.recibida?'✓':s.descarga.disponible?s.descarga.codigo+' · '+s.descarga.canal:clock(s.descarga.enS*1000-s.t)):s.prestige==null?'—':s.prestige+' %')+'</b></div>':'')+'<div class="glass03">Vidrio <span>'+Array.from({length:lvl.resistenciaVentana},(_,j)=>'<i class="'+(j<s.damage.length?'cracked':'')+'"></i>').join('')+'</span></div>'+queue+
+       ((D||s.one)?'<div class="count03">Entradas '+s.stats.received+' / '+(s.rows.length||'—')+' &nbsp; · &nbsp; Cargas '+s.stats.loaded+'</div>':''))+'</section>'+
+     (h?'<div id="carrying">'+icon(hand()?'box':'tag')+'<span><b>'+h.id+'</b> · '+QX.kg(h.g)+'<small>'+(h.pass?'Devolver · '+h.channel:paper()?'Guía · '+QX.centros[h.center]:h.kind==='Q'?QX.centros[h.center]+' · '+h.channel:'Retiro · 01')+'</small></span></div>':'')+
+     (touring()&&s.stats.delivered&&(!selectedBoth()||me.life.held)?'<section id="tourStops11">'+tourCards()+'</section>':'')+
+     (showCoach()?'<button data-c="info" id="tip03">'+portrait(scenes[s.expired?'caida':'fichaje'].expresion)+'<span><b>Vero &nbsp;·&nbsp; '+lesson()+esc(tip.step)+'</b><br>'+ink('helpText09',helper)+'</span></button>':'')+
+     (notice?'<div id="finish03">'+btn('confirm',s.closed[i]?'Esperando al compañero':'Firmar salida','gold',s.closed[i])+'</div>':'')+
+     (s.phase==='close'&&!notice&&s.truck==='listo'?'<div id="finish03">'+btn('info','Revisar cierre · '+s.tasks.length)+'</div>':'');
+   if(out!==prevHelp){
+     measureHelp?.disconnect();ui.innerHTML=prevHelp=out;
+     if(showCoach()){guideInk('helpText09',helper);measureHelp?.observe($('tip03'))}
+     else $('game').style?.removeProperty?.('--helpHeight');
+     if(help&&tip.hot)ui.querySelector('[data-c="'+tip.hot+'"]')?.classList.add('action04')
+   }
+ }
+ async function send(c,then){
+   if(busy||netError)return;busy=true;
+   const result=await connection.command(c);busy=false;
+   if(result?.ok&&c.op==='close')return;
+   if(result?.ok&&c.op==='call'&&c.k===1){
+     const current=s.list.find(o=>o.type==='retiro'&&o.win===1&&!o.read);
+     if(current){fx('call');open('receipt',1,current.code);return}
+   }
+   if(result?.ok&&c.op==='serve'&&c.k===1&&touring()&&!restShown){
+     restShown=true;
+     if(!selectedBoth()){stampUntil=0;fx('confirm');open('rest11');return}
+   }
+   if(['lost','end','balance'].includes(s?.phase))return;
+   if(result?.msg&&(!result.ok||!['serve','record'].includes(c.op)||s.differences.length))avisar(result.msg,result.ok?'':'aviso');
+   if(!result?.ok)fx('error');
+   else fx(({read:'scanner',door:'door',lock:'key',validate:'scanner',punch:'scanner',ready:'confirm',save:'save',record:'save',draft:'key',mark:'key',order:'paper',present:'paper',print:'paper',call:'call',serve:'confirm',release:'confirm',shop:c.k==='buy'?'cash':'',buy:'cash'})[c.op]);
+   if(result?.ok&&c.op==='shop'&&!muted){
+     const p=QX.tienda.catalogo[c.id];
+     if(c.k==='equip')foley('tomar');
+     else if(c.k==='use'&&p.toy)foley(me.life.held?.used?p.type:'papel',me.life.held?.finger||0);
+     else if(c.k==='use')foley(p.type==='helado'&&!me.life.held?.empty?'papel':p.type);
+     else if(c.k==='buy'||c.k==='pick')foley('tomar');
+     else foley('apoyo',p.grams*.001)
+   }
+   if(result?.ok&&then){if(then==='close')close();else open(then)}
+ }
+ async function click(cmd){
+   if(!cmd)return;
+   let [k,x,y]=cmd.split(':');
+   if(k==='exit'){exitMenu();return}
+   if(k==='begin'){playIntro();return}
+   if(k==='guideGo'||k==='restNext'){fx('select');close();return}
+   if(k==='receipt'){open('receipt',1,x);return}
+   if(k==='read'&&mode==='receipt'&&x===receiptCode){await send({op:'read',k:1,code:x},'close');return}
+   if(['solo','coop','tutorial','start','practice','practice2','role','level','shared','track','music','dest','close','next'].includes(k))fx('select');
+   if(k==='level'){
+     difficulty=QX.nivel10(r,x).id;lobbyCode=$('joinCode')?.value||'';render();return
+   }
+   if(k==='reviews'){fx('open');open('reviews');return}
+   if(k==='summary'){open('result');return}
+   if(k==='music'||k==='track'){
+     if(k==='track'){soundscape?.next();musicOn=true}else musicOn=!musicOn;
+     soundscape?.music(musicOn);savePref('noMusic',!musicOn);
+     if(musicOn&&!muted)soundscape?.start();
+     if(mode)render();else avisar(musicOn?'♫ '+soundscape?.title:'Música en pausa');return
+   }
+   if(mode==='lost')return;
+   if(k==='close'){if(mode==='reviews'&&['balance','end'].includes(s.phase))open('result');else if(mode==='coop'&&trainingRoom)open('tutorial');else if(['solo','coop','tutorial'].includes(mode))open('modes');else close();return}
+   if(k==='mute'||k==='instant'){
+     if(k==='mute'){muted=!muted;savePref('mute',muted);soundscape?.mute(muted);if(!muted)soundscape?.start();if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}}else{instant=!instant;savePref('fast',instant);if(instant&&mode==='story')revealed=pages[page].text.length;if(instant&&inks.helpText09)tickInk('helpText09')}
+     render();write(0);return
+   }
+   if(k==='next'){next();return}
+   if(k==='skip'){if(!pages[page].cold)skip=true;after();return}
+   if(k==='bank'){const url=new URL(location.href);for(const key of ['sala','tutorial','tienda','dopamine'])url.searchParams.delete(key);url.searchParams.set('banco','');location.href=url.href;return}
+   if(k==='coop'||k==='practice2'){trainingRoom=k==='practice2';warning='';lobbyCode='';open('coop');return}
+   if(['solo','tutorial','info','list'].includes(k)){open(k);return}
+   if(k==='hints'){help=!help;status();draw();if(mode)render();return}
+   if(k==='swap'){if(!busy&&!s.one){clear();connection.swap()}return}
+   if(k==='share'){
+     let url=new URL(location.href);url.searchParams.set('sala',connection.code);
+     try{await navigator.clipboard.writeText(url.href);avisar('Enlace copiado · '+connection.code)}
+     catch{window.prompt('Comparte este enlace',url.href)}return
+   }
+   if(['start','create','join','resume','practice','shared','sharedResume'].includes(k)){
+     if(busy)return;busy=true;beep(1,590,.018);
+     try{
+       if(k==='practice'||k==='start'||k==='resume'){
+         const practice=k==='practice'||(k==='start'&&!trained());
+         replay=!!(k==='practice'&&soloSaved());
+         soloSpeed=k==='practice'?.5:r.velocidadesEnsayo[+x]||1;
+         await connection.local(practice?1:soloSpeed,k==='resume',practice,true,difficulty);
+         if(practice){restShown=false;open('guide11');return}
+       }else if(k==='shared'||k==='sharedResume'){
+         await connection.local(trainingRoom?1:.5,k==='sharedResume',trainingRoom,false,difficulty);
+         if(k==='shared')await connection.command({op:'role',x:'A'})
+       }else{
+         lobbyCode=$('joinCode')?.value.trim().toUpperCase()||'';await connection.connect(k,k==='join'?lobbyCode:'',trainingRoom,difficulty);
+         trainingRoom=!!s.practice;
+         const url=new URL(location.href);url.searchParams.set('sala',connection.code);
+         if(trainingRoom)url.searchParams.set('tutorial','2');else url.searchParams.delete('tutorial');
+         history.replaceState(null,'',url)
+       }
+       if(s.phase==='prep'&&!me.role){
+         if(s.practice)open('role');else story(['bienvenida','fichaje'],()=>open('role'))
+       }else if(k==='shared')story(['practica'],close);
+       else if(['prep','live','close'].includes(s.phase))close()
+     }catch(e){warning=e.message;if(mode==='modes'||mode==='solo'||mode==='tutorial')avisar('No se pudo iniciar · '+warning,'aviso');render()}finally{busy=false}
+     return
+   }
+   if(k==='role'){await send({op:'role',x});return}
+   if(k==='buy'){if(busy)return;await send({op:'buy',x});if(connection.solo&&!s.one&&s.phase==='balance'){connection.swap();await send({op:'buy',x})}return}
+   if(k==='confirm'){send({op:'close'});return}
+   if(k==='dest'){dest=+x;render();return}
+   if(k==='loss'&&!window.confirm('¿Registrar '+x+' como extraviada? Se conserva el reclamo y se retira del circuito.'))return;
+   if(k==='print'){if(desk.querySelector('[data-c="print"]')?.disabled||!pc()){fx('error');return}if(dest<0||dest!==pc()?.center){avisar('Selecciona el destino de la caja','aviso');return}send({op:k,k:win,code:pc()?.id,x:dest},'close');return}
+   if(['mark','draft','save','record','present','release','call','receive','serve','loss'].includes(k)){
+     send({op:k,k:win,code:x,x:y},['release','receive','serve','present','call'].includes(k)?'close':null)
+   }
+ }
+ desk.onclick=ui.onclick=e=>{let el=e.target.closest('[data-c]');if(el&&!el.disabled)click(el.dataset.c);else if(mode==='story'&&!e.target.closest('button'))next()};
+ function key(e){
+   const k=e.code;
+   if(e.repeat&&(mode||['Tab','KeyH','KeyT','F2','KeyE'].includes(k))){if(k!=='Tab')e.preventDefault();return true}
+   if(k==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,select,textarea')){
+     e.preventDefault();if(!e.repeat)click(e.shiftKey?'track':'music');return true
+   }
+   if(k==='KeyR'&&(mode==='reviews'||(!mode&&s&&!s.practice))){e.preventDefault();if(!e.repeat)click(mode==='reviews'?'close':'reviews');return true}
+   if(k==='F2'){e.preventDefault();return true}
+   if(mode){
+     if(mode==='menu'&&['Enter','Space','KeyE','NumpadEnter'].includes(k)){e.preventDefault();playIntro();return true}
+     if(mode==='modes'){
+       if(k==='Escape'){e.preventDefault();open('menu')}
+       if(/^Digit[123]$/.test(k)){e.preventDefault();select(+k.slice(-1)-1);click(paths[selected][0]);return true}
+       if(['ArrowLeft','KeyA','ArrowRight','KeyD','ArrowUp','KeyW','ArrowDown','KeyS'].includes(k)){e.preventDefault();select(selected+(['ArrowLeft','KeyA','ArrowUp','KeyW'].includes(k)?-1:1));desk.querySelectorAll('.route04 button')[selected]?.focus()}
+       if(['Enter','NumpadEnter','Space','KeyE'].includes(k)){e.preventDefault();click(e.target.closest?.('button')?.dataset.c==='bank'?'bank':paths[selected][0])}
+       return true
+     }
+     if(['guide11','rest11','receipt'].includes(mode)&&(k==='KeyE'||k==='Enter'||k==='NumpadEnter'||k==='Space')&&!e.target.closest?.('button')){
+       const command=mode==='guide11'?'guideGo':mode==='rest11'?'restNext':s.list.find(o=>o.code===receiptCode)?.read?'close':'read:'+receiptCode;
+       e.preventDefault();click(command);return
+     }
+     if(k==='Escape'&&(mode==='guide11'||mode==='rest11')){e.preventDefault();close();return true}
+     if(mode==='trained'&&k==='Enter'){e.preventDefault();exitMenu();return true}
+     if(mode==='story'&&k==='Escape'&&!pages[page].mandatory){e.preventDefault();click('skip');return true}
+     if(mode==='story'&&(k==='KeyE'||k==='Enter'&&!e.target.closest?.('button'))){e.preventDefault();next()}
+     else if(k==='Escape'&&['list','D1','pc','win','info','solo','coop','tutorial','reviews','receipt'].includes(mode)){e.preventDefault();click('close')}
+     else if(mode==='list'&&k==='KeyT')close();
+     else if(mode==='win'&&k==='KeyE'){e.preventDefault();click('print')}
+     else if(mode==='coop'&&k==='Enter'&&e.target===$('joinCode')){e.preventDefault();click('join')}
+     else if(['solo','coop','tutorial','role'].includes(mode)){
+       let picks=[...desk.querySelectorAll('.choices button:not([disabled])')];
+       if(['ArrowUp','ArrowDown'].includes(k)&&picks.length){e.preventDefault();let n=picks.indexOf(document.activeElement);picks[n<0?0:(n+(k==='ArrowUp'?-1:1)+picks.length)%picks.length].focus()}
+       if(k==='Enter'&&!e.target.closest?.('button,input')&&picks.length){e.preventDefault();click(picks[0].dataset.c)}
+     }
+     return true
+   }
+   if(k==='Tab'){e.preventDefault();if(connection.solo&&!s.one)click('swap');return true}
+   if(k==='Enter'&&canSign()){e.preventDefault();if(!s.closed[i])click('confirm');return true}
+   if(k==='KeyT'){e.preventDefault();if(!D&&s.order)open('list');else avisar(D?'Usa el PC de Despacho':'Recibe la orden en D1');return true}
+   if(k==='KeyH'){e.preventDefault();help=!help;status();draw();return true}
+   if(k==='Escape'&&!document.pointerLockElement){open('info');return true}
+   return false
+ }
+ function update(dt){
+   if(front()&&mode!=='modes'&&!quietMotion){cinema+=dt;draw()}
+   if(mode==='story')write(dt);
+   if(mode==='info'&&soundscape&&desk.querySelector('.album10 strong')?.textContent!==soundscape.title)render();
+   const id=mode?'coachText09':'helpText09';
+   if(inks[id]&&!inks[id].done)tickInk(id);
+   if(stampUntil&&performance.now()>stampUntil){stampUntil=0;$('stamp04').hidden=true}
+   if(camera&&(!mode||zoom<1)){
+     zoom=Math.min(1,Math.max(0,zoom+(mode?1:-1)*dt/.36));if(!zoom)camera=null;
+     desk.style.setProperty('--progress',String(Math.max(0,(zoom-.94)/.06)));draw()
+   }
+   if(!mode&&s&&Math.abs(prevTilt-a.yaw)>.09){prevTilt=a.yaw;status()}
+ }
+ function view(){
+   if(front())return QX.vitrina(cinema,window.innerWidth/window.innerHeight);
+   const eye=sim.camera();if(!camera||!zoom){const v=[eye,a.yaw,a.pitch];showPoint(v);return v}
+   // El mismo plano de imagen que usa el motor para WebGL y CPU.
+   const W=window.innerWidth,H=window.innerHeight,F=.728*H*Math.min(1,W/H/1.13);
+   const m=camera,e=zoom*zoom*(3-2*zoom),fit=Math.min(W*.89,H*.82*16/9),dst=[m.x,m.y,m.z+m.w*F/fit];
+   desk.style.setProperty('--monW',fit+1+'px');desk.style.setProperty('--monH',fit*9/16+1+'px');
+   return [eye.map((v,j)=>v+(dst[j]-v)*e),a.yaw+Math.atan2(Math.sin(-a.yaw),Math.cos(-a.yaw))*e,a.pitch*(1-e)]
+ }
+ if(params?.has('inicio')&&!params.has('sala')){
+   const url=new URL(location.href);url.searchParams.delete('inicio');try{history.replaceState(null,'',url)}catch{}open('modes')
+ }else open('menu');
+ if(!window.PACK)fetch('servicio.json').then(r=>r.ok?r.json():{}).then(v=>{
+   server=!!v.salas;
+   if(server&&params.has('sala')&&mode==='menu'){lobbyCode=params.get('sala').replace(/[^a-zA-Z2-9]/g,'').slice(0,6);open('coop')}
+   else if(mode==='coop')render()
+ }).catch(()=>{});
+ return {key,update,view,open,close,shop:send,icon:basic.icon,scene:projections.draw,step:connection.step,
+  get active(){return !!mode||netError||zoom>0},get mode(){return mode},action:()=>QX.accion03(sim,s,send,open)}
+};

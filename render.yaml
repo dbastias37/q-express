@@ -1,0 +1,10 @@
+# Un único proceso sirve el juego y mantiene las salas cooperativas.
+services:
+  - type: web
+    name: q-express
+    runtime: node
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --omit=dev --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /servicio.json

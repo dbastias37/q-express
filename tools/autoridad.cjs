@@ -1,0 +1,78 @@
+'use strict';
+const same=(a,b)=>typeof a==='string'&&a===b;
+function check(ok,why,status=400){if(!ok)throw Object.assign(new Error(why),{status})}
+function mover(sim,room,i,steps,now){
+ const s=room.game.state,p=s.players[i];
+ if(!Array.isArray(steps)||!steps.length||!['prep','close','live'].includes(s.phase))return true;
+ const dt=Math.max(0,(now-room.lastMove[i])/1000);room.lastMove[i]=now;
+ let credit=Math.min(3.8,room.credit[i]+dt*3.86);
+ const doors=sim.scene.puertas;
+ for(const a of steps.slice(0,72)){
+   if(!Array.isArray(a)||a.length!==5||!a.every(Number.isFinite))return false;
+   let [x,y,z,yaw,pitch]=a;
+   const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
+   if(d>credit+1e-6||Math.abs(pitch)>1.55||Math.abs(y-p.y)>.36||Math.abs(y-sim.floor(x,z,p.y))>.006)return false;
+   const n=Math.ceil(d/.066);
+   for(let k=1;k<=n;k++){
+     const X=p.x+dx*k/n,Z=p.z+dz*k/n,Y=sim.floor(X,Z,p.y);
+     if(sim.scene.obstaculos.some(o=>sim.touches(o,X,Z,Y,-.002))||QX.extra(s.upgrade==='mesa',X,Z,Y))return false;
+     for(const door of doors)if(!QX.pasoAbierto(s,door.id)&&Math.abs(door.y-Y)<.3){
+       const high=['baño','despacho'].includes(door.id);
+       if((high?(p.x-door.x)*(X-door.x)<0&&Math.abs(Z-door.z)<.61:(p.z-door.z)*(Z-door.z)<0&&Math.abs(X-door.x)<1.05))return false;
+     }
+   }
+   if(s.phase!=='close'&&p.x<9.7&&x>=9.7&&y>2.8&&p.role!=='D')return false;
+   Object.assign(p,{x,y,z,yaw,pitch});credit-=d;room.credit[i]=credit;
+ }
+ return true
+}
+
+function motor({config,sim,secret,now,save}){
+ function init(code,data={}){
+   const o={code,tokens:data.tokens||[secret(),null],sessions:[null,null],epoch:data.epoch??now(),last:[0,0],lastMove:[0,0],credit:[.42,.42],lastSave:0,
+    game:QX.partida(config,{sim,state:data.state,duoPractice:data.practice===true,difficulty:data.difficulty,speed:config.reglas.velocidadCooperativo})};
+   if(data.sessions)for(const k of ["sessions","credit","lastMove","last"])o[k]=data[k];return o
+ }
+ function advance(o,t,fn){
+   const s=o.game.state;
+   let at=['live','close'].includes(s.phase)?Math.max(s.clock,Math.round((t-o.epoch)*s.speed)):s.clock;
+   const old=s.phase,seq=s.seq;
+   const result=fn?fn(at):o.game.advance(at);
+   if(old==='prep'&&s.phase==='live')o.epoch=t;
+   if(fn||s.seq!==seq||old!==s.phase||t-o.lastSave>3000)save(o);
+   return result
+ }
+ function api(o,b){
+   let t=now(),code=o.code,i;
+   if(b.type==='create'){
+     i=0
+   }else{
+     if(b.type==='join'){
+       check(!o.tokens[1]&&o.game.state.phase==='prep','La sala ya tiene dos trabajadores',409);
+       i=1;o.tokens[1]=secret()
+     }else{
+       i=o.tokens.findIndex(token=>same(token,b.token));check(i!==-1,'Tarjeta desconocida',403);
+       if(b.type!=='resume')check(same(o.sessions[i],b.session),'Esta tarjeta se abrió en otra ventana',409)
+     }
+   }
+   const start=['create','join','resume'].includes(b.type);
+   if(start){o.sessions[i]=secret();o.lastMove[i]=t;o.credit[i]=.5;save(o)}
+   o.last[i]=t;
+   let result=null,ok=true;
+   if(!start){
+     check(b.type==='sync','Solicitud desconocida');
+     ok=mover(sim,o,i,b.steps,t);
+     if(b.action){
+       check(typeof b.id==='string'&&/^[\w.-]{1,80}$/.test(b.id)&&b.action.day===o.game.state.day,'Acción desactualizada');
+       if(ok)result=advance(o,t,at=>o.game.command(i,b.action,at,b.id));
+       else result={ok:false,msg:'Posición corregida. Acércate de nuevo.'}
+     }
+   }
+   if(!result||!ok)advance(o,t);
+   const view=o.game.view(i);
+   view.online=o.last.map(last=>last>0&&t-last<4900);
+   return {code,i,...start&&{token:o.tokens[i],session:o.sessions[i]},result,correct:!ok,view}
+ }
+ return {api,advance,init}
+}
+module.exports={motor,check};

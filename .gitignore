@@ -1,0 +1,20 @@
+# Salas y claves de reingreso
+/partidas/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Archivos locales y de herramientas
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+/.openai/
+# Render usa dist/ tal como se entrega
+/trailer/stage/
+/trailer/test/
+/trailer/footage/
+/trailer/*.mp4

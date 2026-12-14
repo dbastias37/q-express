@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "sucursal": {
+    "id": "qexpress",
+    "nombre": "Q-Express",
+    "lema": "Tu pedido en las mejores manos"
+  },
+  "rutas": [
+    {
+      "id": "B1",
+      "nombreProvisional": "Valparaíso"
+    },
+    {
+      "id": "B2",
+      "nombreProvisional": "Rancagua"
+    },
+    {
+      "id": "B3",
+      "nombreProvisional": "Concepción"
+    }
+  ],
+  "reglas": {
+    "duracionAtencionS": 300,
+    "finAdmisionS": 230,
+    "velocidadesEnsayo": [
+      0.5,
+      1
+    ],
+    "velocidadCooperativo": 1,
+    "permisoS": 105,
+    "anticipacionAvisosPermisoS": [
+      30,
+      15
+    ],
+    "reinicioS": 10,
+    "presion": [
+      {
+        "desdeS": 0,
+        "estado": "verde",
+        "puntos": 100,
+        "pitidosPrivados": 0
+      },
+      {
+        "desdeS": 30,
+        "estado": "naranjo",
+        "puntos": 70,
+        "pitidosPrivados": 1
+      },
+      {
+        "desdeS": 60,
+        "estado": "rojo",
+        "puntos": 40,
+        "pitidosPrivados": 2
+      }
+    ],
+    "abandonoS": 80,
+    "golpesDesdeRojoS": [
+      5,
+      15
+    ],
+    "resistenciaVentana": 6,
+    "dificultades": [
+      {
+        "id": "facil",
+        "nombre": "Fácil",
+        "naranja": 45,
+        "rojo": 75,
+        "abandonoS": 105,
+        "permisoS": 135,
+        "duracionAtencionS": 340,
+        "resistenciaVentana": 6
+      },
+      {
+        "id": "normal",
+        "nombre": "Normal",
+        "naranja": 30,
+        "rojo": 60,
+        "abandonoS": 80,
+        "permisoS": 105,
+        "duracionAtencionS": 300,
+        "resistenciaVentana": 6
+      },
+      {
+        "id": "dificil",
+        "nombre": "Difícil",
+        "naranja": 22,
+        "rojo": 42,
+        "abandonoS": 60,
+        "permisoS": 80,
+        "duracionAtencionS": 285,
+        "resistenciaVentana": 4
+      }
+    ],
+    "creditosPorRetiroEntregado": 20,
+    "creditosPorEnvioCargado": 20,
+    "multaPorReclamo": 10,
+    "multaPorCodigoErroneo": 10,
+    "saldoMinimoJornada": 0,
+    "porcentajeOro": 90,
+    "porcentajePlata": 70,
+    "maxComprasEntreJornadas": 1,
+    "maniobraS": 6,
+    "portonS": 1.6,
+    "transitoAS": 1.8,
+    "transitoBS": 2.2,
+    "impresionS": 0.9,
+    "adhesionS": 0.28,
+    "primerNumero": 24
+  },
+  "mejoras": [
+    {
+      "id": "numeracion",
+      "nombre": "Números de casillero",
+      "precio": 0,
+      "automaticaTras": "cordillera"
+    },
+    {
+      "id": "luz",
+      "nombre": "Luz de ubicación",
+      "precio": 60,
+      "efecto": "Ilumina la repisa registrada al llamar el retiro."
+    },
+    {
+      "id": "mesa",
+      "nombre": "Mesa de preparación",
+      "precio": 90,
+      "espacios": 2,
+      "ventanilla": "01"
+    }
+  ],
+  "jornadas": [
+    {
+      "id": "cordillera",
+      "nombre": "Cordillera",
+      "lote": "001",
+      "cargaDeclarada": [
+        {
+          "codigo": "R101",
+          "canal": "B1",
+          "gramos": 1720
+        },
+        {
+          "codigo": "R102",
+          "canal": "B2",
+          "gramos": 4850
+        },
+        {
+          "codigo": "R103",
+          "canal": "B3",
+          "gramos": 3160
+        }
+      ],
+      "cargaReal": [
+        "R101",
+        "R102",
+        "R103"
+      ],
+      "solicitudes": [
+        {
+          "enS": 30,
+          "tipo": "retiro",
+          "codigo": "R101"
+        },
+        {
+          "enS": 65,
+          "tipo": "envio",
+          "codigo": "Q201",
+          "canal": "B1",
+          "gramos": 2350,
+          "formato": "mediana"
+        },
+        {
+          "enS": 95,
+          "tipo": "retiro",
+          "codigo": "R102"
+        },
+        {
+          "enS": 165,
+          "tipo": "retiro",
+          "codigo": "R103"
+        },
+        {
+          "enS": 230,
+          "tipo": "envio",
+          "codigo": "Q202",
+          "canal": "B2",
+          "gramos": 1380,
+          "formato": "pequeña"
+        }
+      ]
+    },
+    {
+      "id": "costa",
+      "nombre": "Costa",
+      "lote": "002",
+      "cargaDeclarada": [
+        {
+          "codigo": "R201",
+          "canal": "B1",
+          "gramos": 1730
+        },
+        {
+          "codigo": "R202",
+          "canal": "B2",
+          "gramos": 4860
+        },
+        {
+          "codigo": "R203",
+          "canal": "B3",
+          "gramos": 3170
+        }
+      ],
+      "cargaReal": [
+        "R201",
+        "R202",
+        "R203"
+      ],
+      "solicitudes": [
+        {
+          "enS": 30,
+          "tipo": "retiro",
+          "codigo": "R201"
+        },
+        {
+          "enS": 45,
+          "tipo": "retiro",
+          "codigo": "R202"
+        },
+        {
+          "enS": 95,
+          "tipo": "envio",
+          "codigo": "Q301",
+          "canal": "B3",
+          "gramos": 3640,
+          "formato": "grande"
+        },
+        {
+          "enS": 165,
+          "tipo": "retiro",
+          "codigo": "R203"
+        },
+        {
+          "enS": 230,
+          "tipo": "envio",
+          "codigo": "Q302",
+          "canal": "B1",
+          "gramos": 1250,
+          "formato": "pequeña"
+        }
+      ]
+    }
+  ]
+}

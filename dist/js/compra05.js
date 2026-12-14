@@ -1,0 +1,404 @@
+/* Cliente de la tienda. La campaña sólo cambia mediante los comandos de partida.
+   El banco tiene un monedero de prueba efímero. */
+QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}){
+ const J=QX.dopamine,T=QX.tienda,{catalogo,ice}=T,L=QBitsBatteryLiquid,a=sim.player,scene=sim.scene;
+ const $=s=>document.getElementById(s),sin=Math.sin,cos=Math.cos,pi=Math.PI;
+ const toys=params.has('dopamine')&&!mission,demo=(params.has('tienda')||toys)&&!mission;
+ const minmax=(v,l,h)=>Math.max(l,Math.min(v,h));
+ const bank={players:[{life:T.stats(toys?37500:30000)}],i:0,goods:[],nextGood:0,demo:true,phase:'live'};
+ const state=()=>mission?O.estado:bank,life=()=>{const s=state();return s?.players[s.i]?.life};
+ // La elección la confirma el motor al recoger el producto del estante.
+ // Inspeccionarlo o probar el juguete en el visor no consume la muestra.
+ const gifts=()=>{const s=state();return s?.one&&s.practice?s.samples:null};
+ const chosen=p=>gifts()?.[p.toy?'dopamine':'ocho'];
+ const giftNote=p=>chosen(p)!=null?'Ya elegiste '+catalogo[chosen(p)].name:'Una elección gratis por tienda';
+ const inStore=()=>a.z< -12.56&&a.x>.53&&a.x<22.3;
+ const busy=()=>O.hand||O.paper;
+ if(demo){
+   Object.assign(a,{x:toys?J.X:16.65,y:0,z:-6.6,yaw:0,pitch:.026});
+   a.y=sim.floor(a.x,a.z);Object.assign(life(),{stress:46,energy:55});
+   document.body.classList.add('demo05')
+ }
+ const drawables=scene.actores.filter(t=>t.copies);
+ const samples=new Map(),previous=new Map(),falls=new Map();
+ const base=(p,g)=>p.toy?(g.open?(p.family===0?.094:p.h*1.13):p.tall):!ice(p)?p.h:g.empty?.104:g.open?.155:p.h;
+ const project=(key,xyz,yaw=0,pitch=0,hand=false)=>{
+   const [x,y,z]=xyz,j={tx:x,tz:z,door:{y},cos:cos(yaw),sin:sin(yaw),pitch,hand,visible:true,radius:.43};
+   O.actors['o5'+key].copies.push(j);return j
+ };
+ const basis=(v,yaw,pitch)=>{
+   const [x,y,z]=v,w=z*cos(pitch)+y*sin(pitch);
+   return [x*cos(yaw)+w*sin(yaw),y*cos(pitch)-z*sin(pitch),w*cos(yaw)-x*sin(yaw)]
+ };
+ const plus=(p,q)=>p.map((v,k)=>v+q[k]);
+ const toys3D=QX.animarJuguetes(project,basis,plus);
+ function fluid(p,g,xyz,yaw,pitch,hand,dt,fraction=.887){
+   const k=g.key??'preview',sample=samples.get(k)||{wave:L.createState()};
+   samples.set(k,sample);
+   let dp=sample.xyz?xyz.map((v,i)=>v-sample.xyz[i]):[0,0,0];
+   const velocity=dp.map(v=>minmax(v/dt,-5,5)),omega=[(pitch-(sample.pitch??pitch))/dt,(yaw-(sample.yaw??yaw))/dt,0];
+   const q=[cos(yaw/2)*sin(pitch/2),sin(yaw/2)*cos(pitch/2),-sin(yaw/2)*sin(pitch/2),cos(yaw/2)*cos(pitch/2)];
+   const dims=[p.r*1.88,p.h*.858,p.r*1.88];
+   const n=L.updateState(sample.wave,{position:xyz,velocity,quaternion:q,angularVelocity:omega,dt},dims,fraction);
+   const normal=L.localNormal(n,q);
+   const signature=normal.map(v=>v.toFixed(5)).join()+fraction;
+   if(sample.sig!==signature){
+     const surface=L.fillMesh(dims,normal,fraction);
+     sample.offset=surface.offset-normal[1]*p.h*.046;
+     sample.sig=signature
+   }
+   const offset=sample.offset;
+   Object.assign(project('liquid'+p.id,xyz,yaw,pitch,hand),{
+     pool:[...normal,offset],bottle:[p.r*.941,p.h,p.id===0?.645:.746,p.id===1?1:0]
+   });
+   if(p.id===2){
+     const blob=sample.blob??=Array.from({length:23},(_,j)=>({
+       v:[.021*sin(8*j),-.129+j*.0093,.022*cos(7*j)],speed:[0,0,0],rot:j*8
+     }));
+     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+     const grav=L.localNormal([0,1,0],q);
+     const shake=velocity.map((v,i)=>minmax(v-(sample.velocity?.[i]||0),-1.3,1.3));
+     const force=[shake[0]*cos(yaw)-shake[2]*sin(yaw),shake[1],shake[0]*sin(yaw)+shake[2]*cos(yaw)];
+     const steps=Math.max(1,Math.ceil(dt*75)),step=dt/steps;
+     for(let idx=0;idx<blob.length;idx++){
+       const b=blob[idx],v=b.v,h=b.speed;
+       for(let i=0;i<3;i++)h[i]-=force[i]*.073;
+       for(let j=0;j<steps;j++){
+         // Flotación casi neutra, arrastre, inercia y choques con la pared y la superficie.
+         const error=dot(grav,v)-(-.124+.0088*idx);
+         for(let i=0;i<3;i++){
+           const w=omega[1]*(i===0?-v[2]:i===2?v[0]:0)+omega[0]*(i===1?v[2]:i===2?-v[1]:0);
+           h[i]+=(.48*(grav[i]-normal[i])-.41*error*grav[i]-v[i]*.038+minmax(w*3,-.43,.43))*step;
+           h[i]*=Math.exp(-2.15*step);v[i]+=h[i]*step
+         }
+         const spill=dot(normal,v)-offset+.006;
+         if(spill>0){const dv=1.27*Math.max(0,dot(h,normal));for(let i=0;i<3;i++){v[i]-=normal[i]*spill;h[i]-=normal[i]*dv}}
+         if(Math.abs(v[1])>.447*p.h){v[1]=Math.sign(v[1])*.447*p.h;h[1]*=-.34}
+         const d=Math.hypot(v[0],v[2]),max=Math.max(.002,T.inner(p,v[1]/p.h+.5)-.007);
+         if(d>max){const nx=v[0]/d,nz=v[2]/d,u=Math.max(0,h[0]*nx+h[2]*nz);
+           v[0]=nx*max;v[2]=nz*max;h[0]-=nx*u*1.38;h[2]-=nz*u*1.38}
+       }
+       b.rot+=dt*Math.hypot(...h)*21;
+       if(dot(v,normal)<offset-.002)project('aloe',plus(xyz,basis(v,yaw,pitch)),yaw+b.rot,pitch+b.rot*.55,hand)
+     }
+   }
+   Object.assign(sample,{xyz,yaw,pitch,velocity})
+ }
+ let inspection=null,drag=null,card='',hud='',t=0,prevTime=0,animation=null,redrawAt=0;
+ const game=$('game');
+ game.insertAdjacentHTML('beforeend',`<section id="vitals05" hidden></section>
+ <section id="card05" hidden></section>
+ <section id="study05" hidden role="dialog" aria-label="Inspeccionar producto">
+   <div id="stage05"><button class="back05" data-look="close">‹ &nbsp; Volver <kbd>I</kbd></button>
+   <div id="spin05"><button data-look="minus" aria-label="Alejar">−</button><span>Arrastra para girar</span><button data-look="plus" aria-label="Acercar">+</button></div></div>
+   <article id="label05"></article>
+ </section>`);
+ const study=$('study05'),side=$('card05'),panelLife=$('vitals05'),label=$('label05'),stage=$('stage05');
+ function inhibited(){return mission&&(!state()||!['prep','live','close'].includes(state().phase))||panel.active}
+ const wheel=QX.bolsillo({game,life,inhibited,send,clear,dirty,avisar,busy,gifts});
+ let holdKey=null,nextUse=0;
+ document.addEventListener?.('keyup',e=>{if(e.code==='KeyE')holdKey=null});
+ globalThis.addEventListener?.('blur',()=>holdKey=null);
+ function preview(){
+   if(!inspection||!J.toy(inspection.g)||inspection.g.broken)return;
+   if(!inspection.open){inspection.open=true;details()}
+   inspection.preview=(inspection.preview||0)+1;
+   inspection.finger=(inspection.preview-1)%4;dirty()
+ }
+ const aim=()=>{
+   if(inhibited())return;
+   const g=life()?.held;
+   if(g)return {g,kind:'hand'};
+   if(busy())return;
+   const found=T.nearby(sim,a,state().goods);
+   if(found)return {g:found,kind:'pick'};
+   const id=T.aim(sim,a);
+   if(id!=null)return {g:{id,open:false,empty:false},kind:'buy'}
+ };
+ function pieceName(g){
+   const p=catalogo[g.id];
+   if(g.broken)return p.name+' · Roto';
+   return g.empty?(ice(p)?'Palito y envoltorio':p.type==='lata'?'Lata vacía':'Botella vacía'):p.name
+ }
+ function send(k,g,finger){
+   if(k==='buy'&&chosen(catalogo[g.id])!=null){avisar(giftNote(catalogo[g.id]));return}
+   const cmd={op:'shop',k,id:g.id,key:g.key,finger};
+   const unwrap=k==='use'&&J.toy(g)&&!g.open;
+   if(mission)panel.shop(cmd);
+   else{
+     try{
+       const msg=T.action(sim,bank,aWithLife(),cmd,busy());
+       if(k==='buy'){avisar(msg,'ok');foley('tomar')}
+       else if(k==='discard'){foley('apoyo',0);avisar(msg)}
+       else if(k==='place')foley('apoyo',catalogo[g.id].grams*.001);
+       else if(k==='pick'||k==='equip')foley('tomar');
+       else if(J.toy(g)){if(msg)avisar(msg);foley(unwrap?'papel':catalogo[g.id].type,g.finger||0)}
+       else{avisar(msg);foley(ice(catalogo[g.id])?(g.empty?'helado':'papel'):catalogo[g.id].type)}
+     }catch(e){avisar(e.message,'aviso')}
+   }
+   dirty()
+ }
+ function aWithLife(){return {...a,life:life()}}
+ function verbs(g){
+   const p=catalogo[g.id];
+   if(p.toy)return g.open?p.action:'Abrir paquete';
+   return ice(p)?g.open?'Comer helado':'Abrir envoltorio':p.type==='lata'?'Beber energética':'Beber agua'
+ }
+ function select(fallback){
+   if(inhibited()||inspection||wheel.active)return null;
+   if(fallback?.kind==='cierre'||fallback?.kind==='confirm'){holdKey=null;return fallback}
+   const v=aim();
+   if(!v)return fallback;
+   const {kind,g}=v,p=catalogo[g.id],make=(k,label,detail='')=>({kind:'shop',label,detail,run:()=>send(k,g)});
+   if(kind==='pick')return make('pick','Recoger '+pieceName(g),gifts()?'Tu muestra gratis':'Ya pagado');
+   if(kind==='buy'){
+     if(!gifts())return make('buy','Comprar '+p.name+' · '+QX.clp(p.price),'Se descuenta al tomar');
+     if(chosen(p)!=null)return {kind:'shop',label:'Inspeccionar '+p.name,detail:giftNote(p),run:inspect};
+     return make('buy','Elegir '+p.name+' gratis','Uno por tienda')
+   }
+   if(T.nearby(sim,a,T.bins,true))return make('discard',g.empty||g.broken?'Botar en el basurero':p.toy?'Botar juguete':'Desechar sin consumir','Eliminación definitiva');
+   const place=p.toy&&T.aim(sim,a)!=null?null:T.support(sim,a,g);
+   if(place)return make('place',place.floor?'Soltar en el suelo':'Dejar en el mesón','Puedes recogerlo después');
+   if((fallback?.kind==='door'||/^(Abrir|Cerrar) (entrada|salida|personal|despacho|baño)/.test(fallback?.label))&&Math.abs(a.pitch)<.64)return fallback;
+   if(a.pitch<-.66&&T.aim(sim,a)==null)return {kind:'shop',label:'Busca un espacio libre',detail:'Apunta más lejos de tus pies',run:()=>avisar('Apunta a un mesón o al suelo despejado')};
+   if(g.broken)return {kind:'shop',label:'Se rompió',detail:'Apunta a un basurero o déjalo',run:()=>avisar('El juguete ya no tiene usos')};
+   if(p.toy)return make('use',verbs(g),gifts()?(coarse?'Bolsillo y centro para guardar':'Q y centro para guardar'):!g.open?'Q para guardar el paquete':p.family===2?'1 a 4 para elegir dedo · Q para guardar':'Mantén E para repetir · Q para guardar');
+   if(g.empty)return {kind:'shop',label:'Envase vacío',detail:'Apunta al mesón, al suelo o al basurero',run:()=>avisar('Mira hacia abajo para soltar o apunta a un basurero')};
+   const lock=life().rest>0&&(!ice(p)||g.open);
+   return make('use',lock?'Próximo beneficio en '+Math.ceil(life().rest)+' s':verbs(g),lock?'Puedes dejarlo en un mesón':'Mira hacia abajo para dejarlo')
+ }
+ function prices(p,g,kind){
+   const cost=gifts()?(kind!=='buy'?'Gratis':chosen(p)==null?'1 gratis':'Solo mirar'):(kind==='buy'?QX.clp(p.price):'Pagado');
+   if(p.toy){
+     const usos=J.left(g),pct=Math.round(100*usos/p.uses);
+     return '<div class="row05"><small>'+p.title.toUpperCase()+'</small><b>'+cost+'</b></div>'+
+       '<h2>'+pieceName(g)+'</h2><strong class="flav05">'+p.flavour+' · '+p.vol+'</strong>'+
+       '<div class="wear06"><span>Durabilidad</span><b>'+usos+' / '+p.uses+'</b><i><em style="width:'+pct+'%"></em></i></div>'+
+       (g.broken?'<p>Sin usos. Llévalo al basurero.</p>':'<div class="nums05"><span><b>−'+p.relief+'</b>Estrés</span><span><b>+'+p.power+'</b>Energía</span><span><b>'+p.seconds+' s</b>Efecto</span></div>'+
+       (p.family===0?'<small class="extra06">−50 % de estrés en el primer reclamo o alerta roja durante 9 s.</small>':'')+'<p>'+p.joke+'</p>')
+   }
+   return '<div class="row05"><small>'+p.title.toUpperCase()+' &nbsp; / &nbsp; '+p.vol+'</small><b>'+cost+'</b></div>'+
+    '<h2>'+pieceName(g)+'</h2><strong class="flav05">'+(g.empty?p.name:p.flavour)+'</strong>'+
+    (g.empty?'<p>Déjalo en un mesón o apunta a un basurero para botarlo.</p>':
+    '<div class="nums05"><span><b>−'+p.relief+'</b>Estrés</span><span><b>+'+p.power+'</b>Energía</span><span><b>'+p.seconds+' s</b>Efecto</span></div><p>'+p.joke+'</p>')
+ }
+ function details(){
+   const {g,kind,open}=inspection,p=catalogo[g.id];
+   const action=kind==='buy'?(gifts()?'Elegir gratis':'Comprar por '+QX.clp(p.price)):kind==='pick'?'Recoger':verbs(g);
+   const viewOnly=kind==='buy'&&chosen(p)!=null;
+   const note=gifts()?(kind==='buy'?giftNote(p):p.toy?'Guárdalo en el centro del bolsillo.':'Déjalo en el mesón o bota el envase en el basurero.'):'Sueldo disponible &nbsp; <b>'+QX.clp(life().balance)+'</b>';
+   label.style.setProperty('--flavour',p.accent);
+   label.innerHTML=(p.toy?'<div class="print05 pir06"><span>DOPAMINE MAXXING</span> <small>JUGUETES</small></div>':'<div class="print05"><span>OCHO</span> <small>AUTOSERVICIO</small></div>')+prices(p,g,kind)+
+    '<div class="meta05">'+(g.empty?'Envase usado':p.speed+' &nbsp; · &nbsp; '+p.grams+' g')+'</div>'+
+    (p.toy&&!g.broken?'<div class="preview06"><button data-look="wrap">'+(open?'Ver paquete':'Ver juguete')+' · R</button><button data-look="test">Probar · F</button></div><small class="extra06">La prueba no gasta usos ni da beneficios.</small>':'')+
+    (ice(p)&&!g.empty?'<button class="unwrap05" data-look="wrap">'+(open?'Ver envoltorio':'Ver helado')+'</button>':'')+
+    (viewOnly||kind==='hand'&&(g.empty||g.broken)?'':'<button class="take05" data-look="take"><kbd>E</kbd>'+action+'</button>')+
+    '<small class="saldo05">'+note+'</small>'
+ }
+ function inspect(){
+   const v=aim();if(!v)return;
+   inspection={...v,yaw:0,pitch:.058,zoom:1,open:v.g.open,lock:!!document.pointerLockElement};
+   if(document.pointerLockElement)document.exitPointerLock();
+   clear();study.hidden=false;side.hidden=true;document.body.classList.add('inspect05');
+   details();dirty()
+ }
+ function back(take=false){
+   const was=inspection;if(!was)return;
+   inspection=drag=null;study.hidden=true;scene.inspection=null;clear();
+   document.body.classList.remove('inspect05');dirty();
+   if(was.lock&&!inhibited())try{$('room').requestPointerLock()?.catch(()=>{})}catch{}
+   if(take&&!inhibited()&&!(was.kind==='hand'&&(was.g.empty||was.g.broken)))send(was.kind==='hand'?'use':was.kind,was.g)
+ }
+ function zoom(v){inspection.zoom=minmax(inspection.zoom+v,.66,1.55);dirty()}
+ study.onclick=e=>{
+   const cmd=e.target.closest('[data-look]')?.dataset.look;
+   if(cmd==='close'||cmd==='take')back(cmd==='take');
+   if(cmd==='test')preview();
+   if(cmd==='wrap'){inspection.open=!inspection.open;details();dirty()}
+   if(cmd==='plus'||cmd==='minus')zoom(cmd==='plus'?.12:-.12)
+ };
+ stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.09:-.09)};
+ stage.onpointerdown=e=>{
+   if(e.target.closest('button'))return;
+   stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
+ };
+ stage.onpointermove=e=>{
+   if(drag&&inspection){
+     inspection.yaw+=(e.clientX-drag[0])*.013;inspection.pitch+=(e.clientY-drag[1])*.013;
+     drag=[e.clientX,e.clientY];dirty()
+   }
+ };
+ stage.onpointerup=stage.onpointercancel=()=>drag=null;
+ side.onclick=inspect;
+ function resetDemo(){
+   if(!demo||!life().effect)return;
+   Object.assign(life(),{effect:null,rest:0,stress:46,energy:55});
+   avisar('Medidores de práctica reiniciados');dirty()
+ }
+ panelLife.onclick=e=>{if(e.target.closest('[data-reset]'))resetDemo()};
+ function key(e){
+   if(inspection){
+     if(e.code==='Tab')return true;
+     if(['Space','Enter'].includes(e.code)&&e.target?.closest?.('button'))return true;
+     e.preventDefault();
+     if(!e.repeat){
+       if(['Escape','KeyI','KeyE'].includes(e.code))back(e.code==='KeyE');
+       if(e.code==='KeyF')preview();
+       if(e.code==='KeyR'&&(ice(catalogo[inspection?.g?.id])||J.toy(inspection?.g))&&!inspection.g.empty&&!inspection.g.broken){inspection.open=!inspection.open;details()}
+     }
+     if(!inspection)return true;
+     if(e.code==='ArrowLeft')inspection.yaw-=.14;
+     if(e.code==='ArrowRight')inspection.yaw+=.14;
+     if(e.code==='ArrowDown')inspection.pitch+=.14;
+     if(e.code==='ArrowUp')inspection.pitch-=.14;
+     if(e.code==='Equal'||e.code==='Minus')zoom(e.code==='Equal'?.1:-.1);
+     dirty();return true
+   }
+   if(wheel.key(e)){holdKey=null;return true}
+   const g=life()?.held;
+   if(J.toy(g)&&g.open&&!g.broken&&!inhibited()){
+     if(e.code==='KeyE'&&!e.repeat&&select(null)?.label===catalogo[g.id].action){
+       holdKey=g.key;nextUse=t+.39
+     }
+     if(catalogo[g.id].family===2&&/^Digit[1-4]$/.test(e.code)){
+       e.preventDefault();if(!e.repeat)send('use',g,+e.code.at(-1)-1);return true
+     }
+   }
+   if(demo&&e.code==='KeyN'&&!inhibited()){if(!e.repeat)resetDemo();return true}
+   if(e.code==='KeyI'&&!inhibited()){e.preventDefault();if(!e.repeat)inspect();return true}
+   return false
+ }
+ function display(){
+   const l=life(),hide=!l||inhibited()||!!inspection||wheel.active||$('hud').classList.contains('minimal');
+   wheel.display(!hide&&(mission||demo||inStore()||J.owned(l).length>0));
+   panelLife.hidden=hide||(!mission&&!demo&&!inStore()&&!l?.held&&!l?.effect);
+   const v=hide?null:aim();side.hidden=!v;
+   document.body.classList.toggle('inShop05',!hide&&inStore());
+   if(!panelLife.hidden){
+     const st=Math.round(l.stress),en=Math.round(l.energy);
+     const status=l.effect?(state().phase==='prep'?'Al abrir · ':catalogo[l.effect.id].name+' · ')+Math.ceil(l.effect.left)+' s':l.rest>0?'Próximo beneficio en '+Math.ceil(l.rest)+' s':'';
+     const html='<div class="cash05"><small>'+(gifts()?'Práctica · CLP':mission?'Sueldo · CLP':'Sueldo de prueba')+'</small><b>'+QX.clp(l.balance)+'</b></div>'+
+       [['Estrés',st,st>=70?'#ff745d':'#ffbf51'],['Energía',en,'#70e4b7']].map(([key,value,shade])=>'<div class="gauge05"><span>'+key+'</span><i><em style="width:'+value+'%;background:'+shade+'"></em></i><b>'+value+'</b></div>').join('')+
+       (status?'<div class="active05">'+status+'</div>':'')+
+       (demo&&l.effect?'<button data-reset><kbd>N</kbd> Reiniciar medidores</button>':'');
+     if(html!==hud)panelLife.innerHTML=hud=html
+   }
+   if(!v)return;
+   const {g,kind}=v,p=catalogo[g.id],sig=[kind,p.id,g.empty,g.open,g.used,!!gifts(),chosen(p)].join();
+   if(card===sig)return;
+   card=sig;side.style.setProperty('--flavour',p.accent);
+   side.innerHTML=prices(p,g,kind)+'<button><kbd>I</kbd> Inspeccionar en 3D</button>'
+ }
+ function model(g,xyz,yaw,pitch,hand,dt,sip=0){
+   if(J.toy(g))return toys3D.draw(g,xyz,yaw,pitch,hand,dt,inspection?'studio':'world');
+   const p=catalogo[g.id],type=ice(p)?(g.empty?'empty':g.open?'open':'pack'):g.empty?'empty':'pack';
+   project(type+p.id,xyz,yaw,pitch,hand);
+   if(p.id<3&&(!g.empty||sip>.01))fluid(p,g,xyz,yaw,pitch,hand,dt,g.empty?.887*sip:.887)
+ }
+ function update(dt){
+   t+=dt;
+   if(!mission&&!panel.active){
+     const l=life();
+     if(l.effect||l.rest||demo)T.tick(l,dt,demo);
+     if(t>redrawAt&&(demo||l.rest>0||l.effect)){redrawAt=t+.18;dirty()}
+   }
+   if(inspection&&inhibited())back();
+   if(wheel.active&&inhibited())wheel.close();
+   if(holdKey!=null){
+     const q=life()?.held;
+     if(inhibited()||inspection||wheel.active||q?.key!==holdKey||q.broken)holdKey=null;
+     else if(t>=nextUse){
+       const p=catalogo[q.id];
+       if(select(null)?.label===p.action)send('use',q);else holdKey=null;
+       nextUse=t+[.95,.54,.176][p.family]
+     }
+   }
+   const g=life()?.held;
+   if(g||inspection||falls.size||animation||toys3D.moving())dirty()
+ }
+ function render(view){
+   const dt=minmax(t-prevTime,1/240,.12);prevTime=t;
+   toys3D.begin();
+   for(const b of drawables)b.copies.length=0;
+   scene.inspection=null;
+   const s=state(),l=life();if(!l||!['prep','live','close'].includes(s.phase)){toys3D.end();return view}
+   const aspect=innerWidth/innerHeight,F=1.456*Math.min(1,aspect/1.13);
+   if(inspection){
+     const compact=innerWidth<680&&innerHeight>innerWidth,shift=compact?[0,.438]:[-.366,0];
+     const obj={...inspection.g,open:inspection.open},p=catalogo[obj.id],h=base(p,obj);
+     if(p.toy){obj.used=inspection.preview||0;obj.finger=inspection.finger}
+     const scale=compact?2.65:1.72,focal=scale*F;
+     const depth=h*focal/(2*inspection.zoom*(compact?.336:Math.min(.615,aspect*.437)));
+     scene.inspection=shift;
+     project('studio',[0,0,-3],0,0,false).radius=14;
+     model(obj,[0,0,-depth],inspection.yaw,inspection.pitch,false,dt);toys3D.end();
+     return [[0,0,0],0,0,scale]
+   }
+   const [cam,yaw,pitch]=view,g=l.held,other=s.players[1-s.i];
+   const visible=new Set();
+   for(const q of s.goods){
+     const p=catalogo[q.id],flat=ice(p)||p.toy,key=q.key;
+     visible.add(key);
+     const dest=[q.x,q.y+(p.toy?J.half(q):flat?.016:p.h/2)+.002,q.z];
+     let drop=falls.get(key);
+     if(!drop&&previous.has(key)){
+       const from=previous.get(key);
+       const height=Math.max(.01,from[1]-dest[1]);
+       drop={from,start:t,duration:Math.max(.18,Math.sqrt(2*height/9.81))};
+       falls.set(key,drop);previous.delete(key)
+     }
+     const pos=dest.slice();
+     if(drop){
+       const e=(t-drop.start)/drop.duration,b=Math.min(1,e);
+       pos[1]+=Math.max(0,drop.from[1]-dest[1])*(1-b*b);
+       for(let i of [0,2])pos[i]+=(drop.from[i]-dest[i])*(1-b);
+       if(e>1){
+         const bounce=(e-1)*drop.duration,rev=Math.min(.66,drop.duration*1.19);
+         pos[1]+=Math.max(0,bounce*(rev-4.905*bounce));
+         if(bounce>.16)falls.delete(key)
+       }
+     }
+     if(Math.hypot(cam[0]-pos[0],cam[2]-pos[2])<11)model(q,pos,q.rot,flat?-pi*.5:0,false,dt)
+   }
+   for(let k of falls.keys())if(!visible.has(k))falls.delete(k);
+   if(other?.life.held&&s.online?.[other.id]!==false){
+     const q=other.life.held;visible.add(q.key);
+     const wrist=O.actors.colegamano1;
+     const d=wrist?.visible?Math.atan2(wrist.sin,wrist.cos):other.yaw;
+     const h=J.toy(q)&&q.open?.082:.109;
+     const pos=wrist?.visible?[wrist.tx-.059*sin(d),wrist.door.y+h,wrist.tz-.059*cos(d)]:[other.x-.42*sin(d)+.224*cos(d),other.y+1.08+h,other.z-.42*cos(d)-.224*sin(d)];
+     model(q,pos,d+pi,0,false,dt)
+   }
+   if(g&&!panel.active){
+     visible.add(g.key);
+     const p=catalogo[g.id],flat=ice(p),id=g.key+':'+g.open+':'+g.empty;
+     if(animation?.id!==id)animation={id,key:g.key,empty:g.empty,start:t,
+       consumed:g.empty&&animation?.key===g.key&&!animation.empty};
+     const progress=Math.min(1,(t-animation.start)/(animation.consumed?.86:.32));
+     if(p.toy){
+       const depth=g.open?.278:.43;
+       const drift=.0046*sin(t*2.63)+.31*a.bob;
+       const side=Math.min(g.open?.121:.174,aspect*depth/F*.51);
+       const up=(g.open?-.078:-.104)+drift-.112*(1-progress);
+       const pos=plus(cam,basis([side,up,-depth],yaw,pitch));
+       const turn=yaw-.27+(g.open&&p.family===2?-.23:0)+.021*sin(t*2);
+       model(g,pos,turn,pitch+.126+.031*sin(t*2.31),true,dt);previous.set(g.key,pos)
+     }else{
+     const bite=animation.consumed?sin(pi*progress):0;
+     const d=.427+p.h*.273-.165*bite,up=(-.266+.025*sin(a.phase*1.7)*Math.min(1,Math.abs(a.bob)*103)-.103*(1-progress)+bite*(flat?.191:.219))*Math.min(1,1/F*1.456);
+     const side=Math.min(.246,aspect*d/F*.57)*(1-.59*bite),handPos=plus(cam,basis([side,up,-d],yaw,pitch));
+     const y=yaw-.341+.013*sin(t*2),v=pitch*.85+.098+.024*sin(t*1.8)+bite*(flat?.49:1.31);
+     const shown=flat&&animation.consumed&&progress<.57?{...g,empty:false}:g;
+     const pos=plus(handPos,basis([0,flat?(shown.empty?.003:.044):p.h*.203,0],y,v));
+     if(!g.empty&&progress<1)pos[1]-=.047*(1-progress);
+     model(shown,pos,y,v,true,dt,animation.consumed&&p.id<3?Math.max(0,1-progress*1.64):0);
+     toys3D.grip(handPos,y,v,0,p,shown);
+     previous.set(g.key,pos)
+     }
+   }else if(!g)animation=null;
+   for(const map of [previous,samples])for(const k of map.keys())if(!visible.has(k))map.delete(k);
+   toys3D.end();return view
+ }
+ sim.ritmo=run=>T.pace(life(),run);
+ return {key,update,render,display,select,wheel,toys3D,get active(){return !!inspection||wheel.active},get sample(){return samples},get state(){return state()}};
+};

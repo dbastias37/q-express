@@ -1,0 +1,5 @@
+CREATE TABLE salas (
+  codigo TEXT PRIMARY KEY,
+  version INTEGER NOT NULL DEFAULT 0,
+  estado TEXT NOT NULL
+);

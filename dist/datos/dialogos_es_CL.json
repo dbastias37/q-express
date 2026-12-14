@@ -1,0 +1,297 @@
+{
+  "idioma": "es-CL",
+  "guia": {
+    "id": "vero",
+    "nombre": "Verónica Soto",
+    "nombreCorto": "Vero",
+    "cargo": "Coordinación de Operaciones"
+  },
+  "interfaz": {
+    "caracteresPorSegundo": 38,
+    "fundidoDerrotaMs": 650,
+    "completar": "Mostrar todo",
+    "avanzar": "Siguiente",
+    "omitir": "Omitir presentación",
+    "volver": "Volver al menú"
+  },
+  "escenas": [
+    {
+      "id": "llamada",
+      "para": "ambos",
+      "formato": "radio",
+      "expresion": "complice",
+      "paginas": [
+        "¡Hola! Soy la Vero. Ayer una señora vino a buscar su caja. Según el sistema, ya se la habíamos entregado.",
+        "Hasta teníamos su firma. Le hicimos firmar el reclamo de que nunca la recibió.",
+        "La caja estaba en la repisa de al lado. Nos dejaron una pésima reseña y Gerencia me escribió en mayúsculas.",
+        "Revisa el celular. Las últimas ocho opiniones definen la nota de Q-Express. La meta es cerrar el local con cinco estrellas.",
+        "«Tu pedido en las mejores manos». Ojalá esta vez sean las de la señora."
+      ]
+    },
+    {
+      "id": "bienvenida",
+      "para": "ambos",
+      "formato": "modal",
+      "expresion": "complice",
+      "paginas": [
+        "Uno atiende abajo y el otro despacha arriba. Cada cliente que se va contento nos devuelve prestigio. Si se van los dos a comprar helado, por lo menos tráiganme uno."
+      ]
+    },
+    {
+      "id": "fichaje",
+      "para": "ambos",
+      "formato": "modal",
+      "expresion": "atenta",
+      "paginas": [
+        "Los turnos se abren con dos tarjetas. Sigan la flecha. Hasta que Despacho pase la suya arriba, no corre el reloj."
+      ]
+    },
+    {
+      "id": "practica",
+      "para": "individual",
+      "formato": "modal",
+      "expresion": "complice",
+      "paginas": [
+        "Hoy manejas ambos puestos. Cambia con Tab o con el botón de arriba. Cada trabajador conserva su posición y lo que lleva en las manos."
+      ]
+    },
+    {
+      "id": "preparar_abajo",
+      "para": "atencion",
+      "formato": "modal",
+      "expresion": "atenta",
+      "paginas": [
+        "Tú recibes la orden del chofer. Cuando guardes cada caja, avisa el código y su primera repisa. Te iré mostrando dónde."
+      ]
+    },
+    {
+      "id": "preparar_arriba",
+      "para": "despacho",
+      "formato": "modal",
+      "expresion": "atenta",
+      "paginas": [
+        "Tú recibes el camión por B. Las cajas bajan por A. Solo tú ves cuánto lleva esperando cada cliente. Avísale a Atención."
+      ]
+    },
+    {
+      "id": "bocina",
+      "para": "atencion",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Llegó el camión. Acércate a D1 y elige Recibir orden."
+      ]
+    },
+    {
+      "id": "orden_recibida",
+      "para": "despacho",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Orden recibida. Saca {codigo} de {canal} y envíala abajo por un A libre."
+      ]
+    },
+    {
+      "id": "primera_recepcion",
+      "para": "atencion",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Guarda {codigo} en L1, L2 o L3. Dile a tu compañero qué repisa elegiste."
+      ]
+    },
+    {
+      "id": "lista",
+      "para": "atencion",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Marca Conforme, Revisar o Falta. Al terminar la descarga, entrega la lista en D1."
+      ]
+    },
+    {
+      "id": "inventario",
+      "para": "despacho",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Marca en el PC la repisa que te dicten para cada caja. Si el camión no la trajo, selecciona Falta. Revisa antes de enviar."
+      ]
+    },
+    {
+      "id": "verificar_diferencia",
+      "para": "ambos",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Hay una diferencia en {codigo}. Revisen lo que llegó y compárenlo con lo que anotaron."
+      ]
+    },
+    {
+      "id": "retiro",
+      "para": "atencion",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Llama al siguiente en la 01. Busca {codigo} y confirma Entregar en el mesón."
+      ]
+    },
+    {
+      "id": "envio",
+      "para": "atencion",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Pesa {codigo} en la 04. Imprime la guía, pégala y confirma Recibir envío."
+      ]
+    },
+    {
+      "id": "envio_aceptado",
+      "para": "atencion",
+      "formato": "ayuda",
+      "expresion": "complice",
+      "paginas": [
+        "La persona ya puede irse. La caja todavía tiene pega. Súbela por A o déjala en Salidas."
+      ]
+    },
+    {
+      "id": "cargar",
+      "para": "despacho",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Lleva {codigo} al canal {canal}. La remesa se confirma cuando llega al camión."
+      ]
+    },
+    {
+      "id": "naranjo",
+      "para": "despacho",
+      "formato": "alerta_privada",
+      "expresion": "alerta",
+      "paginas": [
+        "{codigo} · Quedan {segundos} s para el reclamo. Avísale a tu compañero."
+      ]
+    },
+    {
+      "id": "rojo",
+      "para": "despacho",
+      "formato": "alerta_privada",
+      "expresion": "alerta",
+      "paginas": [
+        "{codigo} · Están reclamando en el mesón. Quedan {segundos} s para {limite}."
+      ]
+    },
+    {
+      "id": "relevo",
+      "para": "ambos",
+      "formato": "ayuda",
+      "expresion": "alerta",
+      "paginas": [
+        "Permiso de Despacho · {segundos} s. Júntense al pie de la escalera y cambien el acceso."
+      ]
+    },
+    {
+      "id": "caida",
+      "para": "ambos",
+      "formato": "ayuda",
+      "expresion": "alerta",
+      "paginas": [
+        "Sistema caído. Validan los dos al pie de la escalera y el nuevo supervisor reinicia. El reloj sigue corriendo."
+      ]
+    },
+    {
+      "id": "devolucion",
+      "para": "ambos",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "El cliente se fue. Marca Devolver y manda {codigo} de vuelta por {canal}. Conserva el código."
+      ]
+    },
+    {
+      "id": "envio_cancelado",
+      "para": "atencion",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Se fue con su caja. La guía de {codigo} queda anulada."
+      ]
+    },
+    {
+      "id": "cierre",
+      "para": "ambos",
+      "formato": "ayuda",
+      "expresion": "atenta",
+      "paginas": [
+        "Se acabó la fila. Ya pueden moverse sin relevo. Revisen las salidas, envíen el inventario y liberen el camión en D1."
+      ]
+    },
+    {
+      "id": "victoria_cordillera",
+      "para": "ambos",
+      "formato": "modal",
+      "expresion": "complice",
+      "paginas": [
+        "Cerraron Cordillera. La gerencia quiere ver si pueden mantener el ritmo cuando lleguen dos retiros seguidos.",
+        "Usen los puntos de aprobación para iluminar repisas o instalar una mesa en la 01. También pueden guardarlos. Mañana vienen dos retiros casi juntos."
+      ]
+    },
+    {
+      "id": "inicio_costa",
+      "para": "ambos",
+      "formato": "modal",
+      "expresion": "atenta",
+      "paginas": [
+        "Volvió la señora. Esta vez viene con una amiga. Tienen dos retiros con quince segundos de diferencia. Que ninguna se vaya con las manos vacías."
+      ]
+    },
+    {
+      "id": "victoria_costa",
+      "para": "ambos",
+      "formato": "modal",
+      "expresion": "complice",
+      "paginas": [
+        "¡La señora recibió su pedido! Nos mandó una foto con la caja. Ya la tenemos en el mural de Operaciones.",
+        "Gerencia les dio el día libre. Perdón, leí mal. Dice «libre disposición para reubicación inmediata»."
+      ]
+    },
+    {
+      "id": "inicio_regular",
+      "para": "ambos",
+      "formato": "modal",
+      "expresion": "atenta",
+      "paginas": [
+        "Otro día, otra fila. Mantén despejados los pasillos, revisa el celular y recuerda cerrar el local al salir."
+      ]
+    },
+    {
+      "id": "inicio_descarga",
+      "para": "ambos",
+      "formato": "modal",
+      "expresion": "atenta",
+      "paginas": [
+        "Hoy llega una segunda tanda de cajas. Actualiza la lista y el inventario."
+      ]
+    }
+  ],
+  "derrotas": {
+    "ventana": {
+      "titulo": "GAME OVER",
+      "causa": "Se rompió la ventana",
+      "texto": "Los clientes se organizaron y presentaron una demanda colectiva contra Q-express.",
+      "remate": "La demanda sí llegó a tiempo.",
+      "acciones": [
+        "volver_al_menu"
+      ]
+    },
+    "publico": {
+      "titulo": "GAME OVER",
+      "causa": "Quedó gente adentro al cierre",
+      "texto": "Les toca quedarse a resolver los reclamos. Se aplaza la salida con sus compañeros.",
+      "remate": "En el grupo de la pega ya preguntaron «¿Les guardamos papas?»",
+      "acciones": [
+        "volver_al_menu"
+      ]
+    }
+  }
+}

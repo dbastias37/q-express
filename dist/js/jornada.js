@@ -1,0 +1,631 @@
+/* Una instancia por partida. El reloj y todos los comandos usan milisegundos
+   de misión. Las decisiones no dependen del render ni de la tasa de sondeo. */
+(()=>{
+'use strict';
+const copy=x=>JSON.parse(JSON.stringify(x)), vals=Object.values, ms=n=>Math.round(n*1000);
+const fail=m=>{throw new Error(m)}, check=(ok,m)=>{if(!ok)fail(m)};
+const slot=loc=>loc.split('.')[0], label=loc=>QX.sitios[loc]?.ignore||loc;
+const point=QX.sitios,done=b=>['cliente','cargada','devuelta','extraviada','anulada'].includes(b.loc);
+function weigh(g,size){
+ // Misma plataforma, apoyos, masa y umbral de estabilidad de Banco 02.
+ const sc={p:QX.planta,actores:['c0','s0'].map(key=>({key,door:{}})),muestras:[{size}]};
+ const driver=QX.operar({scene:sc,player:{}},undefined,undefined,true),q=driver.fresh(0,'peso',g,0);
+ const {x,y,z}=driver.bascula;driver.put(q,'balanza',x,y,z,0,.12);
+ for(let i=1;i<=160;i++){driver.tick();if(driver.peso.stable)return {g:driver.peso.g,delay:Math.ceil(i*1000/60)}}
+ fail('No se estabilizó la balanza')
+}
+// Las hojas de entrada y salida también se abren al paso del público.
+// Tanto las salas como el cliente consultan esta misma ventana de tiempo.
+QX.paseos10=Object.freeze([75000,190000]);
+QX.puertaPublica=id=>id==='entrada'||id==='salida';
+QX.pasoAbierto=(s,id)=>!(s.locked&&QX.puertaPublica(id))&&(!!s.doors[id]||(s.visitas?.[id]||0)>s.clock);
+// Solo se admite un identificador de la tabla común. Las partidas previas a la
+// edición 10 y las solicitudes desconocidas conservan los tiempos originales.
+QX.nivel10=(r,id)=>r.dificultades.find(d=>d.id===id)||r.dificultades.find(d=>d.id==='normal');
+// El mismo índice produce la misma jornada en una sala nueva o restaurada.
+// Se mantienen los cinco clientes y los tamaños de caja del parque de modelos.
+QX.jornada10=(config,i)=>{
+ if(i<2)return config.jornadas[i];
+ const numero=i+1,doble=i%2===0,base=config.jornadas[i%2];
+ const nombre=['Valle','Puerto','Altiplano','Bosque','Pampa','Bahía'][(i-2)%6]+' '+numero;
+ const ajuste=3*(Math.floor((i-2)/2)%4);
+ const tiempos=doble?[30+ajuste,65-ajuste,95,165+ajuste,230]:[30+ajuste,45+ajuste,95+ajuste,165-ajuste,230];
+ const serie=code=>code[0]+(code[0]==='R'?numero:numero+1)+code.slice(-2);
+ const cargaDeclarada=base.cargaDeclarada.map(d=>({...d,codigo:serie(d.codigo)}));
+ const solicitudes=base.solicitudes.map((d,j)=>({...d,codigo:serie(d.codigo),enS:tiempos[j]}));
+ const {codigo,canal}=cargaDeclarada[2];
+ return {id:'jornada-'+numero,nombre,lote:String(numero).padStart(3,'0'),cargaDeclarada,
+   cargaReal:base.cargaReal.map(serie),solicitudes,descarga:doble?{enS:tiempos[2],codigo,canal}:null}
+};
+function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal'}={}){
+ // Una tarjeta local sirve en las dos plantas. Una sala siempre tiene dos personas.
+ one=state?!!state.one:!!(solo&&one);
+ let s=state||{day:0,history:[],money:0,upgrade:'',speed,solo,one,seq:0,rev:0,seen:{},doors:{},players:(one?[0]:[0,1]).map(id=>({id,role:null}))};
+ // Solo la creación decide el tipo de sala. El tutorial no entrega premios.
+ if(!state&&(solo?practice:duoPractice))s.practice=true;
+ const training=!!s.practice;
+ // El ID 0 es una elección válida. La muestra queda anotada incluso si
+ // el jugador la consume, la guarda, la deja en el mesón o la desecha.
+ if(training&&one)s.samples??={ocho:null,dopamine:null};
+ const level=QX.nivel10(config.reglas,training?'normal':state?s.difficulty:difficulty);
+ s.difficulty=level.id;
+ const r={...config.reglas,...level},levels=r.presion,orange=ms(level.naranja),red=ms(level.rojo),leave=ms(r.abandonoS),end=ms(r.duracionAtencionS);
+ // El historial viaja con la partida, también en una sala recuperada.
+ // Las tres opiniones anteriores cuentan hasta que salgan de las ocho últimas.
+ s.reviews??=training?[]:[
+   {id:1,day:0,name:'Mario L.',stars:3,code:'',text:'El local es bonito. Me costó encontrar dónde retirar.'},
+   {id:2,day:0,name:'Renata P.',stars:3,code:'',text:'Solo pasé a preguntar un precio y terminé sacando número.'},
+   {id:3,day:0,name:'Cecilia R.',stars:2,code:'',text:'Firmé el reclamo por una caja que, según ellos, ya había retirado. Sigo esperando.'}
+ ];
+ function rating(){
+   const recent=s.reviews.slice(-8);
+   return recent.length?Math.round(recent.reduce((a,v)=>a+v.stars,0)*10/recent.length)/10:null
+ }
+ function review(stars,code,options){
+   if(training)return;
+   const names=['Trinidad V.','Felipe C.','Tamara S.','Nicolás A.','Camila B.','Hugo M.','Sofía L.','Mateo J.','Josefa T.','Gabriel P.','Francisca G.','Andrés Z.','Isidora O.','Emilio F.','Antonia R.','Simón N.','Laura D.'];
+   const id=(s.reviews.at(-1)?.id||0)+1;
+   s.reviews.push({id,day:s.day+1,name:names[(id*7)%names.length],stars,code,text:options[(id+s.day)%options.length]});
+   if(s.reviews.length>64)s.reviews.shift();
+   log('opinion',code,stars)
+ }
+ function clientReview(o){
+   if(training)return;
+   if(o.state==='abandono')return review(1,o.code,['Me fui sin que me atendieran. No vuelvo a hacer esta fila.','Pedí permiso en la pega para venir y me fui con las manos vacías.']);
+   const delay=stage(o);
+   if(delay===2)return review(2,o.code,['Me atendieron recién cuando reclamé en la ventanilla.','Me dio tiempo de leer todos los carteles. Dos veces.']);
+   if(delay===1)return review(4,o.code,['La espera se hizo larga, pero resolvieron todo a la primera.','Tuve que esperar un rato. Muy amable la persona del mesón.']);
+   review(5,o.code,o.type==='retiro'?['Dije el código y ya tenían mi caja lista. ¡Así da gusto!','Mi pedido estaba impecable. Alcancé a tomar la micro de vuelta.','Entré, retiré y salí en un ratito. Excelente atención.']:['Pesaron la caja y revisaron el destino conmigo. ¡Todo clarito!','Traje un regalo para mi mamá. Lo etiquetaron al tiro.','La guía salió en un segundo y me confirmaron la ciudad.'])
+ }
+ function passerReview(){
+   if(s.damage.length)return review(2,'',['Pasé frente al local y vi una ventana trizada. Ojalá la reparen pronto.']);
+   if(boxes().some(b=>b.floor&&b.floor.y<2))return review(3,'',['Pasé por fuera y vi cajas tiradas en el piso.','Se ven paquetes en el suelo desde la entrada. Cuesta pasar.']);
+   if(active().some(o=>stage(o)>0)||active().length>1)return review(3,'',['Iba a entrar a cotizar, pero vi la fila y seguí de largo.','Pasé dos veces y seguían esperando en el mesón.']);
+   return review(5,'',['Pasé por fuera y se veía todo ordenado. Voy a traer mis envíos acá.','Miré por la ventana. El pasillo estaba despejado y la fila avanzaba rápido.','Se nota el orden desde la calle. Hasta se ve el tablero de turnos.'])
+ }
+ function floorRole(){
+   if(one){const p=s.players[0];p.role=p.y>2.1?'D':'A'}
+ }
+ const first=config.jornadas[0];
+ const lesson=training&&{...first,nombre:'Inducción',lote:'000',
+   cargaDeclarada:first.cargaDeclarada.slice(0,1),cargaReal:first.cargaReal.slice(0,1),
+   solicitudes:[first.solicitudes.find(o=>o.tipo==='retiro'),first.solicitudes.find(o=>o.tipo==='envio')]};
+ let current=lesson||QX.jornada10(config,s.day);
+ const day=()=>current,boxes=()=>vals(s.box),active=()=>s.orders.filter(o=>o.out==null);
+ const role=i=>s.players[i].role,supervisor=()=>one?s.players[0]:s.players.find(p=>p.role==='D'),down=()=>s.players.find(p=>p.role==='A');
+ const qAt=loc=>boxes().find(b=>b.loc===loc),paper=i=>boxes().find(b=>b.guide?.loc==='papel'+i),hand=i=>qAt('mano'+i);
+ const declared=()=>day().descarga&&s.t<ms(day().descarga.enS)?day().cargaDeclarada.slice(0,2):day().cargaDeclarada;
+ const loaded=()=>declared().every(d=>!s.box[d.codigo]||s.box[d.codigo].received);
+ const stage=o=>s.t-o.at>=red?2:s.t-o.at>=orange?1:0;
+ const log=(kind,code='',v=0,priv=null)=>{
+   s.events.push({id:++s.seq,kind,code,v,at:s.clock,priv});if(s.events.length>40)s.events.shift()
+ };
+ function item(d,size,kind){
+   const id=d.codigo;
+   return s.box[id]={id,uid:day().lote+'-'+id,g:d.gramos,size,kind,channel:d.canal,center:+d.canal.slice(1)-1,loc:kind==='R'?'camion':'turno',trace:[]}
+ }
+ function place(b,loc,floor){
+   const old=b.loc;
+   b.loc=loc;b.floor=floor||null;b.trace.push([s.clock,loc]);
+   if(old.startsWith('piso'))for(const q of boxes())if(q.floor?.base===b.id){
+    q.floor.base=null;q.floor.y=b.floor?.y||(+q.floor.y>2.85?2.88:0);
+   }
+   if(loc.startsWith('L')&&!b.first)b.first=slot(loc);
+   if(loc.startsWith('a')&&/^a\d$/.test(loc))b.inStore=true
+ }
+ function prepare(){
+   current=lesson||QX.jornada10(config,s.day);
+   s.lastPasser=0;
+   // Los identificadores de acciones pertenecen a una jornada concreta.
+   s.seen={};
+   Object.assign(s,{phase:'prep',t:0,clock:0,orders:[],box:{},events:[],trip:[],costs:[],docs:{},draft:{},list:null,sent:null,
+    bill:[],numbers:s.day>0,truck:'fuera',truckAt:0,order:false,met:s.players.map(()=>false),swaps:0,expired:false,deadline:0,
+    reboot:0,damage:[],visitas:{},locked:false,closed:s.players.map(()=>false),votes:s.players.map(()=>null),doors:{},admission:true,issued:0,fallCount:0,logbook:[],saved:false});
+   for(let p of s.players)Object.assign(p,QX.inicioOperador(p.id),{punched:false,ready:false});
+   floorRole();QX.tienda.reset(s);
+   for(let [i,d] of declared().entries())if(day().cargaReal.includes(d.codigo))item(d,[1,2,1][i%3],'R')
+ }
+ // Conversión única para salas y ensayos guardados antes de la edición 07.
+ if(state&&s.moneda!=='CLP'){
+   const convert=v=>{if(v)for(const k of ['balance','spent','earned'])if(Number.isFinite(v[k]))v[k]*=250};
+   for(const p of s.players)convert(p.life);
+   for(const h of s.history||[])for(const wage of h.wages||[])convert(wage)
+ }
+ s.moneda='CLP';
+ if(!state)prepare();else if(!s.players[0].life)QX.tienda.reset(s);
+ for(const player of s.players)player.life.pocket??=[];
+ function issue(d){
+   if(d.tipo==='retiro'&&!s.box[d.codigo])return;
+   if(d.tipo==='envio')item(d,Math.max(0,['pequeña','mediana','grande'].indexOf(d.formato)),'Q');
+   const no='A'+String(r.primerNumero+s.orders.length).padStart(3,'0');
+   s.orders.push({id:day().lote+'-'+no,no,code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'});
+   (s.visitas??={}).entrada=s.clock+3600;log('turno',d.codigo,no)
+ }
+ function call(w){
+   check([1,2,3,4].includes(w),'Ventanilla inválida');
+   check(!active().some(o=>o.win===w),'Termina el trámite activo en la 0'+w);
+   const o=active().find(o=>!o.win&&(o.type==='retiro')===(w===1));
+   check(o,'No hay más turnos para esta ventanilla');o.win=w;o.state='llamado';log('llamar',o.code,w);return o.no+' · '+o.code+' en 0'+w
+ }
+ function debit(code,cause,cost){
+   if(!s.costs.some(c=>c.code===code&&c.cause===cause))s.costs.push({code,cause,cost})
+ }
+ function award(b){
+   if(s.bill.some(a=>a.code===b.id))return;
+   s.bill.push({code:b.id,value:b.kind==='R'?r.creditosPorRetiroEntregado:r.creditosPorEnvioCargado});
+   if(!training)for(const {life} of s.players){life.balance+=QX.tienda.bonus;life.earned+=QX.tienda.bonus}
+ }
+ function serve(o){
+   check(o&&o.out==null&&s.t-o.at<leave,'El turno ya terminó');
+   o.color=levels[stage(o)].estado;o.points=levels[stage(o)].puntos;o.state='atendido';o.out=o.served=s.t;
+   clientReview(o);
+   const b=s.box[o.code];
+   if(b.kind==='R'){
+     // La primera repisa, si se usó, nunca cambia. Una entrega desde el
+     // canal o la mesa queda identificada en el borrador de Despacho.
+     if(!b.first){b.direct=true;s.draft[b.id]='Directo';s.saved=false}
+     place(b,'cliente');award(b)
+   }else b.accepted=true;
+   (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);log('atendido',o.code);return o.code+' · '+(b.kind==='Q'?'Envío aceptado':'Retiro entregado')
+ }
+ function abandon(o){
+   (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);o.out=s.t;o.state='abandono';o.points=0;
+   clientReview(o);
+   QX.tienda.peak(s,6);debit(o.code,'Reclamo',r.multaPorReclamo);
+   const b=s.box[o.code];
+   if(b.kind==='R'){b.pass='DEV-'+b.uid;log('devolucion',o.code,b.channel)}
+   else{b.guide=null;b.scale=null;place(b,'anulada');log('envio_cancelado',o.code)}
+ }
+ function transfer(b,from,to){
+   check(!s.expired,'Sistema caído · Reinicien el acceso');
+   const ch=[from,to].filter(Boolean);
+   check(!s.trip.some(j=>ch.includes(j.from)||ch.includes(j.to))&&!ch.some(c=>qAt(c)),'Canal reservado · Retiren la caja del otro extremo');
+   const dur=ms(ch[0][0]==='b'?r.transitoBS:r.transitoAS);
+   s.trip.push({id:b.uid+'-'+s.seq,code:b.id,from,to,start:s.clock,until:s.clock+dur});
+   place(b,'transito');log('canal',b.id,label(ch[0]));return b.id+' · En tránsito por '+label(ch[0])
+ }
+ function arrive(j){
+   const b=s.box[j.code];
+   if(j.to){place(b,j.to);if(!j.from)b.received=true}
+   else{place(b,b.pass?'devuelta':'cargada');if(!b.pass)award(b)}
+   s.trip.splice(s.trip.indexOf(j),1);log('llego',b.id,j.to?label(j.to):'Camión');
+   if(!j.to)log(b.pass?'retornoCompleto':'cargaCompleta',b.id)
+ }
+ function lose(reason){
+   if(s.phase!=='live')return;
+   s.phase='lost';s.reason=reason;s.events=[];log(reason);
+ }
+ function validate(i){
+   const p=s.players[i];
+   if(s.phase==='prep'){
+     check(p.role==='D'&&s.players.every(a=>a.ready&&a.punched),one?'Ficha y confirma tu tarjeta en Personal antes de abrir.':'Ambos deben fichar y confirmar. Despacho abre arriba.');
+     s.phase='live';s.truck='entrando';s.truckAt=0;s.deadline=one?0:ms(r.permisoS);s.doors.despacho=true;log('apertura');return config.sucursal.nombre+' abierta · Camión en maniobra'
+   }
+   check(!one,'Tu tarjeta ya está habilitada en los dos pisos');
+   if(s.phase==='close'&&s.expired){check(!s.reboot,'Reinicio en curso');s.reboot=s.clock+ms(r.reinicioS);s.doors.despacho=true;return 'Reiniciando'}
+   check(s.phase==='live'&&p.role==='A'&&s.met.every(Boolean),'Confirmen los dos al pie de la escalera y sube el sucesor');
+   check(!s.reboot,'Reinicio en curso');
+   s.doors.despacho=true;
+   if(s.expired){s.reboot=s.clock+ms(r.reinicioS);return 'Reiniciando · '+r.reinicioS+' s'}
+   swap();return 'Acceso renovado'
+ }
+ function swap(){
+   for(let p of s.players)p.role=p.role==='A'?'D':'A';
+   s.swaps++;s.met=[false,false];s.deadline=s.t+ms(r.permisoS);log('relevo')
+ }
+ function pre(){
+   for(const j of [...s.trip])if(j.until<=s.clock)arrive(j);
+   for(const b of boxes())if(b.guide?.until<=s.clock){
+     const g=b.guide;delete g.until;g.loc=g.loc==='pegando'?'pegada':'imp'+g.printer;log(g.loc,b.id)
+   }
+   if(s.truck==='entrando'&&s.clock>=ms(r.maniobraS)){s.truck='listo';log('bocina')}
+   if(s.truck==='saliendo'&&s.clock>=s.truckAt+ms(r.maniobraS)){s.truck='salio';log('salio')}
+   if(s.reboot&&s.clock>=s.reboot){s.reboot=0;s.expired=false;if(s.phase==='live')swap();log('activo')}
+   if(s.phase!=='live')return;
+   if(training)return;
+   // La segunda tanda llega con el tercer turno. Las dos primeras filas
+   // conservan sus marcas y borrador, pero el acuse solo cubría esas cajas.
+   const late=day().descarga;
+   if(late&&s.t>=ms(late.enS)&&!s.box[late.codigo]){
+     item(day().cargaDeclarada[2],1,'R');
+     s.list=null;s.sent=null;s.saved=false;
+     log('descarga',late.codigo,late.canal)
+   }
+   // Los transeúntes observan el local en instantes de simulación, nunca por fotograma.
+   for(const at of QX.paseos10)if(s.t>=at&&(s.lastPasser||0)<at){
+     s.lastPasser=at;passerReview()
+   }
+   const plan=day().solicitudes;
+   while(plan[s.issued]&&ms(plan[s.issued].enS)<=s.t)issue(plan[s.issued++]);
+   if(s.t>=ms(r.finAdmisionS))s.admission=false;
+   for(const o of active()){
+     const age=s.t-o.at,l=stage(o);
+     if(age>=leave){abandon(o);continue}
+     if(l>o.level){
+       o.level=l;QX.tienda.peak(s,l===2?12:4);
+       if(l===2){
+         o.win ||= o.type==='retiro'?1:([4,3,2].find(w=>!active().some(a=>a.win===w))||4);
+         o.state='reclamo';log('protesta',o.code,o.win)
+       }
+       log(levels[l].estado,o.code,levels[l].pitidosPrivados,supervisor().id)
+     }
+   }
+ }
+ function post(){
+   if(s.phase!=='live')return;
+   if(training){
+     const plan=lesson.solicitudes;
+     // En solitario llega el cliente al bajar la primera caja por A.
+     // La lista y el inventario se pueden conciliar después del retiro.
+     const audited=s.sent&&compare().every(row=>row.ok);
+     if(!s.issued&&(one?s.box[plan[0].codigo]?.inStore:audited)){
+       issue({...plan[0],enS:0});s.issued=1
+     }else if(s.issued===1&&!active().length&&audited&&(!one||s.samples.ocho!=null&&s.samples.dopamine!=null)){
+       issue({...plan[1],enS:0});s.issued=2
+     }
+     if(s.issued===2&&!active().length&&s.box[plan[1].codigo]?.loc==='cargada'&&audited){
+       s.admission=false;
+       if(one||s.swaps){s.phase='close';s.deadline=0;s.met.fill(false);log('cierre')}
+     }
+     return
+   }
+   for(const o of active()){
+     const offset=r.golpesDesdeRojoS[o.hits];
+     if(offset!=null&&s.t>=o.at+red+ms(offset)){
+       QX.tienda.peak(s,3);o.hits++;s.damage.push(o.win);log('golpe',o.code,o.win);
+       if(s.damage.length>=r.resistenciaVentana){lose('ventana');return}
+     }
+   }
+   if(!s.admission&&!active().length){s.phase='close';s.deadline=0;s.met.fill(false);log('cierre');return}
+   if(s.t>=end){lose('publico');return}
+   if(!one&&!s.expired&&s.t>=s.deadline){QX.tienda.peak(s,7);s.expired=true;s.fallCount++;log('caida')}
+ }
+ // Avanzar por fronteras también cuando el navegador recupera una pestaña suspendida.
+ function nextTime(goal){
+   let next=goal;
+   const visit=v=>{if(v>s.clock&&v<next)next=v};
+   for(let j of s.trip)visit(j.until);
+   for(let b of boxes())visit(b.guide?.until);
+   if(s.truck==='entrando'||s.truck==='saliendo')visit(s.truckAt+ms(r.maniobraS));
+   visit(s.reboot);
+   if(s.phase==='live'&&!training){
+     if(day().descarga)visit(ms(day().descarga.enS));
+     QX.paseos10.forEach(visit);
+     visit(ms(day().solicitudes[s.issued]?.enS));visit(ms(r.finAdmisionS));visit(end);visit(s.deadline);
+     if(!one)for(let n of r.anticipacionAvisosPermisoS)visit(s.deadline-ms(n));
+     for(let o of active()){
+       visit(o.at+orange);visit(o.at+red);visit(o.at+leave);
+       visit(o.at+red+ms(r.golpesDesdeRojoS[o.hits]))
+     }
+   }
+   return next
+ }
+ function advance(until,command){
+   floorRole();
+   const goal=Math.max(s.clock,Math.round(until));
+   while(['live','close'].includes(s.phase)&&s.clock<goal){
+     const until=nextTime(goal);
+     for(const p of s.players)QX.tienda.tick(p.life,(until-s.clock)/1000,s.phase==='live'&&!training);
+     s.clock=until;
+     if(s.phase==='live'&&!training){
+       s.t=s.clock;
+       if(!one)for(let n of r.anticipacionAvisosPermisoS)if(s.t===s.deadline-ms(n))log('permiso','',n)
+     }
+     pre();
+     if(s.clock<goal||!command)post()
+   }
+   if(command){try{return command()}finally{post()}}
+ }
+ function compare(){
+   return declared().map(d=>{
+     const code=d.codigo,b=s.box[code],missing=!b;
+     const target=missing?'Falta':b.first||(b.direct?'Directo':b.loc==='devuelta'?'Devuelta sin guardar':b.loc==='extraviada'?'Incidencia':'');
+     const pending=!loaded()||b&&(!b.received||b.loc==='transito'||!target);
+     const badList=s.list&&s.list[code]!== (missing?'Falta':'Conforme');
+     const badPc=s.sent&&s.sent[code]!==target;
+     const why=pending?(b?.pass?'Devolver por '+d.canal:'Descargar y entregar o guardar'):!s.list?'Presentar lista en D1':badList?'Corregir tablilla en D1':!s.sent?'Enviar inventario en el PC':badPc?'Corregir casillero en el PC':'';
+     return {code,why,pending:!!pending,missing,ok:!why,wrong:!!(loaded()&&badList||!pending&&badPc)}
+   })
+ }
+ function audit(){
+   const rows=compare();for(const a of rows)if(a.wrong)debit(a.code,'Registro incorrecto',r.multaPorCodigoErroneo);
+   s.logbook.push({at:s.clock,list:copy(s.list),sent:copy(s.sent),rows});return rows
+ }
+ function present(){
+   check(loaded(),'Descarga pendiente en B. La firma no reemplaza las cajas.');
+   check(declared().every(d=>['Conforme','Falta'].includes(s.docs[d.codigo])),'Resuelve las filas sin marcar o en revisión');
+   s.list=copy(s.docs);audit();log('acuse');return 'Chofer · Recibido. Les dejo una copia. Espero las salidas.'
+ }
+ function record(){
+   check(s.list,'Falta presentar la lista al chofer en D1');
+   check(compare().every(a=>!a.pending),'Entrega o guarda las llegadas y completa los retornos pendientes');
+   check(declared().every(d=>s.draft[d.codigo]),'Faltan filas por registrar');
+   s.sent=copy(s.draft);const rows=audit();s.saved=true;log('inventario');
+   return rows.find(x=>!x.ok)?.code?'Hay diferencias · Revisen el cotejo':'Central · Inventario conciliado'
+ }
+ function location(b){
+   if(!b)return 'Faltante de origen';
+   if(b.loc==='transito')return 'En tránsito';
+   if(b.loc.startsWith('mano'))return 'Operario '+(+b.loc.at(-1)+1);
+   if(b.floor)return 'Piso '+(b.floor.y>2?'alto':'bajo')+' · X '+b.floor.x.toFixed(1)+' Z '+b.floor.z.toFixed(1);
+   return ({camion:'Camión',peso:'Balanza',turno:'Mesón',cliente:'Entregada',anulada:'Anulada',cargada:'Cargada',devuelta:'Devuelta',extraviada:'Incidencia'})[b.loc]||label(b.loc)
+ }
+ function tasks(){
+   const tasks=[];
+   if(s.expired)tasks.push('Reiniciar en lector superior');
+   if(!s.order)tasks.push('Recibir orden en D1');
+   for(const b of boxes()){
+     if(done(b))continue;
+     const action=b.loc==='camion'?'Descargar por '+b.channel:b.loc==='transito'?'Esperar llegada':(b.pass?'Devolver por ':'Cargar por ')+b.channel;
+     tasks.push(b.id+' · '+action+' · '+location(b))
+   }
+   for(const a of compare())if(!a.ok&&!a.pending)tasks.push(a.code+' · '+a.why);
+   if(!s.list&&!tasks.some(v=>v.includes('Presentar lista')))tasks.push('Presentar lista en D1');
+   if(!s.sent&&!tasks.some(v=>v.includes('Enviar inventario')))tasks.push('Enviar inventario en el PC');
+   return tasks
+ }
+ function summary(){
+   return {received:boxes().filter(b=>b.received).length,delivered:boxes().filter(b=>b.loc==='cliente').length,
+    returned:boxes().filter(b=>b.loc==='devuelta').length,accepted:boxes().filter(b=>b.accepted).length,
+    loaded:boxes().filter(b=>b.loc==='cargada').length,lost:boxes().filter(b=>b.loc==='extraviada').map(b=>b.id)}
+ }
+ function victory(){
+   if(training){s.phase='end';log('victoria');return}
+   const points=s.orders.reduce((t,o)=>t+o.points,0),max=s.orders.length*levels[0].puntos;
+   const pct=max?100*points/max:0,medal=pct>=r.porcentajeOro?'Oro':pct>=r.porcentajePlata?'Plata':'Bronce';
+   const income=s.bill.reduce((t,o)=>t+o.value,0),net=Math.max(r.saldoMinimoJornada,income-s.costs.reduce((t,o)=>t+o.cost,0));
+   s.money+=net;
+   s.history.push({rating:rating(),day:day().nombre,lot:day().lote,difficulty:s.difficulty,points,max,medal,income,net,balance:s.money,costs:s.costs,bill:s.bill,
+    rescued:s.orders.filter(o=>o.color==='rojo').map(o=>o.code),swaps:s.swaps,failures:s.fallCount,
+    average:Math.round(s.orders.reduce((a,o)=>a+o.out-o.at,0)/Math.max(1,s.orders.length)/100)/10,
+    claims:s.orders.filter(o=>o.state==='abandono').length,errors:s.costs.filter(c=>c.cause==='Registro incorrecto').length,
+    wages:s.players.map(({life})=>({earned:life.earned,spent:life.spent,balance:life.balance})),stats:summary(),orders:s.orders,book:s.logbook,parcels:s.box});
+   s.phase=rating()===5?'end':'balance';log(s.phase==='end'?'victoria':'balance')
+ }
+ function apply(i,c){
+   check(s.players[i]&&Number.isInteger(i)&&c&&typeof c.op==='string','Acción desconocida');
+   const p=s.players[i],other=s.players[1-i],{op,k,x,code}=c;
+   const h=hand(i),paperIn=paper(i),b=Object.hasOwn(s.box,code)?s.box[code]:null,guide=b?.guide;
+   const near=key=>check(QX.aMano(sim,p,typeof key==='string'?Object.hasOwn(point,key)&&point[key]:key),'Acércate al punto de trabajo sin obstáculos');
+   const free=()=>check(!h&&!paperIn&&!p.life.held,p.life.held?QX.tienda.freeHandHint(p.life.held):'Deja primero lo que llevas en la mano');
+   const D=()=>check(p.role==='D','Solo Despacho'),A=()=>check(p.role==='A','Solo Atención');
+   const working=()=>check(!s.expired,'Reinicia el sistema en el lector superior');
+   const take=q=>{free();place(q,'mano'+i);log('tomar',q.id);return q.id+' en mano'};
+   const set=(t,q)=>{check(!qAt(t)&&!boxes().some(w=>w.guide?.loc===t),'Espacio ocupado');place(q,t);log('apoyo',q.id);return q.id+' · '+label(t)};
+   check(c.day==null||c.day===s.day,'Acción de otra jornada');
+   check(!['lost','end'].includes(s.phase),'Partida terminada');
+   if(s.phase==='balance'){
+     check(op==='buy','Jornada cerrada');
+     const upgrade=x==='ahorro'?{precio:0}:config.mejoras.find(a=>a.id===x&&!a.automaticaTras);
+     check(upgrade&&upgrade.precio<=s.money,'Puntos de aprobación insuficientes');
+     s.votes[i]=x;
+     if(s.votes.every(v=>v===x)){
+       s.money-=upgrade.precio;s.upgrade=x;
+       Object.assign(s.history.at(-1),{purchase:x,paid:upgrade.precio,after:s.money});s.day++;prepare()
+     }
+     return 'Elección registrada'
+   }
+   if(op==='shop')return QX.tienda.action(sim,s,p,c,h||paperIn);
+   if(p.life.held&&['take','receive','peel','paperUp','channel'].includes(op))fail(QX.tienda.freeHandHint(p.life.held));
+   if(op==='role'){
+     check(!one&&s.phase==='prep'&&!p.punched&&['A','D'].includes(x)&&other.role!==x,'Puesto no disponible');
+     p.role=x;if(s.solo)other.role=x==='A'?'D':'A';return 'Puesto asignado'
+   }
+   if(op==='door'){
+     const door=sim?.scene.puertas.find(d=>d.id===k);
+     check(!s.locked||!QX.puertaPublica(k),'El local está cerrado');
+     check(door&&Math.hypot(p.x-door.x,p.z-door.z)<2.95&&Math.abs(p.y-door.y)<.5,'Puerta fuera de alcance');
+     if(k==='despacho'&&p.x<9.76&&s.phase!=='close'){D();check(s.phase==='live'&&!s.expired,'Valida el lector primero')}
+     s.doors[k]=!!x;return ''
+   }
+   if(op==='validate'){near('lector');return validate(i)}
+   if(s.phase==='prep'){
+     near('ficha');check(p.role,'Escoge tu puesto');
+     if(op==='punch'){p.punched=true;return 'Tarjeta registrada · Confirma disponibilidad'}
+     check(op==='ready'&&p.punched,'Ficha junto a Personal');p.ready=true;return 'Listo para abrir'
+   }
+   if(op==='meet'){
+     check(!one,'Tu tarjeta permite trabajar en ambos pisos');
+     check(!training||!s.admission,'Primero completa el retiro y el envío de práctica');
+     near('pie');check(s.phase==='live'&&!s.reboot,'Sin relevo pendiente');
+     if(!s.met[1-i]||!QX.dePie(other))s.met[1-i]=false;
+     s.met[i]=true;if(s.met.every(Boolean))log('encuentro');
+     return s.met.every(Boolean)?'Ambos presentes · Atención sube al lector':'Confirmado · Espera al compañero'
+   }
+   if(op==='lock'){
+     check((one||!training)&&!s.locked&&s.phase==='close'&&s.truck==='salio'&&!tasks().length,'Espera la salida del camión para cerrar el local');
+     near('cierre');
+     // Mantener libres las hojas durante el giro y no dejar a nadie en la calle.
+     const clear=p=>p.x<QX.planta.hall[1]&&p.z>.3&&(p.z>1.25||
+       [QX.planta.entrada,QX.planta.salida].every(([l,r])=>p.x<l-.35||p.x>r+.35));
+     check(s.players.every(clear),'Para cerrar, entren a la sucursal y aléjense de las puertas de calle');
+     s.locked=true;s.doors.entrada=s.doors.salida=false;s.visitas={};
+     log('locked');return 'Local cerrado · Ya puedes firmar la salida'
+   }
+   if(op==='close'){
+     check(s.phase==='close'&&s.truck==='salio'&&!tasks().length,'Faltan operaciones o la salida del camión');
+     check((training&&!one)||s.locked,'Cierra el local con el interruptor sobre el fichador de Personal');
+     s.closed[i]=true;if(s.closed.every(Boolean))victory();return 'Cierre confirmado'
+   }
+   if(op==='release'){
+     A();near('D1');check(s.phase==='close'&&s.truck==='listo','Aún no se puede liberar');
+     check(!tasks().length&&!s.trip.length,tasks()[0]||'Tránsito en curso');
+     s.truck='saliendo';s.truckAt=s.clock;log('salida');return 'Chofer · ¡Nos vemos!'
+   }
+   check(!['saliendo','salio'].includes(s.truck),'El camión ya salió');
+   if(op==='order'){A();near('D1');check(!s.order&&s.truck==='listo','Espera la bocina');s.order=true;log('orden');return 'Chofer · Aquí está la orden. Espero su copia.'}
+   if(op==='mark'){
+     A();check(s.order&&declared().some(d=>d.codigo===code)&&['Conforme','Falta','Revisar'].includes(x),'Fila inválida');
+     s.docs[code]=x;return ''
+   }
+   if(op==='present'){A();near('D1');check(s.order,'Recibe la orden');return present()}
+   if(['draft','save','record','loss'].includes(op)){
+     D();near('pc');working();check(s.order,'Falta recibir la orden en D1');
+     if(op==='save'){s.saved=true;return 'Borrador guardado'}
+     if(op==='record')return record();
+     if(op==='loss'){
+       check(s.phase==='close'&&b&&!done(b)&&b.received&&b.pass&&b.loc!=='transito','Solo para retiros extraviados al cierre');
+       b.incident=location(b);place(b,'extraviada');s.sent=null;debit(b.id,'Extravío',0);return 'Incidencia registrada · '+code
+     }
+     check(declared().some(v=>v.codigo===code)&&(['L1','L2','L3','Falta'].includes(x)||x==='Directo'&&b?.direct||x==='Devuelta sin guardar'&&b?.loc==='devuelta'&&!b.first||x==='Incidencia'&&b?.loc==='extraviada'&&!b.first),'Selección inválida');
+     s.draft[code]=x;s.saved=false;return ''
+   }
+   if(op==='paperDown'||op==='paperUp'){
+     check(k==='apoyo1'||k==='apoyo2','Apoyo inválido');near(k);
+     if(op==='paperDown'){
+       check(paperIn&&!qAt(k)&&!boxes().some(w=>w.guide?.loc===k),'Deja la guía en un apoyo vacío');
+       paperIn.guide.loc=k;log('papel',paperIn.id);return 'Guía de '+paperIn.id+' en el apoyo'
+     }
+     A();free();check(guide&&guide.loc===k,'Guía no disponible');guide.loc='papel'+i;log('papel',code);return 'Guía de '+code+' recuperada'
+   }
+   if(op==='channel'){
+     check(typeof k==='string'&&/^[bau][012]$/.test(k),'Canal inválido');
+     near(k);working();check(!paperIn,'Guarda la guía');
+     const num=k[1];if(k[0]==='a')A();else D();
+     check(s.order&&s.truck==='listo','Reciban la orden en D1');
+     if(k[0]==='b'){
+       if(!h){
+         const row=declared().find(d=>d.canal===label(k)),q=row&&s.box[row.codigo];
+         check(q,'Faltante de origen · Anoten Falta');check(q.loc==='camion','Esa caja ya salió del camión');return transfer(q,null,k)
+       }
+       check(h.pass||h.accepted&&h.guide?.loc==='pegada'&&h.guide.code===h.id&&h.guide.g===h.g&&h.guide.center===h.center,'Falta guía válida y recepción o pase de retorno');
+       check(h.channel===label(k),'Usa '+h.channel+' · '+config.rutas[h.center].nombreProvisional);
+       return transfer(h,k,null)
+     }
+     check(h,'Toma una caja');
+     if(k[0]==='a')check(h.pass||h.kind==='Q'&&h.accepted,'Solo envíos aceptados o retornos');
+     else check(h.kind==='R'&&!h.pass,'Esta caja debe salir por '+h.channel);
+     return transfer(h,k,(k[0]==='a'?'u':'a')+num)
+   }
+   if(op==='take'||op==='stick'){
+     check(b&&QX.sitioCaja(b)&&!done(b),'Ya se retiró la caja');near(QX.sitioCaja(b));
+     if(/^[ub][0-2]$/.test(b.loc))D();else if(!b.floor&&!b.loc.startsWith('apoyo'))A();
+     if(op==='stick'){
+       A();check(paperIn===b&&guide?.code===code&&guide.g===b.g&&guide.center===b.center,'La guía no corresponde a esta caja');
+       guide.loc='pegando';guide.until=s.clock+ms(r.adhesionS);log('pegar',b.id);return 'Pegando guía · '+code
+     }
+     check(guide?.loc!=='pegando','Espera a que se pegue la guía');
+     if(b.loc==='peso')b.scale=null;
+     return take(b)
+   }
+   if(op==='put'){
+     check(h&&typeof k==='string','No llevas caja');near(k);
+     if(k==='apoyo1'||k==='apoyo2')return set(k,h);
+     A();
+     if(k==='peso'){
+       check(h.kind==='Q'&&!h.accepted&&!qAt('peso'),'Balanza ocupada o trámite inválido');
+       let reading=weigh(h.g,h.size);h.scale={at:s.clock+reading.delay,g:reading.g};return set(k,h)
+     }
+     if(/^L[123]\./.test(k))check(h.kind==='R'&&!h.pass&&h.inStore,'Solo retiros de Llegadas');
+     else if(/^S[123]\./.test(k))check(h.kind==='Q'&&h.accepted,'Confirma Recibir envío primero');
+     else if(/^M[12]$/.test(k))check(s.upgrade==='mesa'&&h.kind==='R'&&h.inStore&&!h.pass,'La mesa es para cajas de retiro recibidas por A');
+     else check(/^base[0-4]$/.test(k),'Superficie inválida');
+     return set(k,h)
+   }
+   if(op==='drop'){
+     check(h&&sim&&[c.px,c.pz].every(Number.isFinite),'Busca un piso despejado');
+     let x=c.px,z=c.pz,y=p.y,[w,d,H]=QX.tamanos[h.size];
+     const base=b?.floor?b:null;
+     if(base){
+       check(h.size<=base.size&&base.floor.y+QX.tamanos[base.size][2]+H<y+1.84,'Usa una base estable');
+       x=base.floor.x;z=base.floor.z;y=base.floor.y+QX.tamanos[base.size][2]
+     }
+     near({x,y,z});check(x>.36&&x<19&&z>5.18&&z<14.81&&(p.y===0||p.y===2.88)&&!(x>7.52&&x<10.3&&z>9.05)&&Math.abs(sim.floor(x,z,p.y)-p.y)<.03&&
+      !QX.extra(s.upgrade==='mesa',x,z,y)&&!sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<1.45)&&!sim.scene.obstaculos.some(v=>v.y+v.h/2>y+.01&&v.y-v.h/2<y+H&&Math.abs(v.x-x)<(v.w+w)/2+.03&&Math.abs(v.z-z)<(v.d+d)/2+.03)&&
+      !boxes().some(u=>u.floor&&Math.hypot(x-u.floor.x,z-u.floor.z)<.69&&u.floor.y+QX.tamanos[u.size][2]>y+.01),
+      'Busca piso libre o usa los apoyos junto a la escalera');
+     place(h,'piso'+h.id,{x,y,z,base:base?.id});log('apoyo',h.id);return 'Caja en el piso'
+   }
+   A();
+   if(op==='call'||op==='read'||op==='serve'||op==='receive'){
+     check(Number.isInteger(k)&&k>=1&&k<=4,'Ventanilla inválida');
+     check(['v','bot','pc'].some(prefix=>QX.aMano(sim,p,point[prefix+k])),'Acércate a la ventanilla 0'+k);
+     if(op==='call')return call(k);
+     const o=active().find(v=>v.code===code&&v.win===k);
+     check(o,'Primero llama al cliente en su ventanilla');
+     if(op==='read'){
+       check(k===1&&o.type==='retiro'&&b?.kind==='R'&&!b.pass&&s.t-o.at<leave,'No hay una boleta de retiro vigente en la 01');
+       if(!o.read){o.read=true;log('boleta',code,o.no)}
+       return 'Boleta leída · '+o.no+' · '+code
+     }
+     if(op==='receive'){check(k>1&&b?.loc==='turno','La caja ya fue retirada');return take(b)}
+     if(k===1){
+       check(o.read,'Lee la boleta de retiro en la ventanilla 01');
+       check(h===b,'Corresponde '+o.code+' · Conservas lo que llevas');
+       check(b?.kind==='R'&&b.received&&b.inStore&&!b.pass,'La caja debe llegar a Atención por un canal A')
+     }else check(b&&b.guide?.loc==='pegada'&&b.guide.code===code&&b.guide.g===b.g&&b.guide.center===b.center&&
+       (h===b||QX.aMano(sim,p,QX.sitioCaja(b))),'Trae la caja con la guía pegada');
+     return serve(o)
+   }
+   if(op==='print'){
+     working();check(Number.isInteger(k)&&k>=1&&k<=4,'Impresora inválida');near('pc'+k);
+     check(b&&b.loc==='peso'&&b.scale?.at<=s.clock&&b.scale.g===b.g&&b.g>=20&&b.g<=30000,'Espera un peso válido y estable en la 04');
+     check(!guide&&!boxes().some(q=>q.guide?.printer===k&&['imprimiendo','imp'+k,'papel'+i].includes(q.guide.loc)),'Retira o pega la guía anterior');
+     check(x===b.center,'Corrige el centro · '+config.rutas[b.center].nombreProvisional);
+     b.guide={code,g:b.scale.g,center:x,printer:k,id:'G-'+b.uid,loc:'imprimiendo',until:s.clock+ms(r.impresionS)};
+     log('impresora',code,k);return 'Imprimiendo · Bandeja 0'+k
+   }
+   if(op==='peel'||op==='returnPaper'){
+     check(guide&&guide.printer===k,'Guía no disponible');near('imp'+k);
+     if(op==='peel'){free();check(guide.loc==='imp'+k,'Espera la impresión');guide.loc='papel'+i;log('papel',code);return 'Pega la guía en '+code}
+     check(paperIn===b&&!boxes().some(q=>q.guide?.loc==='imp'+k),'Bandeja ocupada');guide.loc='imp'+k;return 'Guía devuelta'
+   }
+   fail('Acción no disponible en misión')
+ }
+ function command(i,c,at=s.clock,id){
+   if(['lost','end'].includes(s.phase))return {ok:false,msg:'Partida terminada'};
+   if(id&&Object.hasOwn(s.seen,i+'-'+id))return s.seen[i+'-'+id];
+   let res;
+   advance(at,()=>{
+    try{let msg=apply(i,c);s.rev++;res={ok:true,msg}}
+    catch(e){res={ok:false,msg:e.message}}
+   });
+   if(id&&s.phase!=='lost')s.seen[i+'-'+id]=res;
+   return res
+ }
+ function view(i){
+   floorRole();
+   const p=s.players[i],d=p.role==='D',closing=s.phase==='close';
+   const publicBoxes=boxes().filter(b=>!done(b)&&b.loc!=='camion'&&b.loc!=='turno'&&(one||closing||
+    b.loc.startsWith('mano')||b.loc.startsWith('apoyo')||b.guide?.loc==='papel'+i||b.guide?.loc.startsWith('apoyo')||b.loc==='transito'||(d===(b.floor?b.floor.y>2:/^[ub][012]$/.test(b.loc)))));
+   const list=active().map(o=>{
+     let row={code:o.code,no:o.no,type:o.type,win:o.win,red:o.level===2,waiting:s.box[o.code].loc==='turno'};
+     if(o.type==='retiro')row.read=!!o.read;
+     if(one||d){
+       const lvl=stage(o),limit=o.at+leave<end;
+       Object.assign(row,{level:lvl,wait:Math.floor((s.t-o.at)/1000),seconds:Math.ceil((Math.min(end,o.at+[orange,red,leave][lvl])-s.t)/1000),
+        limit:limit?'que se vaya':'el cierre'})
+     }
+     return row
+   });
+   if(one||d)list.sort((a,b)=>b.level-a.level||b.wait-a.wait);
+   const lit=s.upgrade==='luz'?active().filter(o=>o.win===1).map(o=>s.draft[o.code]).filter(v=>/^L[123]$/.test(v)):[];
+   const rows=s.order?declared().map(o=>{
+     const b=s.box[o.codigo],row={...o,direct:!!b?.direct};
+     if(one||!d)Object.assign(row,{first:b?.first,mark:s.docs[o.codigo],ack:s.list?.[o.codigo]});
+     if(one||d)Object.assign(row,{entry:s.draft[o.codigo],sent:s.sent?.[o.codigo],received:!!b?.received,missing:loaded()&&!b,emptyReturn:b?.loc==='devuelta'&&!b.first,incident:b?.loc==='extraviada'&&!b.first});
+     if(b?.pass)row.pass=b.pass;
+     if(closing)Object.assign(row,{where:location(b),loss:b?.pass&&b.received&&!done(b)&&b.loc!=='transito'});
+     return row
+   }):[];
+   const {phase,t,day:dayNo,history,money,upgrade,speed,players,doors,clock,truck,truckAt,damage,order,met,deadline,swaps,expired,reboot,closed,votes,admission,trip,reason,numbers,rev}=s;
+   // El piloto de cada conducto solo revela si está ocupado, nunca el contenido.
+   const busyA=[0,1,2].map(n=>!!(qAt('a'+n)||qAt('u'+n)||s.trip.some(j=>[j.from,j.to].includes('a'+n))));
+   // El prestigio se calcula con los mismos puntos que definen la medalla.
+   const rated=s.orders.filter(o=>Number.isFinite(o.points));
+   const prestige=rated.length?Math.round(100*rated.reduce((a,o)=>a+o.points,0)/(rated.length*levels[0].puntos)):null;
+   return copy({i,one,difficulty:s.difficulty,phase,t,prestige,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
+    rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
+    doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,met,deadline,swaps,expired,reboot,closed,votes,admission,trip,reason,numbers,rev,
+    name:day().nombre,lot:day().lote,descarga:day().descarga?{...day().descarga,disponible:!!s.box[day().descarga.codigo],recibida:!!s.box[day().descarga.codigo]?.received}:null,
+    list,rows,lit,boxes:publicBoxes.map(({trace,first,...rest})=>rest),
+    events:s.events.filter(e=>(e.priv===null||e.priv===i&&(one||d))&&s.clock-e.at<3200),
+    locked:!!s.locked,stats:one||closing||d?summary():null,history:history.map(({parcels,book,...v})=>v),
+    canAudit:!!(s.order&&compare().every(a=>!a.pending)),
+    delivered:!!s.list,sent:!!s.sent,saved:d&&s.saved,downloaded:order&&loaded(),tasks:closing?tasks():[],
+    differences:s.list?compare().filter(a=>a.wrong).map(a=>a.code+' · '+a.why):[]})
+ }
+ return {get state(){return s},advance,command,view,compare,tasks,location}
+}
+QX.partida=partida;
+})();

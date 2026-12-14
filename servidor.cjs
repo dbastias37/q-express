@@ -1,0 +1,66 @@
+// Autoridad para dos clientes. HTTP estándar y persistencia por reemplazo atómico.
+// No se sirven las partidas, los tokens ni las herramientas de pruebas.
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),os=require('node:os');
+const {QX,config,sim}=require('./tools/base.cjs');
+const root=path.resolve(__dirname,'dist');
+const secret=()=>crypto.randomBytes(24).toString('base64url');
+const roomId=()=>Array.from({length:6},()=> 'ABCDEFHJKMNPQRSTUVWXYZ23456789'[crypto.randomInt(30)]).join('');
+const types={'.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain'};
+const {motor,check}=require('./tools/autoridad.cjs');
+function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=Date.now}={}){
+ const rooms=new Map();fs.mkdirSync(dir,{recursive:true,mode:0o700});
+ const file=code=>path.join(dir,code+'.json');
+ function save(o){
+   const {code,tokens,epoch,game}=o;
+   fs.writeFileSync(file(code)+'.tmp',JSON.stringify({code,tokens,epoch,state:game.state}),{mode:0o600});
+   fs.renameSync(file(code)+'.tmp',file(code));o.lastSave=now()
+ }
+ const {api:dispatch,advance,init}=motor({config,sim,secret,now,save});
+ function api(b){
+   let code=b.code,o;
+   if(b.type==='create'){
+     do{code=roomId()}while(rooms.has(code)||fs.existsSync(file(code)));
+     o=init(code,{practice:b.practice===true,difficulty:b.difficulty});rooms.set(code,o)
+   }else{
+     check(typeof code==='string'&&/^[A-Z2-9]{6}$/.test(code),'Revisa el código de seis caracteres');
+     o=rooms.get(code);
+     if(!o&&fs.existsSync(file(code))){o=init(code,JSON.parse(fs.readFileSync(file(code),'utf8')));rooms.set(code,o)}
+     check(o,'Sala inexistente',404)
+   }
+   return dispatch(o,b)
+ }
+ const timer=setInterval(()=>{
+   const t=now();for(const [id,o] of rooms){
+     if(['live','close'].includes(o.game.state.phase))advance(o,t-1);
+     if(t-Math.max(...o.last)>900000){save(o);rooms.delete(id)}
+   }
+ },100);timer.unref();
+ const server=http.createServer(async(req,res)=>{
+   const send=(n,data,mime='application/json')=>{res.writeHead(n,{'content-type':mime,'cache-control':'no-store','x-content-type-options':'nosniff'});res.end(mime==='application/json'&&!Buffer.isBuffer(data)?JSON.stringify(data):data)};
+   try{
+     const url=new URL(req.url,'http://localhost');
+     if(url.pathname==='/sala'){
+       check(req.method==='POST'&&req.headers['content-type']?.startsWith('application/json'),'Usa POST JSON',405);
+       let data='';for await(const part of req){data+=part;check(data.length<=24000,'Solicitud excesiva',413)}
+       return send(200,api(JSON.parse(data)))
+     }
+     if(url.pathname==='/datos/publico.json'){const {jornadas,...publico}=config;return send(200,publico)}
+     if(url.pathname==='/servicio.json')return send(200,{salas:true});
+     const name=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname),target=path.resolve(root,'.'+name),mime=types[path.extname(target)];
+     check(mime&&target.startsWith(root+path.sep)&&fs.existsSync(target)&&fs.statSync(target).isFile(),'Archivo inexistente',404);
+     send(200,fs.readFileSync(target),mime)
+   }catch(e){send(e.status||400,{error:e.status?e.message:'Solicitud inválida'})}
+ });
+ server.on('close',()=>clearInterval(timer));
+ return {server,rooms,api}
+}
+if(require.main===module){
+ const arg=k=>process.argv.includes(k)?process.argv[process.argv.indexOf(k)+1]:null;
+ const port=Number(arg('--port')||process.env.PORT||8080),host=arg('--host')||process.env.HOST||'0.0.0.0';
+ servicio().server.listen(port,host,()=>{
+   console.log('Q-express · http://localhost:'+port+'/');
+   try{if(host==='0.0.0.0')for(const iface of Object.values(os.networkInterfaces()).flat())if(iface.family==='IPv4'&&!iface.internal)console.log('Red local · http://'+iface.address+':'+port+'/')}catch{console.log('IP local no disponible. Servicio activo en puerto '+port)}
+ })
+}
+module.exports=servicio;
