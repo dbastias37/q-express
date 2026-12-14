@@ -3,9 +3,15 @@
 (()=>{
  const signs=['TARJETA','RELEVO','APOYO','D1','M1','M2','!  RECLAMO','01','02','03','04','ENTRADA','L1','L2','L3','S1','S2','S3'];
  for(let i=0;i<signs.length;i++)QX.regiones['astro'+i]=[3+i%9*226,1876+Math.floor(i/9)*84,222,79];
+ QX.regiones.vigilancia=[532,1456,590,153];
  QX.regiones.cierre=[1566,1200,230,108];
  QX.regiones.cerrado=[1805,1200,230,108];
  QX.carteles=(paint)=>{
+   paint('vigilancia',1,(t,b,w,h)=>{
+     b(0,0,w,h,'#103b46');b(0,0,w,11,'#ffba39');
+     t('ZONA VIGILADA',w/2,64,45,'#ffca58',800,'center');
+     t('CAJAS POR CANALES A',w/2,127,47,'#ffffff',800,'center')
+   });
    for(const k of ['cierre','cerrado'])paint(k,k,(t,b,w,h)=>{
      b(0,0,w,h,k==='cerrado'?'#af2540':'#103b46');
      t(k.toUpperCase(),w/2,71,45,'#ffffff',800,'center',w-18)
@@ -46,6 +52,19 @@
      box(d*.262,.31,0,.013,.35,.013,G,'metal')
    }
  });
+ // Cámara de la baranda. La señal queda fuera del ancho útil de la escalera.
+ piece('camara',()=>{
+   pole(-.44,.34,-.046,1.94,.034,G,'metal',10);
+   box(-.22,2.23,-.046,.46,.048,.064,G,'metal');
+   box(0,1.65,0,1.12,.32,.05,P,'metal',.014);
+   sign('@vigilancia',0,1.65,.028,1.08,0,.284,'screen');
+   tilt(0,2.24,.12,.28,()=>{
+     box(0,0,0,.25,.19,.43,I,'satin',.03);
+     box(0,0,.212,.219,.155,.028,G,'metal',.009);
+     box(0,.005,.233,.096,.098,.021,'#112931','mirror',.01);
+     box(.079,.042,.23,.021,.021,.012,'#ff3f43','light')
+   })
+ },2.65);
  piece('encuentro',()=>{
    box(0,.004,0,1.46,.007,.98,P);flat(1,0,.009,0,1.27,.453);
    for(const d of [-1,1]){box(0,.012,d*.462,1.46,.01,.046,A);box(d*.714,.013,0,.038,.013,.94,A)}
@@ -106,7 +125,9 @@
    ['#268f89','#303754','#9d593c','#251e2a','#dbf6ee'],
    ['#8c6cbb','#354458','#efb985','#844531','#ffd08a'],
    ['#ed9d23','#364064','#ad6847','#212133','#fce6ac'],
-   ['#447db4','#382e43','#f2b583','#532b2d','#e5ead8']
+   ['#447db4','#382e43','#f2b583','#532b2d','#e5ead8'],
+   ['#be466e','#312e45','#b4724c','#3c231d','#a9fbeb'],
+   ['#588450','#1b364e','#edb793','#6a4530','#ffe489']
  ];
  const glove='#1f3649',sole='#132536';
  function mano(d,color,primera=false){
@@ -349,6 +370,11 @@
  }
  function publico(O,sim){
    let people=new Map(),day=-1,walker=null;
+   // La caja permanece en las manos del remitente hasta llegar a su ventanilla.
+   sim.enMeson=o=>{
+     const p=people.get(o.no);
+     return !!(p&&p.t.code===o.code&&p.win===o.win&&!p.queue.length)
+   };
    // Un vecino se detiene frente al vidrio en el instante en que evalúa el local.
    // En la primera visita el quinto cliente aún no llegó. En la segunda el
    // primero ya salió. Nunca se reemplaza a alguien que esté haciendo la fila.
@@ -387,10 +413,10 @@
      }
    }
    return (s,dt)=>{
-     if(day!==s.day||s.locked){people.clear();day=s.day}
+     if(day!==s.lot||s.locked){people.clear();day=s.lot}
      const active=new Map(s.list.map(o=>[o.no,o]));
      for(let t of s.list)if(!people.has(t.no)){
-       const n=Number(t.no.slice(1)),seed=(n-24+5+s.day*2)%5;
+       const n=Number(t.no.slice(1)),seed=(n-24+7+s.day*2)%7;
        const k='publico'+(1+seed);
        const fromStreet=!t.red;
        people.set(t.no,{k,x:16.84,z:fromStreet?-1.61:1.38,yaw:PI,seed,queue:[],t})
@@ -416,7 +442,7 @@
            if(pos&&p.win===0&&Math.abs(p.x-tx)<2.1&&p.z>1.82)p.queue=[[tx,3.32]];
            p.win=t.win
          }
-         p.t=t;p.hasBox=t.type==='envio'&&t.waiting&&!t.red
+         p.t=t;p.hasBox=t.type==='envio'&&t.waiting
        }
        for(let n=Math.round(60*dt);n>0;n--)avanzar(p,t);
        if(!p.queue.length&&p.leaving){people.delete(no);continue}
@@ -439,17 +465,34 @@
    actors.tablilla.visible=up&&!s.order;
    pose(actors.ordenD1,19.17,1.155,5.6);actors.ordenD1.visible=actors.tablilla.visible;
  }
+ // El tiempo de atención se congela al vaciar el hall. El reloj de operaciones
+ // sigue avanzando para completar la puesta de sol mientras se carga el camión.
+ QX.luzTurno=(s,rules)=>{
+   if(!s||s.practice||s.phase==='prep')return [0,0,0];
+   const e=s.clock/(rules.finAdmisionS*1000);
+   const smooth=x=>{const v=clamp(x);return v*v*(3-2*v)};
+   const night=smooth((e-.78)/.24);
+   return [smooth((e-.46)/.32)*(1-night),night,s.locked?1:0]
+ };
  QX.proyectar=function(O,sim,rules){
    O.rules=rules;
    const a=O.actors,pose=O.pose,station=QX.sitios;
    O.solid(6.926,.92,9.24,1.57,.63);O.solid(.835,.91,5.35,1.41,.63);
-   sim.extra=(x,z,y)=>QX.extra(O.estado?.upgrade==='mesa',x,z,y)||
+   sim.extra=(x,z,y)=>blockBox(x,z)||QX.extra(O.estado?.upgrade==='mesa',x,z,y)||
      (O.estado?.locked&&z<.3)||
      (O.estado&&O.estado.phase!=='close'&&O.estado.players[O.estado.i].role!=='D'&&y>2.8&&sim.player.x<9.7&&x>=9.7);
+   function blockBox(x,z){
+     if(!O.hand||!QX.pasoConCaja(sim.player,x,z))return false;
+     // advance() busca el punto de contacto por bisección. Avisar una sola vez.
+     if(O.clock>=warningAt){warningAt=O.clock+165;sim.alertaCaja?.(O.hand.code)}
+     return true
+   }
+   let warningAt=0;
    let prev='',other=null,otherId='',lastTime=-1,track=null,remoteLabel=null;
    const crowd=publico(O,sim);
    const rig=Object.keys(a).filter(k=>/^(colega|publico|primera)/.test(k));
    function sync(s,network=false){
+     sim.scene.turno=QX.luzTurno(s,rules);
      O.estado=s;const sig=s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
      const same=prev===sig;prev=sig;
      for(const c of O.canales){c.busy=null;c.box=null}
@@ -517,11 +560,12 @@
    }
    function draw(){
      const s=O.estado;lamp(O,s);if(!s)return;
+     pose(a.camara,7.60,.01,10.19,PI);
      pose(a.fichador,4.49,1.44,4.64);pose(a.encuentro,8.85,0,9.09,Math.PI);a.encuentro.visible=!s.one;
      const sw=QX.sitios.cierre;
      for(const key of ['cierre','llavecierre','llavecerrado','luzCierre']){
        const v=a[key];pose(v,sw.x,sw.y,sw.z);
-       v.visible=!s.practice&&(key==='cierre'||key==='llavecierre'&&!s.locked||
+       v.visible=(s.one||!s.practice)&&(key==='cierre'||key==='llavecierre'&&!s.locked||
          key==='llavecerrado'&&!!s.locked||key==='luzCierre'&&!s.locked&&s.truck==='salio')
      }
      for(const d of sim.scene.puertas)if(QX.puertaPublica(d.id)){

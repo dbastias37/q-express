@@ -107,7 +107,8 @@ QX.raster=function(canvas,scene,assets,batches,baked){
      W=screen.width=Math.round(canvas.width*size);H=screen.height=Math.round(canvas.height*size);
      Z=new Float64Array(W*H);image=ctx.createImageData(W,H);out=image.data
    }
-   Z.fill(0);new Uint32Array(out.buffer).fill(0xffe8cda3);focus=H*.5*f;
+   const [dusk,night,locked]=scene.turno||[0,0,0];
+   Z.fill(0);new Uint32Array(out.buffer).fill(0xff000000|((232-105*dusk-187*night)<<16)|((205-54*dusk-185*night)<<8)|(163+84*dusk-151*night));focus=H*.5*f;
    fr.set(cam,yaw,pitch,asp,f);
    const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
    stats.calls=stats.vertices=0;
@@ -147,7 +148,12 @@ QX.raster=function(canvas,scene,assets,batches,baked){
      }
    }
    }
-   ctx.putImageData(image,0,0);output.drawImage(screen,0,0,canvas.width,canvas.height);
+   ctx.putImageData(image,0,0);
+   if(dusk||night){
+     ctx.fillStyle='rgba(242,113,41,'+(.13*dusk)+')';ctx.fillRect(0,0,W,H);
+     ctx.fillStyle='rgba(10,23,58,'+((cam[2]<0?.6:.24)*night+.22*locked)+')';ctx.fillRect(0,0,W,H)
+   }
+   output.drawImage(screen,0,0,canvas.width,canvas.height);
    stats.resolution=[W,H]
  }
  return {draw,stats,gl:null};

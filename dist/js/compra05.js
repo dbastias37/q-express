@@ -198,7 +198,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  function inspect(){
    const v=aim();if(!v)return;
    inspection={...v,yaw:0,pitch:.058,zoom:1,open:v.g.open,lock:!!document.pointerLockElement};
-   if(document.pointerLockElement)document.exitPointerLock();
+   sim.liberarRaton?.();
    clear();study.hidden=false;side.hidden=true;document.body.classList.add('inspect05');
    details();dirty()
  }
@@ -206,7 +206,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    const was=inspection;if(!was)return;
    inspection=drag=null;study.hidden=true;scene.inspection=null;clear();
    document.body.classList.remove('inspect05');dirty();
-   if(was.lock&&!inhibited())try{$('room').requestPointerLock()?.catch(()=>{})}catch{}
+   if(was.lock&&!inhibited())sim.centrarRaton?.();
    if(take&&!inhibited()&&!(was.kind==='hand'&&(was.g.empty||was.g.broken)))send(was.kind==='hand'?'use':was.kind,was.g)
  }
  function zoom(v){inspection.zoom=minmax(inspection.zoom+v,.66,1.55);dirty()}

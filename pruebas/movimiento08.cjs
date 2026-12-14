@@ -86,7 +86,7 @@ console.log('OK · A024 llega a 01 antes de llevarse la caja y sale por la puert
    near(a.bob,.019*Math.sin(31*a.distance/12.1)*a.gait);
    assert(Math.abs(a.side)<=.009001)
  }
- near(a.distance,11.4);
+ near(a.distance,3*q.planta.avatar.carrera);
  for(let i=0;i<60;i++)sim.tick();
  assert.equal(a.bob,0);assert.equal(a.side,0);
  const end=[a.x,a.y,a.z];

@@ -27,9 +27,9 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  const lot=()=>L.name+'  /  '+String(L.id).padStart(3,'0');
  const tabs=['Mostrador','Camión','Registro'];
  let mode='',m=null,zoom=0,shown=false,idx=0,tab=0,select=0,prior='',testSize=1,grams=2350,center=0,history=0;
- const app={open,close,key,update,view,icon,get active(){return !!mode||zoom>0},get mode(){return mode}};
+ const app={open,close,key,update,view,icon,get active(){return !!mode},get mode(){return mode}};
  function open(kind,pc){
-   if(document.pointerLockElement)document.exitPointerLock();
+   sim.liberarRaton?.();
    clear();mode=kind;m=pc||null;shown=false;prior='';modal.hidden=true;$('hud').hidden=true;
    if(mode==='list'){L.taken=true;O.dirty()}
    if(mode==='pc')select=O.peso.items[0]?.center??0;
@@ -37,7 +37,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    draw()
  }
  function close(){
-   mode='';shown=false;modal.hidden=true;win.replaceChildren();clear();draw();
+   mode='';shown=false;modal.hidden=true;win.replaceChildren();clear();draw();sim.centrarRaton?.();
    if(!zoom)$('hud').hidden=false
  }
  function view(){

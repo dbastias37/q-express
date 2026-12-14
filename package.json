@@ -1,12 +1,12 @@
 {
   "name":"q-express",
-  "version":"11.0.0",
+  "version":"12.0.0",
   "private":true,
   "description":"Q-Express · Sucursal Astra · Objetivo cinco estrellas",
   "engines":{"node":">=20"},
   "scripts":{
     "start":"node servidor.cjs",
-    "test":"node pruebas/tienda.cjs && node pruebas/consumo.cjs && node pruebas/dopamine.cjs && node pruebas/jugar.cjs && node pruebas/operaciones.cjs && node pruebas/rutas.cjs && node pruebas/jornada.cjs && node pruebas/proyeccion.cjs && node pruebas/prestigio07.cjs && node pruebas/movimiento08.cjs && node pruebas/induccion.cjs && node pruebas/modos09.cjs && node pruebas/niveles10.cjs && node pruebas/sonido.cjs && node pruebas/red.cjs && node pruebas/campana-red.cjs",
+    "test":"node pruebas/tienda.cjs && node pruebas/consumo.cjs && node pruebas/dopamine.cjs && node pruebas/jugar.cjs && node pruebas/operaciones.cjs && node pruebas/rutas.cjs && node pruebas/jornada.cjs && node pruebas/proyeccion.cjs && node pruebas/prestigio07.cjs && node pruebas/movimiento08.cjs && node pruebas/induccion.cjs && node pruebas/modos09.cjs && node pruebas/niveles10.cjs && node pruebas/jornada12.cjs && node pruebas/sonido.cjs && node pruebas/red.cjs && node pruebas/campana-red.cjs",
     "test:online":"node pruebas/worker.cjs",
     "portable":"python3 tools/portable.py Q-Express.html"
   }

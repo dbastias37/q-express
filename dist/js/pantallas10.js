@@ -27,6 +27,53 @@
    }
    return '<svg class="t10bars" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 '+(x+9)+' 24">'+rects+'</svg>'
  }
+ const quote=(o,esc)=>o.person?'<blockquote class="client12"><b>'+esc(o.person.name)+'</b>«'+esc(o.person.text)+'»</blockquote>':'';
+ QX.ingreso12=({s,code,btn,esc,arrived})=>{
+   const o=s.list.find(o=>o.code===code&&o.waiting);
+   if(!o)return '';
+   const busy=s.boxes.some(b=>b.loc==='mano'+s.i||b.guide?.loc==='papel'+s.i)||s.players[s.i].life?.held;
+   return '<article class="slip11" role="dialog" aria-labelledby="in12">'+
+     '<header><span class="inlineLogo"></span>Q-Express <small>VENTANILLA '+pad(o.win)+'</small></header>'+
+     '<div class="paper11"><h2 id="in12">Solicitud de envío</h2>'+
+     '<div class="ticket11"><div><small>Turno</small><b>'+esc(o.no)+'</b></div><div><small>Encomienda</small><b>'+esc(o.code)+'</b></div></div>'+
+     '<div class="meta11"><b>'+esc(QX.centros[o.center])+'</b><span>Declara '+QX.kg(o.declared)+'</span></div></div>'+
+     (arrived?quote(o,esc):'<p role="status">El cliente se acerca al mesón…</p>')+
+     '<p>'+(busy?'Deja lo que llevas en la mano antes de recibir la caja.':'Pesa la encomienda en la 04 y comprueba la declaración antes de imprimir.')+'</p>'+
+     '<footer>'+btn('close','Volver','quiet')+btn('receive:'+esc(o.code),'Recibir caja','gold',!!busy||!arrived)+'</footer></article>'
+ };
+ // Un trámite cuenta al entregar el retiro o al llegar el envío al camión.
+ QX.cierre12=({s,btn,esc,config,local})=>{
+   const h=s.history.at(-1),v=h.stats,a=h.audit||s.audit,won=s.phase==='end';
+   const last=s.reviews.filter(r=>r.day===s.day+1&&r.code).at(-1);
+   const score=s.rating==null?'—':s.rating.toFixed(1).replace('.',',');
+   const line=(left,right)=>'<div class="pair12"><span>'+left+'</span><b>'+right+'</b></div>';
+   const receipt='<section class="tally12">'+
+     line('Retiros entregados',v.delivered)+line('Envíos recibidos en mesón',v.accepted)+line('Envíos cargados al camión',v.loaded)+
+     line('Devoluciones',v.returned)+line('Reclamos por abandono',h.claims)+
+     '<div class="total12">'+line('Pedidos completados',v.delivered+v.loaded)+'</div></section>';
+   const card='<section class="rating12"><div><strong>'+score+' <span>★</span></strong><b>Nota de la sucursal</b>'+btn('reviews','Ver reseñas','quiet')+'</div>'+
+     (last?'<blockquote>«'+esc(last.text)+'»<cite>'+esc(last.name)+' · '+esc(last.code)+' · '+last.stars+' de 5 ★</cite></blockquote>':'')+'</section>';
+   const wage=h.wages[s.i];
+   const details='<details><summary>Ver movimientos y jornadas anteriores</summary>'+
+     line('Ingresos de la sucursal','+'+h.income+' PA')+h.costs.map(c=>line(esc(c.code)+' · '+esc(c.cause),'−'+c.cost+' PA')).join('')+
+     line('Ganancia del día','+'+h.net+' PA')+line('Tu sueldo y bonos',QX.clp(wage.earned))+line('Gastaste',QX.clp(wage.spent))+line('Tu saldo',QX.clp(wage.balance))+
+     line('Llegadas del camión',v.received)+line('Errores de registro',h.errors)+line('Rescates en rojo',esc(h.rescued.join(', ')||'Ninguno'))+
+     a.adjusted.map(q=>line(esc(q.code)+' · Peso corregido',QX.kg(q.declared)+' → '+QX.kg(q.g))).join('')+
+     s.history.slice(-8).reverse().map(day=>line(esc(day.day)+' · '+day.average+' s de espera media',day.points+' / '+day.max+' pts')).join('')+'</details>';
+   const next=s.day+2,other=s.votes[1-s.i],upgrade=id=>config.mejoras.find(u=>u.id===id)?.nombre;
+   const opts=config.mejoras.filter(u=>!u.automaticaTras).map(u=>btn('buy:'+u.id,esc(u.nombre)+' · '+u.precio+' PA'+(s.votes[s.i]===u.id?' ✓':''),'',s.money<u.precio)).join('');
+   const shop=won?'':('<div class="upgrades12">'+
+     '<strong>Saldo de la sucursal · '+s.money+' PA</strong><small>'+(s.day===0?'Instalamos los números de repisa gratis. ':'')+
+     (local?'Puedes usar tus puntos en una mejora para mañana.':'Elijan la misma opción. Tu compañero eligió '+esc(upgrade(other)||(other==='ahorro'?'guardar PA':'aún nada'))+'.')+'</small>'+
+     '<div>'+opts+'</div></div>');
+   return '<article class="closing12" aria-labelledby="closingTitle12" role="dialog"><header><span class="inlineLogo"></span>'+
+     '<div><b>Q-Express</b><small>SUCURSAL ASTRA</small></div><div><b>Día '+(s.day+1)+'</b><small>LOTE '+esc(h.lot)+'</small></div></header>'+
+     '<div class="content03"><section class="heading12"><h2 id="closingTitle12">'+(won?'¡Cinco estrellas!':'Boleta de cierre')+'</h2>'+
+     '<span>'+esc(h.day)+' · '+esc(h.medal)+' · '+h.points+' / '+h.max+' pts</span></section>'+
+     receipt+'<div class="audit12"><b>✓ Auditoría '+a.ok+'/'+a.total+'</b><span>Pesos corregidos '+a.adjusted.length+' · Bloqueos de cámara '+a.stops+'</span></div>'+
+     card+details+shop+(won?'<p>¡Misión cumplida! Las últimas ocho reseñas son de cinco estrellas.</p>':'')+'</div>'+
+     '<footer>'+(won?btn('exit','Volver al menú','gold'):btn('buy:ahorro','Guardar PA y pasar al día '+next+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
+ };
  // Boleta de la persona que se presentó en 01. Solo el servidor valida la lectura.
  QX.boleta11=({s,code,btn,esc})=>{
    const o=s.list.find(v=>v.win===1&&v.type==='retiro'&&v.code===code);
@@ -40,9 +87,9 @@
      '<div class="paper11"><h2 id="slipTitle11">Boleta de retiro</h2>'+
      '<div class="ticket11"><div><small>Turno</small><b>'+esc(o.no)+'</b></div><div><small>Código de caja</small><b>'+esc(code)+'</b></div></div>'+
      barcode(code)+'<div class="meta11"><b>'+esc(place)+'</b><span>'+(weight?QX.kg(weight):'')+'</span></div></div>'+
-     '<p>'+help+'</p><footer>'+(!o.read?btn('close','Leer después','quiet')+btn('read:'+esc(code),'Boleta leída','gold'):btn('close','Volver al puesto','gold'))+'</footer></article>'
+     quote(o,esc)+'<p>'+help+'</p><footer>'+(!o.read?btn('close','Leer después','quiet')+btn('read:'+esc(code),'Boleta leída','gold'):btn('close','Volver al puesto','gold'))+'</footer></article>'
  };
- function counter({s,win,dest,btn,esc,icon,sim}){
+ function counter({s,win,dest,weight,btn,esc,icon,sim}){
    const at=loc=>s.boxes.find(b=>b.loc===loc),hand=at('mano'+s.i);
    const paper=s.boxes.find(b=>b.guide?.loc==='papel'+s.i);
    const q=at('peso'),guide=q?.guide,stable=q?.scale&&s.clock>=q.scale.at;
@@ -61,7 +108,7 @@
      const ready=o.waiting?!hand&&!paper&&!s.players[s.i].life?.held:hit&&(b===hand||sim&&QX.aMano(sim,sim.player,QX.sitioCaja(b)));
      const verb=o.waiting?'Recibir caja':hit?'Recibir envío':'Falta pegar guía';
      return '<div class="t10pair"><div><small>'+task+' · '+esc(o.code)+'</small><strong>'+esc(o.no)+'</strong></div>'+
-       btn((o.waiting?'receive':'serve')+':'+esc(o.code),icon('box')+verb,'t10main',!ready)+'</div>'
+       btn((o.waiting?'shipment':'serve')+':'+esc(o.code),icon('box')+verb,'t10main',!ready)+'</div>'
    }).join(''):'<div class="t10pair"><div><small>'+task+' · En fila</small><strong>'+pending.length+'</strong></div>'+
       btn('call',symbol('bell')+'Llamar siguiente','t10main',!pending.length)+'</div>';
    const requested=q?QX.centros[q.center]:'',chosen=guide?guide.center:q&&Number.isInteger(dest)&&QX.centros[dest]?dest:-1;
@@ -75,13 +122,17 @@
       '<div class="t10parcel"><strong>'+esc(q?.id||'—')+'</strong><b>'+(stable?QX.kg(q.scale.g):'— kg')+'</b></div>'+
       '<div class="t10city"><b>'+(chosen>=0?'B'+(chosen+1):'—')+'</b><span>'+esc(chosen>=0?QX.centros[chosen]:'Sin destino')+'</span></div>'+
       (id?barcode(id)+'<div class="t10serial">'+esc(id)+'</div>':'<div class="t10waiting">Sin caja en la balanza</div>')+'</div>';
+   const verify=q&&!s.practice&&q.declared!=null&&!guide;
+   const weighing=verify?'<div class="match12" role="group" aria-label="Validar peso"><span>Declarado <b>'+QX.kg(q.declared)+'</b></span>'+
+     btn('weight:same','Coincide',weight==='same'?'t10pick':'',!stable)+
+     btn('weight:adjust','Corregir',weight==='adjust'?'t10pick':'',!stable)+'</div>':'';
    const html='<div class="t10columns"><div class="t10work">'+turns+
      '<div class="t10weigh"><div class="t10pair"><div><small>'+symbol('scale')+'Balanza 04</small><strong>'+(stable?QX.kg(q.scale.g):'— kg')+'</strong></div>'+
      '<div><small>'+(q?esc(q.id)+' · '+(stable?'Estable':'Midiendo…'):'Plataforma libre')+'</small><strong>'+esc(requested||'—')+'</strong></div></div>'+
-     '<div class="t10destination">Centro de destino'+(wrong?'<em>Revisa el destino</em>':'')+'</div>'+route+'</div></div>'+
+     weighing+'<div class="t10destination">Centro de destino'+(wrong?'<em>Revisa el destino</em>':'')+'</div>'+route+'</div></div>'+
      '<div class="t10preview"><div class="t10caption">'+icon('tag')+'Vista previa de etiqueta</div>'+label+'</div></div>';
    const footer='<span>'+icon('printer')+'<span>Impresora '+pad(win)+' · '+esc(line)+'</span></span>'+
-       btn('print',icon('printer')+issue,'t10main',!stable||!!guide||!!busy||chosen<0||wrong);
+       btn('print',icon('printer')+issue,'t10main',!stable||!!guide||!!busy||chosen<0||wrong||verify&&!weight);
    return {html,footer}
  }
  function inventory({s,btn,esc,icon,closeReport}){
@@ -116,7 +167,7 @@
       '<tr><th>1</th><th>Código</th><th>Canal</th><th>Peso</th><th>'+symbol('pen')+'Registro</th><th>Recepción</th><th>Central</th></tr></thead>'+
       '<tbody>'+(s.order?s.rows.map(row).join(''):'<tr><td colspan="7">Primero recibe la orden del camión en D1.</td></tr>')+'</tbody></table></div>';
    const html='<div class="t10tools"><span>'+symbol('page')+'Lote '+esc(s.lot)+'</span>'+
-      '<span class="t10file">'+esc(s.name)+'</span><span class="t10state">'+esc(caption)+'</span>'+
+      '<span class="t10file">Auditoría · '+(s.audit?.ok||0)+' / '+n+'</span><span class="t10state">'+esc(caption)+'</span>'+
       btn('save',symbol('disk')+'Guardar','',!s.order||s.saved)+'</div>'+formula+table+
       (bad?'<div class="t10warn">'+s.differences.map(esc).join(' · ')+'</div>':'')+
       (s.phase==='close'&&closeReport?'<div class="t10report">'+closeReport()+'</div>':'');
@@ -246,6 +297,6 @@ QX.resenas10=function({s,btn,esc,final}){
     <header><h3>Reseñas <span>(${all.length})</span></h3><span>Más recientes</span></header>
     <div class="r10list" tabindex="0" aria-label="Opiniones de clientes">${comments||'<p class="r10empty">Aquí aparecerán los comentarios de tus clientes.</p>'}</div>
    </div>
-   <footer>${final?btn('summary','Ver balance'):btn('close','Volver al turno')}<i></i></footer>
+   <footer>${final?btn('summary','Volver a la boleta'):btn('close','Volver al turno')}<i></i></footer>
  </section>`
 };

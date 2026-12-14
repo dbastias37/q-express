@@ -74,6 +74,7 @@ QX.pintor=function(canvas,scene,assets){
  uniform vec3 uCamera;
  uniform sampler2D atlas,wood,kraft,metal,concrete,lum,info;
  uniform float baked;
+ uniform vec3 turno;
  uniform sampler2D retail;
  uniform vec4 fluid, bottle, toyPose;
  uniform vec4 pose;
@@ -89,7 +90,7 @@ QX.pintor=function(canvas,scene,assets){
    vec3 b=max(k-.86,0.);
    return min(k,.86)+.14*b/(b+.14);
  }
- void main(){
+ void material(){
    float id=tone.w;
    vec3 N=normalize(n),V=normalize(uCamera-p),R=reflect(-V,N);
    float f=pow(clamp(1.-dot(V,N),0.,1.),4.);
@@ -239,6 +240,30 @@ QX.pintor=function(canvas,scene,assets){
    c=softclip(c+spec*vec3(.92,.974,1.));
    c=mix(c,vec3(.797,.87,.907),min(.54,.0023*depth+max(0.,depth-15.)*.018));
    gl_FragColor=vec4(c,1.);
+ }
+ // Mantener legibles la señalética, las pantallas y las lámparas del interior.
+ void main(){
+   material();
+   if(turno.x+turno.y+turno.z<.001)return;
+   float id=tone.w;
+   bool techo=id>10.5&&id<11.5&&p.y>5.81;
+   if(!techo&&((id>10.5&&id<11.5)||id>12.5))return;
+   float calle=1.-smoothstep(-.3,1.4,p.z);
+   float galeria=step(p.z,-15.35)*step(.9,p.x)*step(p.x,21.6)*step(p.y,4.);
+   float exterior=techo?1.:calle*(1.-.86*galeria);
+   // Baños de luz cálida en la vereda, bajo los faroles.
+   float luz=0.;
+   if(calle>.01&&p.y<2.75){
+     vec2 delta=p.xz-vec2(p.x<12.67?1.34:24.,-11.24);
+     luz=(1.-smoothstep(.4,3.8,length(delta)))*.35;
+   }
+   vec3 interior=vec3(.87,.91,.99)-turno.z*vec3(.32,.31,.28);
+   vec3 noche=mix(interior,vec3(.22,.31,.52)+luz*vec3(1.,.79,.42),exterior);
+   vec3 tarde=mix(vec3(1.02,.955,.92),vec3(1.09,.78,.63),exterior);
+   vec3 col=gl_FragColor.rgb*mix(mix(vec3(1.),tarde,turno.x),noche,turno.y);
+   if(id>11.5&&id<12.5&&p.z< -15.4&&p.y>4.&&mod(floor(p.x/1.5)+floor(p.y/2.86),3.)<1.)
+     col=mix(col,vec3(.99,.76,.43),turno.y*.82);
+   gl_FragColor.rgb=col;
  }`);
  g.linkProgram(prog);
  if(!g.getProgramParameter(prog,g.LINK_STATUS))throw Error(g.getProgramInfoLog(prog));
@@ -292,8 +317,11 @@ QX.pintor=function(canvas,scene,assets){
  const buffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buffer);g.bufferData(g.ARRAY_BUFFER,store,g.STATIC_DRAW);
  const stats={baked:ok,version,batches:batches.length,vertices:0,calls:0,vao:binding.supported};
  g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
- g.clearColor(.64,.805,.909,1);
+ const hour=U('turno');
  function draw(cam,yaw,pitch,scale=1){
+   const light=scene.turno||[0,0,0],dusk=light[0],night=light[1];
+   g.uniform3fv(hour,light);
+   g.clearColor(.64+.33*dusk-.593*night,.805-.21*dusk-.727*night,.909-.411*dusk-.733*night,1);
    if(live&&revision!==live.version){
      g.activeTexture(g.TEXTURE0+6);g.bindTexture(g.TEXTURE_2D,infoTex);
      for(let [x,y,src] of live.pull())g.texSubImage2D(g.TEXTURE_2D,0,x,y,g.RGBA,g.UNSIGNED_BYTE,src);

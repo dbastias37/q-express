@@ -23,7 +23,7 @@ QX.pasoAbierto=(s,id)=>!(s.locked&&QX.puertaPublica(id))&&(!!s.doors[id]||(s.vis
 // edición 10 y las solicitudes desconocidas conservan los tiempos originales.
 QX.nivel10=(r,id)=>r.dificultades.find(d=>d.id===id)||r.dificultades.find(d=>d.id==='normal');
 // El mismo índice produce la misma jornada en una sala nueva o restaurada.
-// Se mantienen los cinco clientes y los tamaños de caja del parque de modelos.
+// El plan base conserva sus códigos y sus horarios para partidas anteriores.
 QX.jornada10=(config,i)=>{
  if(i<2)return config.jornadas[i];
  const numero=i+1,doble=i%2===0,base=config.jornadas[i%2];
@@ -36,6 +36,14 @@ QX.jornada10=(config,i)=>{
  const {codigo,canal}=cargaDeclarada[2];
  return {id:'jornada-'+numero,nombre,lote:String(numero).padStart(3,'0'),cargaDeclarada,
    cargaReal:base.cargaReal.map(serie),solicitudes,descarga:doble?{enS:tiempos[2],codigo,canal}:null}
+};
+// Generar al abrir cada jornada, sin mutar el plan del resto de las salas.
+// Un guardado anterior a la edición 12 conserva los turnos ya programados.
+QX.planTurnos=(config,i,level,actual=true)=>{
+ const base=QX.jornada10(config,i);
+ if(!actual||!level.enviosExtra?.length)return base;
+ const extra=level.enviosExtra.map((d,j)=>({...d,tipo:'envio',codigo:'Q'+(i+2)+'0'+(3+j)}));
+ return {...base,solicitudes:[...base.solicitudes,...extra].sort((a,b)=>a.enS-b.enS)}
 };
 function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal'}={}){
  // Una tarjeta local sirve en las dos plantas. Una sala siempre tiene dos personas.
@@ -65,7 +73,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(training)return;
    const names=['Trinidad V.','Felipe C.','Tamara S.','Nicolás A.','Camila B.','Hugo M.','Sofía L.','Mateo J.','Josefa T.','Gabriel P.','Francisca G.','Andrés Z.','Isidora O.','Emilio F.','Antonia R.','Simón N.','Laura D.'];
    const id=(s.reviews.at(-1)?.id||0)+1;
-   s.reviews.push({id,day:s.day+1,name:names[(id*7)%names.length],stars,code,text:options[(id+s.day)%options.length]});
+   const o=code&&s.orders.find(v=>v.code===code),person=o&&customer(o);
+   s.reviews.push({id,day:s.day+1,name:person?.nombre||names[(id*7)%names.length],stars,code,
+    text:stars===5&&person?person.resena:options[(id+s.day)%options.length]});
    if(s.reviews.length>64)s.reviews.shift();
    log('opinion',code,stars)
  }
@@ -90,7 +100,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  const lesson=training&&{...first,nombre:'Inducción',lote:'000',
    cargaDeclarada:first.cargaDeclarada.slice(0,1),cargaReal:first.cargaReal.slice(0,1),
    solicitudes:[first.solicitudes.find(o=>o.tipo==='retiro'),first.solicitudes.find(o=>o.tipo==='envio')]};
- let current=lesson||QX.jornada10(config,s.day);
+ const plan=()=>lesson||QX.planTurnos(config,s.day,level,s.edition>=12);
+ let current=plan();
+ const customer=o=>config.clientes?.[o.type]?.[o.person];
+ function conversation(o){
+   const who=customer(o);
+   if(!who||!o.win)return;
+   return {name:who.nombre,text:who.entrada.replace('{ciudad}',config.rutas[s.box[o.code].center].nombreProvisional)}
+ }
  const day=()=>current,boxes=()=>vals(s.box),active=()=>s.orders.filter(o=>o.out==null);
  const role=i=>s.players[i].role,supervisor=()=>one?s.players[0]:s.players.find(p=>p.role==='D'),down=()=>s.players.find(p=>p.role==='A');
  const qAt=loc=>boxes().find(b=>b.loc===loc),paper=i=>boxes().find(b=>b.guide?.loc==='papel'+i),hand=i=>qAt('mano'+i);
@@ -114,7 +131,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(loc.startsWith('a')&&/^a\d$/.test(loc))b.inStore=true
  }
  function prepare(){
-   current=lesson||QX.jornada10(config,s.day);
+   s.edition=12;
+   current=plan();
+   s.cameraStops=[];
    s.lastPasser=0;
    // Los identificadores de acciones pertenecen a una jornada concreta.
    s.seen={};
@@ -134,11 +153,21 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  s.moneda='CLP';
  if(!state)prepare();else if(!s.players[0].life)QX.tienda.reset(s);
  for(const player of s.players)player.life.pocket??=[];
+ s.cameraStops??=[];
  function issue(d){
    if(d.tipo==='retiro'&&!s.box[d.codigo])return;
-   if(d.tipo==='envio')item(d,Math.max(0,['pequeña','mediana','grande'].indexOf(d.formato)),'Q');
+   const index=s.orders.filter(o=>o.type===d.tipo).length;
+   const count=config.clientes?.[d.tipo]?.length||1;
+   // El primer turno de la campaña no repite a la persona de la inducción.
+   const person=training?count-1:(index+s.day*(d.tipo==='retiro'?3:level.enviosExtra?4:2))%count;
+   if(d.tipo==='envio'){
+     const b=item(d,Math.max(0,['pequeña','mediana','grande'].indexOf(d.formato)),'Q');
+     // La declaración pertenece a la persona. La masa física de la caja no cambia.
+     const delta=[-180,260,-90,140][(s.day+Math.floor(index/2))%4];
+     b.declared=b.g+(!training&&(index+s.day)%2?delta:0)
+   }
    const no='A'+String(r.primerNumero+s.orders.length).padStart(3,'0');
-   s.orders.push({id:day().lote+'-'+no,no,code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'});
+   s.orders.push({id:day().lote+'-'+no,no,person,code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'});
    (s.visitas??={}).entrada=s.clock+3600;log('turno',d.codigo,no)
  }
  function call(w){
@@ -166,7 +195,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      if(!b.first){b.direct=true;s.draft[b.id]='Directo';s.saved=false}
      place(b,'cliente');award(b)
    }else b.accepted=true;
-   (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);log('atendido',o.code);return o.code+' · '+(b.kind==='Q'?'Envío aceptado':'Retiro entregado')
+   (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);log('atendido',o.code,customer(o)?.despedida||'');return o.code+' · '+(b.kind==='Q'?'Envío aceptado':'Retiro entregado')
  }
  function abandon(o){
    (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);o.out=s.t;o.state='abandono';o.points=0;
@@ -356,13 +385,22 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(!s.order)tasks.push('Recibir orden en D1');
    for(const b of boxes()){
      if(done(b))continue;
-     const action=b.loc==='camion'?'Descargar por '+b.channel:b.loc==='transito'?'Esperar llegada':(b.pass?'Devolver por ':'Cargar por ')+b.channel;
+     const lower=b.loc==='peso'||/^(?:a[012]|[SLM]|base|apoyo)/.test(b.loc)||
+       b.floor?.y<2||b.loc.startsWith('mano')&&s.players[+b.loc.at(-1)].y<2;
+     const action=b.loc==='camion'?'Descargar por '+b.channel:b.loc==='transito'?'Esperar llegada':
+       lower?'Subir por un canal A':(b.pass?'Devolver por ':'Cargar por ')+b.channel;
      tasks.push(b.id+' · '+action+' · '+location(b))
    }
    for(const a of compare())if(!a.ok&&!a.pending)tasks.push(a.code+' · '+a.why);
    if(!s.list&&!tasks.some(v=>v.includes('Presentar lista')))tasks.push('Presentar lista en D1');
    if(!s.sent&&!tasks.some(v=>v.includes('Enviar inventario')))tasks.push('Enviar inventario en el PC');
    return tasks
+ }
+ function auditStatus(){
+   const rows=compare(),out=boxes().filter(b=>b.kind==='Q'&&b.guide);
+   return {total:rows.length,ok:rows.filter(a=>a.ok).length,
+    adjusted:out.filter(b=>b.declared!=null&&b.declared!==b.guide.g).map(b=>({code:b.id,declared:b.declared,g:b.guide.g})),
+    stops:s.cameraStops.length}
  }
  function summary(){
    return {received:boxes().filter(b=>b.received).length,delivered:boxes().filter(b=>b.loc==='cliente').length,
@@ -375,12 +413,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const pct=max?100*points/max:0,medal=pct>=r.porcentajeOro?'Oro':pct>=r.porcentajePlata?'Plata':'Bronce';
    const income=s.bill.reduce((t,o)=>t+o.value,0),net=Math.max(r.saldoMinimoJornada,income-s.costs.reduce((t,o)=>t+o.cost,0));
    s.money+=net;
-   s.history.push({rating:rating(),day:day().nombre,lot:day().lote,difficulty:s.difficulty,points,max,medal,income,net,balance:s.money,costs:s.costs,bill:s.bill,
+   s.history.push({audit:auditStatus(),rating:rating(),day:day().nombre,lot:day().lote,difficulty:s.difficulty,points,max,medal,income,net,balance:s.money,costs:s.costs,bill:s.bill,
     rescued:s.orders.filter(o=>o.color==='rojo').map(o=>o.code),swaps:s.swaps,failures:s.fallCount,
     average:Math.round(s.orders.reduce((a,o)=>a+o.out-o.at,0)/Math.max(1,s.orders.length)/100)/10,
     claims:s.orders.filter(o=>o.state==='abandono').length,errors:s.costs.filter(c=>c.cause==='Registro incorrecto').length,
     wages:s.players.map(({life})=>({earned:life.earned,spent:life.spent,balance:life.balance})),stats:summary(),orders:s.orders,book:s.logbook,parcels:s.box});
-   s.phase=rating()===5?'end':'balance';log(s.phase==='end'?'victoria':'balance')
+   // Con siete turnos y dos peatones ya se pueden renovar las ocho notas el día 1.
+   // Costa sigue siendo la segunda jornada de la campaña.
+   s.phase=s.day>=1&&rating()===5?'end':'balance';log(s.phase==='end'?'victoria':'balance')
  }
  function apply(i,c){
    check(s.players[i]&&Number.isInteger(i)&&c&&typeof c.op==='string','Acción desconocida');
@@ -390,7 +430,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const free=()=>check(!h&&!paperIn&&!p.life.held,p.life.held?QX.tienda.freeHandHint(p.life.held):'Deja primero lo que llevas en la mano');
    const D=()=>check(p.role==='D','Solo Despacho'),A=()=>check(p.role==='A','Solo Atención');
    const working=()=>check(!s.expired,'Reinicia el sistema en el lector superior');
-   const take=q=>{free();place(q,'mano'+i);log('tomar',q.id);return q.id+' en mano'};
+   const take=q=>{free();check(!QX.enTramo(p.x,p.z),'Baja de la escalera antes de tomar una caja');place(q,'mano'+i);log('tomar',q.id);return q.id+' en mano'};
    const set=(t,q)=>{check(!qAt(t)&&!boxes().some(w=>w.guide?.loc===t),'Espacio ocupado');place(q,t);log('apoyo',q.id);return q.id+' · '+label(t)};
    check(c.day==null||c.day===s.day,'Acción de otra jornada');
    check(!['lost','end'].includes(s.phase),'Partida terminada');
@@ -423,6 +463,13 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      near('ficha');check(p.role,'Escoge tu puesto');
      if(op==='punch'){p.punched=true;return 'Tarjeta registrada · Confirma disponibilidad'}
      check(op==='ready'&&p.punched,'Ficha junto a Personal');p.ready=true;return 'Listo para abrir'
+   }
+   if(op==='camera'){
+     check(h&&Math.abs(p.x-8.85)<1.2&&Math.min(Math.abs(p.z-QX.planta.escalera.pie),Math.abs(p.z-QX.planta.escalera.fin))<1.1,'Fuera de la escalera');
+     if(!s.cameraStops.some(v=>v.code===h.id)){
+       s.cameraStops.push({at:s.clock,i,code:h.id});log('camera',h.id)
+     }
+     return ''
    }
    if(op==='meet'){
      check(!one,'Tu tarjeta permite trabajar en ambos pisos');
@@ -562,6 +609,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      check(b&&b.loc==='peso'&&b.scale?.at<=s.clock&&b.scale.g===b.g&&b.g>=20&&b.g<=30000,'Espera un peso válido y estable en la 04');
      check(!guide&&!boxes().some(q=>q.guide?.printer===k&&['imprimiendo','imp'+k,'papel'+i].includes(q.guide.loc)),'Retira o pega la guía anterior');
      check(x===b.center,'Corrige el centro · '+config.rutas[b.center].nombreProvisional);
+     if(!training&&b.declared!=null){
+       const adjust=b.declared!==b.scale.g;
+       check(c.weight===(adjust?'adjust':'same'),adjust?'El peso declarado difiere. Corrígelo con la lectura de la 04.':'Los pesos coinciden. Confirma la declaración.');
+       if(adjust)log('pesoCorregido',b.id,b.scale.g)
+     }
      b.guide={code,g:b.scale.g,center:x,printer:k,id:'G-'+b.uid,loc:'imprimiendo',until:s.clock+ms(r.impresionS)};
      log('impresora',code,k);return 'Imprimiendo · Bandeja 0'+k
    }
@@ -591,6 +643,10 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const list=active().map(o=>{
      let row={code:o.code,no:o.no,type:o.type,win:o.win,red:o.level===2,waiting:s.box[o.code].loc==='turno'};
      if(o.type==='retiro')row.read=!!o.read;
+     if(o.win){
+       row.person=conversation(o);
+       if(o.type==='envio'){const b=s.box[o.code];row.center=b.center;row.declared=b.declared??b.g}
+     }
      if(one||d){
        const lvl=stage(o),limit=o.at+leave<end;
        Object.assign(row,{level:lvl,wait:Math.floor((s.t-o.at)/1000),seconds:Math.ceil((Math.min(end,o.at+[orange,red,leave][lvl])-s.t)/1000),
@@ -620,7 +676,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     name:day().nombre,lot:day().lote,descarga:day().descarga?{...day().descarga,disponible:!!s.box[day().descarga.codigo],recibida:!!s.box[day().descarga.codigo]?.received}:null,
     list,rows,lit,boxes:publicBoxes.map(({trace,first,...rest})=>rest),
     events:s.events.filter(e=>(e.priv===null||e.priv===i&&(one||d))&&s.clock-e.at<3200),
-    locked:!!s.locked,stats:one||closing||d?summary():null,history:history.map(({parcels,book,...v})=>v),
+    audit:auditStatus(),locked:!!s.locked,stats:one||closing||d?summary():null,history:history.map(({parcels,book,...v})=>v),
     canAudit:!!(s.order&&compare().every(a=>!a.pending)),
     delivered:!!s.list,sent:!!s.sent,saved:d&&s.saved,downloaded:order&&loaded(),tasks:closing?tasks():[],
     differences:s.list?compare().filter(a=>a.wrong).map(a=>a.code+' · '+a.why):[]})

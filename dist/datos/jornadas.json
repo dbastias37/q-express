@@ -68,7 +68,21 @@
         "abandonoS": 105,
         "permisoS": 135,
         "duracionAtencionS": 340,
-        "resistenciaVentana": 6
+        "resistenciaVentana": 6,
+        "enviosExtra": [
+          {
+            "enS": 130,
+            "canal": "B3",
+            "gramos": 2910,
+            "formato": "mediana"
+          },
+          {
+            "enS": 198,
+            "canal": "B1",
+            "gramos": 940,
+            "formato": "pequeña"
+          }
+        ]
       },
       {
         "id": "normal",
@@ -249,5 +263,125 @@
         }
       ]
     }
-  ]
+  ],
+  "clientes": {
+    "envio": [
+      {
+        "nombre": "Julia M.",
+        "entrada": "Le mando a mi papá la radio que tenía en el taller. Se la arreglé a escondidas.",
+        "despedida": "¡Gracias! Ahora me toca lograr que no la abra antes del domingo.",
+        "resena": "Pesaron la radio de mi papá y me dejaron revisar la guía antes de irme."
+      },
+      {
+        "nombre": "Camilo R.",
+        "entrada": "Ojo, por favor. Adentro va una tacita de greda que hizo mi hija. Es la primera que sale entera del horno.",
+        "despedida": "Voy a avisarle a la abuela que ya puede poner la tetera.",
+        "resena": "Me escucharon cuando les dije que la tacita era frágil. Eso se agradece."
+      },
+      {
+        "nombre": "Emilia S.",
+        "entrada": "Mi hermana se mudó a {ciudad}. Juró que no se le quedaba nada y aquí van sus zapatos de la suerte.",
+        "despedida": "Ya puede ir a la entrevista tranquila. ¡Muchas gracias!",
+        "resena": "Alcancé a mandar los zapatos de mi hermana antes de volver a la pega."
+      },
+      {
+        "nombre": "Fabián L.",
+        "entrada": "Mi tata y yo jugamos ajedrez por teléfono. Se le perdió una torre y le tallé esta.",
+        "despedida": "Ahora sí que no tiene excusa para dejarme la partida a medias.",
+        "resena": "Traje un paquete chiquitito y lo revisaron con todo el cuidado del mundo."
+      },
+      {
+        "nombre": "Inés C.",
+        "entrada": "Va para {ciudad}. Mi amiga abrió una librería y le mando el timbre con su nombre.",
+        "despedida": "Voy a pedirle que el primer libro que timbre sea el mío.",
+        "resena": "Me confirmaron la ciudad y el peso del timbre. Quedé tranquila."
+      },
+      {
+        "nombre": "Benja V.",
+        "entrada": "Son casetes del coro del colegio. Mi mamá toca el piano en esas grabaciones y nadie le había contado que las guardé.",
+        "despedida": "¡Listo! Ahora me falta conseguirle una casetera.",
+        "resena": "La persona del mesón se dio el tiempo de escuchar la historia de los casetes."
+      },
+      {
+        "nombre": "Dora P.",
+        "entrada": "¿Va bien cerrado? Son las cartas que mi marido me mandó de pololo. Las van a leer en nuestras bodas de oro.",
+        "despedida": "Gracias por cuidarlas. A él todavía le da vergüenza cómo escribía.",
+        "resena": "Pude revisar el destino de mis cartas. Me fui muy contenta."
+      },
+      {
+        "nombre": "Ramón G.",
+        "entrada": "Este es el último pedido de mi taller antes de jubilarme. Un par de bototos para mi primer cliente.",
+        "despedida": "¡Despachado! Mañana voy a dormir hasta tarde por fin.",
+        "resena": "Me atendieron al tiro en mi último envío como zapatero."
+      },
+      {
+        "nombre": "Carla D.",
+        "entrada": "Mi sobrino colecciona piedras. Le mando unas del patio y les puse nombres de planetas.",
+        "despedida": "Gracias. Le voy a decir que el sistema solar ya va en camino.",
+        "resena": "Hasta pesaron los planetas de mi sobrino. Excelente atención."
+      },
+      {
+        "nombre": "Leo B.",
+        "entrada": "Llevo un mes tejiendo esta bufanda. Es para mi hermano, que se fue a {ciudad} con pura ropa de verano.",
+        "despedida": "Ojalá le guste el color. Me quedé sin lana a la mitad.",
+        "resena": "Fue muy rápido mandar la bufanda. Me dieron la guía clarita."
+      }
+    ],
+    "retiro": [
+      {
+        "nombre": "Pilar O.",
+        "entrada": "¿Llegó mi máquina de coser? Me la prestó mi tía para hacerle el disfraz a mi hijo.",
+        "despedida": "Menos mal. Hoy en la noche me toca coser ocho patas de pulpo.",
+        "resena": "Encontraron mi caja al tiro. Alcancé a pasar por la tienda de telas."
+      },
+      {
+        "nombre": "Manuel A.",
+        "entrada": "Vengo por unos discos de mi hermano. Dice que el de arriba trae una dedicatoria para mí.",
+        "despedida": "¡Gracias! Tengo el tocadiscos listo desde ayer.",
+        "resena": "Revisaron mi boleta y me entregaron los discos sin enredos."
+      },
+      {
+        "nombre": "Sol F.",
+        "entrada": "Me mandaron los álbumes de la familia. Quiero armarle una sorpresa a mi abuela para sus noventa.",
+        "despedida": "¡Ahí están! Ahora a ponerle nombre a tanta cara.",
+        "resena": "Me entregaron los álbumes con cuidado. Salí feliz."
+      },
+      {
+        "nombre": "Iván T.",
+        "entrada": "Es un pedal para la guitarra. Mi banda toca hoy y llevo dos días ensayando sin él.",
+        "despedida": "¡Justo a tiempo para la prueba de sonido!",
+        "resena": "Revisaron el código y salí volando al ensayo. Gracias."
+      },
+      {
+        "nombre": "Elena N.",
+        "entrada": "Mi nieta me mandó su primera maqueta. Dice que es mi casa, con la ropa tendida y todo.",
+        "despedida": "¡Qué ganas de ver si también hizo al gato!",
+        "resena": "Me ayudaron con la boleta y encontré el regalo de mi nieta a la primera."
+      },
+      {
+        "nombre": "Pedro Z.",
+        "entrada": "Vengo por las camisetas del club. Mañana debutamos y todavía no sabemos de qué color son.",
+        "despedida": "Si ganamos, les guardamos una entrada para la final.",
+        "resena": "Retiré las camisetas en dos minutos. Ya podemos salir a la cancha."
+      },
+      {
+        "nombre": "Amparo J.",
+        "entrada": "Mi mejor amiga me devolvió los libros que le presté en octavo. Ayer cumplimos treinta.",
+        "despedida": "Más vale tarde que nunca, ¿cierto?",
+        "resena": "Mis libros se demoraron años en volver, pero en el mesón fue un ratito."
+      },
+      {
+        "nombre": "Simón H.",
+        "entrada": "Se me quedó el bolso en la micro y el chofer me lo mandó por acá. No me lo podía creer.",
+        "despedida": "¡Es el mío! Lo primero que voy a hacer es llamar al chofer.",
+        "resena": "Comprobaron la boleta antes de pasarme el bolso. Buen servicio."
+      },
+      {
+        "nombre": "Rocío E.",
+        "entrada": "Son las piezas que faltaban para el tren de mi papá. Tiene la mesa del comedor ocupada desde marzo.",
+        "despedida": "Por fin vamos a poder almorzar sentados. Gracias.",
+        "resena": "Encontraron la caja del tren al tiro. Muy amables."
+      }
+    ]
+  }
 }

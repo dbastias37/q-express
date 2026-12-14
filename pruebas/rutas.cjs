@@ -21,8 +21,8 @@ function visit(test,porche=false){
  let frames=0,sprint=false,peak=0,log=[],trail=[];
  const step=(f=0,s=0)=>{
    let x=P.x,z=P.z,y=P.y;sim.tick(f,s,sprint);frames++;
-   const change=Math.abs(P.y-y);peak=Math.max(peak,change);assert(change<.048);
-   assert(Math.hypot(P.x-x,P.z-z)<.06335,'Desplazamiento inesperado');
+   const change=Math.abs(P.y-y);peak=Math.max(peak,change);assert(change<=cfg.avatar.carrera*sim.dt*cfg.alto/(cfg.escalera.fin-cfg.escalera.pie)+1e-6);
+   assert(Math.hypot(P.x-x,P.z-z)<cfg.avatar.carrera*sim.dt+1e-6,'Desplazamiento inesperado');
    for(let b of sim.world.bodies)assert(!sim.touches(b.qx,P.x,P.z,P.y),'Contacto '+b.qx.id);
    if(frames%4===0)trail.push([P.x,P.y,P.z].map(n=>+n.toFixed(3)));
  };
@@ -30,7 +30,7 @@ function visit(test,porche=false){
  const face=(x,z)=>{P.yaw=Math.atan2(P.x-x,P.z-z);P.pitch=0};
  const go=(x,z,label=null)=>{
    let ticks=0;
-   while(Math.hypot(x-P.x,z-P.z)>(sprint?.034:.014)){
+   while(Math.hypot(x-P.x,z-P.z)>(sprint?cfg.avatar.carrera:cfg.avatar.marcha)*sim.dt*.51){
     if(++ticks>990)throw Error(JSON.stringify({test,to:[x,z],at:P,log}));
     face(x,z);step(1)
    }

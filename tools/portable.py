@@ -8,6 +8,7 @@ def data(name):
 def standalone():
     campaign=json.loads((root/'datos/jornadas.json').read_text(encoding='utf8'))
     campaign.pop('jornadas')
+    campaign.pop('clientes',None)
     (root/'datos/publico.json').write_text(json.dumps(campaign,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     pack={s:data(s) if not s.endswith('.json') else json.loads((root/s).read_text(encoding='utf8')) for s in ('marca/atlas.json','marca/atlas.png','luz.json','luz.webp','datos/jornadas.json','datos/dialogos_es_CL.json')}
     html=(root/'index.html').read_text(encoding='utf8').replace('href="marca/simbolo.svg"','href="'+data('marca/simbolo.svg')+'"')

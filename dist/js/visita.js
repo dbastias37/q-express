@@ -33,7 +33,26 @@
  const key=new Set(),joy={x:0,y:0,id:-1},coarse=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil');
  const help=$('help'),tip=$('use'),diag=$('diag'),touch=$('touch'),dot=$('reticle');
  let aim=null,active=false,dirty=true,drag=false,dev=!mission&&params.has('dev'),measure=!mission&&params.has('medir');
- let dragOnly=typeof canvas.requestPointerLock!=='function';
+ const dragOnly=typeof canvas.requestPointerLock!=='function';
+ // Un panel libera el ratón temporalmente. Una denegación (p. ej. tras Esc)
+ // no debe convertir el resto de la partida en modo de arrastre.
+ let mouse=!coarse,locking=false,retry=false,wantsLook=false,firstMotion=false;
+ document.addEventListener('pointerdown',e=>{mouse=e.pointerType==='mouse'},true);
+ sim.liberarRaton=()=>{
+   wantsLook=retry=false;
+   if(document.pointerLockElement===canvas)document.exitPointerLock()
+ };
+ function refused(){
+   locking=false;retry=wantsLook;show(false)
+ }
+ sim.centrarRaton=()=>{
+   if(!mouse||dragOnly||document.hidden||!document.hasFocus())return;
+   wantsLook=true;retry=false;
+   canvas.focus({preventScroll:true});
+   if(locking||document.pointerLockElement===canvas)return;
+   locking=true;
+   try{canvas.requestPointerLock()?.catch(refused)}catch{refused()}
+ };
  const scale=+(params.get('escala')||1),maxPixels=coarse?1140000:2880000;
  function size(){
    const r=Math.min(1.6,devicePixelRatio,Math.sqrt(maxPixels/(innerWidth*innerHeight)))*Math.max(.4,Math.min(1.5,scale));
@@ -149,23 +168,29 @@
  canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
    show(true);drag=e.pointerId;canvas.setPointerCapture?.(drag);
-   if(e.pointerType==='mouse'&&!dragOnly&&document.pointerLockElement!==canvas){
-     try{canvas.requestPointerLock()?.catch(useDrag);}catch{useDrag()}
-   }
+   if(e.pointerType==='mouse')sim.centrarRaton()
  });
  canvas.addEventListener('pointerup',()=>drag=false);
  canvas.addEventListener('pointercancel',()=>drag=false);
  document.addEventListener('pointerlockchange',()=>{
-   if(document.pointerLockElement===canvas)show(true);else{clear();show(false)}
+   locking=false;
+   if(document.pointerLockElement===canvas){
+     if(!wantsLook){document.exitPointerLock();return}
+     retry=false;firstMotion=true;show(true)
+   }else{clear();show(false)}
  });
- function useDrag(){
-   if(dragOnly)return;
-   dragOnly=true; help.querySelector('b').textContent='Arrastra para mirar';
-   show(false)
- }
- document.addEventListener('pointerlockerror',useDrag);
+ document.addEventListener('pointerlockerror',refused);
  if(dragOnly)help.querySelector('b').textContent='Arrastra para mirar';
- document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas)look(e.movementX,e.movementY)});
+ document.addEventListener('mousemove',e=>{
+   if(document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
+   // Algunos navegadores entregan el desplazamiento desde el último botón
+   // al recentrar. Se descarta solo ese salto, antes del primer giro real.
+   if(firstMotion){
+     firstMotion=false;
+     if(Math.hypot(e.movementX,e.movementY)>Math.min(innerWidth,innerHeight)*.18)return
+   }
+   look(e.movementX,e.movementY)
+ });
  canvas.addEventListener('pointermove',e=>{
    if(drag===e.pointerId&&document.pointerLockElement!==canvas){
     if(!active)show(true);
@@ -203,6 +228,7 @@
    if(e.code==='F3'){e.preventDefault();diag.hidden=!diag.hidden;prev=0;delta.length=times.length=0;dirty=true;return}
    if(!/^(Key[WASDE]|Shift(Left|Right)|Arrow(Up|Down|Left|Right))$/.test(e.code))return;
    e.preventDefault();if(e.repeat)return;
+   if(retry)sim.centrarRaton();
    if(e.code==='KeyE')use();else{key.add(e.code);show(true)}
  });
  document.addEventListener('keyup',e=>key.delete(e.code));

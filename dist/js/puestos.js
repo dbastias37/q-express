@@ -23,6 +23,13 @@
  for(const [i,x] of [1.12,5.61,9.1,13.01,17.79].entries())at('base'+i,x,.95,4.62,.33,'mesón');
  QX.extra=(mesa,x,z,y)=>y<.91&&((mesa&&x<1.85&&z>4.72&&z<5.95)||(x>5.83&&x<8.0&&z>8.65&&z<9.85));
  QX.inicioOperador=i=>({x:i?4.96:4.04,y:0,z:5.87,yaw:i?.36:-.35,pitch:-.14});
+ // Las manos deben estar libres de cajas al entrar al tramo inclinado.
+ // Quien reanuda una partida antigua en la escalera puede volver al rellano.
+ QX.enTramo=(x,z)=>{
+   const {izq,der,pie,fin}=QX.planta.escalera;
+   return x>=izq&&x<der&&z>pie&&z<fin
+ };
+ QX.pasoConCaja=(p,x,z)=>QX.enTramo(x,z)&&!QX.enTramo(p.x,p.z);
  QX.dePie=p=>p.y<.22&&Math.hypot(p.x-8.83,p.z-9.47)<1.82;
  QX.sitioCaja=b=>b.floor||points[b.loc];
  QX.aMano=(sim,p,obj,dist=2.49)=>{

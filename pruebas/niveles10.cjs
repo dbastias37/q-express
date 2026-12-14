@@ -31,7 +31,10 @@ for(const [id,n,r,a,permiso,cierre,resistencia] of [
  resumed.at(permiso);assert(resumed.s.expired);assert.equal(resumed.g.view(0).difficulty,id);
  const final=partida(id).open().intake(0).intake(1).intake(2).docs().at(30).retire(0)
    .at(65).ship('Q201').cargo('Q201').at(73).relay().at(95).retire(1).at(149).relay()
-   .at(165).retire(2).at(220).relay().at(230);
+ if(id==='facil')final.at(130).ship('Q203').cargo('Q203');
+ final.at(165).retire(2);
+ if(id==='facil')final.at(198).ship('Q204').cargo('Q204');
+ final.at(220).relay().at(230);
  const last=final.g.view(final.D()).list[0];
  assert.equal(last.limit,230+a<cierre?'que se vaya':'el cierre');
  final.at(Math.min(230+a,cierre)-.001);assert.equal(final.s.phase,'live');

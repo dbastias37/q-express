@@ -45,7 +45,7 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
        let data='';for await(const part of req){data+=part;check(data.length<=24000,'Solicitud excesiva',413)}
        return send(200,api(JSON.parse(data)))
      }
-     if(url.pathname==='/datos/publico.json'){const {jornadas,...publico}=config;return send(200,publico)}
+     if(url.pathname==='/datos/publico.json'){const {jornadas,clientes,...publico}=config;return send(200,publico)}
      if(url.pathname==='/servicio.json')return send(200,{salas:true});
      const name=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname),target=path.resolve(root,'.'+name),mime=types[path.extname(target)];
      check(mime&&target.startsWith(root+path.sep)&&fs.existsSync(target)&&fs.statSync(target).isFile(),'Archivo inexistente',404);

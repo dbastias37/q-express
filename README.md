@@ -1,10 +1,18 @@
-# Q-Express · Sucursal Astra · Edición 11
+# Q-Express · Sucursal Astra · Edición 12
 
 *Tu pedido en las mejores manos*
 
 [![Publicar Q-Express en Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/dbastias37/q-express)
 
 La señora vino por su caja y terminó firmando un reclamo. El sistema lo contó como una entrega. Vero necesita tu ayuda para que la sucursal se gane las cinco estrellas. Pulsa **R** para consultar las reseñas en el celular.
+
+## Cambios de la edición 12
+
+- **Atención.** Al llamar, lee la historia del cliente en su boleta o solicitud. Para un envío, espera que llegue al mesón y pulsa **Recibir caja**. El nombre también figura en la reseña. Hay 19 historias de envíos y retiros.
+- **Fácil.** La jornada tiene tres retiros y cuatro envíos. Los dos turnos nuevos llegan a los 130 y 198 segundos. Se mantienen los tiempos de paciencia y los cinco trámites de Normal y Difícil. Una partida anterior conserva la programación de su día en curso.
+- **Control de peso.** Compara la declaración con la balanza 04. Si las cifras son iguales, pulsa **Coincide**. Si difieren, pulsa **Corregir**. La guía registra el peso real y la auditoría conserva la corrección. Un error se puede rectificar sin multa antes de imprimir. La práctica sigue sin esta decisión.
+- **Escalera.** La cámara bloquea el paso con cajas en ambas direcciones. Envía las cajas por A o déjalas en el apoyo. La auditoría cuenta una sola vez cada caja bloqueada. La marcha es de 1,85 m/s y la carrera de 4,25 m/s antes de aplicar el peso, el cansancio y el estrés.
+- **Cierre.** El exterior oscurece al final de la jornada. Revisa la auditoría, libera el camión en D1, cierra el local en Personal y firma. La boleta distingue entre envíos recibidos y cargados. Para el total se suman los retiros entregados y los envíos que llegaron al camión. Puedes revisar la última opinión, abrir las reseñas y elegir una mejora o guardar los puntos para el siguiente día.
 
 ## Empezar a jugar
 
@@ -58,11 +66,11 @@ Para empezar sin servidor, abre **Q-Express.html**, pulsa **Enter** y elige **Tu
 
 ## Cómo conseguir cinco estrellas
 
-La campaña termina cuando cierras el local y firmas con **5,0 ★** en el celular. Se calcula el promedio de las últimas ocho opiniones. Cuando llega otra, la más antigua deja de contar. Empiezas con tres comentarios anteriores al primer turno. Puedes consultar hasta 64 reseñas recientes. La calificación se comparte entre ambos operarios y se conserva al pasar de día.
+A partir de Costa, la campaña termina cuando cierras el local y firmas con **5,0 ★** en el celular. Así siempre puedes jugar el segundo día, aunque en Fácil recibas ocho notas perfectas el primero. Se calcula el promedio de las últimas ocho opiniones. Cuando llega otra, la más antigua deja de contar. Empiezas con tres comentarios anteriores al primer turno. Puedes consultar hasta 64 reseñas recientes. La calificación se comparte entre ambos operarios y se conserva al pasar de día.
 
 - Los clientes evalúan la espera al terminar su trámite. Una entrega en verde consigue 5 estrellas. Una espera naranjo obtiene 4, un reclamo 2 y un abandono 1.
 - Dos personas pasan por la vereda durante el turno. Observan la fila, el estado de la ventana y las cajas en el piso. Sus reseñas también cuentan.
-- Las medallas miden el rendimiento del día. Si terminas sin las cinco estrellas, puedes gastar o ahorrar tus puntos y seguir jugando. Al cerrar se muestra el celular y **Ver balance** abre el resultado de la jornada.
+- Las medallas miden el rendimiento del día. Si terminas sin las cinco estrellas, puedes gastar o ahorrar tus puntos y seguir jugando. En la boleta de cierre, **Ver reseñas** abre el celular. **Volver a la boleta** regresa al resultado de la jornada.
 - Si aún estás jugando después de Costa, a partir del tercer día se alternan jornadas de doble descarga y jornadas regulares. En doble descarga llegan dos cajas al principio y otra por B3 a los 95 segundos. Se abre un turno al mismo tiempo. Pasa la caja por A y entrégala con la boleta si ya llegó su dueño. Si aún no está, puedes guardarla en una repisa. Actualiza la lista en D1 y el inventario del PC. El registro anterior se conserva.
 
 ## Dificultad
@@ -77,7 +85,7 @@ Elige una dificultad antes de empezar una campaña o crear una sala. Quien se un
 
 ## PC, manos y sonido
 
-En las ventanillas usa el PC para llamar personas, recibir cajas, revisar el peso y elegir el centro de destino. La vista previa muestra código de barras, peso y ciudad. La impresora se habilita cuando el peso está estable, el destino coincide y la bandeja está disponible. El PC de arriba tiene una planilla de registro. Solo la columna D permite elegir entradas válidas para cada fila. Puedes guardar el borrador antes de enviar. En pantallas angostas el programa se amplía para facilitar la lectura.
+En escritorio, al salir del PC, de una boleta o de un panel recuperas la vista en primera persona si el navegador permite capturar el puntero. En las ventanillas usa el PC para llamar personas, recibir cajas, revisar el peso y elegir el centro de destino. La vista previa muestra código de barras, peso y ciudad. La impresora se habilita cuando el peso está estable, el destino coincide y la bandeja está disponible. El PC de arriba tiene una planilla de registro. Solo la columna D permite elegir entradas válidas para cada fila. Puedes guardar el borrador antes de enviar. En pantallas angostas el programa se amplía para facilitar la lectura.
 
 La mano derecha sujeta productos y las dos manos acompañan los paquetes. Los guantes tienen dedos redondeados sin placas. El motor recorta superficies superpuestas y limita las coordenadas de las texturas. A baja resolución algunas juntas del suelo pueden verse punteadas.
 
@@ -159,7 +167,7 @@ Dentro de un PC, Tab navega por los controles. Para soltar el ratón puedes usar
 2. **Descarga.** En Despacho, apunta a B1 y pulsa E. Espera a que llegue la caja, retírala y envíala por un A libre junto al ventanal. Haz lo mismo con B2 y B3. Los dos extremos quedan reservados hasta el fin del tránsito.
 3. **Organiza las llegadas.** Atención retira cada caja por el mismo número A. Si la persona ya está esperando con su boleta, puedes llevarle la caja. Para almacenarla, usa una repisa L. Abre T, marca las filas, comunica la primera ubicación si juegas en Dúo y presenta la lista en D1. El PC de arriba registra las entregas sin repisa como **Directo**. Si cambia una caja de sitio, la auditoría conserva su primera ubicación.
 4. **Retiros.** Llama en 01 y lee la boleta de cada cliente. A024 identifica a la persona y R101 identifica su caja. Confirma **Boleta leída**, comprueba el código y entrega la caja. Si cerraste la boleta, vuelve a la 01 para abrirla. Los demás retiros funcionan igual.
-5. **Envíos.** Llama en 02, 03 o 04. Toma la caja, pésala en 04 y confirma el destino en el PC. Retira la guía de la impresora situada a su izquierda, pégala en la caja y vuelve a la ventanilla para confirmar **Recibir envío**. Guarda temporalmente en S o sube la caja por A. Despacho la carga en el canal B de la guía. Los 20 PA de la sucursal y el bono personal de $1.000 se acreditan cuando la caja llega al camión.
+5. **Envíos.** Llama en 02, 03 o 04. Revisa la solicitud, recibe la caja y pésala en 04. Confirma o corrige el peso y selecciona el destino en el PC. Retira la guía de la impresora situada a su izquierda, pégala en la caja y vuelve a la ventanilla para confirmar **Recibir envío**. Guarda temporalmente en S o sube la caja por A. Despacho la carga en el canal B de la guía. Los 20 PA de la sucursal y el bono personal de $1.000 se acreditan cuando la caja llega al camión.
 6. **Relevo solo en Dúo.** El permiso dura 135, 105 u 80 segundos según el nivel. Dejen cajas o guías en los apoyos junto a la escalera si necesitan las manos libres. Ambos confirman con E al pie de la escalera. Quien atendía sube y valida en el lector superior. Cambiar de cámara en Dúo por turnos mantiene cada trabajador en su lugar. Si se cae el sistema, completen el relevo y esperen el reinicio de 10 segundos. El reloj sigue corriendo.
 7. **Cierre.** Tras el último ingreso, si el hall queda vacío a tiempo se detienen los permisos y el reloj de atención. Revisen los pendientes, completen envíos y retornos, corrijan la auditoría y envíen el inventario. Atención libera el camión en D1. Cuando salga, todos deben estar dentro y lejos de las puertas a la calle. Pulsa **E** sobre el interruptor situado arriba del reloj de Personal. Las puertas se bloquean y muestran CERRADO. Usa **Firmar salida** para cerrar la jornada. En Dúo se necesitan las dos firmas. Solo en el tutorial de dos jugadores se firma directamente.
 8. **Costa.** Al ganar Cordillera se instalan números grandes. Elige entre luz de ubicación por 60 PA, mesa de dos espacios por 90 PA o guardar los puntos. El primer par de retiros de Costa llega con 15 segundos de diferencia. Las dos jornadas se pueden ganar sin gastar.
@@ -186,7 +194,7 @@ Ejecuta desde la carpeta principal. Para la prueba adicional de SQLite usa Node 
 npm test
 npm run test:online
 python3 tools/portable.py Q-Express.html
-python3 tools/empaquetar.py ../Q-Express_11_GitHub_Render.zip
+python3 tools/empaquetar.py ../Q-Express_12_GitHub_Render.zip
 ```
 
 La prueba `test:online` compila y ejecuta localmente el código del Worker con el adaptador de SQLite. Para construirlo aparte usa `node online/build.cjs ../qx-worker`. El punto de entrada es `server/index.js`. Solo la alternativa Worker necesita una base D1 enlazada como `DB` y la migración de `online/drizzle/`. Render y la red local usan el servidor Node.

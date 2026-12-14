@@ -1117,3 +1117,71 @@ body.mission:has(#finish03) #pocket06{display:none}
  body.touch03.touring11.inShop05:has(#tourStops11) #vitals05{display:none}
  body.touch03.inShop05 #card05 .flav05{display:none}
 }
+
+/* Sucursal Astra · turnos, pesaje y cierre */
+#curtain12{position:fixed;inset:0;z-index:999;display:grid;place-items:center;opacity:0;pointer-events:none;background:#000;color:#fff;font:700 clamp(18px,3vw,36px) Plex,Arial,sans-serif;letter-spacing:.025em}
+#desk03 .client12{margin:1em var(--pad11) 0;background:white;border-left:4px solid #15816f;border-radius:2px 10px 10px 2px;padding:.75em 1em;font-size:1em;line-height:1.37}
+.client12 b{display:block;font-size:.82em;color:#106758;margin-bottom:.3em}
+#desk03 .term10 .match12{display:flex;align-items:center;gap:.4em;flex-wrap:wrap;padding:.65em 0 .05em}
+#desk03 .term10 .match12 span{display:flex;flex-direction:column;flex:1;color:#496078;font-size:.9em}
+#desk03 .term10 .match12 b{font-size:1.24em;white-space:nowrap;color:#143d61}
+#desk03 .term10 .match12 button{padding:.42em .58em;border:1px solid #a5c3dc;background:#f4f9ff;color:#124779}
+#desk03 .term10 .match12 button.t10pick{background:#105599;color:white;border-color:#105599}
+#desk03 .term10 .t10weigh:has(.match12) .t10destination{padding-top:.45em;margin:.5em 0 .4em}
+.status12{border-top:1px solid #ffffff2e;padding-top:.44em;font-variant-numeric:tabular-nums}
+.status12.bad{color:#ffd08d}.status12.ok{color:#91efcc}
+.auditPanel12{display:grid;gap:3px;border-left:4px solid #16856f;background:#e0eee9;padding:10px 13px;color:#174e49;font-size:.92em}
+.auditPanel12 strong{font-size:1.08em}
+#desk03.result{background:radial-gradient(ellipse at center,#163639a6,#010b13ec);backdrop-filter:blur(5px)}
+.closing12{display:flex;flex-direction:column;width:min(96vw,510px);max-height:94dvh;background:#fffdf6;border-radius:8px 8px 14px 14px;overflow:hidden;color:#123b43;box-shadow:0 30px 90px #020e17aa;font-size:clamp(14px,1.92vh,17px);font-variant-numeric:tabular-nums;--g12:clamp(16px,3.2vh,28px)}
+.closing12>header{display:flex;align-items:center;gap:.7em;padding:.94em var(--g12);background:#103b46;color:white;border-bottom:4px solid var(--sun)}
+.closing12>header .inlineLogo{width:2.45em;height:2.45em}
+.closing12>header div{display:grid;gap:.1em;line-height:1.2}
+.closing12>header div:last-child{margin-left:auto;text-align:right}
+.closing12>header b{font-size:1.28em;letter-spacing:-.03em}
+.closing12>header small{color:#ffd376;font-size:.71em;letter-spacing:.11em}
+.closing12 .content03{padding:1em var(--g12);gap:.8em;line-height:1.38;touch-action:pan-y;scrollbar-width:thin}
+.heading12{text-align:center}
+.heading12 h2{font-size:1.68em;letter-spacing:-.04em;line-height:1.22;margin-bottom:.09em}
+.heading12 span{font-size:.94em;color:#4b6267}
+.tally12{border-block:2px dashed #bac8c4;padding:.57em 0}
+.pair12,.audit12,.rating12>div{display:flex;align-items:baseline;justify-content:space-between;gap:.6em}
+.pair12{line-height:1.52}
+.pair12 b{white-space:nowrap}
+.total12{font-weight:700;font-size:1.17em;padding-top:.35em;margin-top:.35em;border-top:1px solid #d6dfd9}
+.audit12{flex-wrap:wrap;color:#176453;font-size:.84em}
+.rating12{background:#e8f0ed;border-radius:8px;padding:.57em .86em .74em}
+.rating12>div{align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.43em}
+.rating12 strong{font-size:1.47em}
+.rating12 strong span{color:#af6400}
+.rating12 b{font-size:.87em}
+#desk03 .rating12 .quiet{margin-left:auto;min-height:30px;padding:0;font-size:.87em}
+.rating12 blockquote{margin:.15em 0 0;font-size:.95em}
+.rating12 cite{display:block;margin-top:.43em;font-size:.85em;font-style:normal;color:#3e635e;font-weight:700}
+.closing12 details{font-size:.9em}
+.closing12 summary{cursor:pointer;font-weight:700;padding:.12em 0}
+.closing12 details[open] summary{margin-bottom:.5em}
+.closing12 details .pair12{flex-wrap:wrap}
+.upgrades12{display:grid;gap:.3em}
+.upgrades12 small{font-size:.88em;color:#4b6267}
+.upgrades12>div{display:flex;gap:.5em;margin-top:.34em}
+#desk03 .upgrades12 button{flex:1;padding:.56em;color:#103b46;background:#fffdf6;border:1px solid #93aaa6;font-size:.9em;border-radius:6px}
+#desk03 .upgrades12 button:disabled{opacity:.55}
+.closing12>footer{border-top:1px solid #d4dedb;background:#eff3eb;padding:.8em var(--g12)}
+#desk03 .closing12>footer button{width:100%;min-height:44px;font-size:1.06em}
+@media(max-height:720px){
+ .closing12>header,.closing12>footer{padding-block:.55em}
+ .closing12 .content03{gap:.55em;padding-block:.65em}
+ .closing12 .pair12{line-height:1.34}
+ .closing12 .heading12 h2{font-size:1.44em}
+ .closing12 .tally12{padding:.4em 0}
+}
+@media(max-width:480px){
+ .closing12 .audit12{display:grid;gap:.17em}
+ .closing12 .rating12 b{display:none}
+ .closing12 .rating12 .quiet{margin-left:auto}
+}
+/* Al atender, deja a la vista al cliente y sus manos detrás del vidrio. */
+@media(min-width:980px) and (min-height:570px){
+ #desk03:is(.shipment,.receipt){justify-content:flex-start;padding-left:3.5vw;background:linear-gradient(90deg,#071c25ac,transparent 66%)}
+}

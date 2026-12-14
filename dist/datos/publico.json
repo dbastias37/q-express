@@ -68,7 +68,21 @@
         "abandonoS": 105,
         "permisoS": 135,
         "duracionAtencionS": 340,
-        "resistenciaVentana": 6
+        "resistenciaVentana": 6,
+        "enviosExtra": [
+          {
+            "enS": 130,
+            "canal": "B3",
+            "gramos": 2910,
+            "formato": "mediana"
+          },
+          {
+            "enS": 198,
+            "canal": "B1",
+            "gramos": 940,
+            "formato": "pequeña"
+          }
+        ]
       },
       {
         "id": "normal",

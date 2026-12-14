@@ -2,8 +2,8 @@
 // Recorridos sin teletransporte con la velocidad y las colisiones del controlador real.
 const assert=require('node:assert/strict'),{QX:q,sim,config}=require('../tools/base.cjs');
 require('./flujo.js');require('../dist/js/accion.js');q.centros=config.rutas.map(v=>v.nombreProvisional);
-function individual(practice,{guardar=false,tarde=false}={}){
- const g=q.partida(config,{solo:true,one:true,speed:practice?1:.5,practice,sim}),s=g.state;
+function individual(practice,{guardar=false,tarde=false,difficulty='normal'}={}){
+ const g=q.partida(config,{solo:true,one:true,difficulty,speed:practice?1:.5,practice,sim}),s=g.state;
  let time=0;
  const hint=(key)=>{
    let v=g.view(0),c=q.consejo(v,true);assert(v.one);assert.equal(v.players.length,1);
@@ -134,7 +134,8 @@ function individual(practice,{guardar=false,tarde=false}={}){
      assert.deepEqual(g.view(0).differences,[]);assert.equal(s.costs.length,0)
    }
    if(practice)hint('v4');
-   for(const req of config.jornadas[day].solicitudes.slice(practice?1:0,practice?2:5)){
+   const plan=practice?config.jornadas[0].solicitudes.slice(1,2):q.planTurnos(config,day,q.nivel10(config.reglas,difficulty)).solicitudes;
+   for(const req of plan){
      if(!practice)f.at(req.enS);
      if(req.tipo==='retiro')f.retire(+req.codigo.at(-1)-1);
      else{f.ship(req.codigo);load(req.codigo)}
@@ -147,7 +148,7 @@ function individual(practice,{guardar=false,tarde=false}={}){
    assert.equal(action?.kind,'cierre');action.run();assert.equal(g.view(0).locked,true);
    hint('confirm');cmd('close');
    if(!practice){
-     const h=s.history.at(-1);assert.equal(h.wages.length,1);assert.equal(h.stats.loaded,2);assert.equal(h.stats.delivered,3);assert.equal(h.claims,0);
+     const h=s.history.at(-1);assert.equal(h.wages.length,1);assert.equal(h.stats.loaded,difficulty==='facil'?4:2);assert.equal(h.audit.adjusted.length,difficulty==='facil'?2:1);assert.equal(h.stats.delivered,3);assert.equal(h.claims,0);
      if(!day){assert.equal(s.phase,'balance');cmd('buy',null,'mesa');assert.equal(s.day,1);assert.equal(s.upgrade,'mesa')}
    }else{
      assert.equal(s.history.length,0);assert.equal(s.money,0);assert.equal(s.t,0);
@@ -156,6 +157,6 @@ function individual(practice,{guardar=false,tarde=false}={}){
    }
  }
  assert.equal(s.phase,'end');
- console.log('OK · '+(practice?'Ronda individual sin reloj, boleta y '+(guardar?'retiro desde repisa':'entrega directa')+' · muestras gratis '+(guardar?'antes de fichar':tarde?'tras el inventario':'tras el retiro'):'Campaña individual · Cordillera y Costa')+' · una tarjeta, ambos pisos, cierre y una firma, '+f.stats().moves+' pasos')
+ console.log('OK · '+(practice?'Ronda individual sin reloj, boleta y '+(guardar?'retiro desde repisa':'entrega directa')+' · muestras gratis '+(guardar?'antes de fichar':tarde?'tras el inventario':'tras el retiro'):'Campaña individual '+difficulty+' · Cordillera y Costa')+' · una tarjeta, ambos pisos, cierre y una firma, '+f.stats().moves+' pasos')
 }
-individual(true);individual(true,{guardar:true});individual(true,{tarde:true});individual(false);
+individual(true);individual(true,{guardar:true});individual(true,{tarde:true});individual(false);individual(false,{difficulty:'facil'});

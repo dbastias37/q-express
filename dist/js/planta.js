@@ -16,6 +16,6 @@ globalThis.QX = { partes:[], planta:{
   llegadas:[11.58,14.7,17.58].map(x=>[x,x+.86,6.35,9.73]),
   A:{enlace:'interno',centros:[10.65,13.60,16.70],z:9.45,arriba:[15.75,17.72,9.87,10.67]},
   B:{enlace:'porche',centros:[10.95,12.51,14.18],x:18.9},
-  avatar:{radio:.30,altura:1.78,ojos:1.62,marcha:1.6,carrera:3.8},
+  avatar:{radio:.30,altura:1.78,ojos:1.62,marcha:1.85,carrera:4.25},
   inicio:{x:16.85,z:-1.8,yaw:Math.PI,pitch:.07}, inspeccion:{x:20.5,z:2.35,yaw:3.47,pitch:.05}
 }};

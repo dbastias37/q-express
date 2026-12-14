@@ -5,7 +5,8 @@ function mover(sim,room,i,steps,now){
  const s=room.game.state,p=s.players[i];
  if(!Array.isArray(steps)||!steps.length||!['prep','close','live'].includes(s.phase))return true;
  const dt=Math.max(0,(now-room.lastMove[i])/1000);room.lastMove[i]=now;
- let credit=Math.min(3.8,room.credit[i]+dt*3.86);
+ const speed=QX.planta.avatar.carrera,carrying=Object.values(s.box).some(b=>b.loc==='mano'+i);
+ let credit=Math.min(speed,room.credit[i]+dt*speed*1.016);
  const doors=sim.scene.puertas;
  for(const a of steps.slice(0,72)){
    if(!Array.isArray(a)||a.length!==5||!a.every(Number.isFinite))return false;
@@ -15,6 +16,7 @@ function mover(sim,room,i,steps,now){
    const n=Math.ceil(d/.066);
    for(let k=1;k<=n;k++){
      const X=p.x+dx*k/n,Z=p.z+dz*k/n,Y=sim.floor(X,Z,p.y);
+     if(carrying&&QX.pasoConCaja(p,X,Z))return false;
      if(sim.scene.obstaculos.some(o=>sim.touches(o,X,Z,Y,-.002))||QX.extra(s.upgrade==='mesa',X,Z,Y))return false;
      for(const door of doors)if(!QX.pasoAbierto(s,door.id)&&Math.abs(door.y-Y)<.3){
        const high=['baño','despacho'].includes(door.id);

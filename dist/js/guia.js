@@ -189,7 +189,7 @@ function suggest(s,solo=false,touch=false){
    if(g?.loc==='pegando')return pause('Adhesión','Espera a que la guía quede pegada.');
    if(g?.loc.startsWith('apoyo'))return choose('Recuperar guía','Retira la guía de '+scale.id+' del apoyo con E.',g.loc,'Guía · '+scale.id);
    if(g)return choose('Retirar la guía',g.loc==='imprimiendo'?'Imprimiendo. Espera la guía en la bandeja.':'Toma la guía con E en la bandeja a la izquierda del PC 0'+g.printer+'.','imp'+g.printer,'Impresora 0'+g.printer);
-   return choose('Emitir la guía',s.clock<scale.scale.at?'La balanza se está estabilizando. Busca el PC 04.':'Peso estable. Abre el PC 04 con E. Elige '+QX.centros[scale.center]+' e imprime.','pc4','PC 04 · Guías')
+   return choose('Emitir la guía',s.clock<scale.scale.at?'La balanza se está estabilizando. Busca el PC 04.':'Peso estable. Abre el PC 04 con E. '+(practice?'':'Compara la declaración con la balanza y confirma o corrige. ')+'Elige '+QX.centros[scale.center]+' e imprime.','pc4','PC 04 · Guías')
  }
  const unmarked=rows.find(v=>(v.first||v.direct)&&v.mark!=='Conforme');
  const pick=list.find(o=>o.red)||list.find(o=>o.win)||list[0];

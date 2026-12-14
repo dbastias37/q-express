@@ -23,7 +23,9 @@ QX.flujo=function(g,sim,{caminar=false,onTime=()=>{},step=()=>{},before=()=>{},t
    return f
  }
  function doIt(i,op,k,x,code,expected=true,t=s.clock){
-   let c={op,k,x,code,day:s.day};before(i,c,t);let result=g.command(i,c,t,'F'+ ++calls);
+   let c={op,k,x,code,day:s.day};
+   if(op==='print'&&s.box[code]?.scale)c.weight=s.box[code].scale.g===s.box[code].declared?'same':'adjust';
+   before(i,c,t);let result=g.command(i,c,t,'F'+ ++calls);
    trace(i,c,result);
    if(result.ok!==expected)throw Error(JSON.stringify({i,c,t,result,pos:s.players[i]}));
    return f
