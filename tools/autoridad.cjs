@@ -14,14 +14,27 @@ function mover(sim,room,i,steps,now,QX){
    const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
    if(d>credit+1e-6||Math.abs(pitch)>1.55||Math.abs(y-p.y)>.36||Math.abs(y-sim.floor(x,z,p.y))>.006)return false;
    const n=Math.ceil(d/.066);
+   let threshold;
    for(let k=1;k<=n;k++){
      const X=p.x+dx*k/n,Z=p.z+dz*k/n,Y=sim.floor(X,Z,p.y);
      if(carrying&&QX.pasoConCaja(p,X,Z))return false;
      if(sim.scene.obstaculos.some(o=>sim.touches(o,X,Z,Y,-.002))||QX.extra(s.upgrade==='mesa',X,Z,Y,s.facility))return false;
-     for(const door of doors)if(!QX.pasoAbierto(s,door.id)&&Math.abs(door.y-Y)<.3){
+     for(const door of doors)if(Math.abs(door.y-Y)<.3){
        const high=['baño','despacho'].includes(door.id);
-       if((high?(p.x-door.x)*(X-door.x)<0&&Math.abs(Z-door.z)<.61:(p.z-door.z)*(Z-door.z)<0&&Math.abs(X-door.x)<1.05))return false;
+       if(high?Math.abs(Z-door.z)>=.61:Math.abs(X-door.x)>=1.05)continue;
+       const from=high?p.x-door.x:p.z-door.z,to=high?X-door.x:Z-door.z;
+       // Solo quien ya entró en el vano abierto puede terminar de cruzar al
+       // recibir un cierre. La llave del local siempre tiene prioridad.
+       const margin=QX.planta.avatar.radio+.08;
+       const crossing=p.umbral===door.id&&Math.abs(from)<margin&&!(s.locked&&QX.puertaPublica(door.id));
+       if(!crossing&&!QX.pasoAbierto(s,door.id)){
+         if(from*to<=0&&from!==to)return false
+       }else if(k===n&&Math.abs(to)<margin)threshold=door.id
      }
+   }
+   if(n){
+     if(threshold)p.umbral=threshold;
+     else if(p.umbral)delete p.umbral
    }
    Object.assign(p,{x,y,z,yaw,pitch});credit-=d;room.credit[i]=credit;
  }

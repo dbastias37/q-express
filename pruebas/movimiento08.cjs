@@ -56,6 +56,8 @@ for(const cadence of [5,10])for(const stride of [1,2]){
 }
 function retiro(stride){
  const {s,a,sync,frame}=scene();
+ // Esta reproducción de la edición 08 anima la fila a partir de s.list.
+ s.shift=null;
  s.list=[{no:'A024',code:'R101',win:0,type:'retiro',red:false}];sync();frame();
  const path=[];let taken=false,exit=false,arrived=false;
  for(let n=0;n<780;n+=stride){
@@ -100,6 +102,7 @@ console.log('OK · A024 llega a 01 antes de llevarse la caja y sale por la puert
 }
 {
  const {s,a,sync,frame}=scene();
+ s.shift=null; // Los paseos de la edición 08 usan el mismo proyector clásico.
  for(const [at,id] of [[75000,5],[190000,1]]){
    const shadow=a['publico'+id+'sombra'];
    s.t=at-4000;sync();frame();assert(shadow.visible);const x=shadow.tx;
