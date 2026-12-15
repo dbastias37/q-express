@@ -871,7 +871,7 @@
      opening?.stop();
      sim.scene.turno=QX.luzTurno(s,rules);
      O.estado=s;equipment?.sync(s);const sig=s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
-     const same=prev===sig;prev=sig;
+     const first=!prev,same=prev===sig;prev=sig;
      for(const c of O.canales){c.busy=null;c.box=null}
      const channel=id=>O.canales.find(c=>c.id===id);
      for(const q of O.boxes)if(q&&!s.boxes.some(b=>b.uid===q.uid)){
@@ -924,11 +924,15 @@
        }
      }
      if(!same)O.dirty();
-     for(let d of sim.scene.puertas){
-       if(s.locked&&QX.puertaPublica(d.id))d.visitor=false;
-       d.open=!!s.doors[d.id]||!!d.visitor
-     }
      const w=s.players[1-s.i];
+     // El compañero protege el paso de las hojas sin bloquear la marcha del jugador.
+     sim.doorPartner=w&&(!network||s.online?.[w.id]!==false)?w:null;
+     for(let d of sim.scene.puertas){
+       const locked=s.locked&&QX.puertaPublica(d.id);
+       if(locked)d.visitor=false;
+       d.open=!locked&&(!!s.doors[d.id]||!!d.visitor);
+       if(first&&!locked)sim.restoreDoor(d)
+     }
      if(!w){other=track=null;otherId='';return}
      const id=s.day+'-'+w.id;
      if(otherId!==id){otherId=id;other={...w};track=null}

@@ -24,13 +24,17 @@ QX.simular=function(scene,porche=false){
  }
  scene.obstaculos.forEach(o=>register(o));
  function transform(l,t){
-   const v=t*t*(3-2*t),a=l.a+l.spin*v;
+   const v=t*t*(3-2*t),a=l.a+l.spin*(l.door.swing??1)*v;
    l.cos=Math.cos(a);l.sin=Math.sin(a);l.tx=l.x+l.slide*v;l.tz=l.z;
    let o=l.rect;
-   o.angle=a;o.cos=l.cos;o.sin=l.sin;o.x=l.tx+l.cos*l.w/2;o.z=l.tz-l.sin*l.w/2;
+   o.angle=a;o.cos=l.cos;o.sin=l.sin;o.x=l.tx+l.cos*l.w/2;
+   o.z=l.slide?l.door.z:l.tz-l.sin*l.w/2;
  }
  for(let l of scene.piezas){
-   l.rect={id:l.door.id,y:l.door.y+1.1,h:2.2,w:l.w,d:l.d,mobile:true};
+   // Las hojas correderas comparten la envolvente de los dos rieles. Así el
+   // jugador no se encaja en el desnivel de 8 cm cuando una pasa sobre la otra.
+   const depth=l.slide?l.d+2*Math.abs(l.z-l.door.z):l.d;
+   l.rect={id:l.door.id,y:l.door.y+1.1,h:2.2,w:l.w,d:depth,mobile:true};
    transform(l,0);register(l.rect,true)
  }
  // Minkowski sum of the vertical capsule segment and a rounded rectangle in local space.
@@ -41,17 +45,77 @@ QX.simular=function(scene,porche=false){
    let h=Math.max(0,Math.abs(y+cfg.altura*.5-o.y)-(o.h+cfg.altura)*.5+r);
    return a*a+b*b+h*h<(r+pad)**2-1e-10
  }
- function drive(d){
-   let target=Number(d.open);d.blocked=false;if(d.t===target)return false;
-   const next=d.t+Math.sign(target-d.t)*Math.min(Math.abs(target-d.t),dt/(d.id==='personal'?.63:.78));
-   for(let l of d.leaves){
-     transform(l,next);
-     let intersects=v=>touches(l.rect,v.x,v.z,v.y,.001);
-     if(intersects(player)||peers.some(intersects))d.blocked=true;
+ function occupied(test){
+   return test(player)||(api.doorPartner&&test(api.doorPartner))||peers.some(test)
+ }
+ // Misma tolerancia que al caminar. El contacto tangencial no frena la guía.
+ const hitsLeaf=l=>occupied(v=>touches(l.rect,v.x,v.z,v.y));
+ function placeDoor(d,t){
+   for(const l of d.leaves)transform(l,t);
+   if(d.leaves.some(hitsLeaf)){
+     for(const l of d.leaves)transform(l,d.t);
+     return false
    }
-   if(d.blocked){for(let l of d.leaves)transform(l,d.t);return false}
-   d.t=next;for(let l of d.leaves)sync(l.rect);
+   d.t=t;for(const l of d.leaves)sync(l.rect);
    return true
+ }
+ // La partida guarda la orden, pero no el ángulo. Al cargar dentro del vano,
+ // recuperar una pose libre antes del primer paso, sin mover a los jugadores.
+ function restoreDoor(d){
+   if(d.t!==0||!d.leaves.some(hitsLeaf)||placeDoor(d,1))return;
+   if(d.leaves[0].spin){
+     d.swing=-1;
+     if(!placeDoor(d,1))d.swing=1
+   }
+ }
+ // Sector de 90° de cada hoja, o el recorrido recto de cada guía de Personal.
+ // Al iniciar el giro también se considera a quien viene caminando hacia la puerta.
+ function inSweep(d,side,approach=0){
+   return d.leaves.some(l=>{
+     const c=Math.cos(l.a),s=Math.sin(l.a),half=l.rect.d/2;
+     return occupied(v=>{
+       if(Math.abs(v.y-d.y)>.48)return false;
+       const dx=v.x-l.x,dz=v.z-l.z;
+       if(l.slide){
+         const gap=Math.max(0,-dx,dx-l.w-l.slide);
+         return gap**2+Math.max(0,Math.abs(v.z-d.z)-half)**2<r*r-1e-10
+       }
+       const along=dx*c-dz*s,normal=-(dx*s+dz*c)*Math.sign(l.spin)*side;
+       if(along<0||normal<0){
+         const gap=Math.max(0,Math.max(along,normal)-l.w);
+         return gap**2+Math.max(0,-Math.min(along,normal)-half)**2<r*r-1e-10
+       }
+       return Math.hypot(along,Math.max(0,normal-approach))<Math.hypot(l.w,half)+r
+     })
+   })
+ }
+ function drive(d){
+   d.blocked=false;
+   if(d.t===0){
+     d.reversing=d.reopening=false;
+     if(!d.open)return false;
+     // Cambiar el sentido solo en el marco, nunca saltar de un lado al otro.
+     if(d.leaves[0].spin){
+       const approach=inSweep(d,1)?0:1.5;
+       d.swing=inSweep(d,1,approach)&&!inSweep(d,-1,approach)?-1:1
+     }
+   }
+   if(d.open)d.reopening=false;
+   else{
+     d.reversing=false;
+     // La orden de cierre se conserva. No volver a intentarlo cada fotograma
+     // sobre una persona que sigue cruzando.
+     if(d.t===1)d.reopening=inSweep(d,d.swing);
+     d.blocked=!!d.reopening
+   }
+   const target=Number(d.open?!d.reversing:d.reopening);
+   if(d.t===target)return false;
+   const next=d.t+Math.sign(target-d.t)*Math.min(Math.abs(target-d.t),dt/(d.id==='personal'?.63:.78));
+   if(placeDoor(d,next))return true;
+   d.blocked=true;
+   if(!d.open)d.reopening=true;
+   else if(d.leaves[0].spin)d.reversing=!d.reversing&&d.t>0&&!inSweep(d,-d.swing);
+   return false
  }
  // No step test on the modelled risers. The continuous support is a single incline.
  function floor(x,z,from=player.y){
@@ -155,5 +219,5 @@ QX.simular=function(scene,porche=false){
    return best
  }
  function use(){let d=target();if(!d)return false;d.open=!d.open;return d.id}
- const api={player,dt,world,tick,camera,target,use,peers,touches,floor,occluded,scene};return api
+ const api={player,dt,world,tick,camera,target,use,peers,touches,floor,occluded,scene,restoreDoor};return api
 };
