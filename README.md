@@ -1,4 +1,6 @@
-# Q-Express 22 · Corte de luz
+# Q-Express 22 · Corte de luz, turnero y animaciones
+
+Los monitores de los dos pisos muestran la fila y la ventanilla de cada llamada. El camión, las compuertas, las cajas, las guías, el locker y Q-01 se animan entre actualizaciones de la partida. Si se corta la luz a mitad de un traslado o una impresión, la toma y la impresora retoman el trabajo desde el punto en que se detuvieron.
 
 Los ensayos rápidos de Cordillera no guardan resultados ni reemplazan partidas. La sucursal ya está abierta y hay un operador frente a cada gabinete en el ensayo de dos jugadores.
 
@@ -32,7 +34,7 @@ Con las incidencias activas puede producirse un corte por jornada de atención, 
 
 Una vez recuperada la luz, vuelven las máquinas y los turnos. Q-01 vuelve al servicio al minuto. Los computadores tardan entre 60 y 70 segundos. La primera recuperación de la jornada incluye un plano breve del inicio de Windows XD. Con **Esc** puedes retomar el trabajo mientras termina el arranque. Pulsa **E** frente a un monitor para ver el progreso. La opción de reducir movimiento omite el plano y suaviza el encendido.
 
-Usa `npm run test:energia` para comprobar los desafíos, la recuperación de la sala y la sincronización.
+Prueba la sincronización y la recuperación de salas con `npm run test:energia`. Usa `npm run test:turnero` para recorrer las seis sucursales y `npm run test:animaciones` para comprobar las transiciones a 30 y 60 FPS simulados y la pausa de los equipos durante un corte.
 
 ## Los PC de la sucursal
 
@@ -132,6 +134,8 @@ Con Node.js 20 o posterior, desde la raíz del repositorio, ejecuta `npm start`.
 - Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. La copia del repositorio comprime los mapas de luz de las seis sucursales a su resolución original. Puedes regenerarla con Python 3 y FFmpeg mediante `npm run portable -- --compacto`. Para crear la copia con los mapas sin pérdida, basta con Python 3 y `npm run portable`. El servidor y Render utilizan directamente los archivos originales de `dist/`.
 
 ## La ruta y los puestos
+
+En Atención y Despacho, el turnero muestra el número, el trámite y la ventanilla. La fila en espera se ve en blanco. Al llamar, el turno parpadea en rojo hasta que la persona llega al mesón. Con movimiento reducido, el rojo queda fijo. En verde se ve «En curso» y, tras entregar la caja o el recibo, «Atendido» durante la despedida. Si la lista es larga, cada cuatro segundos cambia la página de espera y las ventanillas asignadas siguen visibles.
 
 La numeración sigue el mesón desde la puerta de entrada hasta la salida, de izquierda a derecha al mirar desde la fila. El letrero, el PC, las impresoras, la pantalla de turnos, las boletas y las ayudas usan la misma función. Se conservan las claves internas de las ventanillas para poder retomar una atención anterior. Las balanzas compartidas se indican en el PC.
 

@@ -1,9 +1,37 @@
+// Los dos monitores comparten la vista pública del turno. La llegada al mesón
+// la confirma la fila, incluso si nadie vuelve a usar el PC.
+QX.turnero=function(s,sim){
+ const puestos=[],espera=[],tiempo=(s?.clock||0)/(s?.speed||1);
+ for(const o of s?.list||[]){
+   const fila={no:o.no,win:o.win,type:o.type};
+   if(!o.win){espera.push({...fila,estado:'En espera'});continue}
+   const presente=o.arrived??sim?.enMeson?.(o);
+   puestos.push({...fila,estado:o.red?'Reclamo':presente?'En curso':'Llamando'})
+ }
+ // Al entregar la caja o el recibo, el pedido sale de list. El cliente
+ // conserva su número durante la despedida. Una nueva llamada tiene prioridad.
+ for(const p of s?.shift?.people||[]){
+   if(p.until==null||s.clock>p.until+1600||puestos.some(o=>o.win===p.win))continue;
+   puestos.push({no:p.no,win:p.win,type:QX.retiro(p.win)?'retiro':'envio',estado:'Atendido'})
+ }
+ puestos.sort((a,b)=>Number(QX.numero(a.win))-Number(QX.numero(b.win)));
+ // Solo se paginan las personas sin ventanilla. Mantener el orden de la fila.
+ const capacidad=Math.min(8,Math.max(5,puestos.length+2));
+ const cupo=Math.max(1,capacidad-puestos.length);
+ const paginas=Math.max(1,Math.ceil(espera.length/cupo)),pagina=Math.floor(tiempo/4000)%paginas;
+ const filas=puestos.concat(espera.slice(pagina*cupo,(pagina+1)*cupo));
+ const aviso=puestos.some(f=>f.estado==='Llamando'||f.estado==='Reclamo');
+ const pulso=aviso&&(sim?.reducirMovimiento||tiempo%1200<600);
+ const lineas=puestos.length+Math.min(cupo,espera.length);
+ return {filas,esperando:espera.length,lineas,pagina,paginas,pulso}
+};
+
 // Cada zona del atlas se vuelve a subir únicamente si sus datos cambiaron.
-QX.rotulos=function(O){
+QX.rotulos=function(O,{sim,im,logo}={}){
  const sheet=document.createElement('canvas');sheet.width=sheet.height=2048;
  const all=sheet.getContext('2d'),cache=new Map(),changes=new Map();
  const P='#103b46',A='#ffba39',W='#ffffff',M='#78dfba',B='#1b4651';
- const r={sheet,version:0,pull(){const a=Array.from(changes.values());changes.clear();return a},update};
+ const r={sheet,version:0,pull(){const a=Array.from(changes.values());changes.clear();return a},update,turnos};
  function paint(key,sig,cb){
   const emergency=QX.pantallaEnergia?.(key,O.estado);
   if(emergency)[sig,cb]=emergency;
@@ -80,6 +108,65 @@ QX.rotulos=function(O){
    b(116,h-34,245,30,'#0c45ab');t(title,127,h-11,20,W,700,'left',221);
    if(status)t(status,w-13,h-10,20,W,700,'right',108)
  }
+ let ultimaVista;
+ function turnos(){
+  const s=O.estado;
+  if(s?.shift&&s===ultimaVista)return;
+  ultimaVista=s;
+  const {n,i}=O.turn;
+  const tablero=O.mission?QX.turnero(s,sim):{
+    filas:[{no:'A'+String(n).padStart(3,'0'),win:i+1,type:QX.retiro(i+1)?'retiro':'envio',estado:'En curso'}],
+    esperando:0,lineas:1,paginas:1
+  };
+  paint('tv',JSON.stringify(tablero),(_,b,w,h,c)=>{
+    const {filas,esperando,lineas,pagina,paginas,pulso}=tablero;
+    const tono='#0c5361',tinta='#1a2930',gris='#454d53';
+    function texto(txt,x,y,tam,color,max,align='center'){
+      c.font='700 '+tam+'px Plex, sans-serif';c.textAlign=align;
+      c.fillStyle=color;c.fillText(txt,x,Math.round(y+tam*.35),max)
+    }
+    const top=84,pie=h-34;
+    b(0,0,w,h,W);b(0,0,w,46,tono);b(0,46,w,3,A);
+    texto('Turnero digital',18,22,31,W,310,'left');
+    if(im&&logo)c.drawImage(im,...logo,w-149,10,132,26);
+    const xs=[69,204,329,472];
+    ['Ventanilla','Turno','Trámite','Estado'].forEach((v,j)=>texto(v,xs[j],65,21,tinta,116));
+    b(0,top-2,w,2,'#b2c4c6');
+    if(!filas.length){
+      const y=(top+pie)/2;
+      c.save();c.translate(w/2-40,y-61);
+      c.strokeStyle=tono;c.lineWidth=5;c.lineJoin='round';
+      c.stroke(new Path2D('M1 1H79V16A9 9 0 0 0 79 34V49H1V34A9 9 0 0 0 1 16Z'));
+      for(let j=0;j<4;j++)b(52,5+j*11,4,7,tono);
+      b(17,17,25,5,A);b(17,28,17,5,tono);c.restore();
+      texto('Sin turnos',w/2,y+29,37,P,w-50)
+    }else{
+      // Reservar la misma altura en la última página para que las llamadas queden fijas.
+      const alto=(pie-top)/Math.max(2,lineas);
+      const numero=Math.min(46,Math.floor(alto*.82)),detalle=Math.min(29,Math.floor(alto*.68));
+      filas.forEach(({no,win,type,estado},j)=>{
+        const y=Math.round(top+j*alto),fin=Math.round(top+(j+1)*alto),centro=(y+fin)/2;
+        const llamado=estado==='Llamando'||estado==='Reclamo',activo=estado==='En curso'||estado==='Atendido';
+        const fondo=llamado?'#ffe7e6':activo?'#e0f6eb':W;
+        const color=llamado?'#b11826':activo?'#00673e':tinta;
+        b(0,y,w,fin-y,fondo);
+        if(llamado||activo)b(0,y,7,fin-y,llamado?'#db2337':'#059b5d');
+        // En la fase clara el número sigue siendo legible, incluso a distancia.
+        const fuerte=llamado&&pulso;
+        if(fuerte)b(0,y,269,fin-y,'#c31b2d');
+        texto(QX.numero(win),xs[0],centro,numero,fuerte?W:color,104);
+        texto(no,xs[1],centro,numero,fuerte?W:color,119);
+        texto(type==='retiro'?'Retiro':'Envío',xs[2],centro,detalle,win?color:gris,109);
+        texto(estado,xs[3],centro,detalle,win?color:gris,161);
+        if(fin<pie)for(let x=11;x<w-10;x+=7)b(x,fin-1,4,1,'#9aabad')
+      })
+    }
+    b(0,pie,w,h-pie,tono);
+    texto('Sucursal '+QX.local.nombre,16,pie+16,19,W,242,'left');
+    if(paginas>1)texto((pagina+1)+' / '+paginas,w/2,pie+16,19,W,84);
+    texto(esperando+' en espera',w-16,pie+16,19,W,190,'right')
+  })
+ }
  function update(){
   // Las pantallas de reposo comparten la paleta y los datos de cada aplicación.
   const st=O.estado,rows=st?.rows||[],scale=st?.boxes.find(q=>q.loc==='peso');
@@ -108,7 +195,7 @@ QX.rotulos=function(O){
     frame(t,b,w,h,c,'Inventario de Despacho',st?.sent?'Enviado':rows.length+' cajas');
   });
   if(O.mission){QX.carteles(paint,st);QX.marcadores21?.(paint,st)}
-  const {turn}=O,peso=st?{g:scale?.g||0,stable:scale&&scale.scale.at<=st.clock}:O.peso;
+  const peso=st?{g:scale?.g||0,stable:scale&&scale.scale.at<=st.clock}:O.peso;
   if(QX.local.i>=2){
     const v=st?.boxes.find(b=>b.loc==='peso6'),ok=v&&v.scale.at<=st.clock;
     paint('guia6',[v?.id,ok,st?.list?.length].join('/'),(t,b,w,h,c)=>{
@@ -118,11 +205,7 @@ QX.rotulos=function(O){
     });
     paint('peso6',[v?.id,ok].join('/'),(t,b,w,h)=>{b(0,0,w,h,'#092527');t(ok?QX.kg(v.g):QX.numero(6)+'  /  — kg',w/2,72,58,ok?M:W,700,'center')});
   }
-  if(O.mission){const list=O.estado?.list||[];paint('tv',JSON.stringify(list.map(t=>[t.no,t.win,t.red])),(t,b,w,h)=>{t('TURNO',25,54,29,A);t('VENTANILLA',315,54,29,A);if(!list.length)t('Sin turnos',26,179,58);list.slice(0,3).forEach((o,j)=>{const y=126+76*j;t(o.no,27,y,59);t(o.red?'RECLAMO '+QX.numero(o.win):o.win?QX.numero(o.win):'En espera',306,y,o.red?32:47,o.red?'#ff9087':W,700,'left',233)})})}else paint('tv',turn.n+'-'+turn.i,(t,b,w,h)=>{
-   t('T U R N O',42,72,31); t('VENTANILLA',353,72,23,W,700,'left',184);
-   t('A'+String(turn.n).padStart(3,'0'),28,226,110,W,800,'left',285);
-   b(331,46,3,206,'#789a9a');t(QX.numero((turn.i+1)),360,226,119,A)
-  });
+  turnos();
   paint('peso',peso.g+'-'+peso.stable,(t,b,w,h)=>{
    b(0,0,w,h,'#092527');t((peso.g/1000).toFixed(3).replace('.',','),22,122,111,peso.stable?M:'#c4dcd9',700,'left',312);
    t('kg',368,119,58,W);b(17,150,435,8,peso.stable?M:peso.g?A:B)

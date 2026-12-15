@@ -417,13 +417,11 @@ QX.meson14=function(O,sim){
      if(local)glove(1,[v+.113,y+H+.091,z+.031],1.28,-.14)
    }
  }
- let prev=0,last=0;
  const clear=()=>{for(const a of models)a.copies.length=0};
  function draw(s,cam,yaw,pitch){
    clear();
    if(!s.drawers)return;
-   if(s.clock!==prev){prev=s.clock;last=O.clock}
-   const t=s.clock+Math.min(115,(O.clock-last)*1000*s.speed/60);
+   const t=O.visualMs??s.clock;
    const me=s.players[s.i],cy=cos(yaw),sy=sin(yaw);
    const relative=(x,y,z)=>[cam[0]+x*cy+(y*sin(pitch)+z*cos(pitch))*sy,
      cam[1]+y*cos(pitch)-z*sin(pitch),cam[2]-x*sy+(y*sin(pitch)+z*cos(pitch))*cy];

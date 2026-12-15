@@ -142,6 +142,7 @@ function emergency(s,b,nav,dt,log){
  b.emergency=false;b.blocked=false;b.scan=b.last;log('robotListo');
  return false
 }
+const slideMs=850;
 function tick(s,sim,place,log){
  const b=s.facility?.bot;if(!b||!sim)return;
  if(b.last>s.clock)b.last=s.clock;
@@ -207,7 +208,7 @@ function tick(s,sim,place,log){
      }
      continue
    }
-   b.slide=Math.min(1,b.slide+dt/.85);
+   b.slide=Math.min(1,b.slide+dt*1000/slideMs);
    if(b.slide<1)continue;
    if(j.carry){
      place(v,j.to);v.return21=j.to.startsWith('a');log('guardada21',v.id,j.to);
@@ -218,5 +219,5 @@ function tick(s,sim,place,log){
 }
 const locked=(s,k)=>{const j=s.facility?.bot?.job;return !!j&&(j.to===k||!j.carry&&j.from===k)};
 const status=b=>b.emergency?(b.phase==='retorno'?'Regresando sin corriente':'Reiniciando'):b.blocked?'Paso bloqueado':b.phase==='charging'?'Cargando':b.low?'Batería baja':b.phase==='home'?'Volviendo a la base':!b.enabled&&!b.home?'En pausa':b.job?b.job.code+' → '+b.job.to.toUpperCase().split('.')[0]:b.wait||'Esperando llegadas';
-QX.robot21={navigator,options,tick,free,locked,status};
+QX.robot21={navigator,options,tick,free,locked,status,slideMs};
 })();

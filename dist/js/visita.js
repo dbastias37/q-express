@@ -65,7 +65,7 @@
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  sim.reducirMovimiento=motion.matches;
  motion.addEventListener?.('change',e=>{sim.reducirMovimiento=e.matches});
- const O=QX.operar(sim,avisar,foley,mission),live=QX.rotulos(O);
+ const O=QX.operar(sim,avisar,foley,mission),live=QX.rotulos(O,{sim,im,logo:json.regiones.logo_inverso});
  if(!mission){
  if(!params.has('porche')&&!params.has('calle'))Object.assign(a,{x:15.554,z:5.932,yaw:-.57,pitch:-.257});
  if(params.has('despacho'))Object.assign(a,{x:12.125,z:11.933,y:2.88,yaw:.365,pitch:-.30});
@@ -262,6 +262,8 @@
  },true);
  function paint(still=false){
    if(O.rev!==previousRev){previousRev=O.rev;live.update()}
+   // La fila avanza y las llamadas parpadean aunque no haya acciones nuevas.
+   else if(mission&&O.estado)live.turnos();
    const view=panel.view();O.view(...view);if(mission)panel.scene(view);const frameView=shop.render(view);render.draw(frameView[0],frameView[1],frameView[2],frameView[3]||1,still);
  }
 
@@ -357,10 +359,13 @@
      if(!panel.active&&!shop.active&&a.distance-lastStep>=.67){lastStep=a.distance;soundscape.fx('step')}
      if(mission)panel.step();
      const changed=O.tick();
-     const animated=mission&&O.estado&&['live','prep','close'].includes(O.estado.phase);
-     dirty=changed||animated||moved||dirty||previousRev!==O.rev;acc-=sim.dt
+     dirty=changed||moved||dirty||previousRev!==O.rev;acc-=sim.dt
     }
-    if((dirty||measure||!diag.hidden)&&due(t,rate)){
+    // Un refresco puede caer justo antes del paso fijo de física.
+    // El tiempo sobrante sirve para dibujar, nunca para adelantar la simulación.
+    O.fraction=Math.max(0,acc/sim.dt);
+    const animated=mission&&O.estado&&['live','prep','close'].includes(O.estado.phase);
+    if((dirty||animated||measure||!diag.hidden)&&due(t,rate)){
      if(prev&&t-prev<1000)delta.push(t-prev);
      prev=t;total++;
      paint();display();dirty=false;
