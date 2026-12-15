@@ -481,7 +481,7 @@
  }
  function persona(O,key,p,state,dt){
    const {actors:a,pose}=O,staff=key.startsWith('colega'),phase=p.phase||0,m=p.walk||0;
-   const x=p.x,y=p.y||0,z=p.z,r=p.yaw,c=cos(r),s=sin(r),time=O.clock/60+(p.seed||0);
+   const x=p.x,y=p.y||0,z=p.z,r=p.yaw,c=cos(r),s=sin(r),time=O.frame/60+(p.seed||0);
    const bob=.032*m*Math.cos(2*phase),breath=.006*sin(time*3.1);
    const cargo=state.box,grip=p.grip??(cargo?1:0),sway=.025*m*cos(phase);
    const sit=p.sit||0;
@@ -759,7 +759,7 @@
    }
    function street(dt){
      routes.forEach(({parts,t},j)=>{
-       const time=(O.clock/60+QX.local.i*(j+1)*2.9+[6.2,4.4,12.6,1,8.4][j])%t;
+       const time=(O.frame/60+QX.local.i*(j+1)*2.9+[6.2,4.4,12.6,1,8.4][j])%t;
        const u=parts.find(q=>time<q.end)||parts.at(-1),f=clamp((time-u.start)/u.d);
        const dx=u.x-u.fromX,dz=u.z-u.fromZ;
        const yaw=f<1?atan2(-dx,-dz):j<2?PI:0;
@@ -774,11 +774,10 @@
    function print(pos,yaw,pitch,held){
      const v=a.recibo13;pose(v,...pos,yaw);v.pitch=pitch;v.hand=held
    }
-   let lastLot,stamp=0,sample=0;
+   let lastLot;
    return (s,dt)=>{
      if(s.lot!==lastLot){tracked.clear();lastLot=s.lot}
-     if(stamp!==s.clock){stamp=s.clock;sample=O.clock}
-     const now=stamp+Math.min(100,(O.clock-sample)*1000/60*s.speed);
+     const now=O.visualMs;
      const {flip,people,handOff}=s.shift,me=s.players[s.i],cam=sim.camera();
      const yaw=sim.player.yaw,pitch=sim.player.pitch,cy=cos(yaw),sy=sin(yaw);
      const relative=(x,y,z)=>[cam[0]+x*cy+(y*sin(pitch)+z*cos(pitch))*sy,
@@ -847,7 +846,7 @@
  function lamp(o,s){
    const {pose,actors}=o,up=s?.truck==='listo',dur=o.rules.maniobraS*1000,open=o.rules.portonS*1000;
    const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>x*x*(3-2*x);
-   const t=up?dur:s?.truck==='entrando'?s.clock:s?.truck==='saliendo'?dur-s.clock+s.truckAt:0;
+   const t=up?dur:s?.truck==='entrando'?o.visualMs:s?.truck==='saliendo'?dur-o.visualMs+s.truckAt:0;
    pose(actors.porton,0,4.4*ease(clamp(t/open)),0);actors.porton.visible=t<open;
    pose(actors.camion,0,0,-16*(1-ease(clamp((t-open)/(dur-open)))));actors.camion.visible=t>=open;
    actors.tablilla.visible=up&&!s.order;
@@ -863,6 +862,34 @@
    const night=smooth((e-.78)/.24);
    return [smooth((e-.46)/.32)*(1-night),night,s.locked?1:0]
  };
+ // Las vistas de la jornada llegan cada 85 ms en individual, cada ~50 ms
+ // en dividida y a intervalos variables en red. Solo el dibujo avanza entre
+ // muestras. No completar operaciones, publicar estados ni mover el reloj real.
+ function relojVisual(O){
+   let last=0,sample=0,stamp=0,rate=0;
+   O.visualMs=0;
+   function sync(s,reset){
+     const next=(s.phase==='live'||s.phase==='close')?(s.speed??1)*1000/60:0;
+     const expected=O.visualMs+(O.frame-last)*rate;
+     // Al reanudar o saltar una parte de la jornada ya no hay cuadros que recuperar.
+     if(reset||!next||!rate||s.clock<stamp||s.clock-expected>120){
+       O.visualMs=s.clock;last=sample=O.frame
+     }
+     if(s.clock!==stamp||rate!==next)sample=O.frame;
+     stamp=s.clock;rate=next
+   }
+   function update(){
+     const frame=O.frame,dt=Math.max(0,frame-last)*rate;last=frame;
+     if(!dt)return;
+     // Compensar el desfase poco a poco. Frenar tras 250 ms sin noticias,
+     // sin retroceder por un paquete tardío o al repintar el mismo cuadro.
+     const target=stamp+(frame-sample)*rate;
+     const error=target-(O.visualMs+dt);
+     const step=dt*(1+clamp(error/400,-.10,.10));
+     O.visualMs+=Math.max(0,Math.min(step,stamp+15*rate-O.visualMs))
+   }
+   return {sync,update}
+ }
  QX.proyectar=function(O,sim,rules){
    O.rules=rules;
    const a=O.actors,pose=O.pose,station=QX.sitios;
@@ -881,8 +908,31 @@
    const crowd=publico(O,sim),street=barrio(O,sim),packing=QX.meson14?.(O,sim);
    const rig=Object.keys(a).filter(k=>/^(colega|publico|primera)/.test(k));
    const opening=QX.escaparate15?.(O,sim,packing,persona,rig);
+   const clock=relojVisual(O),trips=[],tickets=[];
+   // Los tránsitos de campaña solo proyectan poses. O.transitos pertenece
+   // al banco libre y resuelve llegadas físicas por su cuenta.
+   O.sampleView=()=>{
+     clock.update();
+     const now=O.visualMs;
+     // El corte detiene los equipos. La jornada y los gestos manuales siguen.
+     const machineTime=QX.energia?.off(O.estado)?O.estado.clock:now;
+     for(const job of trips){
+       job.age=clamp(machineTime-job.start,0,job.duration);
+       O.animate(job)
+     }
+     for(const t of tickets){
+       if(t.place==='imprimiendo')t.age=54*clamp(1-(t.until-machineTime)/(rules.impresionS*1000));
+       if(t.place==='pegando')t.age=17*clamp(1-(t.until-now)/(rules.adhesionS*1000));
+       if(t.place==='mano'&&t.source)t.age=clamp(O.frame-t.source.at,0,11)
+     }
+   };
    function sync(s,network=false){
      opening?.stop();
+     const old=O.estado,newRound=!old||old.day!==s.day||old.attempt!==s.attempt||
+       old.lot!==s.lot||old.practice!==s.practice||s.clock<old.clock;
+     const reset=newRound||old.i!==s.i;
+     clock.sync(s,reset||QX.energia?.off(old)!==QX.energia?.off(s));
+     trips.length=tickets.length=0;
      sim.scene.turno=QX.luzTurno(s,rules);
      O.estado=s;equipment?.sync(s);const sig=(s.power?.phase||'')+(QX.energia?.boot(s)?Math.floor(s.clock/98):'')+s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
      const first=!prev,same=prev===sig;prev=sig;
@@ -891,7 +941,7 @@
      for(const q of O.boxes)if(q&&!s.boxes.some(b=>b.uid===q.uid)){
        O.detach(q);a['c'+q.j].visible=a['e'+q.j].visible=false;O.boxes[q.j]=null
      }
-     O.hand=O.paper=remoteLabel=null;O.transitos.length=0;
+     O.hand=O.paper=remoteLabel=null;
      const job=s.trip;
      for(const b of s.boxes){
        let q=O.boxes.find(q=>q?.uid===b.uid);
@@ -901,16 +951,20 @@
        }
        q.wrapped=a['c'+q.j].wrapped=!!(packing&&b.pack?.done);
        let pos=QX.sitioCaja(b),ch=channel(b.loc),g=b.guide,who=s.players[1-s.i];
-       if(q.slot!==b.loc){
-         O.detach(q);q.slot=b.loc;q.place=b.loc;q.where=null;q.holdStart=O.clock-15;
+       // Cambiar de cámara cancela el gesto, pero no vuelve a soltar las cajas apoyadas.
+       if(reset){q.release=null;q.grab=null}
+       if(q.slot!==b.loc||newRound||reset&&b.loc==='mano'+s.i){
+         const v=a['c'+q.j],fromHand=!reset&&v.visible&&/^mano[01]$/.test(q.slot);
+         q.release=fromHand&&(pos||b.loc==='transito')?{...O.origin(v),frames:12,local:q.slot==='mano'+s.i}:null;
+         O.detach(q);q.slot=b.loc;q.place=b.loc;q.where=null;q.holdStart=O.frame-15;q.grab=null;
          if(ch){
            Object.assign(q,{x:ch.x+Math.sin(ch.rot)*O.front(ch),y:ch.y+.002,z:ch.z+Math.cos(ch.rot)*O.front(ch),rot:ch.rot,place:'boca',where:ch})
          }else if(pos){
            O.put(q,b.floor?'piso':b.loc.startsWith('peso')?'balanza':pos.ignore||b.loc,pos.x,pos.y,pos.z,pos.rot||0,.037)
          }else if(b.loc==='mano'+s.i){
-             const v=a['c'+q.j],cam=sim.camera();
-             if(v.visible&&hypot(v.tx-cam[0],v.door.y-cam[1],v.tz-cam[2])<2.65){
-               q.from=[v.tx,v.door.y,v.tz];q.holdStart=O.clock
+             const cam=sim.camera();
+             if(!reset&&v.visible&&hypot(v.tx-cam[0],v.door.y-cam[1],v.tz-cam[2])<2.65){
+               q.grab=O.origin(v);q.from=q.grab.point;q.holdStart=O.frame
              }else q.from=cam
            }
        }
@@ -919,23 +973,35 @@
        if(b.loc==='transito'){
          const j=job.find(v=>v.code===b.id);
          if(j){
-           const y={id:j.id,from:channel(j.from),to:channel(j.to),q,duration:j.until-j.start,age:s.clock-j.start};
-           if(y.to)y.to.busy=y;if(y.from)y.from.busy=y;O.animate(y)
+           const y={id:j.id,from:channel(j.from),to:channel(j.to),q,start:j.start,duration:j.until-j.start,age:s.clock-j.start};
+           if(q.release)q.release.frames=y.duration*.09*60/1000/(s.speed||1);
+           if(y.to)y.to.busy=y;if(y.from)y.from.busy=y;trips.push(y)
          }
        }
        q.rotulo=b.rotulo;q.wrap=b.wrap;
        q.label=g?.loc==='pegada'?g:b.pass?{id:b.pass,g:b.g,center:b.center}:null;
-       q.ticket=null;a['e'+q.j].visible=false;
+       const prior=q.ticket,paper=a['e'+q.j];
+       q.ticket=null;
        if(g&&!q.label){
          const active=g.loc==='papel'+s.i,remote=who&&g.loc==='papel'+who.id;
-         q.ticket={...g,q,printer:g.printer-1,place:active?'mano':g.loc.startsWith('imp')&&g.loc!=='imprimiendo'?'bandeja':g.loc,
-         age:g.loc==='imprimiendo'?54*(1-(g.until-s.clock)/(rules.impresionS*1000)):g.loc==='pegando'?17*(1-(g.until-s.clock)/(rules.adhesionS*1000)):54,from:sim.camera()};
+         // La salida de la impresora o la mano se captura una sola vez.
+         // Las siguientes vistas no reinician el vuelo desde la cámara.
+         if(!reset&&prior&&prior.id===g.id&&prior.loc===g.loc){
+           // La hora de salida de la guía se pospone mientras no hay corriente.
+           prior.until=g.until;q.ticket=prior
+         }else{
+           const source=!reset&&prior&&paper.visible?O.origin(paper):null;
+           q.ticket={...g,q,printer:g.printer-1,place:active?'mano':g.loc.startsWith('imp')&&g.loc!=='imprimiendo'?'bandeja':g.loc,
+             age:54,source,from:source?.point||sim.camera(),
+             returning:!!source&&prior.loc.startsWith('papel')&&(g.loc==='imp'+g.printer||g.loc.startsWith('apoyo'))}
+         }
+         tickets.push(q.ticket);
          if(active)O.paper=q.ticket;
          if(g.loc.startsWith('apoyo')){
            let p=station[g.loc];Object.assign(q.ticket,{place:'suelta',land:{...p,y:p.y+.006},start:1,alt:0})
          }
-         if(remote)remoteLabel=a['e'+q.j]
-       }
+         if(remote)remoteLabel=paper
+       }else paper.visible=false
      }
      if(!same)O.dirty();
      const w=s.players[1-s.i];
@@ -952,7 +1018,7 @@
      if(otherId!==id){otherId=id;other={...w};track=null}
      if(network&&s.online?.[w.id]){
        track??=recorridoRemoto();
-       if(track.record(O.clock,w))other={...w}
+       if(track.record(O.frame,w))other={...w}
      }else track=null
    }
    function draw(view,seconds){
@@ -987,10 +1053,10 @@
        if(k){let [l,h]=QX.planta.vanos[k-1];pose(a['grieta'+j],(l+h)/2+[-.25,.26,-.55,.54,0,.14][j],1.71+(j%2)*.17,4.04)}
      }
      const w=s.players[1-s.i];
-     const dt=lastTime<0?1/60:clamp((O.clock-lastTime)/60,0,.25);lastTime=O.clock;
+     const dt=lastTime<0?1/60:clamp((O.frame-lastTime)/60,0,.25);lastTime=O.frame;
      for(const k of rig)a[k].visible=false;
      if(w){
-     const target=track?track.read(O.clock):w;
+     const target=track?track.read(O.frame):w;
      const dx=target.x-other.x,dz=target.z-other.z;
      const snap=hypot(dx,dz)>2.4,alpha=snap?1:1-Math.exp(-dt*(track?38:17));
      for(let k of ['x','y','z','pitch'])other[k]+=(target[k]-other[k])*alpha;
@@ -1015,16 +1081,27 @@
      }
      }
      if(s.shift)street(s,dt);else crowd(s,dt);
-     const u=O.hand;
-     if(u&&!s.players[s.i].plan){
+     const u=O.hand||O.releasing;
+     if(u&&!s.players[s.i].plan&&!O.paper){
        const v=a['c'+u.j],c=v.cos,h=v.sin,cv=cos(v.pitch),sv=sin(v.pitch);
-       const bounce=.008*sin(sim.player.phase*2)*sim.player.gait;
+       const bounce=O.hand ? .008*sin(sim.player.phase*2)*sim.player.gait : 0;
+       // Las manos sueltan la caja antes de que entre en la toma. Retirarlas
+       // hacia el borde inferior de la vista evita estirar los brazos hasta la repisa.
+       const release=u.release,hold=release?1-(O.frame-release.at)/release.frames:(O.frame-u.holdStart)/15;
+       const reach=clamp((hold-.18)/.68),back=1-reach*reach*(3-2*reach);
+       const [eye,yaw,pitch]=view||[sim.camera(),sim.player.yaw,sim.player.pitch];
        v.door.y+=bounce;
        for(let d of [-1,1]){
          const glove=a['primera'+d],X=d*(u.w*.5+.040),Y=u.h*.43,Z=u.d*.5-.065;
          const z=Y*sv+Z*cv;
-         pose(glove,v.tx+c*X+h*z,v.door.y+Y*cv-Z*sv,v.tz-h*X+c*z,atan2(h,c));
-         glove.pitch=v.pitch;glove.hand=v.hand
+         const grip=[v.tx+c*X+h*z,v.door.y+Y*cv-Z*sv,v.tz-h*X+c*z],angle=atan2(h,c);
+         if(back>0){
+           const side=d*.31,offset=-.68*sin(pitch)-.36*cos(pitch);
+           const low=[eye[0]+side*cos(yaw)+offset*sin(yaw),eye[1]-.68*cos(pitch)+.36*sin(pitch),
+             eye[2]-side*sin(yaw)+offset*cos(yaw)];
+           pose(glove,...mix(grip,low,back),angle+giro(angle,yaw)*back)
+         }else pose(glove,...grip,angle);
+         glove.pitch=v.pitch+(pitch-v.pitch)*back;glove.hand=v.hand
        }
      }
      packing?.draw(s,...(view||[sim.camera(),sim.player.yaw,sim.player.pitch]));

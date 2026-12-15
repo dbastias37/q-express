@@ -188,6 +188,7 @@ QX.equipo21=function(O,sim){
    }
  }
  function draw(s,dt){
+   const now=O.visualMs??s.clock;
    for(const k of keys)actors[k].visible=false;
    wheels.length=slats.length=0;
    const f=s.facility;if(!f)return;
@@ -196,7 +197,7 @@ QX.equipo21=function(O,sim){
    if(f.locker){
      put('locker',m.x,0,m.z,m.rot);
      f.locker.forEach((v,i)=>{
-       const door=M.door(i),t=ease(Math.max(0,Math.min(1,(s.clock-v.at)/355)));
+       const door=M.door(i),t=ease(Math.max(0,Math.min(1,(now-v.at)/355)));
        put('door'+i,door.x-.01,door.y+.032,door.z-.245,m.rot-(v.open?t:1-t)*1.59)
      })
    }
@@ -213,7 +214,7 @@ QX.equipo21=function(O,sim){
    for(const key of ['x','z','height','drive'])smooth[key]+=(b[key]-smooth[key])*u;
    smooth.yaw+=Math.atan2(Math.sin(b.yaw-smooth.yaw),Math.cos(b.yaw-smooth.yaw))*u;
    const {x,z,yaw,drive,height:y}=smooth,c=Math.cos(yaw),h=Math.sin(yaw);
-   const floor=.002+.017*Math.min(1,Math.max(0,(.61-M.dist(b,d))/.23));
+   const floor=.002+.017*Math.min(1,Math.max(0,(.61-M.dist(smooth,d))/.23));
    put('base',x,floor,z,yaw);
    for(const dx of [-.338,.338])for(const dz of [-.231,0,.231]){
      copy(wheels,x+c*dx+h*dz,floor+.106,z-h*dx+c*dz,yaw).pitch=drive/.105
@@ -234,7 +235,9 @@ QX.equipo21=function(O,sim){
    const a=actors['c'+q.j];
    if(j.carry)a.visible=false;
    if(!['load','unload'].includes(b.phase))return;
-   const m1=QX.sitios[j.carry?j.to:j.from],chan=m1.id.startsWith('a'),t=ease(j.carry?1-b.slide:b.slide);
+   // El último paso de Q-01 es de 50 ms. Dibujar también el tramo intermedio.
+   const slide=Math.max(0,Math.min(1,b.slide+(now-b.last)/QX.robot21.slideMs));
+   const m1=QX.sitios[j.carry?j.to:j.from],chan=m1.id.startsWith('a'),t=ease(j.carry?1-slide:slide);
    actors['s'+q.j].visible=false;
    const rot=chan?0:Math.sin(yaw)>0?Math.PI/2:-Math.PI/2;
    pose(a,m1.x*(1-t)+x*t,m1.y*(1-t)+(y+.022)*t,(m1.z-(chan?.099:0))*(1-t)+z*t,rot*(1-t)+yaw*t)

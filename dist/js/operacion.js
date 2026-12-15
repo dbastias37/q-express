@@ -13,7 +13,8 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
  const inv={rows:[],sent:null,saved:false,edited:false}, turn={n:23,i:1,issued:23};
  const peso={g:0,quiet:0,stable:false,items:[]};
  const O={world,actors,canales,boxes,racks,pc,transitos,remesas,bascula,salida,lista,inv,turn,peso,
-  hand:null,paper:null,seq:200,rev:1,clock:0,printed:0,sent:0,archives:[],editor:null};
+  hand:null,paper:null,seq:200,rev:1,clock:0,fraction:0,get frame(){return this.clock+this.fraction},
+  printed:0,sent:0,archives:[],editor:null};
  const dirty=()=>{O.rev++};
  const fail=msg=>{avisar(msg,'aviso');return false};
  function solid(x,top,z,w,d,height=.045){
@@ -32,6 +33,24 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
  }
  const sizeFor=j=>j>=QX.cupos?1:sc.muestras[j]?.size??((j+1)%3);
  const pose=(v,x,y,z,r=0)=>{v.visible=true;v.tx=x;v.door.y=y;v.tz=z;v.cos=Math.cos(r);v.sin=Math.sin(r)};
+ // Conservar la última pose que se vio, incluso al pulsar E de nuevo a mitad del gesto.
+ const origin=v=>({at:O.frame,point:[v.tx,v.door.y,v.tz],yaw:Math.atan2(v.sin,v.cos),pitch:v.pitch||0});
+ const lerpYaw=(a,b,u)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u;
+ const smooth=t=>t*t*(3-2*t);
+ const progress=(start,frames)=>Math.max(0,Math.min(1,(O.frame-start)/frames));
+ function placeFromHand(q){
+   const start=q.release,v=actors['c'+q.j];
+   if(q.b.world)pose(v,q.x,q.y,q.z,q.rot);
+   const f=progress(start.at,start.frames);
+   if(f>=1){q.release=null;return}
+   const u=smooth(f),end=[v.tx,v.door.y,v.tz];
+   const pos=end.map((n,i)=>lerp(start.point[i],n,u));
+   pos[1]+=.058*Math.sin(Math.PI*f);
+   pose(v,...pos,lerpYaw(start.yaw,Math.atan2(v.sin,v.cos),u));
+   v.pitch=start.pitch*(1-u);v.hand=f<.23;
+   if(start.local)O.releasing=q;
+   if(f<.7)actors['s'+q.j].visible=false
+ }
  function fresh(j,code,g,center,kind='envío'){
    const size=sizeFor(j),[w,d,H]=QX.tamanos[size];
    let b=new C.Body({mass:g/1000,fixedRotation:true,linearDamping:.4,allowSleep:true,sleepTimeLimit:.33,sleepSpeedLimit:.055});
@@ -124,7 +143,8 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
  function lift(q){
    if(!q||O.hand||O.paper||['pegando','cayendo'].includes(q.ticket?.place)||!q.b.world&&q.place!=='boca')return false;
    if(q.b.world&&Math.abs(q.b.velocity.y)>.36)return fail('Espera a que la caja se apoye');
-   efecto('tomar',q.b.mass);detach(q);O.hand=q;q.place='mano';q.holdStart=O.clock;q.from=[q.x,q.y,q.z];dirty();weigh();
+   efecto('tomar',q.b.mass);detach(q);O.hand=q;q.place='mano';q.holdStart=O.frame;
+   q.grab=origin(actors['c'+q.j]);q.from=q.grab.point;q.release=null;dirty();weigh();
    return true
  }
  function occupied(x,y,z,w,d,H,ignore=null){
@@ -152,6 +172,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
     id=loc.base.place
    }
    if(id==='mesón'&&(pc.some(m=>Math.abs(m.button-x)<.40||Math.abs(m.x-x)<.5||Math.abs(m.printer-x)<.45)||x>15.07))return fail('Elige un tramo despejado del mesón');
+   q.release={...origin(actors['c'+q.j]),frames:12};
    put(q,id,x,y,z,rot,id==='piso'?.34:id==='balanza'?.12:.065);q.landing=true;return true
  }
  function weigh(){
@@ -181,7 +202,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
    if(!t||O.hand||O.paper||!['bandeja','suelta'].includes(t.place))return false;
    if(pc[t.printer].job===t)pc[t.printer].job=null;
    const paper=actors['e'+t.q.j];
-   t.from=[paper.tx,paper.door.y,paper.tz];efecto('papel');
+   t.source=origin(paper);t.from=t.source.point;efecto('papel');
    t.age=0;t.place='mano';O.paper=t;dirty();return true
  }
  function stick(q,t=O.paper){
@@ -189,7 +210,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
    if(t.q!==q||q.code!==t.code||q.label||q.ticket!==t||Math.round(q.b.mass*1000)!==t.g)return fail('Guía de '+t.code+' · No corresponde a '+q.code);
    if(pc[t.printer].job===t)pc[t.printer].job=null;
    if(O.paper===t)O.paper=null;
-   efecto('pegar');t.place='pegando';t.age=0;t.from=[actors['e'+q.j].tx,actors['e'+q.j].door.y,actors['e'+q.j].tz];
+   efecto('pegar');t.place='pegando';t.age=0;t.source=origin(actors['e'+q.j]);t.from=t.source.point;
    avisar('Guía '+t.code+' · '+QX.centros[t.center]+' · '+QX.kg(t.g),'ok');dirty();return true
  }
  // La etiqueta suelta pierde velocidad por arrastre. Solo se apoya sobre un plano despejado.
@@ -228,6 +249,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
    }
    if(to&&(to.box||to.busy))return fail('Retira primero la caja del otro extremo');
    const job={q,from:receive?null:t,to,age:0,duration:b?132:108,id:t.name};
+   if(!receive)q.release={...origin(actors['c'+q.j]),frames:job.duration*.09};
    detach(q);q.place='túnel';t.busy=job;if(to)to.busy=job;transitos.push(job);efecto('canal');dirty();
    avisar((receive?'Recibiendo ':'En tránsito · ')+q.code+' · '+t.name);return true
  }
@@ -298,23 +320,27 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
        if(++t.age>=17){t.place='pegada';q.label={code:q.code,center:t.center,g:t.g,id:t.id};q.ticket=null;actors['e'+q.j].visible=false;dirty()}
      }
    }
-   if(O.hand&&O.clock-O.hand.holdStart<20)changed=true;
+   if((O.hand&&O.clock-O.hand.holdStart<20)||(!mission&&boxes.some(q=>q?.release)))changed=true;
    return changed||version!==O.rev
  }
  function view(cam,yaw,pitch){
    let [x,y,z]=cam,s=Math.sin(yaw),c=Math.cos(yaw),u=O.hand;
    const h=Math.sin(pitch),v=Math.cos(pitch),anchor=(d,up,side)=>[x-s*(d*v-up*h)+c*side,y+d*h+v*up,z-c*(d*v-up*h)-s*side];
    for(let item of sc.actores){item.hand=false;item.pitch=0}
+   O.releasing=null;O.sampleView?.();
    if(u){
-     const f=Math.min(1,(O.clock-u.holdStart)/15),w=f*f*(3-2*f);
+     const w=smooth(progress(u.holdStart,15));
      const dest=anchor(.672+u.d*.28,-.244-u.h*.45,.184);
      [u.x,u.y,u.z]=dest.map((a,i)=>lerp(u.from[i],a,w));
      const held=actors['c'+u.j];
-     pose(held,u.x,u.y,u.z,yaw-.118);held.hand=w>.75;held.pitch=pitch*.75
+     pose(held,u.x,u.y,u.z,lerpYaw(u.grab?.yaw??yaw-.118,yaw-.118,w));
+     held.hand=w>.75;held.pitch=lerp(u.grab?.pitch||0,pitch*.75,w)
    }
    for(let q of boxes)if(q){
     if(q.place==='boca')pose(actors['c'+q.j],q.x,q.y,q.z,q.rot);
+    if(q.release)placeFromHand(q);
     let t=q.ticket,l=actors['e'+q.j];if(!t)continue;
+    l.size=1;
     let m=pc[t.printer];
     if(t.place==='bandeja'||t.place==='imprimiendo'){
       const f=Math.min(1,t.age/54);
@@ -322,17 +348,27 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
     }else if(t.place==='mano'){
       let f=Math.min(1,t.age/11),mix=1-(1-f)**3;
       const dest=anchor(.50,-.166,.16);
-      pose(l,...dest.map((n,i)=>lerp(t.from[i],n,mix)),yaw-.13);
-      l.pitch=(pitch+1.06)*mix;l.hand=mix>.59
+      pose(l,...dest.map((n,i)=>lerp(t.from[i],n,mix)),lerpYaw(t.source?.yaw??yaw-.13,yaw-.13,mix));
+      l.pitch=lerp(t.source?.pitch||0,pitch+1.06,mix);l.hand=mix>.59
     }else if(t.place==='suelta'||t.place==='cayendo'){
       const {x,y,z,rot}=t.land,f=t.alt/t.start,w=1-f**3,u=t.age/4,b=.052*Math.sin(u)*Math.sin(Math.PI*f);
       pose(l,lerp(t.from[0],x,w)+Math.cos(rot)*b,y+t.alt,lerp(t.from[2],z,w)-Math.sin(rot)*b,rot+b*3);
       l.pitch=f*(.5+.41*Math.cos(u))
     }
     else if(t.place==='pegando'){
-      const w=t.age/17,goal=[q.x-.14*q.w*Math.cos(q.rot)+.288*q.d*Math.sin(q.rot),q.y+q.h+.005,q.z+.14*q.w*Math.sin(q.rot)+.288*q.d*Math.cos(q.rot)];
+      const w=smooth(t.age/17),goal=[q.x-.14*q.w*Math.cos(q.rot)+.288*q.d*Math.sin(q.rot),q.y+q.h+.005,q.z+.14*q.w*Math.sin(q.rot)+.288*q.d*Math.cos(q.rot)];
       const loc=goal.map((a,i)=>lerp(t.from[i],a,w));
-      loc[1]+=.158*Math.sin(w*Math.PI);pose(l,...loc,q.rot);l.pitch=(1-w)*.74
+      loc[1]+=.105*Math.sin(w*Math.PI);pose(l,...loc,lerpYaw(t.source?.yaw??q.rot,q.rot,w));
+      l.pitch=(1-w)*(t.source?.pitch??.74);l.hand=w<.11;
+      // Al tocar el cartón debe coincidir con el rótulo fijo, también en las cajas chicas.
+      l.size=lerp(1,q.w*.39/.218,w)
+    }
+    if(t.returning){
+      const src=t.source,u=smooth(progress(src.at,11));
+      const end=[l.tx,l.door.y,l.tz],r=Math.atan2(l.sin,l.cos);
+      pose(l,...end.map((n,i)=>lerp(src.point[i],n,u)),lerpYaw(src.yaw,r,u));
+      l.pitch=src.pitch*(1-u);l.hand=u<.17;
+      if(u===1)t.returning=false
     }
    }
    for(let ch of canales){
@@ -350,7 +386,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
  if(!mission){
  sc.muestras.forEach((m,j)=>put(fresh(j,'S'+String(j+1).padStart(3,'0'),600+(j*391)%8230,j%3),m.rack,m.x,m.y,m.z,m.angle,0));
  spawn(1,2350,0);newLot(true);
- }else Object.assign(O,{fresh,detach,animate,solid,sizeFor,move,front,mission});
+ }else Object.assign(O,{fresh,detach,animate,solid,sizeFor,move,front,mission,origin});
  sim.carga=()=>O.hand?1-Math.min(.31,O.hand.b.mass*.013):1;
  sim.bultos=(x,z,y)=>boxes.some(q=>q?.place==='piso'&&q.y<y+1.74&&q.y+q.h>y+.008&&Math.hypot(Math.max(0,Math.abs(q.x-x)-q.w/2),Math.max(0,Math.abs(q.z-z)-q.d/2))<p.avatar.radio);
  Object.assign(O,{pose,dirty,addRow,present,record,compare,tick,view,print,peel,stick,releasePaper,dropPaper,spawn,lift,leave,put,weigh,transfer,call,issue,newLot,trayBox});
