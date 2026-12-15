@@ -74,9 +74,10 @@ export function rostro(parent,b,skin,p={}){
   const pivot=group(parent,'Cuello'),head=group(pivot,'Cabeza',0,.14,.004);
   head.scale.set(ancho,alto,1);
   const nivel=detalle(p),{n,lejos,fino,bola,tira,hilo,aro,tono}=nivel;
-  const hair=p.pelo??(b?'#30232d':'#712f25'), accent=p.acento??(b?'#ec642f':gold);
+  const librera=p.oficio==='libreria';
+  const hair=librera?'#ed72a4':p.pelo??(b?'#30232d':'#712f25'), accent=p.acento??(b?'#ec642f':gold);
   const metal=[6,7,8,10,11,14,16,17,19].includes(id)?silver:gold;
-  const gafas=lentes?(variante===4?'fina':variante===7?'recta':lentes)
+  const gafas=librera?'redonda':lentes?(variante===4?'fina':variante===7?'recta':lentes)
     :variante===7&&mirada!=='ala'?'fina':'';
   const monturaColor=gafas==='fina'?tono(hair,metal,.42):tono('#292438',accent,[2,5,8].includes(variante)?.42:0);
   const tipo=variante===3?(mirada==='óvalo'?'punto':'óvalo')
@@ -130,7 +131,7 @@ export function rostro(parent,b,skin,p={}){
     }
   }
   const eyes=[],brows=[];
-  const tintCeja=tono(hair,'#1d1320',.3);
+  const tintCeja=librera?'#903e63':tono(hair,'#1d1320',.3);
   for(const d of lados){
     const ear=group(head,'Oreja'+d,d*.199,-.036,.005);ear.rotation.z=-.24*d;
     bola(ear,skin,0,0,0,.039,.052,.03,16);

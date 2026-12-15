@@ -2,6 +2,7 @@ import * as T from 'three';
 import {v,group,clamp,smooth,mix,cos,sin,abs,sqrt,PI,TAU,min,max,pack} from './forma.js';
 import {rostro} from './cara.js';
 import {palettes,jacket,sneaker,extremidad} from './vestuario.js';
+import {uniforme,esPersonal} from './uniforme.js';
 import {paquete,mano} from './carga.js';
 import {perfil} from './perfiles.js';
 import {articulo,asignado} from './articulos.js';
@@ -27,13 +28,14 @@ export function speak(b,time){
   return [mix(a[1],p[1],s),mix(a[2],p[2],s),sin(t*7+.3)*smooth(t*6)*smooth((4.27-t)*3)]
 }
 export function cliente(base=0,op={}){
-  const profile={...perfil(+base,op.variante||0),medio:op.medio,lejano:op.lejano};
+  const profile={...perfil(+base,op.variante||0),oficio:op.oficio,medio:op.medio,lejano:op.lejano};
   const name=profile.nombre,b=profile.hombre,root=group(null,name),c={...profile.colores,perfil:profile};
   const torso=group(root,'Torso'),face=rostro(torso,b,c.skin,profile);
-  jacket(torso,b,c);
+  if(esPersonal(c))uniforme(torso,b,c);
+  else jacket(torso,b,c);
   const sides=[-1,1].map(d=>{
     const ankle=group(root,'Tobillo'+d);sneaker(ankle,d,b,c);
-    return {d,ankle,leg:extremidad(root,false,d,b,c),arm:extremidad(root,true,d,b,c),...mano(root,d,c.skin)}
+    return {d,ankle,leg:extremidad(root,false,d,b,c),arm:extremidad(root,true,d,b,c),...mano(root,d,op.oficio==='operador'?'#1f3649':c.skin)}
   });
   const parcel=op.juego?group(root):paquete(root);
   const item=op.juego?group(root):articulo(op.id??asignado(+base,profile.variante));

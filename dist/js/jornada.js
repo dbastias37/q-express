@@ -97,7 +97,13 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  // Los cierres de la edición anterior pasan a ser traslados normales.
  if(config.version>=17&&s.day===20&&s.completed16)delete s.completed16;
  const training=!!s.practice;
- if(config.version>=16)s.nombres22??=QX.clientes22.crearNombres(!!state);
+ if(config.version>=16){
+   s.nombres22??=QX.clientes22.crearNombres(!!state);
+   const equipo=QX.clientes22.crearEquipo(s.nombres22);
+   // El mismo compañero en la sala, en cada vista y al reintentar un día.
+   for(const p of s.players)p.trabajador22??=equipo[p.id];
+   for(const p of s.inicio16?.players||[])p.trabajador22??=s.players[p.id].trabajador22
+ }
  if(!state&&!training){
    s.incidencias=incidencias;
    if(solo&&one&&test&&QX.planes[test.day]){s.day=test.day;s.test={tour:!!test.tour}}

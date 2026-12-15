@@ -503,7 +503,8 @@
    put('sombra',[0,.013,0]);
    // Pose visual independiente del actor que sigue resolviendo carga y gestos.
    const manos={};
-   if(!staff)a[key].npc22={x,y,z,r,time,cycle:phase/(2*PI),walk:m,sit,manos,
+   const oficio=staff?'operador':key===librera?'libreria':undefined;
+   a[key].npc22={x,y,z,r,time,cycle:phase/(2*PI),walk:m,sit,manos,oficio,
      forward:p.forward,side:p.side,run:p.run,carga:grip,pitch:p.pitch,look:p.lookYaw,
      base:state.base,variante:state.variante,talk:state.hablando||state.angry?1:0,
      mood:state.angry||state.molesto?[0,1,0]:state.receipt!=null?[1,0,0]:[.18,0,0]};
@@ -550,7 +551,8 @@
      const relaxed=staff?!(state.held&&d===1):state.empty||d===1&&!state.angry;
      const palm=(relaxed?fore-PI/2:.21)*(1-grip)-.054*grip;
      put('mano'+d,hand,gesture?.pitch??palm,gesture?.roll||0,gesture?.yaw||0);
-     if(!staff&&(grip||gesture||state.reach&&d===1||state.angry&&d===1||d===-1&&(state.receipt!=null||!cargo&&!state.empty)))
+     if(grip||gesture||d===1&&(state.reach||state.angry||staff&&state.held)||
+        !staff&&d===-1&&(state.receipt!=null||!cargo&&!state.empty))
        manos[d]={pos:hand,pitch:gesture?.pitch??palm,roll:gesture?.roll,yaw:gesture?.yaw}
    }
  }
@@ -997,7 +999,11 @@
      const cargo=O.boxes.find(q=>q?.slot==='mano'+w.id);
      other.grip=(other.grip??Number(!!cargo))+(Number(!!cargo)-(other.grip??Number(!!cargo)))*(1-Math.exp(-dt*16));
      const visible=hypot(other.x-sim.player.x,other.y-sim.player.y,other.z-sim.player.z)>.59&&s.online?.[w.id]!==false;
-     if(visible)persona(O,'colega',other,{box:cargo,held:w.life?.held||remoteLabel||w.receipt||w.bundle},dt);
+     if(visible){
+       const entrega=s.shift?.handOff;
+       const hablando=entrega?.i===w.id&&s.clock-entrega.at<1600||w.receipt&&s.clock-w.receipt.at<1200;
+       persona(O,'colega',other,{...w.trabajador22,hablando,box:cargo,held:w.life?.held||remoteLabel||w.receipt||w.bundle},dt)
+     }
      else if(cargo)a['c'+cargo.j].visible=false;
      if(remoteLabel){
        remoteLabel.visible=visible;

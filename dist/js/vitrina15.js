@@ -84,6 +84,7 @@ QX.escaparate15=function(O,sim,m,persona,rig){
    a.soporte13.visible=a.cartel13.visible=false;
    for(let w=1;w<=4;w++)a['vent'+w].visible=false
  }
+ const equipo=QX.clientes22.crearEquipo({semilla:Math.floor(Math.random()*4294967296)});
  const person=(style,p,state={empty:true})=>persona(O,typeof style==='number'?'publico'+style:style,p,state,1/60);
  // Las dos piezas de la vitrina siguen la trayectoria del escaparate original.
  const sampleId=id=>id==='figura'?172:153;
@@ -169,7 +170,7 @@ QX.escaparate15=function(O,sim,m,persona,rig){
    const now=1000*work,pack={inside:1,items:[wrap(t+2.47)<28?'figura':'zapatilla'],dropAt:10280,
      pours:Array.from({length:QX.embalaje.portions},(_,i)=>10850+i*QX.embalaje.interval),foldAt:14120};
    pack.articulos22=pack.items.map(sampleId);
-   const rightState={empty:true};
+   const rightState={empty:true,...equipo[0],hablando:work>3&&work<4.25||work>22.52&&work<24.6};
    if(work>=3.07&&work<16.25){
      const lift=1-ramp(work,3.07,3.66);
      cardboard([X,Y+.18*lift,Z+.29*lift],pack,now);
@@ -204,7 +205,7 @@ QX.escaparate15=function(O,sim,m,persona,rig){
      a.recibo13.pitch=-.32
    };
    // Otro operario recibe un bulto y lo lleva desde la 02 hacia la 03.
-   const leftState={empty:true};
+   const leftState={empty:true,...equipo[1],hablando:accept>12&&accept<14.9};
    if(accept>=14.81&&accept<15.64){
      const q=ramp(accept,14.81,15.64);
      put('carton',[mix(5.84,5.63,q),1.062+.118*sin(q*PI),mix(3.798,4.649,q)])

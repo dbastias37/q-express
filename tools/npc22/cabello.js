@@ -1,9 +1,12 @@
 import {group,mesh,box,form,shell,TAU,PI,smooth,mix,max,min,abs,sin,cos} from './forma.js';
 
+import {gorraEmpresa} from './gorra.js';
+
 const lados=[-1,1],oro='#ffbd39',crema='#fff1d7';
 export function cabello(g,id,pelo,acento,p,nivel){
   const {n,lejos,fino,bola,tira,hilo,aro,tono}=nivel;
   const v=p.variante??0, lado=v%2?-1:1;
+  const operador=p.oficio==='operador';
   const cambio=[2,5,8].includes(v);
   const detalle=v%3===1?p.colores?.coat??acento:v%3===2?p.colores?.shoe??acento:acento;
   const luz=tono(pelo,'#ffb67d',.14),reflejo=tono(pelo,'#ffd0a0',.29);
@@ -22,10 +25,10 @@ export function cabello(g,id,pelo,acento,p,nivel){
   const corto=[3,9,13,15,19,23].includes(id);
   const r=corto?.224:.227,altura=corto?.24:.244;
   const rim=sin(1.3*id);
-  const cupula=shell(n(58,36,22),n(18,12,8),(u,t)=>{
+  const cupula=shell(n(58,36,22),operador?n(9,6,5):n(18,12,8),(u,t)=>{
     const a=TAU*u,f=cos(a),s=sin(a);
     const linea=1.76-.7*f+([22,24,29].includes(id)?.39:-.19)*max(0,f)**4-.08*(+corto)+.04*rim*s;
-    const theta=(1-t)*linea+.002;
+    const theta=(1-t)*linea+(operador?t*(1.14-.18*f):0)+.002;
     const onda=1+.014*cos(a*14+.9*t)*sin(theta)-.16*(1-smooth(t*8));
     return [r*onda*sin(theta)*s,.019+altura*cos(theta)*onda,-.013+.213*onda*sin(theta)*f+.034*max(0,-f)*(1-smooth(t*7))]
   });
@@ -35,7 +38,7 @@ export function cabello(g,id,pelo,acento,p,nivel){
   }
   function mechones(largo=1){
     for(const d of lados){
-      const o=movil(g,'Mechón'+d,d*.181,.1,.11,.042);
+      const o=movil(g,'Mechón'+d,d*(operador?.164:.181),operador?.072:.1,operador?.096:.11,.042);
       tira(o,d<0?pelo:luz,[[0,.026,0,.01],[.013*d,-.028,.003,.021,.024],[.004*d,-.103*largo,.003,.014],[.014*d,-.151*largo,.001,.009],[.002*d,-.19*largo,.003,.0001]],[0,0,1],10,3)
     }
   }
@@ -237,7 +240,87 @@ export function cabello(g,id,pelo,acento,p,nivel){
       box(o,detalle,0,.035,.222,.04,.04,.004).rotation.z=PI*.25
     }
   }
-  switch(id){
+  function librera(){
+    // Lía mantiene la raya al centro, el doble moño y las horquillas doradas.
+    centro(.008);
+    for(const d of lados){
+      const bun=movil(g,'Rodete'+d,d*.164,.209,-.065,.021*d);
+      bola(bun,pelo,0,.018,0,.106,.103,.1,22);
+      aro(bun,acento,0,-.044,0,.081,.011,24).rotation.x=PI/2;
+      if(!lejos)for(let j=0;j<4;j++){
+        const a=-.95+j*.59;
+        tira(bun,j===2?'#ff98ba':pelo,[
+          [.056*sin(a),-.048,.053*cos(a),.013],
+          [.09*sin(a),.013,.087*cos(a),.023,.019],
+          [.075*sin(a+.44),.076,.07*cos(a+.44),.026,.019],
+          [0,.116,0,.005]],[sin(a),0,cos(a)],10,4)
+      }
+      reflejar(d,pelo,[[.145,.159,.063,.021],[.185,.076,.088,.029],[.194,-.043,.097,.026],[.177,-.151,.082,.021],[.195,-.203,.082,.001]]);
+      if(!lejos)reflejar(d,'#ffc3d8',[[.176,.11,.108,.001],[.189,.028,.124,.005],[.186,-.078,.119,.005],[.183,-.157,.1,.001]]);
+    }
+    for(const h of [0,.022])hilo(g,'#ffcd68',[[-.17,.09+h,.166],[-.139,.11+h,.187],[-.107,.13+h,.202]],.0055,8,3)
+  }
+  // Para el uniforme los recogidos nacen en la nuca y las melenas se
+  // estrechan a la altura de las sienes, bajo la banda de la gorra.
+  function peinadoTrabajo(){
+    gorraEmpresa(g,nivel);
+    const rizado=[1,5,13,23,25,29].includes(id);
+    const largo=({6:.18,7:.12,8:.22,10:.30,11:.269,20:.15,26:.21,28:.18})[id];
+    const onda=([7,8,11,28].includes(id)?.016:.005)*lado;
+    if(largo){
+      const h=largo*(1+.034*(v%4-1));
+      perfil(g,oscuro,[[-h-.01,.055,.022,-.127],[-h,.18,.064,-.131],[-.88*h,.213,.093,-.128],[-.48*h,.222,.128,-.112],[-.018,.226,.143,-.081],[.036,.208,.117,-.057],[.088,.154,.086,-.048]],36,
+        (x,y,z,a,t)=>[x+onda*sin(24*y)*(1-t),y-.009*(1-t)*cos(8*a),z+.004*sin(11*a)]);
+      for(const d of lados){
+        reflejar(d,pelo,[[.156,.092,.061,.017],[.182,.043,.069,.034,.041],[.205,-.04,.056,.049,.055],[.204+onda,-.55*h,.057,.054,.062],[.199-onda,-.89*h,.065,.041,.051],[.171+2*abs(onda),-h-.023,.063,.001]],[.5,0,1],13,4);
+        if(!lejos)reflejar(d,dosTonos&&d===lado?detalle:mecha,[[.181,.054,.093,.001],[.205,-.039,.112,.012,.005],[.21+onda,-.55*h,.119,.016,.008],[.196-onda,-.89*h,.115,.009,.005],[.174+2*abs(onda),-h-.015,.077,.001]],[.25,0,1],9,3)
+      }
+    }else if(rizado){
+      const m=n(13,10,8)+(v%3);
+      for(let j=0;j<m;j++){
+        const a=1.25+3.78*j/(m-1),r=(id===29?.068:id===5?.052:.042)*(1+.13*sin(j*3.4));
+        bola(g,j%4===1?luz:pelo,.186*sin(a),.021+.043*cos(a)-.68*r+.008*sin(j*5),.177*cos(a)-.01,r,1.1*r,r,12)
+      }
+    }else if(id===4){
+      for(const d of lados)rizos(g,.195*d,-.073,-.135,.092,.085,.098,10)
+    }else if(id===12||id===24){
+      for(const d of lados)trenzas(d,false)
+    }else if(id===0){
+      bola(g,pelo,0,-.052,-.227,.116,.1,.096,18);
+      if(!lejos)for(let j=-2;j<=2;j++){
+        const a=.52*j;
+        tira(g,j===1?mecha:pelo,[[.056*sin(a),-.11,-.229,.021],[.105*sin(a),-.067,-.219-.092*cos(a),.037,.023],[.079*sin(a+.3),-.003,-.219-.064*cos(a+.3),.032],[0,.011,-.198,.013]],[sin(a),0,-cos(a)],10,3)
+      }
+    }else if([2,16,18,22].includes(id)){
+      for(const d of id===16?lados:[id===18?-lado:lado]){
+        const o=movil(g,'Coleta'+d,d*(id===16?.163:.11),-.015,-.156,.064);
+        bola(o,detalle,0,0,0,.046,.047,.042,12);
+        tira(o,pelo,[[0,0,0,.027],[.042*d,-.018,-.049,.052],[.089*d,-.083,-.065,.075],[.083*d,-.182,-.074,.061],[.121*d,-.254,-.076,.033],[.159*d,-.257,-.069,.001]],[0,0,1],14,4);
+        if(!lejos)tira(o,dosTonos?detalle:luz,[[.032*d,-.018,-.009,.001],[.082*d,-.077,.006,.017,.008],[.099*d,-.169,-.012,.014,.007],[.12*d,-.238,-.044,.001]],[0,0,1],9,3)
+      }
+    }
+    const suelto=[0,2,4,12,16,18,22].includes(id);
+    if(suelto)mechones(id===16?1.18:.95);
+    else if(!largo)patillas([14,17,21,27].includes(id)?.046:.015);
+    if([4,10,16,20].includes(id)&&!cambio){
+      for(let j=-3;j<=3;j++){
+        const x=j*.041,z=.185-.0025*j*j;
+        tira(g,j===lado&&dosTonos?detalle:pelo,[[x*.82,.132,z-.04,.015],[x,.103,z-.012,.03,.022],[x,.081,z-.007,.025,.016],[x+.005*lado,.074-.002*abs(j),z-.018,.001]],[0,0,1],10,3)
+      }
+    }else if(![5,9,13,15,23,24,27,29].includes(id)||cambio){
+      const d=(id%3===2?-1:1)*lado;
+      const largo=[6,8,17,19].includes(id);
+      reflejar(d,pelo,[[.054,.127,.143,.017],[.002,.111,.164,.028,.022],[-.064,.096,.164,.027,.021],[-.132,.074,.135,.025,.024],[-.17,.04,.104,.013],[-.175,largo?-.036:.012,.096,.001]],[.24,.4,1],12,3);
+      if(!lejos)reflejar(d,dosTonos?detalle:mecha,[[.015,.109,.176,.001],[-.061,.091,.184,.008,.005],[-.129,.067,.156,.008,.005],[-.171,.035,.116,.001]],[.2,.4,1],8,3)
+    }
+    if(id===18)flor(lado,.216,.011,.095);
+    if(id===28)lazo(lado,lado*.219,.008,.096);
+    if(!lejos&&[0,6,14,20].includes(id))for(const h of [0,.014])
+      hilo(g,h?detalle:crema,[[.148*lado,.043+h,.129],[.17*lado,.033+h,.121],[.187*lado,.023+h,.109]],.004,7,2)
+  }
+  if(operador)peinadoTrabajo();
+  else if(p.oficio==='libreria')librera();
+  else switch(id){
     case 0: moño(); lateral(); if(v===4||v===7)flor(lado);else pinzas(); mechones(); break;
     case 1: gorro('lana'); break;
     case 2: coleta(lado,true); if(cambio){lateral(-lado);pinzas(-lado)}else{centro(.018);flor(-lado)} mechones(1.13);break;

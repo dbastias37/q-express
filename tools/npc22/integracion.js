@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {v,nivel} from './forma.js';
 import {cliente} from './persona.js';
+import {guante} from './guantes.js';
 import {articulo} from './articulos.js';
 
 const scenes=new WeakMap(), rgb=new WeakMap(), normal=new T.Matrix3();
@@ -37,21 +38,22 @@ class Stream{
   }
 }
 function init(scene){
-  const bodies=new Map(),goods=[];
+  const bodies=new Map(),goods=[],gloves=[];
   for(const a of scene.actores){
     if(a.key?.startsWith('m14'))goods.push(a);
-    const match=a.key?.match(/^(publico(?:Lia|\d+))(.*)$/);
+    if(/^primera-?1$/.test(a.key))gloves.push(a);
+    const match=a.key?.match(/^(publico(?:Lia|\d+)|colegaB?)(.*)$/);
     if(!match||['sombra','bulto','ticket'].includes(match[2]))continue;
     const key=match[1];
-    if(!bodies.has(key))bodies.set(key,{bones:[],base:key==='publicoLia'?20:(Number(key.slice(7))*7+9)%30});
+    if(!bodies.has(key))bodies.set(key,{bones:[],base:key==='colega'?1:key==='colegaB'?2:key==='publicoLia'?20:(Number(key.slice(7))*7+9)%30});
     const body=bodies.get(key);body.bones.push(a);if(!match[2])body.ref=a
   }
-  const store={bodies,goods,cache:new Map(),streams:[],hidden:new Set()};
+  const store={bodies,goods,gloves,cache:new Map(),streams:[],hidden:new Set()};
   scenes.set(scene,store);return store
 }
 function prepare(scene,cam,fr,software=false){
   if(scene.inspection)return;
-  const {bodies,goods,cache,streams,hidden}=scenes.get(scene)||init(scene);
+  const {bodies,goods,gloves,cache,streams,hidden}=scenes.get(scene)||init(scene);
   hidden.clear();
   let chunk=null,num=0;
   function add(root,hand=false){
@@ -80,7 +82,7 @@ function prepare(scene,cam,fr,software=false){
     const dst=Math.hypot(p.x-cam[0],p.y+1.35-cam[1],p.z-cam[2]);
     const tier=dst>6.2?2:dst>(software?1.5:2.85)?1:0;
     const base=p.base??body.base,variante=p.variante??0;
-    const actor=remember('p'+base+'/'+variante+'/'+tier,()=>nivel([.79,.51,.32][tier],()=>cliente(base,{variante,juego:true,medio:tier>0,lejano:tier===2})));
+    const actor=remember((p.oficio||'p')+base+'/'+variante+'/'+tier,()=>nivel([.79,.51,.32][tier],()=>cliente(base,{variante,oficio:p.oficio,juego:true,medio:tier>0,lejano:tier===2})));
     actor.root.position.set(p.x,p.y,p.z);
     actor.root.rotation.y=p.r+Math.PI;
     actor.pose(p);add(actor.root)
@@ -94,6 +96,14 @@ function prepare(scene,cam,fr,software=false){
     item.position.set(a.tx,a.door.y,a.tz);
     item.rotation.set(a.pitch,Math.atan2(a.sin,a.cos),a.roll,'YXZ');
     add(item,!!a.hand)
+  }
+  // La simulación original mueve las manos del jugador junto con el paquete.
+  for(const a of gloves)if(a.visible){
+    const glove=remember(a.key,()=>guante(a.key==='primera1'?1:-1));
+    glove.position.set(a.tx,a.door.y,a.tz);
+    glove.rotation.set(a.pitch||0,Math.atan2(a.sin,a.cos),a.roll||0,'YXZ');
+    hidden.add(a);
+    add(glove,!!a.hand)
   }
   return {hidden,streams:streams.slice(0,num)}
 }

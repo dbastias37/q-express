@@ -45,7 +45,7 @@ QX.intranet21=function({state,desk,send,esc,btn,render,station,config}){
  }
  const menu=[['shop','Mejoras'],['chart','Balance histórico de la tienda'],['docs','Trámites']];
  function page(){
-   const s=state(),f=s.facility,name=f?.names[s.i]||'',branch=QX.local.nombre;
+   const s=state(),f=s.facility,name=f?.names[s.i]||s.players?.[s.i]?.trabajador22?.nombre||'',branch=QX.local.nombre;
    const note=message?'<div role="status" class="qxNote '+(error?'isError':'')+'">'+esc(message)+'</div>':'';
    const start='<section class="qxPortal" aria-label="Intranet Q-Express"><div class="qxPage"><svg class="qxDefs" aria-hidden="true"><defs><linearGradient id="steel21" x1="0%" y1="0%" x2="95%" y2="60%"><stop stop-color="#fff"/><stop offset=".38" stop-color="#f9fbfc"/><stop offset="1" stop-color="#d7e1e4"/></linearGradient></defs></svg>'+
      '<div class="qxBar"><span class="qxBrand"></span><b>Intranet</b><span>'+esc(branch)+'</span></div>';

@@ -168,7 +168,7 @@ function command({s,p,i,c,sim,h,near,check,free,item,log}){
    if(x==='register'){
      check(d.owner==null,'Este locker ya tiene dueño');
      check(!f.locker.some(v=>v.owner===i),'Ya tienes un compartimento');
-     d.owner=i;d.name=f.names[i]||'Operador '+(i+1);d.open=true;d.at=s.clock;
+     d.owner=i;d.name=f.names[i]||p.trabajador22?.nombre||'Operador '+(i+1);d.open=true;d.at=s.clock;
      return 'Locker '+(n+1)+' registrado a nombre de '+d.name
    }
    if(x==='permit'){

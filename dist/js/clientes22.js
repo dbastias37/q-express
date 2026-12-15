@@ -83,10 +83,25 @@ function crearNombres(anteriores=false){
  }
  return {semilla,recurrentes}
 }
+// Dos sorteos distintos para la ropa y los nombres. Los puestos, el peinado
+// y el número de jugador no fijan el nombre. No se consume azar de la jornada.
+function crearEquipo({semilla,recurrentes={}}){
+ const aspecto=azar(semilla^0x31d1e7ab),identidad=azar(semilla^0x543cf23d);
+ const ocupados=new Set(['Verónica','Lía',...Object.values(recurrentes).map(n=>n.split(' ')[0])]);
+ const caras=bases.slice(),uniformes=Array.from({length:10},(_,i)=>i);
+ return [0,1].map(()=>{
+   const cara=aspecto(caras),variante=aspecto(uniformes);
+   caras.splice(caras.indexOf(cara),1);uniformes.splice(uniformes.indexOf(variante),1);
+   const nombre=identidad(nombres[+cara.hombre].filter(n=>!ocupados.has(n)));
+   ocupados.add(nombre);
+   return {base:cara.base,variante,nombre:nombre+' '+identidad(familiasChile)}
+ })
+}
 function nombreVisita(s,o){
  const {semilla,recurrentes}=s.nombres22;
  if(o.perfil&&recurrentes[o.perfil.nombre])return recurrentes[o.perfil.nombre];
  const usados=new Set(Object.values(recurrentes).map(n=>n.split(' ')[0]));
+ for(const p of s.players||[])if(p.trabajador22)usados.add(p.trabajador22.nombre.split(' ')[0]);
  for(const anterior of s.orders)if(anterior.nombre22)usados.add(anterior.nombre22.split(' ')[0]);
  const lista=nombres[+bases[apariencia(o).base].hombre];
  const libres=lista.filter(n=>!usados.has(n));
@@ -206,5 +221,5 @@ function dialogo(o,p){
       'Despaché '+detalle+' y me explicaron el recibo.';
  return {nombre,entrada:saludos[voz%saludos.length]+texto,despedida:gracias[(voz+o.articulo22)%gracias.length],resena}
 }
-QX.clientes22={apariencia,repartir,dialogo,ficha,crearNombres,nombreVisita};
+QX.clientes22={apariencia,repartir,dialogo,ficha,crearNombres,crearEquipo,nombreVisita};
 })();

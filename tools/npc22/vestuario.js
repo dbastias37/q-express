@@ -1,3 +1,4 @@
+import {esPersonal,anillosLaborales,calzadoLaboral} from './uniforme.js';
 import {anillos,remates} from './cortes.js';
 import {vestir} from './prendas.js';
 import {calzar} from './calzado.js';
@@ -87,6 +88,7 @@ export function jacket(g,b,c){
   }
 }
 export function sneaker(g,d,b,c){
+  if(esPersonal(c))return calzadoLaboral(g,d,b,c);
   if(personalizado(c))return calzar(g,d,b,c);
   const {shoe}=c;
   const size=b?1.08:1;
@@ -116,8 +118,9 @@ export function extremidad(parent,arm,d,b,c){
   let rows=[];
   const fabric=arm?c.coat:c.pants,cuff=arm?c.rib:c.jeans;
   function row(t,w,col=fabric,ao=1,ratio=1){rows.push({t,w,col,ao,ratio})}
-  const aMedida=personalizado(c);
-  if(aMedida)anillos(arm,d,c,row);
+  const trabajo=esPersonal(c),aMedida=!trabajo&&personalizado(c);
+  if(trabajo)anillosLaborales(arm,c,row);
+  else if(aMedida)anillos(arm,d,c,row);
   else if(arm){
     row(-.169,.001,fabric,.9);row(-.158,.038);row(-.128,.066);row(-.082,.084);row(-.034,.093);row(.012,.096);row(.07,.095);
     row(.137,.089);row(.234,.081);row(.327,.077);row(.382,.075,fabric,.96);
@@ -139,6 +142,7 @@ export function extremidad(parent,arm,d,b,c){
     rows=rows.filter(({t,col,w},j)=>{
       const sig=rows[j+1],ant=rows[j-1];
       const borde=(sig&&Math.abs(sig.w-w)>.012)||(ant&&Math.abs(ant.w-w)>.012);
+      if(trabajo&&sig&&sig.col!==col){ultimo=t;return true}
       if(sig&&ant&&!borde&&t-ultimo<.114&&!(ant.col!==col&&sig.col===col))return false;
       ultimo=t;
       return true

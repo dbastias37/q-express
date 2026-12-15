@@ -15,7 +15,7 @@ function frame(t){
  const draw=q.figuras22.prepare(scene,cam,fr,true);
  for(const item of draw.hidden){
    if(Number.isInteger(item.art22))shots.add(item.art22);
-   assert(!item.key||/^publico/.test(item.key)&&!/(ticket|sombra|bulto)/.test(item.key))
+   assert(!item.key||/^(publico|colega)/.test(item.key)&&!/(ticket|sombra|bulto)/.test(item.key))
  }
  for(const mesh of draw.streams){
    assert(mesh.used>0&&mesh.count>0&&mesh.count<65536);
@@ -29,12 +29,22 @@ assert.deepEqual([...shots].sort(),[153,172]);
 const h=400,w=700,a=O.actors;
 assert(a.publico10.npc22.sit>0);
 assert.equal(a.publico10.npc22.manos[-1].pos.length,3);
-assert(!a.colega.npc22);
+for(const actor of [a.colega,a.colegaB]){
+ assert.equal(actor.npc22.oficio,'operador');
+ assert(Number.isInteger(actor.npc22.base)&&Number.isInteger(actor.npc22.variante))
+}
+assert.notEqual(a.colega.npc22.base,a.colegaB.npc22.base);
+assert.notEqual(a.colega.npc22.variante,a.colegaB.npc22.variante);
 // Encuadre de un tramo de la fila. Siempre se procesa la profundidad del resto del juego.
 const cam=[a.publico10.tx+1,1.2,3.1],pitch=-.16;
 fr.set(cam,0,pitch,w/h,1.456);
 const d=q.figuras22.prepare(scene,cam,fr,true);
 assert(d.hidden.has(a.publico10cabeza));
+for(const key of ['colega','colegaB']){
+ assert(d.hidden.has(a[key+'cabeza']));
+ assert(d.hidden.has(a[key+'mano1']));
+ assert(!d.hidden.has(a[key+'sombra']))
+}
 assert(!d.hidden.has(a.publico10ticket));assert(!d.hidden.has(a.publico10sombra));
 const pixels=new Uint8ClampedArray(w*h*4),Z=new Float64Array(w*h);
 q.figuras22.raster(d,w,h,h*.728,cam,1,0,Math.cos(pitch),Math.sin(pitch),Z,pixels,1,0,0,0,{calls:0,vertices:0});
