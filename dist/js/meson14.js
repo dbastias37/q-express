@@ -447,7 +447,7 @@ QX.meson14=function(O,sim){
        if(p.foldAt==null||t-p.foldAt<E.fold){
          goods(p,x,y,z,t);foam(p,x,y,z,t)
        }
-       if(p.foldAt!=null&&t-p.foldAt<E.fold&&me.role==='A'){
+       if(p.foldAt!=null&&t-p.foldAt<E.fold&&p.foldBy===me.id){
          const u=clamp((t-p.foldAt)/E.fold);
          for(const d of [-1,1]){
            const z0=z+d*(.18-.122*ease((u-.49)/.4));
@@ -455,7 +455,7 @@ QX.meson14=function(O,sim){
          }
        }
      }
-     if(p.tapeAt!=null)seal(x,y,z,t-p.tapeAt,me.role==='A');
+     if(p.tapeAt!=null)seal(x,y,z,t-p.tapeAt,p.sealBy===me.id);
      if(!held)continue;
      const local=holder===me,wrist=O.actors.colegamano1;
      if(!local&&!wrist.visible)continue;

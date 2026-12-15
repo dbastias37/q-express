@@ -13,21 +13,21 @@ for(let i=0;i<2;i++){
  assert.equal(restored.players[0].life.spent,1000);assert.equal(restored.money,60)
 }
 const f=start().open().intake(0).intake(1).intake(2).docs().at(30);
-assert.equal(f.g.view(0).prestige,null);
+assert.equal(f.g.view(0).performance,null);
 assert.equal(f.g.view(0).doors.entrada,true);
 f.retire(0);
 assert.equal(f.g.view(0).doors.salida,true);
-assert.equal(f.g.view(0).prestige,100);
-assert.equal(f.g.view(0).players[0].life.balance,5500);
-f.at(65).ship('Q201').cargo('Q201').at(90).relay().at(95).call(1).pickup(1).at(156).deliver(1);
-assert.equal(f.g.view(0).prestige,80);
-f.at(165).retire(2).at(180).relay().at(230).ship('Q202').cargo('Q202').finish();
-assert.equal(f.g.view(0).prestige,88);
+assert.equal(f.g.view(0).performance,100);
+assert.equal(f.g.view(0).players[0].life.balance,2750);
+f.at(65).ship('Q201').cargo('Q201').at(90).at(95).call(1).pickup(1).at(156).deliver(1);
+assert.equal(f.g.view(0).performance,80);
+f.at(165).retire(2).at(180).at(230).ship('Q202').cargo('Q202').finish();
+assert.equal(f.g.view(0).performance,88);
 assert.equal(f.s.history[0].medal,'Plata');assert.equal(f.s.money,100);
-assert.equal(f.s.players[0].life.balance,9500);
-f.buy('luz');assert.equal(f.s.money,40);assert.equal(f.s.players[0].life.balance,14000);
-assert.equal(f.g.view(0).prestige,null);
-console.log('OK · Sueldo CLP, migración única, seis precios, prestigio, medalla, saldo y mejoras en PA');
+assert.equal(f.s.players[0].life.balance,4750);
+f.buy('luz');assert.equal(f.s.money,40);assert.equal(f.s.players[0].life.balance,7000);
+assert.equal(f.g.view(0).performance,null);
+console.log('OK · Sueldo CLP, migración única, seis precios, prestigio, medalla, saldo y mejoras por prestigio');
 const stage=q.construir();
 sim.scene.actores=stage.actores;
 const O=q.operar(sim,undefined,undefined,true),proj=q.proyectar(O,sim,config.reglas);

@@ -113,6 +113,7 @@ function command({s,b,p,w,x,near,check,free,log,active}){
    check(s.clock-drawer.at>=slide,'Espera el cajón');move(!drawer.open);return ''
  }
  check(pack&&b.loc==='turno'&&active.some(o=>o.code===b.id&&o.win===w),'Ese envío no está en este puesto');
+ check(!s.players.some(a=>a!==p&&a.bundle?.code===b.id),'Tu compañero lleva el material. Apúntale para recibirlo.');
  const hand=p.bundle;
  if(!hand)free();
  else check(hand.code===b.id&&hand.win===w,'Termina lo que tienes en las manos');
@@ -134,9 +135,9 @@ function command({s,b,p,w,x,near,check,free,log,active}){
      pack.pours.push(s.clock);log('espuma14',b.id,pack.pours.length);
      if(pack.pours.length===portions)p.bundle=null;
      break;
-   case 'fold':pack.foldAt=s.clock;log('doblar14',b.id);break;
+   case 'fold':pack.foldBy=p.id;pack.foldAt=s.clock;log('doblar14',b.id);break;
    case 'seal':
-     p.bundle=null;pack.tapeAt=s.clock;log('cinta14',b.id);break
+     p.bundle=null;pack.sealBy=p.id;pack.tapeAt=s.clock;log('cinta14',b.id);break
  }
  return ''
 }

@@ -42,7 +42,7 @@ for(const item of J.items){
  ok(cmd(g,0,'equip',{key}));
  pose(p,8.7,-16.38,-.493);ok(cmd(g,0,'place',{key}));assert.equal(s.goods[0].ignore,'caja DOPAMINE MAXXING');
  deny(cmd(g,1,'pick',{key}));pose(b,8.7,-16.38,-.493);ok(cmd(g,1,'pick',{key}));
- const r=b.life;assert.equal(r.balance,T.salary);assert.equal(r.held.used,2);deny(cmd(g,0,'pick',{key}));
+ const r=b.life;assert.equal(r.balance,T.salary/2);assert.equal(r.held.used,2);deny(cmd(g,0,'pick',{key}));
  for(let k=2;k<uses;k++){
    ok(cmd(g,1,'use',{key}));assert.equal(J.left(r.held),uses-1-k);
    if(family===2)assert.equal(r.held.finger,k%4)

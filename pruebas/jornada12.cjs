@@ -71,7 +71,7 @@ assert.equal(f.s.box.Q203.guide.g,2910);assert(!print('adjust').ok);
 assert.deepEqual(g.view(a).audit.adjusted,[{code:'Q203',declared:2730,g:2910}]);
 f.next(1).doIt(a,'peel',4,null,'Q203').go(a,15.48,5.78).doIt(a,'stick',null,null,'Q203').next(.31);
 f.doIt(a,'take',null,null,'Q203').go(a,14.15,5.78).doIt(a,'serve',4,null,'Q203').cargo('Q203');
-f.at(134.8).relay().at(165).retire(2).at(198).ship('Q204').cargo('Q204').at(230).ship('Q202').cargo('Q202');
+f.at(134.8).at(165).retire(2).at(198).ship('Q204').cargo('Q204').at(230).ship('Q202').cargo('Q202');
 assert.equal(f.s.phase,'close');assert.deepEqual(g.tasks(),[]);
 f.finish();
 assert.equal(f.s.phase,'balance');

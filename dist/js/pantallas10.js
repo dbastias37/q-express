@@ -1,4 +1,4 @@
-// Programas de misión de Q-Express. Usan la vista de cada tarjeta y los comandos
+// Programas de misión de Q-Express. Usan la vista compartida y los comandos
 // de la jornada. El monitor no modifica inventarios, pedidos ni guías por su cuenta.
 (()=>{
  'use strict';
@@ -58,29 +58,29 @@
      (last?'<blockquote>«'+esc(last.text)+'»<cite>'+esc(last.name)+' · '+esc(last.code)+' · '+last.stars+' de 5 ★</cite></blockquote>':'')+'</section>';
    const wage=h.wages[s.i];
    const details='<details><summary>Ver movimientos y jornadas anteriores</summary>'+
-     line('Ingresos de la sucursal','+'+h.income+' PA')+h.costs.map(c=>line(esc(c.code)+' · '+esc(c.cause),'−'+c.cost+' PA')).join('')+
-     (s.test?line('Prueba sin progreso','0 PA'):line('Ganancia del día','+'+h.net+' PA'))+line('Tu sueldo y bonos',QX.clp(wage.earned))+line('Gastaste',QX.clp(wage.spent))+line('Tu saldo',QX.clp(wage.balance))+
+     line('Prestigio por trámites','+'+h.income+' pts')+h.costs.map(c=>line(esc(c.code)+' · '+esc(c.cause),'−'+c.cost+' pts')).join('')+
+     (s.test?line('Prueba sin progreso','0 pts'):line('Prestigio del día','+'+h.net+' pts'))+line(s.one?'Tu sueldo y bonos':'Tu mitad del sueldo y bonos',QX.clp(wage.earned))+line('Gastaste',QX.clp(wage.spent))+line('Tu saldo',QX.clp(wage.balance))+
      line('Llegadas del camión',v.received)+line('Errores de registro',h.errors)+line('Rescates en rojo',esc(h.rescued.join(', ')||'Ninguno'))+
      (a.packed||[]).map(q=>line(esc(q.code)+' · '+esc(q.items),QX.kg(q.g)+' · '+q.channel)).join('')+
      a.adjusted.map(q=>line(esc(q.code)+' · Peso corregido',QX.kg(q.declared)+' → '+QX.kg(q.g))).join('')+
      s.history.slice(-8).reverse().map(day=>line(esc(day.day)+' · '+(day.average??0)+' s de espera media',day.points+' / '+day.max+' pts')).join('')+'</details>';
    const fin=s.completed17,week=!!s.camp&&s.camp.dia===7,prox=QX.planes[s.migrarA??(s.day+1)];
    const next=s.camp?s.camp.dia+1:s.day+2,other=s.votes[1-s.i],upgrade=id=>config.mejoras.find(u=>u.id===id)?.nombre;
-   const opts=config.mejoras.filter(u=>!u.automaticaTras).map(u=>btn('buy:'+u.id,esc(u.nombre)+' · '+u.precio+' PA'+(s.votes[s.i]===u.id?' ✓':''),'',s.money<u.precio)).join('');
+   const opts=config.mejoras.filter(u=>!u.automaticaTras).map(u=>btn('buy:'+u.id,esc(u.nombre)+' · '+u.precio+' pts'+(s.votes[s.i]===u.id?' ✓':''),'',s.money<u.precio)).join('');
    const shop=won||fin||s.test?'':('<div class="upgrades12">'+
-     '<strong>Saldo de la sucursal · '+s.money+' PA</strong><small>'+(s.day===0?'Instalamos los números de repisa gratis. ':'')+
-     (local?'Puedes usar tus puntos en una mejora para mañana.':'Elijan la misma opción. Tu compañero eligió '+esc(upgrade(other)||(other==='ahorro'?'guardar PA':'aún nada'))+'.')+'</small>'+
+     '<strong>Prestigio de la sucursal · '+s.prestige+' pts</strong><small>La empresa aprueba mejoras según los puntos de prestigio que acumula la sucursal. '+(s.day===0?'Instalamos los números de repisa gratis. ':'')+
+     (s.one?'Elige una mejora para mañana o guarda los puntos.':'Elijan la misma opción. '+(other?'J'+(2-s.i)+' eligió '+esc(upgrade(other)||'guardar los puntos')+'.':'Falta el voto de J'+(2-s.i)+'.'))+'</small>'+
      '<div>'+opts+'</div></div>');
    return '<article class="closing12" aria-labelledby="closingTitle12" role="dialog"><header><span class="inlineLogo"></span>'+
      '<div><b>Q-Express</b><small>'+esc(s.name.toUpperCase())+'</small></div><div><b>Día '+(s.camp?s.camp.dia+' de 7':s.day+1)+'</b><small>LOTE '+esc(h.lot)+'</small></div></header>'+
      '<div class="content03"><section class="heading12"><h2 id="closingTitle12">'+(s.test?'Prueba · Sin progreso':fin?'El último despacho':week?'Cierre semanal':won?'¡Cinco estrellas!':'Boleta de cierre')+'</h2>'+
-     '<span>'+esc(h.day)+' · '+esc(h.medal)+(h.mejor?' · Mejor medalla '+esc(h.mejor):'')+' · '+h.points+' / '+h.max+' pts</span></section>'+
+     '<span>'+esc(h.day)+' · '+esc(h.medal)+(h.mejor?' · Mejor medalla '+esc(h.mejor):'')+' · Rendimiento '+h.points+' / '+h.max+' pts</span></section>'+
      (week&&!s.test?QX.ruta16.semana(s,btn):'')+
      (s.cases?.G?.status==='reclamo'&&!week?'<div class="warning16">Reclamo · '+QX.ruta16.gInfo(s.cases.G)+'<br>Responde mañana en D1.</div>':'')+
      (s.shift&&!s.test&&prox?'<div class="forecast13">'+(s.rating===5?'★ ¡Cinco estrellas! · ':'')+'Mañana · '+QX.fecha(prox.i)+'<br>'+prox.C+' cajas y '+prox.E+' envíos · '+prox.titulo+'</div>':'')+
-     receipt+'<div class="audit12"><b>✓ Auditoría '+a.ok+'/'+a.total+'</b><span>Pesos corregidos '+a.adjusted.length+' · Bloqueos de cámara '+a.stops+'</span></div>'+
+     receipt+'<div class="total12">'+line('Prestigio de hoy','+'+(s.test?0:h.net)+' pts')+line(s.one?'Sueldo y bonos':'Sueldo y bonos · 50 %',QX.clp(wage.earned))+'</div><div class="audit12"><b>✓ Auditoría '+a.ok+'/'+a.total+'</b><span>Pesos corregidos '+a.adjusted.length+' · Bloqueos de cámara '+a.stops+'</span></div>'+
      card+details+(s.camp&&!s.test&&s.one&&(h.mejor||h.medal)!=='Oro'?btn('medal16','Repetir para mejorar la medalla · Sin cobros ni premios','quiet'):'')+shop+(won?'<p>¡Misión cumplida! Las últimas ocho reseñas son de cinco estrellas.</p>':'')+'</div>'+
-     '<footer>'+(s.test?btn('exit','Volver al menú')+btn('repeat16','Repetir el mismo plan','gold'):fin?btn('mapExit',split?'Volver al menú':'Volver al mapa')+btn('final17','Volver a ver el final','gold'):won?btn('exit','Volver al menú','gold'):(week&&s.one?btn('mapSave','Guardar y salir al mapa'):'')+btn('buy:ahorro',(week?'Ir a '+QX.sedes[s.camp.sede+1].nombre:s.migrarA!=null?'Pasar a '+QX.fecha(s.migrarA):'Guardar PA y pasar al día '+next)+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
+     '<footer>'+(s.test?btn('exit','Volver al menú')+btn('repeat16','Repetir el mismo plan','gold'):fin?btn('mapExit',split?'Volver al menú':'Volver al mapa')+btn('final17','Volver a ver el final','gold'):won?btn('exit','Volver al menú','gold'):(week&&s.one?btn('mapSave','Guardar y salir al mapa'):'')+btn('buy:ahorro',(week?'Ir a '+QX.sedes[s.camp.sede+1].nombre:s.migrarA!=null?'Pasar a '+QX.fecha(s.migrarA):'Guardar puntos y pasar al día '+next)+(s.votes[s.i]==='ahorro'?' ✓':' →'),'gold'))+'</footer></article>'
  };
  // Boleta de la persona que se presentó en retiros. Solo el servidor valida la lectura.
  QX.boleta11=({s,code,btn,esc})=>{
@@ -101,7 +101,7 @@
    const at=loc=>s.boxes.find(b=>b.loc===loc),hand=at('mano'+s.i);
    const paper=s.boxes.find(b=>b.guide?.loc==='papel'+s.i);
    const plat=at(QX.balanza(win)),q=!plat?.window||plat.window===win?plat:null,guide=q?.guide,stable=q?.scale&&s.clock>=q.scale.at;
-   const busy=s.boxes.find(b=>b.guide?.printer===win&&['imprimiendo','imp'+win,'papel'+s.i].includes(b.guide.loc));
+   const busy=s.boxes.find(b=>b.guide?.printer===win&&['imprimiendo','imp'+win,'papel0','papel1'].includes(b.guide.loc));
    const active=s.list.filter(o=>o.win===win);
    const pending=s.list.filter(o=>!o.win&&(o.type==='retiro')===(QX.retiro(win)));
    const task=QX.retiro(win)?'Retiro':'Envío';
@@ -114,6 +114,8 @@
          btn(action+':'+esc(o.code),(action==='receipt'?symbol('page'):icon('box'))+label,'t10main')+'</div>'
      }
      if(s.shift&&hit&&!b.accepted){
+       const holder=s.players.find(p=>p.receipt?.code===o.code);
+       if(holder)return '<div class="t10pair"><div><small>Recibo · '+esc(o.code)+'</small><strong>En manos de J'+(holder.id+1)+'</strong></div>'+btn('close','Volver al mesón','t10main')+'</div>';
        return '<div class="t10pair"><div><small>Guía pegada · '+esc(o.code)+'</small><strong>'+esc(o.no)+'</strong></div>'+
          btn('emit:'+esc(o.code),symbol('page')+'Emitir recibo','t10main',!!(hand||paper||s.players[s.i].receipt||s.players[s.i].life?.held))+'</div>'
      }
@@ -128,7 +130,7 @@
    const wrong=q&&chosen>=0&&chosen!==q.center;
    const id=q?(guide?.id||'G-'+q.uid):'';
    const issue=guide?'Guía emitida':busy?'Impresora ocupada':'Imprimir guía';
-   const line=busy?busy.guide.loc==='imprimiendo'?'Imprimiendo '+busy.id:busy.guide.loc==='papel'+s.i?'Pega la guía de '+busy.id:'Retira la guía de '+busy.id:guide?'Emitida en el PC '+pad(guide.printer):'Disponible';
+   const line=busy?busy.guide.loc==='imprimiendo'?'Imprimiendo '+busy.id:busy.guide.loc==='papel'+s.i?'Pega la guía de '+busy.id:busy.guide.loc.startsWith('papel')?'Guía en manos de J'+(2-s.i):'Retira la guía de '+busy.id:guide?'Emitida en el PC '+pad(guide.printer):'Disponible';
    const route='<div class="t10targets" role="group" aria-label="Centro de destino">'+
      QX.centros.map((n,j)=>btn('dest:'+j,'<b>B'+(j+1)+'</b>'+esc(n),chosen===j?wrong?'t10wrong':'t10pick':'',!q||!!guide)).join('')+'</div>';
    const G=s.cases?.G,qRef=G&&q&&q.id===G.code?'<div class="ref16"><b>'+(G.status==='resuelta'?'✓ Conforme':'⚠ Por revisar')+'</b><br>Comprobante · '+esc(G.original)+'<br>Guía · '+esc(G.status==='resuelta'?G.original:G.previa)+(!guide&&G.status==='pendiente'?btn('fix16:'+q.id,'Corregir referencia','t10main'):'')+'</div>':'';
@@ -163,7 +165,7 @@
      if(r.direct)opts.push('Directo');
      if(r.emptyReturn)opts.push('Devuelta sin guardar');
      if(r.incident)opts.push('Incidencia');
-     const label=r.direct?'Entrega directa':s.one&&r.first?'Primera repisa '+QX.sector(s.scene,r.first):r.missing?'Faltante de origen':r.received?(r.codigo===s.cases?.R?.code?(s.cases.R.status==='resuelta'?'✓ Rótulo conforme':'⚠ Por revisar'):'Recibida en B'):'Pendiente';
+     const label=r.direct?'Entrega directa':r.first?'Primera repisa '+QX.sector(s.scene,r.first):r.missing?'Faltante de origen':r.received?(r.codigo===s.cases?.R?.code?(s.cases.R.status==='resuelta'?'✓ Rótulo conforme':'⚠ Por revisar'):'Recibida en B'):'Pendiente';
      const conflict=s.differences.some(x=>x.startsWith(r.codigo));
      const result=conflict?'Revisar':!r.sent?'—':r.sent!==r.entry?'Cambio pendiente':r.sent;
      return '<tr data-row="'+k+'" class="'+(j===idx?'t10active ':'')+(conflict?'t10error':'')+'">'+

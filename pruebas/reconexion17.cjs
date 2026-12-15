@@ -1,7 +1,5 @@
 'use strict';
-/* Reproduce los puntos de control que genera campana17.cjs. La campaña
-   se juega con una tarjeta. Estas pruebas abren cada punto con dos tarjetas
-   distintas y fuerzan que la sala se recupere del disco entre conexiones. */
+// Recuperar la partida del disco con dos clientes en cada punto de control.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const assert=require('node:assert/strict');
 const start=require('../servidor.cjs');
@@ -21,9 +19,9 @@ async function run(dir){
   const saved=()=>JSON.parse(fs.readFileSync(path.join(tmp,code+'.json')));
   const seed=async(day,stage)=>{
     const s=JSON.parse(fs.readFileSync(path.join(dir,day+'-'+stage+'.json')));
-    s.solo=false;s.one=false;s.seen={};s.closed=[false,false];s.met=[false,false];s.votes=[null,null];s.deadline=s.t+150000;
-    s.players[0].role='A';s.players.push({...structuredClone(s.players[0]),id:1,role:'D',x:11.9,z:12,y:2.88,label16:null,bundle:null});
-    if(stage==='firma')Object.assign(s.players[1],{x:4.96,y:0,z:5.87});
+    s.solo=false;s.one=false;s.seen={};s.closed=[false,false];s.votes=[null,null];
+    s.players.push({...structuredClone(s.players[0]),id:1,x:4.96,z:5.87,y:0,label16:null,bundle:null});
+    if(stage!=='firma')Object.assign(s.players[1],{x:s.players[0].x+.24,y:s.players[0].y,z:s.players[0].z});
     const data={code,tokens:auth.map(a=>a.token),epoch:t-s.clock/s.speed,state:s};
     fs.writeFileSync(path.join(tmp,code+'.json'),JSON.stringify(data));rooms.clear();
     await resume(0);await resume(1);return s
@@ -72,7 +70,18 @@ async function run(dir){
       assert.equal(v.players[0].label16,s.cases.R.code);
       assert.equal(v.cases.R.status,'impreso');assert.deepEqual(v.cases,d.cases)
     }
-    console.log('OK · Continuidad de',phase,'en jornada',day+1)
+    const k=phase==='pack'?'bundle':'label16',item=v.players[0][k];
+    const action={op:'handoff',k,code:k==='bundle'?item.code:item,day:s.day,attempt:s.attempt};
+    const transfer=id=>post({...auth[1],type:'sync',steps:[],day:s.day,attempt:s.attempt,id,action});
+    const first=await transfer('continuar');assert(first.result.ok,first.result.msg);
+    assert((await transfer('continuar')).result.ok);
+    assert(!(await transfer('duplicado')).result.ok);
+    rooms.clear();
+    for(const i of [0,1]){
+      const after=await resume(i);
+      assert.equal(after.players[0][k],null);assert.deepEqual(after.players[1][k],item)
+    }
+    console.log('OK · Traspaso por HTTP y reconexión de',phase,'en jornada',day+1)
   }
  }finally{server.closeAllConnections();server.close();fs.rmSync(tmp,{recursive:true,force:true})}
 }

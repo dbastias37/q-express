@@ -34,8 +34,9 @@ async function close(){await new Promise(ok=>svc.server.close(ok))}
 (async()=>{
  await boot();await login('create',0);const code=players[0].code;await login('join',1,code);await post({type:'join',code},409);
  assert(!(await sync(1,null,[[16,0,5,0,0]])).correct===false);
- await cmd(0,'role',null,'A');assert(!(await sync(1,{op:'role',x:'A'})).result.ok);await cmd(1,'role',null,'D');
- for(let i of [0,1]){await cmd(i,'punch');await cmd(i,'ready')}
+ assert(!(await sync(1,{op:'role',x:'A'})).result.ok);
+ // J1 conserva un saldo de una jornada anterior para poder comprar el juguete.
+ svc.rooms.get(code).game.state.players[0].life.balance+=2250;
  // Cruce de ida y regreso con los dos clientes reales de la sala.
  const runShop=async(i,k,pitch,yaw,fields={})=>{
     const {x,y,z}=(await sync(i)).view.players[i];
@@ -65,15 +66,16 @@ async function close(){await new Promise(ok=>svc.server.close(ok))}
  await via(0,road.slice().reverse());await walk(0,4.04,5.87);
  await via(1,[...road,...cashier.slice(1)]);
  const picked=await runShop(1,'pick',-.475,0,{key});
- assert.equal(picked.goods.length,0);assert.equal(picked.players[1].life.balance,4500);
+ assert.equal(picked.goods.length,0);assert.equal(picked.players[1].life.balance,2250);
  const drank=await runShop(1,'use',0,0,{key});assert(drank.players[1].life.held.empty);
  await walk(1,19.86,-16.24);
  await runShop(1,'discard',-.67,-Math.PI/2,{key});
  await walk(1,16.65,-17.17);await via(1,road.slice().reverse());await walk(1,4.96,5.87);
  console.log('OK · LAN a pie desde Personal hasta OCHO, compra de aloe, cesión en mesón, consumo, basura y regreso');
  advance(80000);assert.equal((await sync(0)).view.t,0);
+ for(const i of [0,1])await cmd(i,'punch');let epoch=time;
  await walk(0,17.86,5.61);await walk(1,8.85,5.8);await walk(1,8.85,14.26);
- await cmd(1,'validate');let epoch=time;advance(6000);
+ advance(6000);
  const res=await Promise.all([sync(0,{op:'order'},[],'doble',85),sync(0,{op:'order'},[],'doble')]);assert.deepEqual(res[0].result,res[1].result);
  await walk(1,11.125,14.26);await walk(1,12.22,13.305);await walk(1,17.19,10.95);
  await cmd(1,'channel','b0');advance(2200);await cmd(1,'take',null,null,'R101');await walk(1,16.08,12.02);
@@ -92,17 +94,17 @@ async function close(){await new Promise(ok=>svc.server.close(ok))}
  const room=svc.rooms.get(code);assert.equal(room.game.state.bill.length,1);
  console.log('OK · 2 clientes HTTP, entrada por código, tercer acceso rechazado, desplazamiento físico, D1 repetido, R101 completo y carrera de posesión · 85 y 115 ms');
  const old=players[1];advance(5200);assert.equal((await sync(0)).view.online[1],false);
- const recovered=await login('resume',1,code);assert.equal(recovered.players[1].role,'D');await post({...old,type:'sync'},409);
+ const recovered=await login('resume',1,code);assert(recovered.players[1].punched);await post({...old,type:'sync'},409);
  await walk(1,12.22,13.305);await walk(1,11.125,14.26);await walk(1,8.85,14.26);await walk(1,8.85,8.7);
- await cmd(1,'meet');await walk(0,8.85,5.83);await walk(0,8.85,8.7);await cmd(0,'meet');await walk(0,8.85,14.26);await cmd(0,'validate');
+ await walk(0,8.85,5.83);await walk(0,8.85,14.26);
  time=epoch+125000;let [u,v2]=await Promise.all([sync(0),sync(1)]);
- assert.equal(u.view.list.find(o=>o.code==='R102').seconds,30);assert(!JSON.stringify(v2).includes('naranjo'));assert(!v2.view.list.some(o=>o.seconds));
- console.log('OK · desconexión, recuperación con sesión anterior revocada, relevo físico y aviso de R102 privado en el segundo 125');
+ assert.equal(u.view.list.find(o=>o.code==='R102').seconds,30);assert.deepEqual(u.view.list,v2.view.list);
+ console.log('OK · desconexión, recuperación con sesión anterior revocada, acceso libre y aviso de R102 compartido en el segundo 125');
  time=epoch+300000;assert.equal((await sync(1)).view.phase,'lost');await close();await boot();let lost=await login('resume',0,code);
  assert.equal(lost.phase,'lost');assert(!(await sync(0,{op:'close'})).result.ok);
  console.log('OK · derrota persistente al reiniciar el servidor');
  // Cargar un punto de control obtenido jugando la ruta con el controlador.
- let f=fixture({caminar:true}).open().intake(0).intake(1).intake(2).docs().at(30).retire(0).at(65).ship('Q201').cargo('Q201').at(90).relay().at(95).retire(1).at(165).retire(2).at(180).relay().at(230).ship('Q202').cargo('Q202');
+ let f=fixture({caminar:true}).open().intake(0).intake(1).intake(2).docs().at(30).retire(0).at(65).ship('Q201').cargo('Q201').at(90).at(95).retire(1).at(165).retire(2).at(180).at(230).ship('Q202').cargo('Q202');
  f.go(f.A(),17.86,5.61).doIt(f.A(),'release').next(6.1);
  await login('create',0);let c=players[0].code;await login('join',1,c);
  const saved=svc.rooms.get(c);saved.game=q.partida(config,{state:structuredClone(f.s),sim});saved.epoch=time-f.s.clock;
@@ -113,8 +115,8 @@ async function close(){await new Promise(ok=>svc.server.close(ok))}
  assert(locked.locked&&!locked.doors.entrada&&!locked.doors.salida);
  assert((await sync(f.D())).view.locked);
  assert(!(await sync(f.A(),{op:'lock'})).result.ok);
- assert(!(await sync(f.D(),{op:'close'})).result.ok);
- for(const [x,z] of [[12.32,13.21],[11.12,14.27],[8.85,14.26],[8.85,5.83],[4.96,5.83]])await walk(f.D(),x,z);
+ assert(!(await sync(1,{op:'close'})).result.ok);
+ await via(1,[[12.32,13.21],[11.12,14.27],[8.85,14.26],[8.85,5.78],[4.96,5.87]]);
  await Promise.all([cmd(1,'close'),cmd(0,'close')]);
  assert.equal(saved.game.state.history.length,1);assert.equal(saved.game.state.money,100);
  await cmd(0,'buy',null,'mesa');await cmd(1,'buy',null,'luz');assert.equal(saved.game.state.money,100);await cmd(1,'buy',null,'mesa');

@@ -4,7 +4,7 @@ QX.flujo=function(g,sim,{caminar=false,onTime=()=>{},step=()=>{},before=()=>{},t
  let s=g.state, moves=0,calls=0;
  const at=(t,relative=false)=>{onTime(Math.round(t*1000),relative?s.clock:null);g.advance(Math.round(t*1000));return f};
  const get=code=>s.box[code];
- const D=()=>s.one?0:s.players.find(p=>p.role==='D').id,A=()=>s.one?0:1-D();
+ const D=()=>s.one?0:1,A=()=>0;
  function go(i,x,z){
    const p=s.players[i],a=sim.player;Object.assign(a,p,{bob:0,side:0,phase:0,distance:0});
    for(const d of sim.scene.puertas)d.open=!!s.doors[d.id];
@@ -31,19 +31,13 @@ QX.flujo=function(g,sim,{caminar=false,onTime=()=>{},step=()=>{},before=()=>{},t
    return f
  }
  function open(){
-   if(!s.players[0].role)doIt(0,'role',null,'A');
-   for(let i of [0,1]){if(!s.players[i].role)doIt(i,'role',null,'D');doIt(i,'punch');doIt(i,'ready')}
+   for(const p of s.players)doIt(p.id,'punch');
    go(D(),8.87,5.8);up(D());go(A(),17.86,5.61);at(6);doIt(A(),'order');return f
  }
  function up(i,t=s.clock){
-   go(i,8.85,14.29);aim(i,'lector');doIt(i,'validate',null,null,null,true,t);
+   go(i,8.85,14.29);
    for(let l=0;l<54;l++)sim.tick();
    go(i,11.04,14.27);go(i,12.32,13.21);return f
- }
- function relay(exact){
-   const d=D(),a=A();go(d,12.32,13.21);go(d,11.12,14.27);go(d,8.85,14.26);go(d,8.85,8.66);
-   doIt(d,'meet');go(a,8.85,5.8);go(a,8.85,8.72);doIt(a,'meet');
-   up(a,exact);go(d,8.85,5.8);return f
  }
  const B=n=>go(D(),17.18,QX.sitios['b'+n].z).aim(D(),'b'+n);
  const U=n=>go(D(),QX.sitios['u'+n].x,12.02).aim(D(),'u'+n);
@@ -105,5 +99,5 @@ QX.flujo=function(g,sim,{caminar=false,onTime=()=>{},step=()=>{},before=()=>{},t
    return f
  }
  function buy(v){doIt(0,'buy',null,v);doIt(1,'buy',null,v);return f}
- const f={go,aim,doIt,at,next,open,relay,B,U,L,out,D,A,R,intake,desk,docs,call,pickup,deliver,retire,ship,cargo,finish,buy,s,stats:()=>({moves,calls})};return f
+ const f={go,aim,doIt,at,next,open,B,U,L,out,D,A,R,intake,desk,docs,call,pickup,deliver,retire,ship,cargo,finish,buy,s,stats:()=>({moves,calls})};return f
 };

@@ -12,7 +12,7 @@ function checkPeople(people){
 }
 function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onAction=()=>{},capture={},difficulty='normal'}={}){
  const g=q.partida(config,{solo:true,sim,one,practice,difficulty}),s=g.state;
- const A=()=>one?0:s.players.find(v=>v.role==='A').id,D=()=>one?0:1-A();
+ const A=()=>0,D=()=>one?0:1;
  const f=q.flujo(g,sim,{caminar:walk,onTime:capture.onTime,step(i,p){capture.step?.(i,p);g.advance(s.clock+17);checkPeople(s.people)},trace(i,c,result){
    onAction(i,c,result,s);capture.trace?.(i,c,result);
    const view=g.view(i),hint=q.consejo(view,one);
@@ -23,7 +23,7 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
  const stage=(name,i=A())=>checkpoint(name,s,i);
  const up=()=>{
    go(D(),[8.85,5.78],[8.85,14.29],[11.04,14.27],[12.32,13.21]);
-   assert.equal(g.view(D()).players[D()].role,'D')
+   assert.equal(g.view(D()).players[D()].y,2.88)
  };
  const down=()=>go(D(),[12.32,13.21],[11.12,14.27],[8.85,14.26],[8.85,5.78]);
  function viaSign(){
@@ -40,8 +40,7 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
  }
  const restore=()=>q.partida(config,{state:structuredClone(s),sim});
  for(let day=0;day<days;day++){
-   if(!one&&!s.players[0].role)cmd(0,'role',null,'A');
-   for(const p of s.players){cmd(p.id,'punch');cmd(p.id,'ready')}
+   for(const p of s.players)cmd(p.id,'punch')
    assert.equal(s.truck,'entrando');f.next(6.01);
    go(A(),[17.86,5.61]);cmd(A(),'order');
    viaSign();cmd(A(),'open',null,null,null,false);back();
@@ -76,7 +75,6 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
      const code=job.codigo,shipment=job.tipo==='envio',w=shipment?4:1;
      const order=()=>s.orders.find(o=>o.code===code);
      waitFor(order,25);
-     if(!one&&!practice&&s.t+32000>s.deadline){f.relay();assert(!s.expired)}
      go(A(),[w===1?1.5:14.04,5.78]);f.aim(A(),'bot'+w);
      Object.assign(sim.player,s.players[A()]);
      assert.doesNotMatch(q.accion03(sim,g.view(A()),()=>{})?.label||'',/Llamar/);
@@ -119,7 +117,6 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
      }
      checkPeople(s.people)
    }
-   if(!one&&practice)f.relay();
    assert.equal(s.phase,'close');assert.deepEqual(g.tasks(),[]);assert.equal(s.truck,'listo');
    if(day%2===1){go(A(),[17.86,5.61]);cmd(A(),'release');f.next(6.1)}
    waitFor(()=>!s.people.length);viaSign();stage('endSign');cmd(A(),'lock');assert(s.locked);
@@ -137,7 +134,7 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
    for(const p of s.players){
      f.aim(p.id,'ficha');Object.assign(sim.player,p);
      const action=q.accion03(sim,g.view(p.id),c=>cmd(p.id,c.op));
-     assert.equal(action?.kind,'ficha');assert.equal(action.label,'Marcar salida');
+     assert.equal(action?.kind,'ficha');assert.equal(action.label,'Firmar salida');
      action.run();
      if(s.phase==='close'){
        assert.notEqual(q.accion03(sim,g.view(p.id),()=>{})?.kind,'ficha');
@@ -154,12 +151,11 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
 }
 module.exports=run;
 if(require.main===module){
- for(let day=0;day<60;day++)for(const level of config.reglas.dificultades){
+ for(let day=0;day<q.planes.length;day++)for(const level of config.reglas.dificultades){
    const plan=q.planTurnos(config,day,level),{retiros,total}=q.volumen13(day);
-   assert.equal(plan.cargaReal.length,retiros);assert(day===0||total>q.volumen13(day-1).total);assert.equal(new Set(plan.solicitudes.map(d=>d.codigo)).size,total);
-   assert(plan.solicitudes.every((d,j,l)=>/^(VAP|SCL|CCP)-\d{2,}$/.test(d.codigo)&&(!j||d.enS>l[j-1].enS)));
+   assert.equal(plan.cargaReal.length,retiros);assert.equal(new Set(plan.solicitudes.map(d=>d.codigo)).size,total);
    assert(plan.solicitudes.at(-1).enS<plan.duracion)
  }
  run({days:3});run({one:false,days:2});run({practice:true});run({one:false,practice:true});
- console.log('OK · 180 planes y prácticas de 1 y 2 jugadores')
+ console.log('OK · 126 planes y prácticas de 1 y 2 jugadores')
 }

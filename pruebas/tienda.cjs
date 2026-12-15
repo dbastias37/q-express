@@ -20,15 +20,15 @@ for(const prod of T.catalogo.slice(0,9)){
  denied(shop(g,0,'buy',{id}));
  shelf(p,id);denied(shop(g,0,'buy',{id:(id+1)%9}));
  ok(shop(g,0,'buy',{id},'venta'));ok(shop(g,0,'buy',{id},'venta'));
- const {key}=l.held;assert.equal(l.balance,T.salary-prod.price);
- assert.equal(s.money,0);assert.equal(b.life.balance,T.salary);assert.equal(s.nextGood,1);
+ const {key}=l.held;assert.equal(l.balance,T.salary/2-prod.price);
+ assert.equal(s.money,0);assert.equal(b.life.balance,T.salary/2);assert.equal(s.nextGood,1);
  denied(shop(g,0,'buy',{id}));denied(g.command(0,{op:'take',code:'R101'}));
  if(T.ice(prod)){ok(shop(g,0,'use',{key}));assert(l.held.open&&!l.effect)}
  counter(p);ok(shop(g,0,'place',{key}));
  assert.equal(g.view(1).goods.length,1);assert.equal(l.held,null);
  denied(shop(g,1,'pick',{key}));counter(b);
  ok(shop(g,1,'pick',{key}));denied(shop(g,0,'pick',{key}));assert.equal(s.goods.length,0);
- assert.equal(b.life.balance,T.salary);assert.equal(b.life.held.open,T.ice(prod));
+ assert.equal(b.life.balance,T.salary/2);assert.equal(b.life.held.open,T.ice(prod));
  ok(shop(g,1,'use',{key}));assert(b.life.held.empty);denied(shop(g,1,'use',{key}));
  const u=b.life;assert.equal(u.rest,90);
  assert.equal(u.effect.left,prod.seconds);assert(!p.life.effect);
@@ -81,11 +81,11 @@ console.log('OK · Fondos insuficientes, mano ocupada, 3 variantes por familia, 
 {
  const f=init().open().intake(0).intake(1).intake(2).at(30).retire(0);
  assert.equal(f.s.bill.length,1);
- for(const p of f.s.players)assert.equal(p.life.balance,T.salary+T.bonus);
+ for(const p of f.s.players)assert.equal(p.life.balance,(T.salary+T.bonus)/2);
  const s=f.s,p=s.players[0];shelf(p,2);ok(shop(f.g,0,'buy',{id:2}));
  const key=p.life.held.key;ok(shop(f.g,0,'use',{key}));
  f.at(43);near(s.players[1].life.stress-p.life.stress,6*(.64+.36*13/72));
- const balance=p.life.balance;T.reset(s);assert.equal(p.life.balance,balance+T.salary);
+ const balance=p.life.balance;T.reset(s);assert.equal(p.life.balance,balance+T.salary/2);
  assert(!p.life.held&&!p.life.effect&&!p.life.rest);assert.equal(s.goods.length,0)
 }
 console.log('OK · Presión del turno, reclamos, velocidad, sueldo, alivio individual y cambio de jornada');

@@ -89,7 +89,7 @@ for(const product of L.items){
  Object.assign(p,{x:L.desk,z:-16.08,y:0,yaw:0,pitch:-.47});
  ok(act('place'));assert.equal(s.goods[0].ignore,'caja librería');
  Object.assign(guest,{x:p.x,z:p.z,y:p.y,yaw:p.yaw,pitch:p.pitch});
- ok(game.command(1,{op:'shop',k:'pick',key}));assert.equal(guest.life.balance,T.salary);
+ ok(game.command(1,{op:'shop',k:'pick',key}));assert.equal(guest.life.balance,T.salary/2);
  assert.deepEqual(guest.life.held,edition);
  const restored=q.partida(config,{sim,state:JSON.parse(JSON.stringify(s))});
  assert.deepEqual(restored.view(1).players[1].life.held,edition);

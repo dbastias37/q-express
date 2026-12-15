@@ -2,10 +2,10 @@
 (()=>{
  const points=QX.sitios={};
  function at(id,x,y,z,r=.42,ignore=null,rot=0){return points[id]={id,x,y,z,r,ignore,rot}}
- at('ficha',4.49,1.44,4.64,.56);at('pie',8.83,1.05,9.47,.98);
+ at('ficha',4.49,1.44,4.64,.56);
  at('cartel',QX.local.i>=2?15.61:15.30,1.58,.385-QX.local.frente,.40);
  at('cierre',4.49,1.975,4.64,.33);
- at('lector',9.62,4.17,13.72,.76);at('D1',18.86,1.20,5.6,.66,'D1');
+ at('D1',18.86,1.20,5.6,.66,'D1');
  at('pc',11.48,3.963,10.34,.59);for(const [k,x] of Object.entries(QX.local.balanzas))at(k,x,1.0935,4.49,.52);
  QX.puestos.forEach(({x,y,z,button,printer},i)=>{
    const [l,h]=QX.planta.vanos[i],k=i+1;
@@ -31,14 +31,24 @@
    return x>=izq&&x<der&&z>pie&&z<fin
  };
  QX.pasoConCaja=(p,x,z)=>QX.enTramo(x,z)&&!QX.enTramo(p.x,p.z);
- QX.dePie=p=>p.y<.22&&Math.hypot(p.x-8.83,p.z-9.47)<1.82;
+ QX.puntoEntrega=p=>({x:p.x,y:p.y+1.22,z:p.z,r:.36,id:'compañero'});
+ QX.enMano=(p,boxes)=>{
+   if(!p)return null;
+   const held=boxes.find(b=>b.loc==='mano'+p.id),guide=boxes.find(b=>b.guide?.loc==='papel'+p.id);
+   if(held)return {kind:'box',code:held.id,name:'caja'};
+   if(guide)return {kind:'guide',code:guide.id,name:'guía'};
+   if(p.receipt)return {kind:'receipt',code:p.receipt.code,name:'recibo'};
+   if(p.label16)return {kind:'label16',code:p.label16,name:'rótulo'};
+   if(p.bundle)return {kind:'bundle',code:p.bundle.code,name:'embalaje'};
+   return null
+ };
  QX.sitioCaja=b=>b.floor||points[b.loc];
  QX.aMano=(sim,p,obj,dist=2.49)=>{
    if(!obj)return false;
    const {x,y,z,ignore}=obj;
    if(Math.hypot(p.x-x,p.y+1.62-y,p.z-z)>dist)return false;
-   if(p.z<4.07&&z>=4.07||obj.id==='lector'&&p.x>9.71)return false;
-   if(obj.id==='pie'&&!QX.dePie(p))return false;
+   if(p.z<4.07&&z>=4.07)return false;
+   if((y>=2.88)!==(p.y>2.1)&&obj.id!=='compañero')return false;
    if(sim){const prev=sim.player;const {x:X,y:Y,z:Z}=prev;Object.assign(prev,{x:p.x,y:p.y,z:p.z});
     const blocked=sim.occluded(x,y+.055,z,ignore);Object.assign(prev,{x:X,y:Y,z:Z});if(blocked)return false}
    return true

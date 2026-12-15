@@ -39,7 +39,9 @@ function reset(s){
  s.goods=[];s.nextGood=0;
  QX.dopamine.reset(s);
  for(const p of s.players){
-   const prev=p.life;p.life=stats(salary+(prev?.balance||0));p.life.pocket=prev?.pocket||[];
+   const prev=p.life,share=salary/s.players.length;
+   p.life=stats(share+(prev?.balance||0));p.life.earned=share;
+   p.life.pocket=prev?.pocket||[];
    const edition=prev?.book||(QX.libreria.is(prev?.held)?prev.held:null);
    if(edition){p.life.book=edition;s.nextGood=Math.max(s.nextGood,edition.key)}
  }

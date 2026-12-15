@@ -77,7 +77,7 @@ function correr(d){
  const visitar=(n,z,fn)=>{
    const r=route(n,z),t=s.clock;walk(...r);fn();walk(...r.reverse().slice(1));if(n>=3)far+=s.clock-t
  };
- cmd('punch');cmd('ready');next(6.2);D1();cmd('order');
+ cmd('punch');next(6.2);D1();cmd('order');
  if(s.previous){cmd('answer',null,null,s.previous.code);assert.equal(s.previous.status,'respondido')}
  const rows=g.view(0).rows;
  assert.equal(rows.length,d.C);
@@ -174,7 +174,7 @@ function correr(d){
  if(d.i===41){assert(!g.command(0,{op:'buy',x:'ahorro'}).ok);assert(s.completed17);stage('fin')}
  const T=s.plan16.duracion;
  if(d.i>=3)assert(s.t/T>=745&&s.t/T<=855,'Margen fuera del objetivo');
- const report={i:d.i,sede:m.local.nombre,dia:d.dia,R,E,M,clientes:R+E,tiempo:s.t/1000,prep:prep/1000,total:s.clock/1000,limite:T,margen:Math.round(1000*(1-s.t/1000/T))/10,medalla:h.medal,PA:h.net,casos:d.casos,reclamos:h.claims,metros:Math.round(dist),viajesFondo:far/1000,frames,full,times};
+ const report={i:d.i,sede:m.local.nombre,dia:d.dia,R,E,M,clientes:R+E,tiempo:s.t/1000,prep:prep/1000,total:s.clock/1000,limite:T,margen:Math.round(1000*(1-s.t/1000/T))/10,medalla:h.medal,prestigio:h.net,casos:d.casos,reclamos:h.claims,metros:Math.round(dist),viajesFondo:far/1000,frames,full,times};
  console.log('OK',m.fecha(d.i),R,E,M,report.tiempo,report.margen,report.medalla,full);
  if(d.i<41){cmd('buy',null,'ahorro');state=structuredClone(s)}
  return report

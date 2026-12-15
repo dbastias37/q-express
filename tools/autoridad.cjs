@@ -23,7 +23,6 @@ function mover(sim,room,i,steps,now,QX){
        if((high?(p.x-door.x)*(X-door.x)<0&&Math.abs(Z-door.z)<.61:(p.z-door.z)*(Z-door.z)<0&&Math.abs(X-door.x)<1.05))return false;
      }
    }
-   if(s.phase!=='close'&&p.x<9.7&&x>=9.7&&y>2.8&&p.role!=='D')return false;
    Object.assign(p,{x,y,z,yaw,pitch});credit-=d;room.credit[i]=credit;
  }
  return true
@@ -59,8 +58,8 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
        check(!o.tokens[1]&&o.game.state.phase==='prep','La sala ya tiene dos trabajadores',409);
        i=1;o.tokens[1]=secret()
      }else{
-       i=o.tokens.findIndex(token=>same(token,b.token));check(i!==-1,'Tarjeta desconocida',403);
-       if(b.type!=='resume')check(same(o.sessions[i],b.session),'Esta tarjeta se abrió en otra ventana',409)
+       i=o.tokens.findIndex(token=>same(token,b.token));check(i!==-1,'Sesión desconocida',403);
+       if(b.type!=='resume')check(same(o.sessions[i],b.session),'Esta sesión se abrió en otra ventana',409)
      }
    }
    const start=['create','join','resume'].includes(b.type);

@@ -1,7 +1,7 @@
 // Todo lo que cambia en la misión se dibuja como pieza móvil. Ninguna
 // sombra de estos actores se graba en el atlas precalculado.
 (()=>{
- const signs=[null,'RELEVO','APOYO','D1','M1','M2','!  RECLAMO',...[1,2,3,4].map(QX.numero),'ENTRADA','L1','L2','L3','S1','S2','S3'];
+ const signs=[null,null,'APOYO','D1','M1','M2','!  RECLAMO',...[1,2,3,4].map(QX.numero),'ENTRADA','L1','L2','L3','S1','S2','S3'];
  QX.regiones.huella=[3,1876,79,79];
  for(let i=1;i<signs.length;i++)QX.regiones['astro'+i]=[3+i%9*226,1876+Math.floor(i/9)*84,222,79];
  QX.regiones.vigilancia=[532,1456,QX.local.i>=2?307:590,153];
@@ -15,7 +15,7 @@
      b(0,0,w,h,'#08705d');b(0,h-10,w,10,'#78dfba');
      t('ABIERTO',w/2,102,94,'#ffffff',800,'center',w-36)
    });
-   const code=s?.players.find(v=>v.label16)?.label16||s?.players.find(v=>v.receipt)?.receipt?.code||s?.shift?.handOff?.code||'Q-EXPRESS';
+   const code=s?.players[s.i]?.label16||s?.players[s.i]?.receipt?.code||s?.players[1-s.i]?.label16||s?.players[1-s.i]?.receipt?.code||s?.shift?.handOff?.code||'Q-EXPRESS';
    paint('serie',code,(t,b,w,h)=>{
      b(0,0,w,h,'#fffdf4');t(code,w/2,80,88,'#103b46',800,'center',w-10)
    });
@@ -36,7 +36,7 @@
    }));
    const yo=s?.players[s.i],salida=QX.salidaDisponible(s);
    const estado=!yo?'PERSONAL':s.closed[s.i]?'REGISTRADA':salida?'SALIDA':
-     s.phase!=='prep'||yo.ready?'EN TURNO':yo.punched?'CONFIRMAR':'ENTRADA';
+     s.phase!=='prep'||yo.punched?'EN TURNO':'ENTRADA';
    const listo=estado==='REGISTRADA'||estado==='EN TURNO',color=salida&&!listo?'#ffba39':'#6ff5c5';
    paint('estadoHuella',estado,(_,b,w,h,c)=>{
      b(0,0,w,h,'#071e26');
@@ -144,11 +144,6 @@
      box(.079,.042,.23,.021,.021,.012,'#ff3f43','light')
    })
  },2.65);
- piece('encuentro',()=>{
-   box(0,.004,0,1.46,.007,.98,P);flat(1,0,.009,0,1.27,.453);
-   for(const d of [-1,1]){box(0,.012,d*.462,1.46,.01,.046,A);box(d*.714,.013,0,.038,.013,.94,A)}
-   for(let x of [-.76,.76])box(x,.77,.55,.07,.16,.084,A,'metal')
- });
  for(const id of ['apoyo','mesa'])piece(id,()=>{
    const w=id==='mesa'?1.41:1.57;
    box(0,.866,0,w,.089,.63,I,'satin',.018);
@@ -859,8 +854,7 @@
    const a=O.actors,pose=O.pose,station=QX.sitios;
    O.solid(6.926,.92,9.24,1.57,.63);O.solid(.835,.91,5.35,1.41,.63);
    sim.extra=(x,z,y)=>blockBox(x,z)||QX.extra(O.estado?.upgrade==='mesa',x,z,y)||
-     (O.estado?.locked&&z<.3)||
-     (O.estado&&O.estado.phase!=='close'&&O.estado.players[O.estado.i].role!=='D'&&y>2.8&&sim.player.x<9.7&&x>=9.7);
+     (O.estado?.locked&&z<.3);
    function blockBox(x,z){
      if(!O.hand||!QX.pasoConCaja(sim.player,x,z))return false;
      // advance() busca el punto de contacto por bisección. Avisar una sola vez.
@@ -946,7 +940,7 @@
      const s=O.estado;lamp(O,s);
      if(!s){if(seconds!=null)opening?.draw(seconds);else opening?.stop();return}
      pose(a.camara,7.60,.01,10.19,PI);
-     pose(a.fichador,station.ficha.x,station.ficha.y,station.ficha.z);pose(a.encuentro,8.85,0,9.09,Math.PI);a.encuentro.visible=!s.one;
+     pose(a.fichador,station.ficha.x,station.ficha.y,station.ficha.z);
      const sw=QX.sitios.cierre;
      for(const key of ['cierre','llavecierre','llavecerrado','luzCierre']){
        const v=a[key];pose(v,sw.x,sw.y,sw.z);

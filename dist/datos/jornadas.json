@@ -30,12 +30,6 @@
       1
     ],
     "velocidadCooperativo": 1,
-    "permisoS": 105,
-    "anticipacionAvisosPermisoS": [
-      30,
-      15
-    ],
-    "reinicioS": 10,
     "presion": [
       {
         "desdeS": 0,
@@ -69,7 +63,6 @@
         "naranja": 45,
         "rojo": 75,
         "abandonoS": 105,
-        "permisoS": 135,
         "duracionAtencionS": 340,
         "resistenciaVentana": 6,
         "enviosExtra": [
@@ -93,7 +86,6 @@
         "naranja": 30,
         "rojo": 60,
         "abandonoS": 80,
-        "permisoS": 105,
         "duracionAtencionS": 300,
         "resistenciaVentana": 6
       },
@@ -103,7 +95,6 @@
         "naranja": 22,
         "rojo": 42,
         "abandonoS": 60,
-        "permisoS": 80,
         "duracionAtencionS": 285,
         "resistenciaVentana": 4
       }

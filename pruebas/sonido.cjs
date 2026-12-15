@@ -22,13 +22,13 @@ function client(f,i){
  update();ui.close();if(i===f.D())ui.open('pc');
  return {played,update,ui,alert:()=>nodes.critical.innerHTML,high:()=>played.filter(n=>n===1180).length}
 }
-let f=make().open().intake(0).intake(1).intake(2).docs().at(30).retire(0).at(65).ship('Q201').cargo('Q201').at(90).relay().at(95).call(1).pickup(1).desk().at(124.999);
+let f=make().open().intake(0).intake(1).intake(2).docs().at(30).retire(0).at(65).ship('Q201').cargo('Q201').at(90).at(95).call(1).pickup(1).desk().at(124.999);
 const A=client(f,f.A()),D=client(f,f.D());
 for(const [t,count] of [[125,1],[125.1,1],[155,3],[155.1,3],[160,3]]){
- f.at(t);A.update();D.update();assert.equal(A.high(),0);assert.equal(D.high(),count);
+ f.at(t);A.update();D.update();assert.equal(A.high(),count);assert.equal(D.high(),count);
  assert.equal(D.ui.mode,'pc');assert(D.alert().includes('R102'));
- if(t<155)assert(!A.alert().includes('R102'));else assert(A.alert().includes('R102'))
+ assert(A.alert().includes('R102'))
 }
 assert(A.played.includes(97)&&D.played.includes(97));
 f.at(164).deliver(1);A.update();D.update();assert(!D.alert().includes('R102'));
-console.log('OK · Web Audio instrumentado · PC abierto, R102 privado 1 + 2 pitidos, Atención 0, golpe en ambos, alerta retirada');
+console.log('OK · Web Audio instrumentado · PC abierto, R102 compartido 1 + 2 pitidos, golpe en ambos, alerta retirada');

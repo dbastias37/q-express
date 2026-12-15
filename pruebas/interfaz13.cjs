@@ -73,5 +73,24 @@ async function play(){
  load('endSign');await ui.action().run();assert(game.state.locked);
  for(const el of [nodes.desk03,nodes.ui03,nodes.critical])assert.doesNotMatch(el.innerHTML,/undefined|NaN/);
  console.log('OK · Cartel, turnos sentados, texto progresivo, botón Emitir recibo, entrega con E y despedida')
+ // El PC debe reflejar una edición hecha por el otro jugador mientras está abierto.
+ run({one:false,walk:false,checkpoint(k,s){if(k==='client'&&!shots.duo)shots.duo=structuredClone(s)}});
+ load('duo');game.state.seen={}; // Ruta nueva con su propia secuencia de comandos.
+ const route=q.flujo(game,sim),box=game.state.box[o.code];
+ route.go(1,14.58,5.78).doIt(1,'receive',4,null,o.code).go(1,15.5,5.78).doIt(1,'put','peso');
+ route.next(1);route.go(1,14.58,5.78);
+ onView(game.view(0));ui.open('win',4);
+ const weight=box.g===box.declared?'same':'adjust';
+ click('weight:'+weight);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(game.view(1).boxes.find(b=>b.id===o.code).scale.weight,weight);
+ const field={op:'guideField',field:'dest',code:o.code,k:4,x:box.center,at:box.scale.at,previous:null};
+ assert(game.command(1,field).ok);onView(game.view(0));
+ assert.match(nodes.desk03.innerHTML,new RegExp('data-c="dest:'+box.center+'"[^>]*t10pick|t10pick[^>]*data-c="dest:'+box.center+'"'));
+ ui.close();ui.open('win',4);click('print');await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(ui.mode,'');assert.equal(box.guide.loc,'imprimiendo');
+ route.next(1);route.doIt(1,'peel',4,null,o.code);onView(game.view(0));ui.open('win',4);
+ assert.match(nodes.desk03.innerHTML,/Guía en manos de J2/);
+ ui.close();assert.match(nodes.ui03.innerHTML,/Prestigio/);
+ console.log('OK · El PC abierto recibe la edición de J2, conserva la selección y actualiza la bandeja');
 }
 play().catch(e=>{console.error(e);process.exitCode=1});

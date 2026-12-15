@@ -18,7 +18,7 @@ for(const [id,n,r,a,permiso,cierre,resistencia] of [
  const individual=q.partida(config,{solo:true,one:true,speed:.5,difficulty:id});
  assert.equal(individual.view(0).speed,.5);assert.equal(individual.view(0).difficulty,id);
  const f=partida(id).open(),turn=()=>f.g.view(f.D()).list.find(o=>o.code==='R101');
- assert.equal(f.s.deadline,permiso*1000);
+ assert.equal(f.s.deadline,undefined);
  f.at(30);assert.equal(turn().seconds,n);
  f.at(30+n-.001);assert.equal(turn().level,0);
  f.at(30+n);assert.equal(turn().level,1);assert.equal(turn().seconds,r-n);
@@ -28,18 +28,18 @@ for(const [id,n,r,a,permiso,cierre,resistencia] of [
  const initial=partida(id).open().at(permiso-.001);
  assert(!initial.s.expired);
  const resumed=partida(id==='facil'?'dificil':'facil',structuredClone(initial.s));
- resumed.at(permiso);assert(resumed.s.expired);assert.equal(resumed.g.view(0).difficulty,id);
+ resumed.at(permiso);assert(!resumed.s.expired);assert.equal(resumed.g.view(0).difficulty,id);
  const final=partida(id).open().intake(0).intake(1).intake(2).docs().at(30).retire(0)
-   .at(65).ship('Q201').cargo('Q201').at(73).relay().at(95).retire(1).at(149).relay()
+   .at(65).ship('Q201').cargo('Q201').at(73).at(95).retire(1).at(149)
  if(id==='facil')final.at(130).ship('Q203').cargo('Q203');
  final.at(165).retire(2);
  if(id==='facil')final.at(198).ship('Q204').cargo('Q204');
- final.at(220).relay().at(230);
+ final.at(220).at(230);
  const last=final.g.view(final.D()).list[0];
  assert.equal(last.limit,230+a<cierre?'que se vaya':'el cierre');
  final.at(Math.min(230+a,cierre)-.001);assert.equal(final.s.phase,'live');
  final.at(Math.min(230+a,cierre));assert.equal(final.s.phase,230+a<cierre?'close':'lost');
- console.log('OK · '+q.nivel10(config.reglas,id).nombre+' · espera, abandono, golpes, reloj, reanudación y relevo')
+ console.log('OK · '+q.nivel10(config.reglas,id).nombre+' · espera, abandono, golpes, reloj, reanudación y acceso a ambos pisos')
 }
 
 // El último envío de Costa se atiende en naranjo. Hace falta recuperar las
@@ -47,10 +47,10 @@ for(const [id,n,r,a,permiso,cierre,resistencia] of [
 const f=partida('normal');
 for(let i=0;i<2;i++){
  f.open().intake(0).intake(1).intake(2).docs().at(30).retire(0);
- if(i===0)f.at(65).ship('Q201').cargo('Q201').at(82).relay().at(95).retire(1);
- else f.at(45).retire(1).at(82).relay().at(95).ship('Q301').cargo('Q301');
+ if(i===0)f.at(65).ship('Q201').cargo('Q201').at(82).at(95).retire(1);
+ else f.at(45).retire(1).at(82).at(95).ship('Q301').cargo('Q301');
  const code=i?'Q302':'Q202';
- f.at(165).retire(2).at(177).relay().at(i?260:230).ship(code).cargo(code).finish();
+ f.at(165).retire(2).at(177).at(i?260:230).ship(code).cargo(code).finish();
  assert.equal(f.s.phase,'balance');assert(f.g.view(0).rating<5);
  f.buy('ahorro')
 }
@@ -60,7 +60,7 @@ assert.equal(f.g.view(f.A()).rows.length,2);assert.equal(f.g.view(f.A()).descarg
 f.B(2).doIt(f.D(),'channel','b2',null,null,false);
 f.go(f.A(),17.86,5.61).doIt(f.A(),'present').desk();
 for(const j of [0,1])f.doIt(f.D(),'draft',null,'L'+(j+1),f.R(j));
-f.doIt(f.D(),'record').at(30).retire(0).at(65).ship('Q401').cargo('Q401').at(82).relay().at(94.999);
+f.doIt(f.D(),'record').at(30).retire(0).at(65).ship('Q401').cargo('Q401').at(82).at(94.999);
 assert.equal(f.g.view(f.D()).sent,true);assert(!f.s.box.R303);
 const saved=structuredClone(f.s);
 f.at(95);
@@ -76,7 +76,7 @@ assert.equal(later.s.box.R303.uid,'003-R303');
 f.go(f.A(),17.86,5.61).doIt(f.A(),'present',null,null,null,false);
 f.intake(2);assert(f.g.view(f.D()).descarga.recibida);
 f.retire(1).docs();assert(f.g.compare().every(a=>a.ok));
-f.at(165).retire(2).at(177).relay().at(230).ship('Q402').cargo('Q402');
+f.at(165).retire(2).at(177).at(230).ship('Q402').cargo('Q402');
 assert.equal(f.s.phase,'close');assert.deepEqual(f.g.tasks(),[]);
 assert.equal(f.s.box.Q402.guide.id,'G-003-Q402');assert.equal(f.s.orders.length,5);
 assert(f.s.orders.every(o=>o.state==='atendido'));
@@ -84,8 +84,8 @@ f.finish();assert.equal(f.s.phase,'balance');assert(f.g.view(1).rating<5);
 console.log('OK · Valle 3 · dos tandas, nueva caja al segundo 95 con R302 en fila, lista actualizada, inventario y carga final');
 f.buy('ahorro').open().intake(0).intake(1).intake(2).docs();
 assert.equal(f.g.view(0).descarga,null);
-f.at(30).retire(0).at(45).retire(1).at(82).relay().at(95).ship('Q501').cargo('Q501');
-f.at(165).retire(2).at(177).relay().at(230).ship('Q502').cargo('Q502').finish();
+f.at(30).retire(0).at(45).retire(1).at(82).at(95).ship('Q501').cargo('Q501');
+f.at(165).retire(2).at(177).at(230).ship('Q502').cargo('Q502').finish();
 assert.equal(f.s.phase,'end');assert.equal(f.g.view(0).rating,5);assert.equal(f.s.history.length,4);
 console.log('OK · Cuatro jornadas completas con retraso en Costa, descarga en Valle 3 y cinco estrellas al cerrar Puerto 4');
 const names=new Set(),lots=new Set();

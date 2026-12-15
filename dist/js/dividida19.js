@@ -14,12 +14,12 @@
    url.search=new URLSearchParams(params);
    location.replace(url.href)
  }
- function start({resume,practice,difficulty,incidencias,reverse,dispatch}){
+ function start({resume,practice,difficulty,incidencias,reverse}){
    const old=resume&&saved();
    if(resume&&!old)return false;
    const id=old?.id||Date.now().toString(36);
    navigate({dividida:id,sede:old?QX.mapa(old.s.day).i:0,...practice&&{practica:1},
-     nivel:difficulty,casos:+incidencias,lados:+!!(old?old.reverse:reverse),despacho:+dispatch});
+     nivel:difficulty,casos:+incidencias,lados:+!!(old?old.reverse:reverse)});
    return true
  }
  const icon=local=>'<svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+
@@ -31,26 +31,20 @@
      choice('config19',true,'Pantalla dividida','Dos personas en un mismo computador.')+
      btn('turnos19','Jugar por turnos con Tab','turnos19')+'</div>'
  }
- function setup({btn,practice,dispatch,reverse}){
-   const player=i=>'<section class="p19 p19-'+i+'"><header><b>J'+(i+1)+'</b><strong>'+((i===0)===dispatch?'Despacho':'Atención')+'</strong></header>'+
+ function setup({btn,practice,reverse}){
+   const player=i=>'<section class="p19 p19-'+i+'"><header><b>J'+(i+1)+'</b><strong>'+(i===+reverse?'Izquierda':'Derecha')+'</strong></header>'+
      '<span>'+(i?'Teclado o control':'Teclado y ratón')+'</span><p>'+(i?'Flechas · caminar<br>I J K L · mirar<br>Enter · acción':'W A S D · caminar<br>Ratón · mirar<br>E · acción')+'</p></section>';
    const prior=!practice&&saved();
    return '<div class="seats19">'+player(+reverse)+player(+!reverse)+'</div><div class="choices">'+
-     '<div class="layout19">'+btn('sides19','⇄ Invertir lados')+btn('roles19','Cambiar puestos')+'</div>'+
-     '<p class="pad19">J2 puede usar ambos sticks y A / ✕ para actuar. Pulsa un botón del control para conectarlo.</p>'+
+     '<div class="layout19">'+btn('sides19','⇄ Invertir lados')+'</div>'+
+     '<p class="pad19">Ambos pueden hacer cualquier tarea. Sueldo y bonos a medias. Marquen la entrada en Personal. J2 activa el control con cualquier botón.</p>'+
      (prior?btn('resume19','Continuar · '+QX.fecha(prior.s.day),'gold'):'')+
      btn('start19',practice?'Iniciar práctica':prior?'Nueva partida':'Empezar en dúo',prior?'':'gold')+'</div>'
  }
- // La partida usa las validaciones de una sala, con dos tarjetas distintas.
- // Se copia sólo la pose. Ningún cliente puede sobrescribir manos o permisos.
- function session({qx,config,seats,state,practice,difficulty,incidencias,dispatch,onSave,onMove,now}){
+ // Las cámaras solo envían su pose. La jornada resuelve cada operación una vez.
+ function session({qx,config,seats,state,practice,difficulty,incidencias,onSave,onMove,now}){
    const game=qx.partida(config,{sim:seats[0].sim,state,duoPractice:practice,difficulty,incidencias,speed:config.reglas.velocidadCooperativo});
    const s=game.state;
-   if(!state){
-     for(const i of [0,1])game.command(i,{op:'role',x:(i===0)===dispatch?'D':'A'});
-     // El punto de reinicio inicial se crea antes de repartir los puestos.
-     if(s.inicio16)for(const p of s.players)s.inicio16.players[p.id].role=p.role
-   }
    let stamp='',epoch=now(),offset=s.clock,lastSave=0,moving=false,paused=false;
    const running=()=>s.phase==='live'||s.phase==='close';
    const time=()=>running()?offset+Math.round((now()-epoch)*s.speed):s.clock;
@@ -190,7 +184,7 @@
      const config=await getData('datos/jornadas.json');
      const qx=seats[0].frame.contentWindow.QX;
      game=session({qx,config,seats,state:old?.s,practice,difficulty:params.get('nivel')||'normal',
-        incidencias:params.get('casos')!=='0',dispatch:params.get('despacho')==='1',
+        incidencias:params.get('casos')!=='0',
         now:()=>performance.now(),onSave,onMove:relocate});
      if(leaving)return;
      for(const seat of seats)seat.resolve();

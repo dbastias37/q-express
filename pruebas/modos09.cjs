@@ -16,16 +16,12 @@ function individual(practice,{guardar=false,tarde=false,difficulty='normal'}={})
  const go=(x,z)=>f.go(0,x,z),cmd=(op,k,x,code)=>f.doIt(0,op,k,x,code);
  function up(){
    go(8.85,5.78);go(8.85,14.29);
-   if(s.phase==='prep'){
-     f.aim(0,'lector');hint('lector');cmd('validate');
-     for(let j=0;j<54;j++)sim.tick();
-   }
    go(11.04,14.27);go(12.32,13.21);
-   assert.equal(g.view(0).players[0].role,'D')
+   assert.equal(g.view(0).players[0].y,2.88)
  }
  function down(){
    go(12.32,13.21);go(11.12,14.27);go(8.85,14.26);go(8.85,5.78);
-   assert.equal(g.view(0).players[0].role,'A')
+   assert.equal(g.view(0).players[0].y,0)
  }
  function load(code){
    const n=s.box[code].center;
@@ -84,7 +80,7 @@ function individual(practice,{guardar=false,tarde=false,difficulty='normal'}={})
    time=0;hint('ficha');assert(!g.command(1,{op:'punch'}).ok);
    if(!practice)assert.equal(g.view(0).samples,undefined);
    if(practice&&guardar){tour(true);go(4.04,5.87);hint('ficha')}
-   cmd('punch');cmd('ready');hint('lector');
+   cmd('punch');hint('D1');
    up();hint('D1');assert(!g.command(0,{op:'meet'}).ok);
    down();go(17.86,5.61);f.at(6.1);cmd('order');hint('b0');
    up();
@@ -140,7 +136,7 @@ function individual(practice,{guardar=false,tarde=false,difficulty='normal'}={})
      if(req.tipo==='retiro')f.retire(+req.codigo.at(-1)-1);
      else{f.ship(req.codigo);load(req.codigo)}
    }
-   assert.equal(s.phase,'close');hint('D1');assert.equal(s.swaps,0);assert.equal(s.fallCount,0);
+   assert.equal(s.phase,'close');hint('D1');assert(!s.swaps&&!s.fallCount);
    go(17.86,5.61);cmd('release');f.next(6.1);assert.equal(g.view(0).locked,false);
    hint('cierre');assert(!g.command(0,{op:'lock'}).ok);assert(!g.command(0,{op:'close'}).ok);
    go(4.49,5.83);f.aim(0,'cierre');Object.assign(sim.player,s.players[0]);
@@ -157,6 +153,6 @@ function individual(practice,{guardar=false,tarde=false,difficulty='normal'}={})
    }
  }
  assert.equal(s.phase,'end');
- console.log('OK · '+(practice?'Ronda individual sin reloj, boleta y '+(guardar?'retiro desde repisa':'entrega directa')+' · muestras gratis '+(guardar?'antes de fichar':tarde?'tras el inventario':'tras el retiro'):'Campaña individual '+difficulty+' · Cordillera y Costa')+' · una tarjeta, ambos pisos, cierre y una firma, '+f.stats().moves+' pasos')
+ console.log('OK · '+(practice?'Ronda individual sin reloj, boleta y '+(guardar?'retiro desde repisa':'entrega directa')+' · muestras gratis '+(guardar?'antes de fichar':tarde?'tras el inventario':'tras el retiro'):'Campaña individual '+difficulty+' · Cordillera y Costa')+' · una entrada, ambos pisos, cierre y una firma, '+f.stats().moves+' pasos')
 }
 individual(true);individual(true,{guardar:true});individual(true,{tarde:true});individual(false);individual(false,{difficulty:'facil'});

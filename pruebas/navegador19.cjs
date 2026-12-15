@@ -39,7 +39,7 @@ async function run(){
    assert.equal(layout[0][0],0);assert(layout[1][0]>=640);
    assert.equal(layout[0][2],layout[1][2]);assert(Math.abs(layout[0][1]-layout[1][1])<=1);
    assert.deepEqual(layout.map(row=>row[3]),['E','Enter']);
-   await keys('e','Enter','e','Enter');
+   await keys('e','Enter');
    assert.equal((await state()).phase,'live');
    const initial=await poses(),pressed=['s','ArrowDown','x','j'];
    for(const k of pressed)await page.keyboard.down(k);
@@ -53,7 +53,7 @@ async function run(){
    const t=(await state()).clock;
    await frames();assert.equal((await state()).clock,t);
    await keys('F1','F6');
-   console.log('OK · Dúo, orientación, dos tarjetas, movimiento simultáneo, pausa y cambio de lados');
+   console.log('OK · Dúo, orientación, dos marcas de entrada, movimiento simultáneo, pausa y cambio de lados');
    await page.waitForFunction(()=>QX.sala19[0].input.shop.state.truck==='listo');
    // Colocar a los jugadores ante sus estaciones. Los paneles y los comandos
    // siguientes se accionan con la distribución física del teclado compartido.

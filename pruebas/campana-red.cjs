@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),start=require('./inicio.cjs'),service
 const path=require('node:path'),fs=require('node:fs'),os=require('node:os');
 const {config:{version}}=require('../tools/base.cjs');
 const current=version>=13,packing=version>=14;
-// Repetir el mismo sorteo de mercancía al reproducir las dos tarjetas.
+// Repetir el mismo sorteo de mercancía al reproducir las dos sesiones.
 // Solo la grabación y la apertura del tercer día usan este valor.
 const fixed=()=>.78;
 function record(practice){
@@ -33,14 +33,14 @@ if(practice){
  const f=q.flujo(g,sim,opt);
  f.open().next(400).intake(0);
  f.go(0,17.86,5.61).doIt(0,'present').desk().doIt(1,'draft',null,'L1','R101').doIt(1,'record');
- f.retire(0).ship('Q201').cargo('Q201').relay().finish()
+ f.retire(0).ship('Q201').cargo('Q201').finish()
 }else{
 const f=start(opt);
-f.open().intake(0).intake(1).intake(2).docs().at(30).retire(0).at(65).ship('Q201').cargo('Q201').at(82).relay().at(95).retire(1).at(165).retire(2).at(177).relay().at(230).ship('Q202').cargo('Q202').finish().buy('mesa');
+f.open().intake(0).intake(1).intake(2).docs().at(30).retire(0).at(65).ship('Q201').cargo('Q201').at(82).at(95).retire(1).at(165).retire(2).at(177).at(230).ship('Q202').cargo('Q202').finish().buy('mesa');
 f.open().intake(0).intake(1).intake(2).docs();
 for(let n of [0,1])f.pickup(n).doIt(f.A(),'put','M'+(n+1));
 for(let n of [0,1]){f.at(n?45:30).call(n);f.doIt(f.A(),'take',null,null,f.R(n));f.deliver(n)}
-f.at(83).relay().at(95).ship('Q301').cargo('Q301').at(165).retire(2).at(177).relay().at(230).ship('Q302').cargo('Q302').finish();
+f.at(83).at(95).ship('Q301').cargo('Q301').at(165).retire(2).at(177).at(230).ship('Q302').cargo('Q302').finish();
 }
 return tape
 }
@@ -71,7 +71,6 @@ try{
  assert.equal(one.view.difficulty,'normal');assert.equal(two.view.difficulty,'normal');
  assert.equal(one.view.practice,practice);assert.equal(two.view.practice,practice);assert.equal(two.view.players.length,2);
  const players=[one,two].map(({code,session,token})=>({type:'sync',code,session,token}));let old='prep';
- tape.splice(1,0,{i:1,action:{op:'role',x:'D',day:0},ok:true});
  for(let t of tape){
    if('delay' in t){time+=t.delay;continue}
    if('at' in t){time=Math.max(time,epoch+t.at);continue}
@@ -130,13 +129,13 @@ try{
  }
  assert.equal(v.phase,'end');
  if(practice){
-   assert(v.closed.every(Boolean));assert.equal(v.swaps,1);assert.equal(v.money,0);
+   assert(v.closed.every(Boolean));assert.equal(v.swaps,undefined);assert.equal(v.money,0);
    assert.equal(v.history.length,0);assert.equal(v.t,0);assert.equal(v.stats?.loaded??w.stats?.loaded,1);
-   console.log('OK · Tutorial cooperativo · '+(bridge?'Worker y SQLite':'HTTP local')+' · dos tarjetas, un relevo, dos firmas, '+req+' respuestas');
+   console.log('OK · Tutorial cooperativo · '+(bridge?'Worker y SQLite':'HTTP local')+' · dos sesiones y dos firmas, '+req+' respuestas');
    return
  }
  assert.equal(v.history.length,2);
- for(const a of v.history){assert.equal(a.stats.loaded,2);assert.equal(a.stats.delivered,3);assert.equal(a.swaps,2);assert.equal(a.claims,0)}
+ for(const a of v.history){assert.equal(a.stats.loaded,2);assert.equal(a.stats.delivered,3);assert.equal(a.swaps,undefined);assert.equal(a.claims,0)}
  assert.equal(v.money,110);console.log('OK · Campaña íntegra · '+(bridge?'Worker y SQLite locales':'HTTP local')+' · '+req+' respuestas · '+actions+' acciones · '+steps+' pasos físicos · tiempos de marcha y tránsitos incluidos · '+v.history.map(v=>v.day+' '+v.points+' pts').join(' · ')+' · mesa y saldo '+v.money)
  }finally{if(svc.server.listening)svc.server.close();fs.rmSync(dir,{recursive:true,force:true})}
 }

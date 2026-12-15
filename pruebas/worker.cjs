@@ -22,12 +22,10 @@ const env={DB:{prepare(sql){const q=db.prepare(sql);return {bind(...args){return
  await send({type:'join',code},409);
  let id=0;
  const run=(player,op,x,cmd='a'+ ++id)=>send({type:'sync',code,token:player.token,session:player.session,action:{op,x,day:0},id:cmd});
- let v=await Promise.all([run(p,'role','A'),run(d,'role','A')]);assert.equal(v.filter(k=>k.result.ok).length,1);
- const user=v[0].result.ok?p:d;
- const alt=user===p?d:p;assert((await run(alt,'role','D')).result.ok);
- for(let u of [p,d])assert((await run(u,'punch')).result.ok);
- await Promise.all([run(p,'ready'),run(d,'ready')]);
- let old=await send({type:'resume',code,token:user.token});assert(old.view.players.every(k=>k.ready));assert.equal(old.view.players[user.i].role,'A');
- console.log('OK · Worker ES y SQLite · cuatro recursos idénticos, carrera por Atención, dos fichajes, confirmaciones concurrentes y reanudación');
+ const v=await Promise.all([run(p,'punch'),run(d,'punch')]);
+ assert(v.every(k=>k.result.ok));
+ const old=await send({type:'resume',code,token:p.token});
+ assert(old.view.players.every(k=>k.punched&&!k.role));assert.equal(old.view.phase,'live');
+ console.log('OK · Worker y SQLite · recursos idénticos, entradas concurrentes y reanudación');
  try{await require('./campana-red.cjs')(async (b,time)=>{mark=time;return send(b)})}finally{Date.now=clock}
 })().catch(e=>{console.error(e.message,e.stack?.slice(0,480));process.exitCode=1}).finally(()=>{db.close();fs.rmSync(dir,{recursive:true,force:true})});

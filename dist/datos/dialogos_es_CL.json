@@ -34,7 +34,7 @@
       "formato": "modal",
       "expresion": "complice",
       "paginas": [
-        "Uno atiende abajo y el otro despacha arriba. Cada cliente que se va contento nos devuelve prestigio. Si se van los dos a comprar helado, por lo menos tráiganme uno."
+        "Los dos pueden atender, embalar y despachar. Si se van los dos a comprar helado, por lo menos tráiganme uno."
       ]
     },
     {
@@ -52,30 +52,12 @@
       "formato": "modal",
       "expresion": "complice",
       "paginas": [
-        "Hoy manejas ambos puestos. Cambia con Tab o con el botón de arriba. Cada trabajador conserva su posición y lo que lleva en las manos."
-      ]
-    },
-    {
-      "id": "preparar_abajo",
-      "para": "atencion",
-      "formato": "modal",
-      "expresion": "atenta",
-      "paginas": [
-        "Tú recibes la orden del chofer. Cuando guardes cada caja, avisa el código y su primera repisa. Te iré mostrando dónde."
-      ]
-    },
-    {
-      "id": "preparar_arriba",
-      "para": "despacho",
-      "formato": "modal",
-      "expresion": "atenta",
-      "paginas": [
-        "Tú recibes el camión por B. Las cajas bajan por A. Anota las primeras repisas y envía el inventario antes de abrir."
+        "Usa Tab para cambiar de jugador. Los dos pueden hacer cualquier tarea y cada uno conserva su posición y lo que lleva en las manos."
       ]
     },
     {
       "id": "bocina",
-      "para": "atencion",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
@@ -84,7 +66,7 @@
     },
     {
       "id": "orden_recibida",
-      "para": "despacho",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
@@ -93,16 +75,16 @@
     },
     {
       "id": "primera_recepcion",
-      "para": "atencion",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Guarda {codigo} en L1, L2 o L3. Dile a tu compañero qué repisa elegiste."
+        "Guarda {codigo} en una repisa de Llegadas. La primera ubicación queda registrada para los dos."
       ]
     },
     {
       "id": "lista",
-      "para": "atencion",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
@@ -111,11 +93,11 @@
     },
     {
       "id": "inventario",
-      "para": "despacho",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Marca en el PC la repisa que te dicten para cada caja. Si el camión no la trajo, selecciona Falta. Revisa antes de enviar."
+        "Anota la primera repisa de cada caja en el PC. Si el camión no la trajo, selecciona Falta. Revisa antes de enviar."
       ]
     },
     {
@@ -129,7 +111,7 @@
     },
     {
       "id": "retiro",
-      "para": "atencion",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
@@ -138,7 +120,7 @@
     },
     {
       "id": "envio",
-      "para": "atencion",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
@@ -147,7 +129,7 @@
     },
     {
       "id": "envio_aceptado",
-      "para": "atencion",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "complice",
       "paginas": [
@@ -156,7 +138,7 @@
     },
     {
       "id": "cargar",
-      "para": "despacho",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
@@ -165,8 +147,8 @@
     },
     {
       "id": "naranjo",
-      "para": "despacho",
-      "formato": "alerta_privada",
+      "para": "ambos",
+      "formato": "alerta",
       "expresion": "alerta",
       "paginas": [
         "{codigo} · Quedan {segundos} s para el reclamo. Avísale a tu compañero."
@@ -174,29 +156,11 @@
     },
     {
       "id": "rojo",
-      "para": "despacho",
-      "formato": "alerta_privada",
+      "para": "ambos",
+      "formato": "alerta",
       "expresion": "alerta",
       "paginas": [
         "{codigo} · Están reclamando en el mesón. Quedan {segundos} s para {limite}."
-      ]
-    },
-    {
-      "id": "relevo",
-      "para": "ambos",
-      "formato": "ayuda",
-      "expresion": "alerta",
-      "paginas": [
-        "Permiso de Despacho · {segundos} s. Júntense al pie de la escalera y cambien el acceso."
-      ]
-    },
-    {
-      "id": "caida",
-      "para": "ambos",
-      "formato": "ayuda",
-      "expresion": "alerta",
-      "paginas": [
-        "Sistema caído. Validan los dos al pie de la escalera y el nuevo supervisor reinicia. El reloj sigue corriendo."
       ]
     },
     {
@@ -210,7 +174,7 @@
     },
     {
       "id": "envio_cancelado",
-      "para": "atencion",
+      "para": "ambos",
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
@@ -223,7 +187,7 @@
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Se acabó la fila. Ya pueden moverse sin relevo. Revisen las salidas, envíen el inventario y liberen el camión en D1."
+        "Se acabó la fila. Revisen las salidas, liberen el camión en D1 y firmen en el lector de Personal."
       ]
     },
     {
@@ -233,7 +197,7 @@
       "expresion": "complice",
       "paginas": [
         "Cerraron Cordillera. La gerencia quiere ver si pueden mantener el ritmo cuando lleguen dos retiros seguidos.",
-        "Usen los puntos de aprobación para iluminar repisas o instalar una mesa en la 01. También pueden guardarlos. Mañana llegan seis cajas en el camión y hay tres envíos."
+        "Usen los puntos de prestigio para iluminar repisas o instalar una mesa en la 01. También pueden guardarlos. Mañana llegan seis cajas en el camión y hay tres envíos."
       ]
     },
     {

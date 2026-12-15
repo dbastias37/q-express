@@ -256,12 +256,13 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 .glass03 span{display:flex;gap:3px}.glass03 i{height:8px;width:19px;background:#7fd5be;border-radius:2px}.glass03 i.cracked{background:#bd625b}
 .fila.green{border-left:4px solid #75efbc}.fila.orange{background:#c56512}.fila.red,.urgent{background:#a82522;color:white}
 .count03{color:#c2dedd;font-size:13px;padding:0 6px}
-.urgent,.relay{display:flex;align-items:center;gap:11px;border-radius:8px;padding:9px 12px;font-size:15px;box-shadow:0 4px 14px #15303a44}
-.urgent .foto{width:44px}.urgent.orange{border-left:6px solid #ff9d2b}.relay{background:#ffcf65;color:#21363d;font-weight:700}
+.urgent,.network03{display:flex;align-items:center;gap:11px;border-radius:8px;padding:9px 12px;font-size:15px;box-shadow:0 4px 14px #15303a44}
+.urgent .foto{width:44px}.urgent.orange{border-left:6px solid #ff9d2b}.network03{background:#ffcf65;color:#21363d;font-weight:700}
 #carrying{bottom:var(--gut);left:var(--gut)}
 #ui03 #tip03{max-width:min(580px,53vw);left:50%;bottom:var(--gut);transform:translateX(-50%);text-align:left;font-weight:400;gap:10px;font-size:15px;line-height:1.3;padding:8px 13px 8px 9px}
 #tip03 .foto{width:45px}#tip03 .dir{white-space:nowrap;font-size:13px}#tip03 .dir i{font-style:normal;display:inline-block;margin-right:4px}
 #finish03{right:var(--gut);bottom:var(--gut)}
+#finish03>span{padding:9px 13px;background:#082f39f5;color:#ffcf65;font-weight:700;font-size:clamp(13px,1.85vh,16px);border-radius:8px;line-height:1.3}
 #offline03{z-index:12;top:40%;left:50%;transform:translate(-50%,-50%);color:white}
 .mission #diag{top:auto;bottom:100px;left:8px;font-size:12px}
 .mission #toast{top:23%;max-width:42vw;pointer-events:none}
@@ -280,7 +281,7 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
  #quick button{font-size:13px;min-height:37px;padding:6px 9px}#quick{gap:4px}
  #line03{top:56px;min-width:158px;font-size:12px;gap:2px;padding:4px}.glass03,.fila{padding:2px 4px;gap:6px}
  .glass03 i{width:13px;height:6px}.count03{font-size:11px}.urgent .foto{width:30px}
- #critical{top:53px;gap:3px;max-width:35vw}.urgent,.relay{padding:5px 7px;gap:6px;font-size:12px}
+ #critical{top:53px;gap:3px;max-width:35vw}.urgent,.network03{padding:5px 7px;gap:6px;font-size:12px}
  #ui03 #tip03{bottom:7px;font-size:12px;min-height:34px;width:max-content;max-width:53vw;padding:5px 8px;gap:6px}
  #tip03 .foto{width:32px}.mission #use,.mission #hud.tactile #use{bottom:clamp(73px,22vh,115px);font-size:14px;padding:5px 9px}
  .mission #use small{font-size:12px}.mission #toast{font-size:13px;top:16%;padding:7px 9px;max-width:36vw}
@@ -309,9 +310,9 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 }
 
 /* Portada sobre el escaparate. La cámara vive en el escenario, sin imagen de fondo. */
-#desk03:is(.menu,.modes,.solo,.coop,.tutorial,.trained,.role){background:linear-gradient(90deg,#031218f5 0,#06181ce0 21%,#0923288a 47%,transparent 83%),linear-gradient(0deg,#07141be0,transparent 50%);color:white;justify-content:flex-start;padding:4vh 8.8vw}
+#desk03:is(.menu,.modes,.solo,.coop,.tutorial,.trained,.room){background:linear-gradient(90deg,#031218f5 0,#06181ce0 21%,#0923288a 47%,transparent 83%),linear-gradient(0deg,#07141be0,transparent 50%);color:white;justify-content:flex-start;padding:4vh 8.8vw}
 #desk03.menu{padding:0;background:radial-gradient(ellipse at 50% 39%,transparent 24%,#08141a38 72%,#020a0dba),linear-gradient(#07172249,transparent 24%,transparent 45%,#03161da1 70%,#031216f0)}
-#desk03:is(.menu,.modes,.solo,.coop,.tutorial,.role,.trained):after{content:"";position:absolute;inset:0;pointer-events:none;border-block:3.75vh solid #020709}
+#desk03:is(.menu,.modes,.solo,.coop,.tutorial,.room,.trained):after{content:"";position:absolute;inset:0;pointer-events:none;border-block:3.75vh solid #020709}
 #desk03 button.begin04{display:block;width:100%;height:100%;position:relative;color:white;background:none;border-radius:0;cursor:default;letter-spacing:0;box-shadow:none;filter:none}
 .title04,.start04{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:1vh}
 .title04{bottom:20vh;flex-direction:column;animation:enter04 1.4s ease both}
@@ -323,14 +324,14 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 @keyframes pulse04{0%,100%{opacity:.75}45%{opacity:1}}
 @keyframes enter04{from{opacity:0;margin-bottom:-9px}to{opacity:1;margin-bottom:0}}
 .done04{display:flex;align-items:flex-start;flex-direction:column;max-width:90vw;width:min(570px,78vw);gap:1vh;animation:enter04 .45s ease-out both}
-#desk03:is(.solo,.coop,.tutorial,.role) .choices button{position:relative;justify-content:flex-start;min-height:0;text-align:left;color:#e2e8e7;background:none;box-shadow:none;padding:4px 0;border-radius:0;letter-spacing:-.02em;font-size:clamp(20px,3.7vh,40px);text-shadow:0 2px 10px #03191d;outline:none}
-#desk03:is(.solo,.coop,.tutorial,.role) .choices button:is(:hover,:focus-visible,.gold){color:#ffbf43}
-#desk03:is(.solo,.coop,.tutorial,.role) .card03{width:min(540px,76vw);background:none;box-shadow:none;border-radius:0;max-height:88vh}
-#desk03:is(.solo,.coop,.tutorial,.role) .card03>*{padding:1.2vh 0;background:none}
-#desk03:is(.solo,.coop,.tutorial,.role) h2{font-size:clamp(28px,5.6vh,64px);letter-spacing:-.05em}
-#desk03:is(.solo,.coop,.tutorial,.role) .content03{gap:1vh;text-shadow:0 1px 5px black}
-#desk03:is(.solo,.coop,.tutorial,.role) .choices button{font-size:clamp(18px,3vh,29px);padding:4px 0}
-#desk03:is(.solo,.coop,.tutorial,.role) :is(.quiet,.warn){color:#ffc35b}#desk03 .share,#desk03.coop input{color:var(--ink);text-shadow:none}
+#desk03:is(.solo,.coop,.tutorial,.room) .choices button{position:relative;justify-content:flex-start;min-height:0;text-align:left;color:#e2e8e7;background:none;box-shadow:none;padding:4px 0;border-radius:0;letter-spacing:-.02em;font-size:clamp(20px,3.7vh,40px);text-shadow:0 2px 10px #03191d;outline:none}
+#desk03:is(.solo,.coop,.tutorial,.room) .choices button:is(:hover,:focus-visible,.gold){color:#ffbf43}
+#desk03:is(.solo,.coop,.tutorial,.room) .card03{width:min(540px,76vw);background:none;box-shadow:none;border-radius:0;max-height:88vh}
+#desk03:is(.solo,.coop,.tutorial,.room) .card03>*{padding:1.2vh 0;background:none}
+#desk03:is(.solo,.coop,.tutorial,.room) h2{font-size:clamp(28px,5.6vh,64px);letter-spacing:-.05em}
+#desk03:is(.solo,.coop,.tutorial,.room) .content03{gap:1vh;text-shadow:0 1px 5px black}
+#desk03:is(.solo,.coop,.tutorial,.room) .choices button{font-size:clamp(18px,3vh,29px);padding:4px 0}
+#desk03:is(.solo,.coop,.tutorial,.room) :is(.quiet,.warn){color:#ffc35b}#desk03 .share,#desk03.coop input{color:var(--ink);text-shadow:none}
 #desk03 .done04{gap:2.7vh;font-size:clamp(15px,2.4vh,21px);text-shadow:0 1px 6px black}
 .done04 small,.rec04 header{letter-spacing:.16em;color:#ffc357;font-weight:bold}.done04 h2{font-size:clamp(27px,5vh,54px);line-height:1.08}
 /* Prólogo telefónico sobre negro, con texto completo aun sin voz instalada. */
@@ -368,7 +369,7 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #desk03 .x03.action04{outline-offset:0}
 @media(max-height:580px),(max-width:700px){
  .title04{bottom:22vh}.start04{bottom:8vh;gap:7px}.title04 em{font-size:clamp(13px,3.1vh,19px)}
- #desk03:is(.solo,.coop,.tutorial,.role) .content03 p,.coach04{font-size:14px}
+ #desk03:is(.solo,.coop,.tutorial,.room) .content03 p,.coach04{font-size:14px}
  #point04{font-size:11px;padding:3px 6px}#beacon04 svg{width:28px;height:24px}
  #beacon04>div{bottom:11px;gap:2px}
  .coach04{padding:7px;gap:7px}.coach04 .foto{width:32px}
@@ -378,10 +379,10 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
  .title04{bottom:22vh}.title04 .brand04{width:76vw}.title04 em{font-size:4.4vw}
  .start04{bottom:10vh;letter-spacing:.08em;font-size:3.3vw}
  #ui03 #tip03{max-width:95vw}
- #desk03:is(.modes,.role,.coop,.solo,.tutorial){background:linear-gradient(90deg,#06171be6,#03131899)}
+ #desk03:is(.modes,.room,.coop,.solo,.tutorial){background:linear-gradient(90deg,#06171be6,#03131899)}
  #desk03.radio04 footer{left:3vw;right:3vw;bottom:6vh}
  #desk03.radio04 button{font-size:12px}
- #desk03:is(.solo,.coop,.tutorial,.role) .card03{width:84vw}
+ #desk03:is(.solo,.coop,.tutorial,.room) .card03{width:84vw}
 }
 @media(prefers-reduced-motion:reduce){.title04,.start04,.wav04 i,#beacon04 svg{animation:none}}
 #stamp04{position:fixed;top:15%;left:50%;transform:translateX(-50%) rotate(-2deg);background:#f6f6ec;color:#145752;box-shadow:0 5px 16px #021b2855;pointer-events:none;display:flex;gap:.6em;align-items:center;z-index:2;border:3px double;padding:8px 16px;animation:seal04 .29s ease-out both}
@@ -619,7 +620,7 @@ body.mission:has(#carrying) #pocket06{bottom:96px}
 .selected04:after{border-bottom-width:clamp(5px,.85vh,13px)}
 #desk03 .option09:focus-visible:after{border-top:5px solid white}
 #desk03.coop .local09 button{font-size:clamp(15px,2.25vh,21px);text-decoration:underline;text-underline-offset:4px;color:#cce2e3}
-#desk03:is(.solo,.coop,.tutorial,.role){background:linear-gradient(90deg,#031218fd 0,#06181cee 20%,#082730a6 50%,transparent 94%),linear-gradient(0deg,#07141be0,transparent 50%)}
+#desk03:is(.solo,.coop,.tutorial,.room){background:linear-gradient(90deg,#031218fd 0,#06181cee 20%,#082730a6 50%,transparent 94%),linear-gradient(0deg,#07141be0,transparent 50%)}
 @media(max-height:530px){
  .switch09{grid-template-rows:13dvh minmax(0,1fr) 12dvh}
  #desk03 .switch09 footer button{min-height:30px}
@@ -647,7 +648,7 @@ body.mission:has(#carrying) #pocket06{bottom:96px}
  .switch09 .option1 .go09{bottom:19%}
  .ask09{top:12%;right:3.5%;font-size:min(11vw,8dvh)}
  .selected04:after{border:0;border-left:5px solid white}
- #desk03:is(.solo,.coop,.role,.tutorial){background:#071c25d9}
+ #desk03:is(.solo,.coop,.room,.tutorial){background:#071c25d9}
 }
 @media(prefers-reduced-motion:reduce){.team09,.go09,.option09:after{transition:none}}
 body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,104px) + 30px)}
@@ -1031,7 +1032,7 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
 #desk03:is(.win,.pc){padding:0!important;align-items:center!important;justify-content:center;background:transparent!important;backdrop-filter:none}
 #desk03:is(.win,.pc) .term10{width:var(--monW,89vw);height:var(--monH,50.06vw);flex:none}
 #desk03:is(.win,.pc)~#critical.compact{top:.45vh;max-width:96vw;display:flex;gap:3px;align-items:flex-start;max-height:8.5vh;overflow:hidden}
-#desk03:is(.win,.pc)~#critical.compact :is(.urgent,.relay){font-size:clamp(10px,1.8vh,17px);padding:3px 7px;line-height:1.15}
+#desk03:is(.win,.pc)~#critical.compact :is(.urgent,.network03){font-size:clamp(10px,1.8vh,17px);padding:3px 7px;line-height:1.15}
 #desk03:is(.win,.pc)~#critical.compact .foto{display:none}
 @media(max-aspect-ratio:6/5){
  #desk03:is(.win,.pc) .term10{width:96vw;height:82dvh;box-shadow:0 0 0 6px #162c35;border-radius:4px}
@@ -1610,7 +1611,7 @@ body.reading18 #critical{pointer-events:none;top:auto;bottom:4px;left:0;max-widt
 .p19 b,.id19 b{color:#082e38;background:var(--player);border-radius:5px;font-size:14px;display:inline-grid;place-items:center;min-width:32px;padding:4px 6px;line-height:1.15}
 .p19>span{color:var(--player);font-size:14px;display:block;margin-top:7px}
 #desk03 .p19 p{font-size:15px;line-height:1.42;margin-top:6px}
-#desk03 .layout19 button{border:1px solid #cde7e86b;background:#082a33d9;font-size:15px;min-height:38px;padding:8px}
+#desk03 .layout19 button{grid-column:1/-1;border:1px solid #cde7e86b;background:#082a33d9;font-size:15px;min-height:38px;padding:8px}
 #desk03 .pad19{font-size:14px;color:#d4e8eb;line-height:1.3;margin-block:2px}
 #desk03.config19 .choices{gap:9px;margin:2px 0}
 #desk03.config19 .choices>button{min-height:44px}

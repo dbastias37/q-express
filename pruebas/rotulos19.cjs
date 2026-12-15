@@ -32,8 +32,8 @@ for(let i=0;i<6;i++){
    assert.equal(r.estadoHuella,esperado);assert.equal(r.huella,esperado)
  }
  pantalla(g.view(0),'ENTRADA');
- assert(g.command(0,{op:'punch'}).ok);pantalla(g.view(0),'CONFIRMAR');
- assert(g.command(0,{op:'ready'}).ok);pantalla(g.view(0),'EN TURNO');
+ assert(g.command(0,{op:'punch'}).ok);pantalla(g.view(0),'EN TURNO');
+ assert(!g.command(0,{op:'ready'}).ok);
  const cierre={...g.view(0),phase:'close',truck:'salio',locked:true,closed:[false]};
  pantalla({...cierre,locked:false},'EN TURNO');
  pantalla(cierre,'SALIDA');
