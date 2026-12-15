@@ -36,7 +36,7 @@
     '<div class="routeBody16 content03"><div class="pick16">'+QX.sedes.map((a,i)=>btn('sede16:'+i,hito(i)+'<b>'+a.nombre+'</b>',i===id?'chosen16':'')).join('')+'</div>'+
     '<div class="days16">'+local.planes.map((a,i)=>btn('dia16:'+i,'Día '+(i+1),i===j?'chosen16':'')).join('')+'</div>'+
     '<div class="brief16"><div><small>'+QX.fecha(d.i)+'</small><h3>'+d.titulo+'</h3><p>'+(enabled||!d.casos?d.detalle:'Comprobantes y rótulos correctos. Misma carga y orden de atención.')+'</p></div><div><b>'+d.C+' cajas · '+d.E+' envíos</b><span>'+d.M+' con embalaje</span>'+btn('cases16',enabled?'✓ Incidencias activadas':'○ Incidencias desactivadas','case16')+'</div></div>'+
-    '<p class="fine16">'+local.detalle+'</p></div><footer>'+btn('libreria18','Librería','minor16')+btn('sandbox','Objetos','minor16')+btn('verFinal','Ver final','minor16')+btn('visit16:tour','Recorrer sin reloj')+btn('visit16:full','Probar jornada completa','gold')+'</footer></article>'
+    '<p class="fine16">'+local.detalle+'</p><div class="drill22">'+btn('corte22','Probar corte de luz')+btn('corteDuo22','Corte en pantalla dividida')+'</div></div><footer>'+btn('libreria18','Librería','minor16')+btn('sandbox','Objetos','minor16')+btn('verFinal','Ver final','minor16')+btn('visit16:tour','Recorrer sin reloj')+btn('visit16:full','Probar jornada completa','gold')+'</footer></article>'
  }
  const gInfo=g=>'<b>'+g.code+'</b> · Guía «'+g.previa+'» · Comprobante «'+g.original+'»';
  function incidentes(s,dock,btn){

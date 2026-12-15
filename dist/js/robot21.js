@@ -115,6 +115,33 @@ function move(b,s,dt,log){
  if(Math.abs(angle(b.yaw,yaw))>.29)return false;
  b.drive+=t*d;Object.assign(b,next);return false
 }
+// Con la reserva de emergencia Q-01 vuelve a la base. Conserva su carga y
+// ambas reservas. Al volver la luz se recalcula el camino desde la base.
+function emergency(s,b,nav,dt,log){
+ const outage=QX.energia.off(s)||b.last<(s.power?.robotReady||0);
+ if(!outage&&!b.emergency)return false;
+ if(!b.emergency){
+   b.emergency=true;b.phase='retorno';b.slide=0;b.path=null;b.blocked=false
+ }
+ b.height=ease(b.height,.24,.95*dt);
+ if(b.height!==.24)return true;
+ if(b.phase==='retorno'){
+   b.path??=nav.route(b,dock);
+   if(!b.path||!move(b,s,dt,log)||!face(b,dock.rot,dt))return true;
+   b.x=dock.x;b.z=dock.z;b.phase='reserva'
+ }
+ if(outage)return true;
+ const j=b.job;
+ if(j){
+   const k=j.carry?j.to:j.from,angle=j.carry?j.turn:j.face;
+   const to=options(k).find(p=>p.yaw===angle);
+   const path=to&&nav.route(b,to);
+   if(!path)return true;
+   b.path=path;b.phase=j.carry?'deliver':'approach'
+ }else b.phase=b.low||!b.enabled?'charging':'idle';
+ b.emergency=false;b.blocked=false;b.scan=b.last;log('robotListo');
+ return false
+}
 function tick(s,sim,place,log){
  const b=s.facility?.bot;if(!b||!sim)return;
  if(b.last>s.clock)b.last=s.clock;
@@ -122,6 +149,13 @@ function tick(s,sim,place,log){
  const nav=navigator(sim),dt=.05;
  while(b.last+50<=s.clock){
    b.last+=50;
+   if(emergency(s,b,nav,dt,log)){
+     if(b.phase==='reserva'){
+       const end=QX.energia.off(s)?s.clock:Math.min(s.power.robotReady,s.clock);
+       b.last+=Math.max(0,Math.floor((end-b.last)/50))*50
+     }
+     continue
+   }
    const j=b.job;
    if(b.phase==='charging'){
      b.battery=Math.min(100,b.battery+dt*3.5);
@@ -183,6 +217,6 @@ function tick(s,sim,place,log){
  }
 }
 const locked=(s,k)=>{const j=s.facility?.bot?.job;return !!j&&(j.to===k||!j.carry&&j.from===k)};
-const status=b=>b.blocked?'Paso bloqueado':b.phase==='charging'?'Cargando':b.low?'Batería baja':b.phase==='home'?'Volviendo a la base':!b.enabled&&!b.home?'En pausa':b.job?b.job.code+' → '+b.job.to.toUpperCase().split('.')[0]:b.wait||'Esperando llegadas';
+const status=b=>b.emergency?(b.phase==='retorno'?'Regresando sin corriente':'Reiniciando'):b.blocked?'Paso bloqueado':b.phase==='charging'?'Cargando':b.low?'Batería baja':b.phase==='home'?'Volviendo a la base':!b.enabled&&!b.home?'En pausa':b.job?b.job.code+' → '+b.job.to.toUpperCase().split('.')[0]:b.wait||'Esperando llegadas';
 QX.robot21={navigator,options,tick,free,locked,status};
 })();

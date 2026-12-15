@@ -110,7 +110,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     transient=!!sample||!!test;
     const old=sample?{s:sample}:resume?one?guardado():read('qx3:partida'):null;
     force=true;steps=[];
-    local=QX.partida(config,{sim,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias});player=old?.player||0;base=old?.base||Date.now();
+    local=QX.partida(config,{sim,apagones:true,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias});player=old?.player||0;base=old?.base||Date.now();
     // La campaña individual se congela al volver al menú. Una práctica
     // aparte no consume el tiempo guardado de quienes esperan en la fila.
     if(old&&one)base=Date.now()-local.state.clock/local.state.speed;

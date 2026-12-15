@@ -75,6 +75,7 @@ QX.pintor=function(canvas,scene,assets){
  uniform sampler2D atlas,wood,kraft,metal,concrete,lum,info;
  uniform float baked;
  uniform vec3 turno;
+ uniform float failure,cabinet;
  uniform sampler2D retail;
  uniform vec4 fluid, bottle, toyPose;
  uniform vec4 pose;
@@ -278,6 +279,14 @@ QX.pintor=function(canvas,scene,assets){
      gl_FragColor=vec4(sky,1.);return;
    }`:''}
    material();
+   if(cabinet>.5)return;
+   if(failure>.001&&p.z> -1.6&&p.x<19.55&&p.x>-.1){
+     float led=step(10.5,tone.w)*(1.-step(11.5,tone.w));
+     vec3 dark=gl_FragColor.rgb*vec3(.235,.315,.425)+vec3(.018,.028,.043);
+     if(led>.5||abs(tone.w-16.)<.5)dark=vec3(.048,.061,.067);
+     gl_FragColor.rgb=mix(gl_FragColor.rgb,dark,failure);
+     return;
+   }
    if(turno.x+turno.y+turno.z<.001)return;
    float id=tone.w;
    bool techo=id>10.5&&id<11.5&&p.y>5.81;
@@ -338,6 +347,7 @@ QX.pintor=function(canvas,scene,assets){
  const infoTex=g.getParameter(g.TEXTURE_BINDING_2D);let revision=live?.version;
  const poolLoc=U('fluid'),bottleLoc=U('bottle');
  const toyUniform=U('toyPose');g.uniform4f(toyUniform,0,0,1,0);
+ const powerTexture=QX.powerArt?upload(7,'retail',QX.powerArt,false,true):null;
  const booksTexture=upload(7,'retail',QX.arteLibreria(),false,true);
  const toyTexture=upload(7,'retail',QX.arteDopamine(),false,true);
  const originalTexture=upload(7,'retail',QX.arteOcho(g.getParameter(g.MAX_TEXTURE_SIZE)>=4096?2:1),false,true);
@@ -355,11 +365,11 @@ QX.pintor=function(canvas,scene,assets){
  const buffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buffer);g.bufferData(g.ARRAY_BUFFER,store,g.STATIC_DRAW);
  const stats={baked:ok,version,batches:batches.length,vertices:0,calls:0,vao:binding.supported};
  g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
- const hour=U('turno');
+ const hour=U('turno'),failure=U('failure'),cabinet=U('cabinet');
  const figuras=g.createBuffer(),indices=g.createBuffer();
  function draw(cam,yaw,pitch,scale=1){
    const light=scene.turno||[0,0,0],dusk=light[0],night=light[1];
-   g.uniform3fv(hour,light);
+   g.uniform3fv(hour,light);g.uniform1f(failure,scene.failure||0);g.uniform1f(cabinet,0);
    g.clearColor(.64+.33*dusk-.593*night,.805-.21*dusk-.727*night,.909-.411*dusk-.733*night,1);
    if(live&&revision!==live.version){
      g.activeTexture(g.TEXTURE0+6);g.bindTexture(g.TEXTURE_2D,infoTex);
@@ -384,6 +394,7 @@ QX.pintor=function(canvas,scene,assets){
    function figurasOpacas(){
      if(!pendiente)return;
      flush();pendiente=false;
+     if(g.__qxEmergency){g.uniform1f(cabinet,0);g.__qxEmergency=false}
      g.uniform4f(toyUniform,0,0,1,0);g.uniform2f(fold,1,0);
      g.uniform4f(pose,0,0,1,0);g.uniform1f(lift,0);
      binding.bind(figuras,setup);
@@ -406,7 +417,7 @@ QX.pintor=function(canvas,scene,assets){
     if(actor&&(!actor.visible||!actor.hand&&!frustum.intersectsSphere(actor.tx,actor.door.y,actor.tz,actor.radius||.74)))continue;
     if(b.leaf<0&&!frustum.intersectsSphere(...b.mid,b.r))continue;
     if(b.toyBatch!==toyBatch){
-      flush();toyBatch=b.toyBatch;g.bindTexture(g.TEXTURE_2D,toyBatch===2?booksTexture:toyBatch?toyTexture:originalTexture)
+      flush();toyBatch=b.toyBatch;g.bindTexture(g.TEXTURE_2D,toyBatch===3?powerTexture:toyBatch===2?booksTexture:toyBatch?toyTexture:originalTexture)
     }
     if(ref?.copies||b.pass!==pass||leaf!==b.leaf||b.first!==start+count)flush();
     if(b.pass!==pass){
@@ -415,6 +426,8 @@ QX.pintor=function(canvas,scene,assets){
     if(ref?.copies||leaf!==b.leaf){
       leaf=b.leaf;
       let o=actor||scene.piezas[leaf];
+      const lit=ref?.emergencyLight===true;
+      if(lit||g.__qxEmergency){g.uniform1f(cabinet,+lit);g.__qxEmergency=lit}
       if(actor?.hand||g.__qxHand){g.depthRange(0,actor?.hand?.09:1);g.__qxHand=!!actor?.hand}
       if(actor?.pitch||g.__qxTilt){g.uniform2f(fold,Math.cos(actor?.pitch||0),Math.sin(actor?.pitch||0));g.__qxTilt=!!actor?.pitch}
       g.uniform4f(toyUniform,actor?.roll||0,actor?.pinch||0,actor?.size||1,actor?.lit||0);
@@ -524,7 +537,7 @@ QX.lotes=function(scene,assets,map){
    if(c.tag==='pulsador-antiguo')continue;
    let id=types[c.m]||0,pass=id===40?1.98:id===34?1.3:id===35?1.85:id===9?2:id===10?1:id===25?1.2:id===26?1.4:id===27?1.6:0;
    const mid=c.v[0].map((v,k)=>(v+c.v[2][k])/2);
-   const toyBatch=id===33?(c.key?.startsWith('@l18')?2:1):0;let name=('s'+toyBatch+'_')+pass+'_'+(c.hoja>=0?'door'+c.hoja:extents(mid,0)+'_'+extents(mid,2)+'_'+Math.floor(mid[1]/3.75));
+   const toyBatch=id===33?(c.key?.startsWith('@elec')?3:c.key?.startsWith('@l18')?2:1):0;let name=('s'+toyBatch+'_')+pass+'_'+(c.hoja>=0?'door'+c.hoja:extents(mid,0)+'_'+extents(mid,2)+'_'+Math.floor(mid[1]/3.75));
    if(!chunks.has(name))chunks.set(name,{pass,toyBatch,cell:extents(mid,2)*100+extents(mid,0)*3+Math.floor(mid[1]/3.75),leaf:c.hoja,data:[],min:[1e5,1e5,1e5],max:[-1e5,-1e5,-1e5]});
    let b=chunks.get(name);
    let col=rgba[c.c]||(rgba[c.c]=[1,3,5].map(j=>parseInt(c.c.slice(j,j+2),16)/255));

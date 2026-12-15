@@ -5,6 +5,7 @@ function mover(sim,room,i,steps,now,QX){
  const s=room.game.state,p=s.players[i];
  if(!Array.isArray(steps)||!steps.length||!['prep','close','live'].includes(s.phase))return true;
  const dt=Math.max(0,(now-room.lastMove[i])/1000);room.lastMove[i]=now;
+ const frozen=QX.energia.stunned(s)||QX.energia.panel(s,i)>=0;
  const speed=QX.planta.avatar.carrera,carrying=Object.values(s.box).some(b=>b.loc==='mano'+i);
  let credit=Math.min(speed,room.credit[i]+dt*speed*1.016);
  const doors=sim.scene.puertas;
@@ -12,6 +13,7 @@ function mover(sim,room,i,steps,now,QX){
    if(!Array.isArray(a)||a.length!==5||!a.every(Number.isFinite))return false;
    let [x,y,z,yaw,pitch]=a;
    const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
+   if(frozen&&d>1e-6)return false;
    if(d>credit+1e-6||Math.abs(pitch)>1.55||Math.abs(y-p.y)>.36||Math.abs(y-sim.floor(x,z,p.y))>.006)return false;
    const n=Math.ceil(d/.066);
    let threshold;
@@ -45,7 +47,7 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
  const index=s=>s?.edition>=16&&!s.practice?Math.min(5,Math.floor(s.day/7)):0;
  const build=(s,data={})=>{
    const m=mundo(index(s));
-   return m.QX.partida(config,{sim:m.sim,state:s,duoPractice:data.practice===true,difficulty:data.difficulty,incidencias:data.incidencias!==false,speed:config.reglas.velocidadCooperativo})
+   return m.QX.partida(config,{sim:m.sim,apagones:true,state:s,duoPractice:data.practice===true,difficulty:data.difficulty,incidencias:data.incidencias!==false,speed:config.reglas.velocidadCooperativo})
  };
  function init(code,data={}){
    const o={code,tokens:data.tokens||[secret(),null],sessions:[null,null],epoch:data.epoch??now(),last:[0,0],lastMove:[0,0],credit:[.42,.42],lastSave:0,

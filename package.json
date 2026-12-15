@@ -1,14 +1,15 @@
 {
   "name":"q-express",
-  "version":"21.0.0",
+  "version":"22.0.0",
   "private":true,
-  "description":"Q-Express · Intranet y mejoras de sucursal",
+  "description":"Q-Express · Corte de luz y tableros cooperativos",
   "engines":{
     "node":">=20"
   },
   "scripts":{
     "start":"node servidor.cjs",
-    "test":"node pruebas/puertas.cjs && node pruebas/fila13.cjs && node pruebas/turno13.cjs && node pruebas/interfaz13.cjs && node pruebas/escritorio.cjs && node pruebas/meson14.cjs && node pruebas/campana-red.cjs && node pruebas/legado12.cjs && node pruebas/duo20.cjs && node pruebas/mejoras21.cjs",
+    "test":"node pruebas/puertas.cjs && node pruebas/fila13.cjs && node pruebas/turno13.cjs && node pruebas/interfaz13.cjs && node pruebas/escritorio.cjs && node pruebas/meson14.cjs && node pruebas/campana-red.cjs && node pruebas/legado12.cjs && node pruebas/duo20.cjs && node pruebas/mejoras21.cjs && node pruebas/energia.cjs",
+    "test:energia":"node pruebas/energia.cjs",
     "test:mejoras":"node pruebas/interfaz13.cjs && node pruebas/escritorio.cjs && node pruebas/mejoras21.cjs",
     "test:20":"node pruebas/duo20.cjs && node pruebas/dividida19.cjs",
     "test:19":"node pruebas/dividida19.cjs && node pruebas/rotulos19.cjs",

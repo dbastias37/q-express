@@ -22,6 +22,15 @@ function suggest(s,solo=false,touch=false){
  const h=boxes.find(b=>b.loc==='mano'+i),tag=boxes.find(b=>b.guide?.loc==='papel'+i);
  const any=(k)=>boxes.find(b=>b.loc===k),job=code=>list.find(o=>o.code===code),row=b=>rows.find(v=>v.codigo===b.id);
  const choose=(step,text,target,label,hot)=>({step,text,target,label,hot});
+ if(QX.energia?.off(s)){
+   const panels=s.power.boards;
+   let k=Number(D);
+   if(panels[k].latched||panels[k].user===1-i)k=1-k;
+   else if(!s.power.sequential&&panels[1-k].user==null&&Math.abs(other.y-me.y)<1.5)k=i;
+   const label=k?'Tablero · B3':'Tablero · Locker';
+   if(turns&&panels[1-k].by===i)return choose('Cambia de operador','Pulsa Tab para ir al otro tablero.',null,null,'swap');
+   return choose('Corte de luz',k?'En Despacho, junto a B3.':'En la esquina junto al locker.',QX.energia.sites[k],label)
+ }
  const next=(step,text,hot)=>choose(step,text,null,null,hot);
  const waitForPartner=(step,text)=>next(step,turns?(touch?'Toca Cambiar jugador.':'Pulsa Tab para usar al otro jugador.'):text,turns?'swap':null);
  const peerItem=QX.enMano(other,boxes);

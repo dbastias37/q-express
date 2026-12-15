@@ -16,7 +16,7 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
     campaign.pop('jornadas')
     campaign.pop('clientes',None)
     (root/'datos/publico.json').write_text(json.dumps(campaign,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-    pack={s:data(s) if not s.endswith('.json') else json.loads((root/s).read_text(encoding='utf8')) for s in ('marca/atlas.json','marca/atlas.png','marca/manga18.webp','marca/historias18.webp','marca/kiosco18.webp','datos/jornadas.json','datos/dialogos_es_CL.json')}
+    pack={s:data(s) if not s.endswith('.json') else json.loads((root/s).read_text(encoding='utf8')) for s in ('marca/atlas.json','marca/atlas.png','marca/nota-luz.webp','marca/manga18.webp','marca/historias18.webp','marca/kiosco18.webp','datos/jornadas.json','datos/dialogos_es_CL.json')}
     for k in range(1 if final or libreria else 6):
         luz='luz'+str(k or '')
         pack[luz+'.json']=json.loads((root/(luz+'.json')).read_text(encoding='utf8'))
