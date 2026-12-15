@@ -7,7 +7,7 @@ def data(name,compacto=False):
     if compacto:
         # Conservar resolución y coordenadas UV. Solo se recomprimen los mapas de luz del HTML.
         raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(root/name),
-            '-c:v','libwebp','-compression_level','5','-quality','75','-f','webp','pipe:1'])
+            '-c:v','libwebp','-compression_level','5','-quality','64','-f','webp','pipe:1'])
     else:
         raw=(root/name).read_bytes()
     return 'data:'+mime+';base64,'+base64.b64encode(raw).decode()

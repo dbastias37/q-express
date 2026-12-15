@@ -133,7 +133,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
       const s=local.state;Object.assign(s.players[player],pos());
       let before=s.phase,result=local.command(player,c,now());
       if((before==='prep'||before==='lost')&&s.phase==='live')base=Date.now();
-      show(local.view(player));saveLocal();return result
+      show(local.view(player));if(c.op!=='emote')saveLocal();return result
     }
     return new Promise(resolve=>{
       pending.push({action:{...c,day:view.day,attempt:view.attempt},id:auth.session+'-'+(++seq),resolve});sync()

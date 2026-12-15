@@ -192,9 +192,11 @@
      if(id==='canal'){stroke(0,.27,630,.09);for(let i=0;i<6;i++)stroke(.12+i*.091,.353,310+i*25,.073);stroke(.72,.265,943,.069)}
    }catch{}
  }
+ let gestures;
  const basic=QX.paneles(O,sim,avisar,clear,()=>dirty=true);
  const panel=mission?QX.misionUI({O,sim,avisar,clear,draw:()=>dirty=true,basic,config,words,coarse,params,foley,soundscape}):basic;
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
+ if(mission)gestures=QX.ruedaGestos({O,seat,panel,shop,avisar});
  const focused=(shift=key.has('ShiftLeft')||key.has('ShiftRight')||!!pad?.run)=>mission&&QX.energia.off(O.estado)?panel.action(shift):shop.select(mission?panel.action(shift):QX.accion(sim,O,panel.open));
  if(!mission){const home=document.createElement('button');home.id='home03';home.innerText=window.LIBRERIA18?'Reiniciar':'Menú';home.onclick=()=>{if(window.LIBRERIA18)location.reload();else location.search='?inicio=1'};hud.appendChild(home)}
  const toggle=()=>{
@@ -224,9 +226,12 @@
    if(j)route.innerHTML=j.id+' · '+j.q.code+' · '+(j.to?j.to.tipo==='subir'?'A bodega':'A despacho':'Al camión')+'<i style="width:'+100*j.age/j.duration+'%"></i>'
  }
  function show(on){active=on;help.hidden=mission||active;dirty=true}
-  function clear(){pouring=null;key.clear();drag=false;joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
+ function clear(){pouring=null;key.clear();drag=false;joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
+ // Los paneles pueden limpiar las teclas al recibir una vista de preparación.
+ // Solo una pérdida real del foco cancela también la selección del jugador.
+ function loseFocus(){gestures?.close();clear()}
  function look(dx,dy){
-   if(seat?.paused||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
+   if(seat?.paused||gestures?.active||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
    a.yaw-=dx*.002;a.pitch=Math.max(-1.546,Math.min(1.546,a.pitch-dy*.002));dirty=true
  }
  function use(shift){
@@ -264,11 +269,19 @@
    if(O.rev!==previousRev){previousRev=O.rev;live.update()}
    // La fila avanza y las llamadas parpadean aunque no haya acciones nuevas.
    else if(mission&&O.estado)live.turnos();
-   const view=panel.view();O.view(...view);if(mission)panel.scene(view);const frameView=shop.render(view);render.draw(frameView[0],frameView[1],frameView[2],frameView[3]||1,still);
+   const view=panel.view();
+   O.ocultarGesto=panel.active||shop.active;
+   const emote=!O.ocultarGesto&&O.estado&&O.gesto?.(O.estado.i);
+   // Bajar la vista es un efecto de cámara. El apuntado y la física no cambian.
+   if(emote&&!sim.reducirMovimiento){
+     if(emote.kind==='estres')view[2]+=Math.min(0,-.64-view[2])*emote.w;
+     if(emote.kind==='risa')view[2]-=.012*emote.w*Math.sin(20*emote.t)
+   }
+   O.view(...view);if(mission)panel.scene(view);const frameView=shop.render(view);render.draw(frameView[0],frameView[1],frameView[2],frameView[3]||1,still);
  }
 
  canvas.addEventListener('pointerdown',e=>{
-   if(seat?.paused||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
+   if(seat?.paused||gestures?.active||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
    show(true);
    if(document.pointerLockElement===canvas)return;
    drag=e.pointerId;canvas.setPointerCapture?.(drag);
@@ -285,7 +298,7 @@
    if(document.pointerLockElement===canvas){
      if(!wantsLook){document.exitPointerLock();return}
      retry=false;firstMotion=true;show(true)
-   }else{clear();show(false)}
+   }else{loseFocus();show(false)}
  });
  document.addEventListener('pointerlockerror',refused);
  if(dragOnly)help.querySelector('b').textContent='Arrastra para mirar';
@@ -318,6 +331,7 @@
  }
  document.addEventListener('keydown',e=>{
    if(e.metaKey||e.ctrlKey||e.altKey)return;
+   if(gestures?.key(e))return;
    if(panel.powerActive){panel.key(e);return}
    if(shop.key(e))return;
    if(!mission&&e.code==='KeyM'&&!e.repeat&&!e.target.closest('input,select,textarea')){
@@ -341,14 +355,14 @@
    if(e.code==='KeyE'){if(!holdPour('E'))use(e.shiftKey)}else{key.add(e.code);show(true)}
  });
  document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
- if(!seat)addEventListener('blur',clear);
+ if(!seat)addEventListener('blur',loseFocus);
  if(pad)sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:Math.min(1,Math.hypot(pad.x,pad.y));
  const down=k=>Number(key.has(k));
  let pending=0,acc=0,last=null,delta=[],times=[],prev=0,metrics={},total=0;
  function frame(t){
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
    if(!document.hidden&&!seat?.paused){
-    panel.update(d);shop.update(d);updatePour();acc+=d;
+    panel.update(d);shop.update(d);gestures?.poll();updatePour();acc+=d;
     while(acc+1e-9>=sim.dt){
      const analog=pad&&!panel.active&&!shop.active?pad:null;
      const f=down('KeyW')-down('KeyS')-joy.y-(analog?.y||0),s=down('KeyD')-down('KeyA')+joy.x+(analog?.x||0);
@@ -386,9 +400,9 @@
    }
    requestAnimationFrame(frame)
  }
- document.addEventListener('visibilitychange',()=>{last=null;acc=0;prev=0;clear();dirty=true});
+ document.addEventListener('visibilitychange',()=>{last=null;acc=0;prev=0;loseFocus();dirty=true});
  if(!mission&&(dev||measure))window.inspeccion={shop,sim,render,metrics,scene,O,panel,use,redraw:()=>dirty=true};
- if(seat)await seat.ready({panel,shop,clear});
+ if(seat)await seat.ready({panel,shop,clear:loseFocus,gestures});
  $('game').hidden=false;$('message').hidden=true;show(false);
  // La escena se dibuja debajo de la cortina antes de habilitar controles y reloj.
  await new Promise(done=>requestAnimationFrame(done));

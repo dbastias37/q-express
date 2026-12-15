@@ -7,13 +7,14 @@
    KeyI:'ArrowUp',KeyJ:'ArrowLeft',KeyK:'ArrowDown',KeyL:'ArrowRight',
    F9:'F8',Enter:'KeyE',NumpadEnter:'KeyE',ShiftRight:'ShiftRight',Backspace:'Escape',
    KeyO:'KeyT',KeyP:'KeyR',KeyU:'KeyI',KeyY:'KeyQ',KeyN:'KeyB',Period:'KeyH',
-   Comma:'KeyF',Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',Numpad4:'Digit4'
+   Comma:'KeyF',Numpad0:'Numpad0',Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',Numpad4:'Digit4'
  };
  const left={KeyC:'KeyI',KeyZ:'ArrowLeft',KeyX:'ArrowRight',KeyG:'ArrowUp',KeyV:'ArrowDown'};
  const moves={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight'};
  const bindings=[
    ['Caminar','W A S D','Flechas','Stick izquierdo'],
    ['Mirar','Ratón','I J K L','Stick derecho'],
+   ['Gestos','Clic rueda','Num 0 · J / L','R3 · Stick der.'],
    ['Correr','Mayús izq.','Mayús der.','Gatillo izq. o L3'],
    ['Acción / Aceptar','E','Enter','A / ✕ o RT'],
    ['Volver / Ayuda','Esc','Retroceso','B / ○'],
@@ -202,6 +203,7 @@
      byId('hint19').textContent=pad?'Sticks · A / ✕':'Flechas · IJKL · Enter'
    }
    function changeDevice(pad){
+     seats[1].input.gestures?.pad(null);
      for(const key of [...held.keys()])if(key.startsWith('pad'))release(key);
      resetStick();ignorePad=false;lastButtons=[];padId=pad?.index??null;
      device(!!pad);
@@ -228,7 +230,9 @@
      if(h||v||x||y||b.some(Boolean))device(true);
      if(b[9]&&!was[9]){pause(!seats[0].paused);return}
      if(seats[0].paused){if((b[0]&&!was[0])||(b[1]&&!was[1]))pause(false);return}
-     const {panel,shop}=seats[1].input,menu=panel.active||shop.active;
+     const {panel,shop,gestures}=seats[1].input,menu=panel.active||shop.active;
+     const choosing=gestures?.pad(b,h,v);
+     const blockLook=gestures?.blockLook;
      if(menu){
        const dir=b[12]?'ArrowUp':b[13]?'ArrowDown':b[14]?'ArrowLeft':b[15]?'ArrowRight':
          Math.max(Math.abs(x),Math.abs(y))<.55?'':Math.abs(x)>Math.abs(y)?x>0?'ArrowRight':'ArrowLeft':y>0?'ArrowDown':'ArrowUp';
@@ -237,12 +241,12 @@
        }
        lastDir=dir;Object.assign(padState,{x:0,y:0,h:0,v:0,run:false})
      }else{
-       lastDir='';Object.assign(padState,{x,y,h:h*Math.abs(h),v:v*Math.abs(v),run:!!(b[6]||b[10])})
+       lastDir='';Object.assign(padState,{x,y,h:blockLook?0:h*Math.abs(h),v:blockLook?0:v*Math.abs(v),run:!!(b[6]||b[10])})
      }
      const keys=['KeyE','Escape','KeyT','KeyI','KeyQ','KeyR',null,'KeyE','KeyF',null,null,null,'KeyH','KeyB','Digit1','Digit2'];
      keys.forEach((code,n)=>{
        if(!code)return;
-       if(b[n]&&!was[n]&&(!menu||n<12))press('pad'+n,1,code);
+       if(!choosing&&b[n]&&!was[n]&&(!menu||n<12))press('pad'+n,1,code);
        if(!b[n]&&was[n])release('pad'+n)
      })
    }

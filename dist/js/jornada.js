@@ -88,7 +88,8 @@ QX.planTurnos=(config,i,level,actual=true)=>{
  const extra=level.enviosExtra.map((d,j)=>({...d,tipo:'envio',codigo:'Q'+(i+2)+'0'+(3+j)}));
  return {...base,solicitudes:[...base.solicitudes,...extra].sort((a,b)=>a.enS-b.enS)}
 };
-function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null,apagones=false}={}){
+function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null,apagones=false,nowMs=Date.now,emotes}={}){
+ const gestures=QX.gestos.session(nowMs,emotes);
  // Ambos jugadores operan sobre la misma jornada. Solo las manos y el bolsillo son personales.
  one=state?!!state.one:!!(solo&&one);
  let s=state||{day:0,history:[],money:0,upgrade:'',speed,solo,one,seq:0,rev:0,seen:{},doors:{},players:(one?[0]:[0,1]).map(id=>({id}))};
@@ -210,6 +211,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(loc.startsWith('a')&&/^a\d$/.test(loc))b.inStore=true
  }
  function prepare(){
+   gestures.events.length=0;
    s.edition=config.version>=17?17:config.version>=16?16:config.version>=15?15:config.version>=14?14:config.version>=13?13:12;
    s.drawers=s.packPlan=null;
    // Las boletas cerradas retienen folios, pagos e incidencias. Los objetos físicos
@@ -979,11 +981,15 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    fail('Acción no disponible en misión')
  }
  function command(i,c,at=s.clock,id){
+   if(c.op==='emote'){
+     advance(at);
+     return gestures.start(s,i,c,id)
+   }
    if(['lost','end'].includes(s.phase)&&c.op!=='retry')return {ok:false,msg:'Partida terminada'};
    if(id&&Object.hasOwn(s.seen,i+'-'+id))return s.seen[i+'-'+id];
    let res;
    advance(at,()=>{
-    try{let msg=apply(i,c);s.rev++;res={ok:true,msg}}
+    try{let msg=apply(i,c);gestures.sample(s);s.rev++;res={ok:true,msg}}
     catch(e){res={ok:false,msg:e.message}}
    });
    if(id&&s.phase!=='lost'&&(c.day==null||c.day===s.day))s.seen[i+'-'+id]=res;
@@ -1035,7 +1041,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const shift=modern()?{morning:morning(),openAt:s.openAt,ready:morning()&&ready(),end,
      total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
      left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
-   return copy({i,one,...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
+   return copy({i,one,emotes:gestures.sample(s),...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
     facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,closed,votes,admission,trip,reason,numbers,rev,
@@ -1047,7 +1053,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     delivered:!!s.list,sent:!!s.sent,saved:s.saved,downloaded:order&&loaded(),tasks:closing?tasks():[],
     differences:s.list?compare().filter(a=>a.wrong).map(a=>a.code+' · '+a.why):[]})
  }
- return {get state(){return s},advance,command,view,compare,tasks,location}
+ return {get state(){return s},emotes:gestures.events,advance,command,view,compare,tasks,location}
 }
 QX.partida=partida;
 })();

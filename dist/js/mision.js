@@ -459,6 +459,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }else if(mode==='info'){
      heading='Bitácora · '+floor(me);sub=s.name+' · '+(seat?'Pantalla dividida':connection.code?'Sala '+connection.code:s.one?'1 jugador':'Dúo por turnos');
      body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 muestra los controles y pausa a los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla desde cualquier piso. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
+      '<p><b>Gestos</b> · Con las manos libres, mantén '+(seat?.i?'R3 y mueve el stick derecho, o usa el 0 del teclado numérico y elige con J y L':'el clic de la rueda y mueve el mouse'+(seat?'':' o mantén R3 y mueve el stick derecho'))+'. Suelta para hacer el gesto. Un toque breve deja la rueda abierta.</p>'+
       '<p>La 01 está junto a la entrada. Personal queda antes de la última ventanilla, al lado de la salida. La escalera está al centro. D1 al extremo derecho del mesón. A comunica ambos pisos. B comunica con el camión.</p>'+
       '<p>Si se corta la luz, hay un tablero junto al locker y otro junto a B3. Pulsa E para abrir. Parte de 10 y aplica cada fusible a su número en orden. Usa las flechas para elegir y E para tomar, colocar o retirar. Elige la palanca a la derecha. En dúo, bajen las dos con menos de 1,5 segundos de diferencia. En solitario y por turnos, la primera queda trabada hasta bajar la segunda.</p>'+
       '<p>En cualquier PC abre <b>Inicio</b> para consultar Intranet o completar el Inventario de Despacho. Atención y guías está en los PC de las ventanillas. Pulsa Esc para volver al turno.</p>'+
@@ -938,6 +939,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(server&&params.has('sala')&&mode==='menu'){lobbyCode=params.get('sala').replace(/[^a-zA-Z2-9]/g,'').slice(0,6);open('coop')}
    else if(mode==='coop')render()
  }).catch(()=>{});
- return {key,update,view,open,close,shop:send,icon:basic.icon,scene:v=>{projections.draw(v,front()?cinema:null);electricity?.draw()},step:connection.step,
+ return {key,update,view,open,close,shop:send,icon:basic.icon,
+  get canEmote(){return !!s&&!busy&&!talk&&!zoom&&!enCierre&&['prep','live','close'].includes(s.phase)},
+  async emote(kind){
+    const result=await connection.command({op:'emote',kind});
+    if(!result?.ok&&result?.msg)avisar(result.msg)
+  },
+  scene:v=>{projections.draw(v,front()?cinema:null);electricity?.draw()},step:connection.step,
   get powerActive(){return !!electricity?.active},get active(){return !!mode||netError||!!electricity?.active},get mode(){return mode},action:shift=>QX.accion03(sim,s,send,open,shift)}
 };

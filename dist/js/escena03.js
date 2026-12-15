@@ -506,6 +506,7 @@
    const oficio=staff?'operador':key===librera?'libreria':undefined;
    a[key].npc22={x,y,z,r,time,cycle:phase/(2*PI),walk:m,sit,manos,oficio,
      forward:p.forward,side:p.side,run:p.run,carga:grip,pitch:p.pitch,look:p.lookYaw,
+     emote:staff?state.emote:null,
      base:state.base,variante:state.variante,talk:state.hablando||state.angry?1:0,
      mood:state.angry||state.molesto?[0,1,0]:state.receipt!=null?[1,0,0]:[.18,0,0]};
    let center=[sway*.77,1.119+.71*(lift-.84)-.058*(1-grip)-.069*sit,-.414+.022*sin(phase)*m+.112*sit];
@@ -909,6 +910,8 @@
    const rig=Object.keys(a).filter(k=>/^(colega|publico|primera)/.test(k));
    const opening=QX.escaparate15?.(O,sim,packing,persona,rig);
    const clock=relojVisual(O),trips=[],tickets=[];
+   const gestures=QX.gestos.playback(O);
+   O.gesto=gestures.pose;
    // Los tránsitos de campaña solo proyectan poses. O.transitos pertenece
    // al banco libre y resuelve llegadas físicas por su cuenta.
    O.sampleView=()=>{
@@ -931,6 +934,7 @@
      const old=O.estado,newRound=!old||old.day!==s.day||old.attempt!==s.attempt||
        old.lot!==s.lot||old.practice!==s.practice||s.clock<old.clock;
      const reset=newRound||old.i!==s.i;
+     gestures.sync(s,reset);
      clock.sync(s,reset||QX.energia?.off(old)!==QX.energia?.off(s));
      trips.length=tickets.length=0;
      sim.scene.turno=QX.luzTurno(s,rules);
@@ -1023,6 +1027,7 @@
    }
    function draw(view,seconds){
      const s=O.estado;lamp(O,s);
+     sim.scene.emote=null;
      if(!s){if(seconds!=null)opening?.draw(seconds);else opening?.stop();return}
      pose(a.camara,7.60,.01,10.19,PI);
      pose(a.fichador,station.ficha.x,station.ficha.y,station.ficha.z);
@@ -1068,7 +1073,10 @@
      if(visible){
        const entrega=s.shift?.handOff;
        const hablando=entrega?.i===w.id&&s.clock-entrega.at<1600||w.receipt&&s.clock-w.receipt.at<1200;
-       persona(O,'colega',other,{...w.trabajador22,hablando,box:cargo,held:w.life?.held||remoteLabel||w.receipt||w.bundle},dt)
+       persona(O,'colega',other,{
+         ...w.trabajador22,hablando,box:cargo,held:w.life?.held||remoteLabel||w.receipt||w.bundle,
+         emote:!cargo&&other.grip<.01&&gestures.pose(w.id)
+       },dt)
      }
      else if(cargo)a['c'+cargo.j].visible=false;
      if(remoteLabel){
@@ -1105,7 +1113,12 @@
        }
      }
      packing?.draw(s,...(view||[sim.camera(),sim.player.yaw,sim.player.pitch]));
-     equipment?.draw(s,dt)
+     equipment?.draw(s,dt);
+     const own=gestures.pose(s.i);
+     if(own&&!O.ocultarGesto&&!u&&!O.paper&&!a.primera1.visible&&!a['primera-1'].visible){
+       const [eye,yaw,pitch]=view||[sim.camera(),sim.player.yaw,sim.player.pitch];
+       sim.scene.emote={...own,eye,yaw,pitch}
+     }
    }
    return {sync,draw}
  }

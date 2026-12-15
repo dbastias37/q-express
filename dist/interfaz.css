@@ -1806,3 +1806,18 @@ body.startup22:not(.focusing22) #power22 b{font-size:23px}
 .drill22{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:800px){#power22{flex-direction:column;gap:1px;font-size:clamp(13px,2.3vw,19px)}#keys22{font-size:clamp(12px,2.25vw,18px);padding:5px 9px;max-width:98vw}}
 @media(prefers-reduced-motion:reduce){#power22.urgent22 b{animation:none}}
+
+/* Gestos de los operadores */
+#gestos{position:fixed;inset:0;display:grid;place-items:center;pointer-events:auto;z-index:65;background:radial-gradient(ellipse,#082b364a,#041b26ae);color:#fff;cursor:default}
+#gestos svg{height:auto;width:min(80vw,67vh,456px);overflow:visible;text-anchor:middle;font:700 20px Plex,Arial,sans-serif;filter:drop-shadow(0 8px 15px #041a2680)}
+#gestos .opcion{color:#ffbf46;cursor:pointer}
+#gestos .fondo{fill:#134451;stroke:#a1dddd33;stroke-width:1.4}
+#gestos .icono{stroke:currentColor;stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#gestos text{fill:#fff;pointer-events:none}
+#gestos .opcion.active{color:#0d3540}
+#gestos .active .fondo{fill:#ffbf46;stroke:#ffdd9a}
+#gestos .active text{fill:#0d3540}
+#gestos .marca{fill:#ffbf46;letter-spacing:1.2px;font-size:12px}
+#gestos .nombre{font-size:22px}
+#gestos div{position:absolute;top:calc(50% + min(40vw,33.5vh,228px) + 8px);text-align:center;padding:.5em 1.15em;font-size:clamp(12px,2.2vh,17px);background:#082b36f5;border-radius:9px}
+#gestos span{display:block;font-size:.88em;color:#d6ece9;white-space:pre-wrap}

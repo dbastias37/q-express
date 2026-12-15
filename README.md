@@ -4,6 +4,14 @@ Los monitores de los dos pisos muestran la fila y la ventanilla de cada llamada.
 
 Los ensayos rápidos de Cordillera no guardan resultados ni reemplazan partidas. La sucursal ya está abierta y hay un operador frente a cada gabinete en el ensayo de dos jugadores.
 
+## Gestos de los trabajadores
+
+Mantén pulsada la rueda del mouse, mueve el puntero hacia un gesto y suelta. Con control, mantén **R3**, inclina el stick derecho y suelta **R3**. También puedes dar un toque para dejar la rueda abierta, elegir y confirmar con otro clic o con **R3**. Cancela con **Esc** o **B / ○**.
+
+Puedes saludar, negar con ambas manos y la cabeza, apuntar con el índice, llevarte las manos a la cabeza mirando al suelo o reírte señalando al frente. Necesitas las manos libres. Si recoges una caja o empiezas otra tarea manual, el gesto se interrumpe. El gesto de estrés es visual y no cambia los medidores.
+
+En pantalla dividida, J1 usa el mouse y J2 usa el control. Si J2 juega con el teclado, puede pulsar **0 del teclado numérico**, elegir con **J** y **L**, confirmar con **Enter** y cancelar con **Retroceso**. Cada operador conserva su propia selección. En las salas online el compañero ve el gesto completo.
+
 ## Entrar a la prueba
 
 - En el menú, pulsa **Enter → Banco libre → Probar corte de luz** para ensayar solo. Si juegan en el mismo equipo, elijan **Corte en pantalla dividida**. Esperen la entrada del primer cliente y la caída de la red.
@@ -82,6 +90,7 @@ En **Dúo → Pantalla dividida**, elijan la dificultad y pulsen **Empezar en d�
 | --- | --- | --- | --- |
 | Caminar | WASD | Flechas | Stick izquierdo |
 | Mirar | Clic y ratón, o Z/X y G/V | IJKL | Stick derecho |
+| Gestos | Clic de la rueda | 0 numérico y J / L | R3 y stick derecho |
 | Correr | Mayús izquierda | Mayús derecha | Gatillo izquierdo o L3 |
 | Actuar y confirmar | E | Enter | A / ✕ o gatillo derecho |
 | Volver o consultar la bitácora | Esc | Retroceso | B / ○ |

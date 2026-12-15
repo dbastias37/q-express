@@ -43,7 +43,8 @@
  }
  // Las cámaras solo envían su pose. La jornada resuelve cada operación una vez.
  function session({drill=false,apagones=false,qx,config,seats,state,practice,difficulty,incidencias,onSave,onMove,now}){
-   const game=qx.partida(config,{sim:seats[0].sim,apagones,test:drill?{day:0,power:true}:null,state,duoPractice:practice,difficulty,incidencias,speed:config.reglas.velocidadCooperativo});
+   let pausedMs=0,pausedAt=0;
+   const game=qx.partida(config,{nowMs:()=>now()-pausedMs,sim:seats[0].sim,apagones,test:drill?{day:0,power:true}:null,state,duoPractice:practice,difficulty,incidencias,speed:config.reglas.velocidadCooperativo});
    const s=game.state;
    let stamp='',epoch=now(),offset=s.clock,lastSave=0,moving=false,paused=false;
    const running=()=>s.phase==='live'||s.phase==='close';
@@ -75,7 +76,7 @@
      poses();
      const before=running(),result=game.command(i,c,time());
      if(!before&&running()){offset=s.clock;epoch=now()}
-     publish(true);
+     publish(c.op!=='emote');
      return result
    }
    function tick(){
@@ -84,7 +85,7 @@
    }
    function pause(value){
      if(value===paused||moving)return;
-     if(value){tick();save()}
+     if(value){tick();save();pausedAt=now()}else pausedMs+=now()-pausedAt
      paused=value;epoch=now();offset=s.clock
    }
    publish(true);

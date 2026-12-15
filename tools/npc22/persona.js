@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {v,group,clamp,smooth,mix,cos,sin,abs,sqrt,PI,TAU,min,max,pack} from './forma.js';
+import {reach,expression} from './gestos.js';
 import {rostro} from './cara.js';
 import {palettes,jacket,sneaker,extremidad} from './vestuario.js';
 import {uniforme,esPersonal} from './uniforme.js';
@@ -36,7 +37,7 @@ export function cliente(base=0,op={}){
   else jacket(torso,b,c);
   const sides=[-1,1].map(d=>{
     const ankle=group(root,'Tobillo'+d);sneaker(ankle,d,b,c);
-    return {d,ankle,leg:extremidad(root,false,d,b,c),arm:extremidad(root,true,d,b,c),...mano(root,d,op.oficio==='operador'?'#1f3649':c.skin)}
+    return {d,ankle,leg:extremidad(root,false,d,b,c),arm:extremidad(root,true,d,b,c),...mano(root,d,op.oficio==='operador'?'#1f3649':c.skin,op.oficio==='operador')}
   });
   const parcel=op.juego?group(root):paquete(root);
   const item=op.juego?group(root):articulo(op.id??asignado(+base,profile.variante));
@@ -46,7 +47,9 @@ export function cliente(base=0,op={}){
   pack(root);
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(op.juego?.957:1);
 
-  function pose({time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0}={}){
+  function pose({time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null}={}){
+    const action=op.oficio==='operador'&&!carga&&!box&&!own&&!apoyo&&!manos?.[1]&&!manos?.[-1]&&emote;
+    const expr=action&&expression(action);
     const t=time*TAU/18,phi=TAU*cycle,weight=box+(b?.58:.83)*own,hold=box+own+carga;
     const [happy,angry,surprised]=mood;
     const [syll,round,beat]=speak(b,time);
@@ -54,15 +57,22 @@ export function cliente(base=0,op={}){
     const sway=(.025*step*walk+.01*(1-walk)*sin(4*t))*(b?1.16:1);
     const hips=.795+walk*(-.014+.012*lift)-weight*.014-sit*.31;
     const waistYaw=walk*.126*cos(phi-.09)*(1-.53*hold);
-    const lean=.038*walk-.056*weight+.012*breath+talk*.017*beat+angry*.068;
+    const lean=.038*walk-.056*weight+.012*breath+talk*.017*beat+angry*.068+(expr?.lean||0);
     const twist=-(b?.105:.137)*walk*cos(phi-.28)*(1-.74*hold)+.033*sin(t*6)*(1-hold);
-    torso.position.set(sway,hips+.004*breath,-.008*weight);
+    torso.position.set(sway,hips+.004*breath+(expr?.lift||0),-.008*weight);
     torso.rotation.set(lean,twist,-sway*.8+.013*beat*talk,'YXZ');
     torso.updateMatrix();
     face.pivot.position.set(0,.59+.004*breath,.013);
     face.pivot.rotation.set(-pitch*.48-lean*.63+.013*lift*walk+.018*sin(t*6)+.034*beat*talk+.067*angry-.045*surprised+.016*syll*talk,
       look+.071*sin(t*4)+.042*cos(t*6)-.74*twist+.079*beat*talk,-.022*sin(6*t)+.024*step*walk+.052*happy+.07*surprised);
-    face.act(time,mood,talk,beat,syll,round,look);
+    if(expr){
+      face.pivot.rotation.x+=expr.nod+pitch*.48*action.w;
+      face.pivot.rotation.y+=expr.yaw;
+      face.pivot.rotation.z+=expr.roll;
+      face.pivot.updateMatrix();face.head.updateMatrix();
+      const joy=mix(happy,1,expr.smile),speech=expr.laugh||talk;
+      face.act(time,[joy,expr.frown,surprised],speech,expr.beat,expr.laugh?.28+.44*expr.beat:syll,expr.laugh?.05:round,look)
+    }else face.act(time,mood,talk,beat,syll,round,look);
     const bob=(hips-.787)*.82+.004*breath+.006*sin(2*phi-.84)*walk;
     const P=v(sway*.72,1.045+bob,.375+lean*.24+.011*walk*sin(phi));
     const J=v((one?.136:0)+sway,.987+bob,.341+lean*.22);
@@ -126,7 +136,9 @@ export function cliente(base=0,op={}){
         }
       }else if(sit)target.lerp(v(.21*d,.59,.302),sit);
       const pole=v(d*(.42+hold*.22),-.87,-.88);
-      const elbow=hinge(shoulder,target,b?.269:.26,b?.266:.259,pole);
+      const upper=b?.269:.26,lower=b?.266:.259;
+      const pose=action&&reach(action,d,torso,face,pitch,shoulder,target,pole,upper+lower-.001);
+      const elbow=hinge(shoulder,target,upper,lower,pole);
       arm(shoulder,elbow,target);
       wrist.position.copy(target);
       const angle=Math.atan2(elbow.y-target.y,target.z-elbow.z);
@@ -134,7 +146,8 @@ export function cliente(base=0,op={}){
         (-.17*d-.93*d*gesture)*free-d*1.47*use,'YXZ');
       if(apoyo)wrist.rotation.set(-.035,-d*.095,-d*1.48,'YXZ');
       else if(manual)wrist.rotation.set(-(manual.pitch||0),manual.yaw||0,-(manual.roll||0),'YXZ');
-      grip(apoyo?0:manual?.45:free*(1-gesture*.91),apoyo?1:use)
+      if(pose)wrist.quaternion.slerp(pose.q,action.w);
+      grip(apoyo?0:manual?.45:free*(1-gesture*.91),apoyo?1:use,pose,pose?action.w:0)
     }
     root.updateMatrixWorld(true);
     return root

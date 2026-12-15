@@ -10,7 +10,7 @@ function code(){
 }
 function pack(o){
  const {game,lastSave,...fields}=o;
- return JSON.stringify({...fields,state:game.state})
+ return JSON.stringify({...fields,state:game.state,emotes:game.emotes})
 }
 async function commandDB(db,b){
  const create=b.type==='create';

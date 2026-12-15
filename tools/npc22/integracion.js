@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {v,nivel} from './forma.js';
 import {cliente} from './persona.js';
+import {firstPerson} from './gestos.js';
 import {guante} from './guantes.js';
 import {articulo} from './articulos.js';
 
@@ -96,6 +97,12 @@ function prepare(scene,cam,fr,software=false){
     item.position.set(a.tx,a.door.y,a.tz);
     item.rotation.set(a.pitch,Math.atan2(a.sin,a.cos),a.roll,'YXZ');
     add(item,!!a.hand)
+  }
+  if(scene.emote&&!gloves.some(a=>a.visible)){
+    for(const d of [-1,1]){
+      const hand=remember('gesto'+d,()=>firstPerson(d))(scene.emote);
+      if(hand)add(hand,true)
+    }
   }
   // La simulación original mueve las manos del jugador junto con el paquete.
   for(const a of gloves)if(a.visible){

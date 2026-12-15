@@ -22,6 +22,10 @@ const env={DB:{prepare(sql){const q=db.prepare(sql);return {bind(...args){return
  await send({type:'join',code},409);
  let id=0;
  const run=(player,op,x,cmd='a'+ ++id)=>send({type:'sync',code,token:player.token,session:player.session,action:{op,x,day:0},id:cmd});
+ const wave=await send({type:'sync',code,token:p.token,session:p.session,action:{op:'emote',kind:'saludo',day:0},id:'saludo'});
+ assert(wave.result.ok);mark+=300;
+ const other=await send({type:'sync',code,token:d.token,session:d.session});
+ assert.equal(other.view.emotes[0].age,.3);assert.equal(other.view.emotes[1],null);
  const v=await Promise.all([run(p,'punch'),run(d,'punch')]);
  assert(v.every(k=>k.result.ok));
  const old=await send({type:'resume',code,token:p.token});
