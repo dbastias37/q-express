@@ -97,6 +97,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  // Los cierres de la edición anterior pasan a ser traslados normales.
  if(config.version>=17&&s.day===20&&s.completed16)delete s.completed16;
  const training=!!s.practice;
+ if(config.version>=16)s.nombres22??=QX.clientes22.crearNombres(!!state);
  if(!state&&!training){
    s.incidencias=incidencias;
    if(solo&&one&&test&&QX.planes[test.day]){s.day=test.day;s.test={tour:!!test.tour}}
@@ -162,8 +163,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  const plan=()=>campaña()?s.plan16||QX.semana16.crear(config,s.day,level,s.incidencias!==false):modern()?QX.plan15(config,s.day,level,training):lesson||QX.planTurnos(config,s.day,level,s.edition>=12?12:false);
  let current=plan();end=ms(current.duracion??r.duracionAtencionS);
  const customer=o=>{
-   const who=o.perfil||config.clientes?.[o.type]?.[o.person],b=s.box[o.code];
+   const ficha=o.perfil||config.clientes?.[o.type]?.[o.person],b=s.box[o.code];
    if(o.articulo22!=null)return QX.clientes22.dialogo(o,b?.pack);
+   const who=ficha&&o.nombre22?{...ficha,nombre:o.nombre22}:ficha;
    if(o.perfil)return {...who,entrada:who.entrada+(b?.pack?' '+QX.embalaje.text(b.pack,'{ciudad}'):o.type==='envio'?' Va a {ciudad}.':'')};
    if(!who||!b?.pack)return who;
    return {...who,entrada:QX.embalaje.text(b.pack,'{ciudad}'),
@@ -288,9 +290,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    const no='A'+String(r.primerNumero+s.orders.length).padStart(3,'0');
    const {npc22,articulo22,frase22}=d;
-   s.orders.push({id:day().lote+'-'+no,no,person,...d.perfil&&{perfil:d.perfil},
+   const orden={id:day().lote+'-'+no,no,person,...d.perfil&&{perfil:d.perfil},
      ...npc22!=null&&{npc22},...articulo22!=null&&{articulo22},...frase22!=null&&{frase22},
-     code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'});
+     code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'};
+   if(s.edition>=16&&s.nombres22)orden.nombre22=QX.clientes22.nombreVisita(s,orden);
+   s.orders.push(orden);
    if(modern())QX.fila13.enter(s,s.orders.at(-1));
    (s.visitas??={}).entrada=s.clock+3600;log('turno',d.codigo,no)
  }

@@ -1,5 +1,5 @@
-// La identidad es estable durante toda la campaña. El número de actor (style)
-// sólo reserva una posición libre en la fila y se puede reutilizar al salir.
+// El número de actor (style) solo reserva una posición libre en la fila.
+// El nombre del catálogo es ilustrativo. La partida sortea sus propios nombres.
 (()=>{
 'use strict';
 const {bases,objetos}=QX.catalogo22;
@@ -34,6 +34,65 @@ const reparto=Array.from({length:cantidad*10},(_,i)=>{
 }).filter(id=>!reservados.has(id));
 const apellidos=['Castro','Tapia','Valdés','Pino','Riquelme','Roa','Aguilera','Sanhueza','Mella','Contreras','Pavez','Muñoz','Torres','Cruz','Vidal','Reyes','Lagos','Morales','Rosas'];
 const nombreDe=(base,variante)=>reservados.get(base+cantidad*variante)||bases[base].nombre+' '+apellidos[(base+variante)%apellidos.length];
+const nombres=[
+ ('Agustina Alejandra Alicia Amanda Amparo Ana Andrea Antonia Aurora Bárbara Beatriz Belén '+
+  'Blanca Camila Carla Carolina Catalina Cecilia Clara Claudia Constanza Daniela Diana Dominga '+
+  'Eliana Elisa Emilia Emma Esperanza Estefanía Eva Fernanda Florencia Francisca Gabriela Gloria '+
+  'Ignacia Inés Irene Isabel Isidora Javiera Josefa Julia Laura Leonor Loreto Lorena '+
+  'Lucía Luisa Magdalena Maite Manuela Marcela Margarita María Mariana Martina Marta Matilde '+
+  'Micaela Mónica Natalia Nicole Olivia Pamela Patricia Paula Paz Pilar Rafaela Rayén '+
+  'Rebeca Renata Rocío Rosario Rosa Sandra Sara Sofía Sol Tamara Teresa Trinidad '+
+  'Valentina Valeria Verónica Victoria Violeta Ximena Yasna Ángela Ámbar Carmen Débora Jimena '+
+  'Marisol Romina Susana').split(' '),
+ ('Agustín Alberto Alejandro Alfonso Alonso Andrés Antonio Arturo Benjamín Bernardo Vicente Bruno '+
+  'Camilo Carlos Claudio Cristián Cristóbal Daniel David Diego Eduardo Elías Emilio Enrique '+
+  'Esteban Fabián Felipe Fernando Francisco Gabriel Gaspar Gonzalo Guillermo Gustavo Héctor Hugo '+
+  'Ignacio Iván Javier Joaquín Jorge José Juan Julián Julio Leonardo Lucas Luis '+
+  'Manuel Marcelo Marco Mario Martín Matías Mauricio Maximiliano Miguel Nicolás Óscar Pablo '+
+  'Patricio Pedro Rafael Raimundo Ramón Raúl Ricardo Roberto Rodrigo Rubén Salvador Samuel '+
+  'Santiago Sebastián Sergio Simón Tomás Valentín Víctor Álvaro Ángel Axel Baltazar César '+
+  'Clemente Damián Dante Darío Ernesto Facundo Félix Hernán Ismael Jaime Jerónimo Joel '+
+  'Lorenzo Marcos Mateo Omar Renato').split(' ')
+];
+const familiasChile=apellidos.concat(('Alarcón Araya Arriagada Bravo Cáceres Carrasco Castillo Cifuentes Correa Díaz Espinoza Farías '+
+  'Flores Fuentes Gaete García González Gutiérrez Hernández Herrera Ibáñez Jara Jiménez Leiva '+
+  'León López Martínez Medina Miranda Molina Navarro Núñez Orellana Ortega Peña Pérez '+
+  'Ramírez Ríos Rivera Rodríguez Rojas Salazar Sánchez Silva Sepúlveda Toledo Valenzuela Vargas '+
+  'Vásquez Vera Zamora').split(' '));
+// Solo la autoridad sortea. La semilla queda en el guardado y se reutiliza al
+// reintentar el día, sin consumir el azar que usan otras mecánicas.
+function azar(semilla){
+ let x=semilla;
+ return lista=>{
+   x=(x+0x6d2b79f5)|0;
+   let n=Math.imul(x^(x>>>15),x|1);
+   n^=n+Math.imul(n^(n>>>7),n|61);
+   return lista[((n^(n>>>14))>>>0)%lista.length]
+ }
+}
+function crearNombres(anteriores=false){
+ const semilla=Math.floor(Math.random()*4294967296),elegir=azar(semilla),recurrentes={};
+ const bolsas=nombres.map(lista=>lista.slice());
+ for(const [clave,id] of Object.entries(vecinos)){
+   // Las partidas que ya empezaron conservan los nombres de sus vecinos.
+   if(anteriores){recurrentes[clave]=clave;continue}
+   const bolsa=bolsas[+bases[modelo(id).base].hombre],nombre=elegir(bolsa);
+   bolsa.splice(bolsa.indexOf(nombre),1);
+   const apellido=clave==='Natalia Soto'||clave==='Gabriel Soto'?'Soto':elegir(familiasChile);
+   recurrentes[clave]=nombre+' '+apellido
+ }
+ return {semilla,recurrentes}
+}
+function nombreVisita(s,o){
+ const {semilla,recurrentes}=s.nombres22;
+ if(o.perfil&&recurrentes[o.perfil.nombre])return recurrentes[o.perfil.nombre];
+ const usados=new Set(Object.values(recurrentes).map(n=>n.split(' ')[0]));
+ for(const anterior of s.orders)if(anterior.nombre22)usados.add(anterior.nombre22.split(' ')[0]);
+ const lista=nombres[+bases[apariencia(o).base].hombre];
+ const libres=lista.filter(n=>!usados.has(n));
+ const elegir=azar(semilla^Math.imul(s.day+1,0x9e3779b1)^Math.imul(s.orders.length+1,0x85ebca6b));
+ return elegir(libres.length?libres:lista)+' '+elegir(familiasChile)
+}
 const vozDe=(base,variante)=>base+variante*3;
 // La galería muestra un ejemplo reproducible. En la campaña cada visita
 // puede traer un encargo distinto, sin cambiar de nombre ni de aspecto.
@@ -138,7 +197,7 @@ const gracias=[
 ];
 function dialogo(o,p){
  const {base,variante}=modelo(o.npc22),voz=vozDe(base,variante);
- const nombre=nombreDe(base,variante);
+ const nombre=o.nombre22??nombreDe(base,variante);
  const retiro=o.type==='retiro',opciones=retiro?retiros:envios;
  const articulo=objetos[o.articulo22],detalle=QX.embalaje.describir(articulo.nombre);
  const texto=p?QX.embalaje.text(p,'{ciudad}'):opciones[(o.articulo22+o.frase22)%opciones.length].replace('#',detalle);
@@ -147,5 +206,5 @@ function dialogo(o,p){
       'Despaché '+detalle+' y me explicaron el recibo.';
  return {nombre,entrada:saludos[voz%saludos.length]+texto,despedida:gracias[(voz+o.articulo22)%gracias.length],resena}
 }
-QX.clientes22={apariencia,repartir,dialogo,ficha};
+QX.clientes22={apariencia,repartir,dialogo,ficha,crearNombres,nombreVisita};
 })();

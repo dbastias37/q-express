@@ -1,4 +1,4 @@
-// La campaña, el visor y las salas deben coincidir incluso al reanudar.
+// Los nombres del visor son ejemplos. La partida guarda los suyos en cada orden.
 'use strict';
 const assert=require('node:assert/strict');
 const {QX:q,sim,config}=require('../tools/base.cjs');
@@ -20,6 +20,19 @@ for(const {base,hombre} of bases)for(let v=0;v<10;v++){
 assert.deepEqual([nombres.size,muestras.size,frases.size],[300,200,300]);
 const hombres=new Set('Gabriel Beto Raúl Lucho Simón Patricio Santi Fabián Yuri Lalo Mauro Nico Rodrigo Lautaro Rafael Matías Benja Camilo Ramón Leo Manuel Iván Pedro'.split(' '));
 const usados=new Map(),nivel=q.nivel10(config.reglas,'normal');
+function partidaConAzar(valor){
+ const azar=Math.random;
+ try{
+   Math.random=()=>valor;
+   return q.partida(config,{sim,solo:true,one:true}).state.nombres22
+ }finally{Math.random=azar}
+}
+const partidas=[partidaConAzar(.125),partidaConAzar(.625)];
+const porBase=bases.map(()=>new Set()),porGenero=[new Set(),new Set()];
+assert.notDeepEqual(partidas[0].recurrentes,partidas[1].recurrentes);
+for(const juego of partidas){
+ for(const k of ['Natalia Soto','Gabriel Soto'])assert(juego.recurrentes[k].endsWith(' Soto'));
+}
 for(const {i,C:retiros,E:envios,M} of q.planes){
  const plan=q.semana16.crear(config,i,nivel),otra=q.semana16.crear(config,i,nivel,false);
  assert.deepEqual(plan.solicitudes,otra.solicitudes);
@@ -27,10 +40,20 @@ for(const {i,C:retiros,E:envios,M} of q.planes){
  assert.equal(plan.solicitudes.length,retiros+envios);
  assert.equal(Object.keys(plan.pack).length,M);
  const hoy=new Set(),articulos=new Set(),textos=new Set();
+ const sesiones=partidas.map(nombres22=>({nombres22,day:i,orders:[]}));
  let envio=0;
  for(const d of plan.solicitudes){
    const o={...d,type:d.tipo,person:d.persona},p=d.tipo==='envio'&&plan.pack[envio++];
    const {base,variante}=C.apariencia(o),f=C.ficha(base,variante);
+   for(const s of sesiones){
+     const nombre22=C.nombreVisita(s,o),nombre=nombre22.split(' ')[0];
+     assert(!s.orders.some(a=>a.nombre22.split(' ')[0]===nombre));
+     if(d.perfil)assert.equal(nombre22,s.nombres22.recurrentes[d.perfil.nombre]);
+     if(o.articulo22!=null)assert.equal(C.dialogo({...o,nombre22},p).nombre,nombre22);
+     assert.equal(nombre22,C.nombreVisita(s,o));
+     porBase[base].add(nombre);porGenero[+bases[base].hombre].add(nombre);
+     s.orders.push({nombre22})
+   }
    assert(!hoy.has(f.nombre));hoy.add(f.nombre);caras.add(d.npc22);
    const cliente=d.articulo22!=null?C.dialogo(o,p):d.perfil||config.clientes[d.tipo][d.persona];
    assert.equal(f.nombre,cliente.nombre);
@@ -70,12 +93,21 @@ for(const {i,C:retiros,E:envios,M} of q.planes){
  }
 }
 assert.deepEqual([caras.size,embalados.size],[300,200]);
+assert(porBase.every(lista=>lista.size>10));
+assert(![...porGenero[0]].some(n=>porGenero[1].has(n)));
+console.log('OK · Nombres por visita en dos campañas, sin repetir nombres de pila en la jornada y con vecinos recurrentes');
 console.log('OK · 300 perfiles, 200 artículos principales en el mesón y 42 jornadas sin repetir identidades en la fila');
 
 // Recuperar en mitad de un embalaje. En una partida previa el texto y la
 // representación de la caja deben seguir indicando sus artículos originales.
 let checked=false;
 require('./turno13.cjs')({days:3,walk:false,checkpoint(name,s){
+ if(name==='balance'){
+   for(const reseña of s.reviews.filter(r=>r.code&&r.day===s.day+1)){
+     const orden=s.orders.find(o=>o.code===reseña.code);
+     assert.equal(reseña.name,orden.nombre22)
+   }
+ }
  if(checked||name!=='partial')return;
  const orden=s.orders.find(o=>o.win===4&&o.out==null);
  if(orden?.articulo22==null)return;
@@ -83,11 +115,13 @@ require('./turno13.cjs')({days:3,walk:false,checkpoint(name,s){
  const cargar=state=>q.partida(config,{sim,state}).view(0);
  const ver=v=>v.list.find(r=>r.code===orden.code),persona=v=>v.shift.people.find(p=>p.no===orden.no);
  const actual=cargar(clone),p=persona(actual);
- assert.equal(ver(actual).person.name,C.ficha(p.base,p.variante).nombre);
+ assert(orden.nombre22);
+ assert.equal(ver(actual).person.name,orden.nombre22);
  assert.equal(ver(actual).pack.pours.length,5);
  assert.deepEqual(actual,cargar(JSON.parse(JSON.stringify(clone))));
  const original=clone.orders.find(o=>o.no===orden.no),caja=clone.box[orden.code].pack;
- for(const k of ['npc22','articulo22','frase22'])delete original[k];
+ delete clone.nombres22;
+ for(const k of ['npc22','articulo22','frase22','nombre22'])delete original[k];
  delete caja.articulos22;delete caja.linea22;
  for(const h of clone.people){delete h.base;delete h.variante}
  const antiguo=cargar(clone),fila=persona(antiguo);
@@ -99,3 +133,18 @@ require('./turno13.cjs')({days:3,walk:false,checkpoint(name,s){
 }});
 assert(checked);
 console.log('OK · Nombre y artículo del mesón al reanudar, clientes antiguos y cinco porciones ya servidas');
+
+let compartidos=0;
+require('./turno13.cjs')({one:false,days:1,walk:false,checkpoint(name,s){
+ if(name!=='client')return;
+ const partida=q.partida(config,{sim,state:structuredClone(s)});
+ const orden=s.orders.find(o=>o.type==='envio'&&o.win&&o.out==null);
+ assert(orden?.nombre22);
+ for(const i of [0,1]){
+   const fila=partida.view(i).list.find(o=>o.code===orden.code);
+   assert.equal(fila.person.name,orden.nombre22)
+ }
+ compartidos++
+}});
+assert(compartidos>0);
+console.log('OK · Ambos jugadores ven el mismo nombre después de recuperar la sala');
