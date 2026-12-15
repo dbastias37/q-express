@@ -80,3 +80,11 @@ Las ocho fotografías y capturas facilitadas para la librería sirvieron de refe
 - `dist/marca/kiosco18.webp` contiene las portadas de los tres libros y las tres revistas.
 
 Los textos, las pistas, las cuadrículas y las soluciones forman parte de los archivos del juego. El programa dibuja las letras y las marcas de cada jugador sobre la página. El sonido de pasar hojas y el de escribir se sintetizan durante el juego.
+
+## Personajes, tablero y música · Edición 22
+
+Los [modelos de clientes y personal](tools/npc22/README.md), sus gestos y los 200 objetos se generan a partir de las fuentes de `tools/npc22/`. El juego utiliza el catálogo y las figuras compilados en `dist/js/catalogo22.js` y `dist/js/figuras22.js`.
+
+La nota manuscrita de la puerta del tablero se creó con la herramienta de generación de imágenes de ChatGPT. La versión optimizada se guarda en `dist/marca/nota-luz.webp`. El motor 3D dibuja la caja, los ocho fusibles, la mano, la palanca y los indicadores. Para que la etiqueta coincida con el cálculo del circuito, `dist/js/tablero.js` toma los colores y símbolos de `dist/js/energia.js`.
+
+Las diez composiciones nuevas se suman a las cuatro originales de `dist/js/ambient10.js`. El navegador sintetiza los catorce temas durante la partida. El epílogo conserva su propia grabación, `dist/audio/invierno.mp3`.

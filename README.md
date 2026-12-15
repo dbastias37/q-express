@@ -1,8 +1,14 @@
-# Q-Express 22 · Corte de luz, turnero y animaciones
+# Q-Express 22
 
-Los monitores de los dos pisos muestran la fila y la ventanilla de cada llamada. El camión, las compuertas, las cajas, las guías, el locker y Q-01 se animan entre actualizaciones de la partida. Si se corta la luz a mitad de un traslado o una impresión, la toma y la impresora retoman el trabajo desde el punto en que se detuvieron.
+Recibe el camión, atiende a los clientes y organiza los despachos a lo largo de 42 jornadas en seis sucursales. Puedes jugar en solitario, en [pantalla dividida](#dos-personas-en-un-computador) o [en red](#jugar-en-red).
 
-Los ensayos rápidos de Cordillera no guardan resultados ni reemplazan partidas. La sucursal ya está abierta y hay un operador frente a cada gabinete en el ensayo de dos jugadores.
+## Novedades del 15 de diciembre de 2026
+
+- **Portada y pausa.** Pulsa una tecla frente al letrero 3D para elegir el modo. [Configuración](#portada-y-configuración) y [Pausa](#tablilla-de-pausa) comparten tus controles, sensibilidad y volúmenes. La lista de música suma diez temas y llega a catorce.
+- **Clientes y personal.** Hay 300 variantes de clientes y 200 artículos. Los nombres se sortean por separado del peinado. Con el clic central o R3 puedes hacer [cinco gestos](#gestos-de-los-trabajadores) que también verá tu compañero.
+- **Trabajo en dúo.** Ambos pueden atender, embalar y continuar el pedido del otro. Se reparten el sueldo y los bonos por igual. Desde [Intranet](#intranet-y-pedidos) pueden usar el Prestigio compartido para pedir balanzas, un locker y el robot Q-01.
+- **Atención y bodega.** Los dos pisos muestran la misma fila y la ventanilla de cada llamada. Si alguien se cruza, las puertas reanudan el movimiento al quedar libre el paso. El camión, las compuertas, las cajas, las guías, el locker y Q-01 se mueven con mayor fluidez.
+- **Cortes de luz.** Para [recuperar la corriente](#recuperar-la-luz), resuelve el tablero de cada piso. Si el corte interrumpe un traslado o una impresión, la toma y la impresora retoman el trabajo donde se detuvieron.
 
 ## Tablilla de pausa
 
@@ -26,6 +32,8 @@ Puedes saludar, negar con ambas manos y la cabeza, apuntar con el índice, lleva
 En pantalla dividida, J1 usa el mouse y J2 usa el control. Si J2 juega con el teclado, puede pulsar **0 del teclado numérico**, elegir con **J** y **L**, confirmar con **Enter** y cancelar con **Retroceso**. Cada operador conserva su propia selección. En las salas online el compañero ve el gesto completo.
 
 ## Entrar a la prueba
+
+Los ensayos rápidos de Cordillera no guardan resultados ni reemplazan partidas. La sucursal ya está abierta y hay un operador frente a cada gabinete en el ensayo de dos jugadores.
 
 - En la portada, pulsa una tecla y elige **Banco libre → Probar corte de luz** para ensayar solo. Si juegan en el mismo equipo, elijan **Corte en pantalla dividida**. Esperen la entrada del primer cliente y la caída de la red.
 - Para jugar desde dos equipos con Node.js 20 o posterior, ejecuta **Iniciar_cooperativo.cmd** en Windows o `npm start` en la carpeta del servidor. Abre la dirección que imprime el servidor. El segundo jugador usa la dirección de red local desde el otro equipo. Entren en **Dúo → Jugar online** y compartan el código de sala. En una sala normal, el corte llega durante la atención al público con las incidencias activadas.
@@ -245,11 +253,12 @@ Si el puerto está ocupado, usa `node servidor.cjs --port 8090`. Si juegas por r
 | Abrir la tablilla compartida | T, después de recibir la orden | Icono de tablilla |
 | Ver el celular | R fuera del visor de objetos | Toca la calificación con la estrella |
 | Música | M para pausar o reanudar, Mayús + M para cambiar de pista | Ayuda y controles de audio |
-| Consultar ayudas | H muestra u oculta la flecha y los consejos de práctica. Esc, con el puntero libre, abre la bitácora | Ayuda o el retrato de Vero |
+| Consultar ayudas | H muestra u oculta la flecha y los consejos de práctica | Ayuda o el retrato de Vero |
+| Abrir la pausa | F1, o Esc si no hay un panel abierto | Botón de pausa |
 | Salir de un panel | Esc | Cerrar o Levantarse |
 | Banco y diagnóstico | F2 solo en Banco libre. F3 muestra las mediciones de escena | Banco de pruebas en modo libre |
 
-Dentro de un PC, Tab navega por los controles. Para soltar el ratón puedes usar Esc. Los avisos críticos siguen visibles aunque ocultes las ayudas. Ningún panel congela la jornada.
+Dentro de un PC, Tab navega por los controles. Los avisos críticos siguen visibles aunque ocultes las ayudas. La pausa detiene el reloj en solitario y en pantalla dividida. En red, ambos jugadores deben abrirla para detener el reloj.
 
 ## Continuidad y traslado
 
@@ -276,8 +285,10 @@ npm run test:19
 npm run test:20
 npm run portable
 python3 tools/portable.py ../Q-Express_20_Libreria.html --libreria
-python3 tools/empaquetar.py ../Q-Express_20_GitHub_Render.zip
+python3 tools/empaquetar.py ../Q-Express_22_GitHub_Render.zip
 ```
+
+El ZIP incluye las [fuentes de los personajes, objetos y gestos](tools/npc22/README.md). Para verificar el contenido después de extraerlo, ejecuta `sha256sum -c SHA256.txt` en la carpeta descomprimida.
 
 La prueba `pruebas/escritorio.cjs` recorre los PC de las seis sucursales, comprueba los accesos de cada piso y valida la planilla y los datos de Intranet.
 
