@@ -6,7 +6,7 @@ import io
 import sys
 
 root = Path(__file__).resolve().parents[1]
-out = (Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / 'Q-Express_18.2_GitHub_Render.zip').resolve()
+out = (Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / 'Q-Express_22_GitHub_Render.zip').resolve()
 if root in out.parents:
     raise SystemExit('Elige un destino fuera del proyecto.')
 # El repositorio incluye todas las dependencias del juego y de npm test.
@@ -24,6 +24,12 @@ for folder in ('dist', 'online', 'pruebas', 'sources', 'tools', 'validacion', 't
         if not path.is_file() or any(t.startswith('.') or t in ('__pycache__', 'node_modules') for t in rel.parts):
             continue
         if path.is_symlink() or root not in path.resolve().parents:
+            continue
+        # Las fuentes de la edición 22 se distribuyen junto con los modelos compilados.
+        if rel.parent == Path('tools/npc22') and (
+            path.suffix in ('.js', '.mjs') or path.name in ('README.md', 'package.json', 'package-lock.json')
+        ):
+            main.add(rel.as_posix())
             continue
         if folder == 'trailer' and rel.parts[1] not in (
             'fonts','vfx','README.md','movie.cjs','director.js','story.js',
