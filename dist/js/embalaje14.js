@@ -58,12 +58,44 @@ function generate(day,total,random=Math.random){
  }
  return plan
 }
-function create({items,phrase}){
- return {items,phrase,inside:0,pours:[],tare:215,net:items.reduce((n,id)=>n+goods[id].g,0)}
+function create({items,phrase,articulos22,linea22}){
+ return {items,phrase,...articulos22&&{articulos22:[...articulos22]},...linea22!=null&&{linea22},
+   inside:0,pours:[],tare:215,net:items.reduce((n,id)=>n+goods[id].g,0)}
 }
-const contents=p=>p.items.map(k=>goods[k].name).join(' + ');
+// items conserva las masas, los puntos de apoyo y el tamaño de la pieza.
+// Los pedidos antiguos siguen usando la etiqueta de la geometría original.
+const articulo=(p,j=0)=>QX.catalogo22.objetos[p.articulos22?.[j]];
+const nombre=(p,j)=>articulo(p,j)?.nombre||goods[p.items[j]].name;
+const minuscula=s=>s.replace(/^([A-ZÁÉÍÓÚÑ])(?=[a-záéíóúñ])/,l=>l.toLowerCase());
+const contents=p=>p.items.map((_,j)=>nombre(p,j)).join(' + ');
+// Las etiquetas se imprimen sin artículo. Al hablar distinguimos, por
+// ejemplo, «una consola», «un arpa» y «unos audífonos».
+const femenino=new Set(('Consola Palanca Alfombra Colección Radio Guitarra Zampoña Trompeta Cámara Videocámara Interfaz '+
+ 'Impresora Aspiradora Suculenta Jardinera Regadera Casita Carretilla Lata Caja Barra Taza Tetera Cafetera Olla '+
+ 'Jabonera Huincha Brocha Prensa Escuadra Paleta Torneta Pila Revista Guía Bebida Bufanda Chaqueta Llama Locomotora '+
+ 'Torre Pelota Raqueta Máscara Tabla Medalla Copa Estatuilla Figura').split(' '));
+const plural=new Set('Bongós Audífonos Pinceles Carretes Botines Mitones Jeans Calcetines Cubos'.split(' '));
+const pluralesF=new Set('Maracas Zapatillas Botas Chalas Pantuflas Paletas'.split(' '));
+const pares={Uslero:'un uslero y una tabla',Salero:'un salero y un pimentero',Pala:'una pala y una escobilla'};
+const envases={Mermelada:'un frasco de ',Miel:'un frasco de ',Duraznos:'una lata de ',Café:'una bolsa de ',Aceite:'una botella de '};
+function describir(s){
+ const sustantivo=s.split(' ')[0];
+ const prefijo=envases[sustantivo]||(femenino.has(sustantivo)?'una ':plural.has(sustantivo)?'unos ':pluralesF.has(sustantivo)?'unas ':'un ');
+ return pares[sustantivo]||prefijo+minuscula(s)
+}
+const detalle=p=>p.items.map((k,j)=>articulo(p,j)?describir(nombre(p,j)):goods[k].text).join(' y ');
 function text(p,city){
- const what=p.items.map(k=>goods[k].text).join(' y ');
+ const primero=articulo(p);
+ if(primero){
+   // Las historias de la campaña ya incluyen el motivo de la visita.
+   if(p.linea22==null)return 'El envío lleva '+detalle(p)+'. ¿Me arman el paquete para '+city+'?';
+   const frase=primero.frases[p.linea22];
+   const extra=p.items.length===2?' También traje '+describir(nombre(p,1))+'.':'';
+   const destino=['El paquete va a '+city+'.','Es un paquete para '+city+'.',
+     'Necesito mandar el paquete a '+city+'.','En '+city+' esperan el paquete.'];
+   return frase+extra+' '+destino[p.phrase]
+ }
+ const what=detalle(p);
  return [
    'Traje '+what+' para enviar a '+city+'. ¿Me lo podrían embalar, por favor?',
    'No encontré una caja en la casa. ¿Me ayudan a empacar '+what+' para '+city+'?',
@@ -89,14 +121,14 @@ function step(p,w,hand,drawer,clock){
  if(hand){
    switch(hand.what){
      case 'box':return task('place',work,'Poner caja en el mesón','Ventanilla '+pad(w)+' · Sobre el tapete');
-     case 'item':return task('drop',work,'Guardar '+goods[p.items[p.inside]].name.toLowerCase(),'Dentro de la caja · '+(p.inside+1)+' de '+p.items.length);
+     case 'item':return task('drop',work,'Guardar '+minuscula(nombre(p,p.inside)),'Dentro de la caja · '+(p.inside+1)+' de '+p.items.length);
      case 'foam':return task('pour',work,'Mantén E para echar plumavit','Suelta para pausar · '+Math.round(progress(p)*100)+' %');
      case 'tape':return task('seal',work,'Sellar con cinta Q-Express','Sobre la unión de las solapas')
    }
  }
  if(p.placedAt==null)return kit('box','Apunta a las cajas del lado izquierdo');
  if(wait(p,clock))return task('wait',work,p.foldAt!=null?'Cerrando solapas…':p.pours.length?'Asentando el relleno…':'Acomodando…','Ventanilla '+pad(w));
- if(p.inside<p.items.length)return task('item','goods'+w,'Tomar '+goods[p.items[p.inside]].name.toLowerCase(),'Del cliente · '+(p.inside+1)+' de '+p.items.length);
+ if(p.inside<p.items.length)return task('item','goods'+w,'Tomar '+minuscula(nombre(p,p.inside)),'Del cliente · '+(p.inside+1)+' de '+p.items.length);
  if(p.pours.length<portions)return kit('foam','Toma el dosificador del centro');
  if(p.foldAt==null)return task('fold',work,'Cerrar las solapas','Relleno completo');
  return kit('tape','El rollo está a la derecha')
@@ -141,5 +173,5 @@ function command({s,b,p,w,x,near,check,free,log,active}){
  }
  return ''
 }
-QX.embalaje={goods,tools,surfaces,generate,create,contents,text,step,wait,command,progress,portions,interval,fall,fold,seal,slide};
+QX.embalaje={goods,tools,surfaces,generate,create,articulo,nombre,minuscula,describir,detalle,contents,text,step,wait,command,progress,portions,interval,fall,fold,seal,slide};
 })();

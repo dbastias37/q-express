@@ -18,7 +18,7 @@ function available(s){
 function enter(s,o){
  const offset=(s.day*3+Number(o.no.slice(1))-24)%pool.length;
  const style=o.perfil&&!s.people.some(p=>p.style===o.perfil.style)?o.perfil.style:pool.map((_,i)=>pool[(i+offset)%pool.length]).find(n=>!s.people.some(p=>p.style===n));
- s.people.push({no:o.no,style,seat:freeSeat(s),x:16.84,z:-1.68-QX.local.frente,yaw:PI,sit:0,
+ s.people.push({no:o.no,style,...QX.clientes22.apariencia(o),seat:freeSeat(s),x:16.84,z:-1.68-QX.local.frente,yaw:PI,sit:0,
    step:'entrada',win:0,box:o.type==='envio'&&!s.box?.[o.code]?.pack,ticket:o.type==='retiro'})
 }
 function call(p,w){p.win=w}

@@ -163,6 +163,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  let current=plan();end=ms(current.duracion??r.duracionAtencionS);
  const customer=o=>{
    const who=o.perfil||config.clientes?.[o.type]?.[o.person],b=s.box[o.code];
+   if(o.articulo22!=null)return QX.clientes22.dialogo(o,b?.pack);
    if(o.perfil)return {...who,entrada:who.entrada+(b?.pack?' '+QX.embalaje.text(b.pack,'{ciudad}'):o.type==='envio'?' Va a {ciudad}.':'')};
    if(!who||!b?.pack)return who;
    return {...who,entrada:QX.embalaje.text(b.pack,'{ciudad}'),
@@ -257,6 +258,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    s.events=(s.events||[]).filter(e=>!['relevo','caida','permiso','encuentro','activo'].includes(e.kind))
  }
  if(!state)prepare();else if(!s.players[0].life)QX.tienda.reset(s);
+ // Una partida guardada con gente en la fila conserva sus turnos, pasos y asientos.
+ if(state)for(const p of s.people||[])if(p.base==null){
+   const o=s.orders.find(o=>o.no===p.no);
+   if(o)Object.assign(p,QX.clientes22.apariencia(o))
+ }
  for(const player of s.players)player.life.pocket??=[];
  s.cameraStops??=[];
  if(campaña())QX.mejoras.ensure(s,item);
@@ -266,7 +272,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const count=config.clientes?.[d.tipo]?.length||1;
    // El primer turno de la campaña no repite a la persona de la inducción.
    let person=training?count-1:d.persona??((index+s.day*(d.tipo==='retiro'?3:level.enviosExtra?4:2))%count);
-   if(campaña()&&!d.perfil){
+   if(campaña()&&!d.perfil&&d.npc22==null){
      const seen=new Set(s.people.map(p=>s.orders.find(o=>o.no===p.no)).filter(o=>o&&!o.perfil&&o.type===d.tipo).map(o=>o.person));
      for(let n=0;n<count&&seen.has(person);n++)person=(person+1)%count
    }
@@ -281,7 +287,10 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      b.declared=b.g+(!training&&(index+s.day)%2?delta:0)
    }
    const no='A'+String(r.primerNumero+s.orders.length).padStart(3,'0');
-   s.orders.push({id:day().lote+'-'+no,no,person,...d.perfil&&{perfil:d.perfil},code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'});
+   const {npc22,articulo22,frase22}=d;
+   s.orders.push({id:day().lote+'-'+no,no,person,...d.perfil&&{perfil:d.perfil},
+     ...npc22!=null&&{npc22},...articulo22!=null&&{articulo22},...frase22!=null&&{frase22},
+     code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'});
    if(modern())QX.fila13.enter(s,s.orders.at(-1));
    (s.visitas??={}).entrada=s.clock+3600;log('turno',d.codigo,no)
  }
@@ -589,7 +598,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(op==='retry'&&s.phase==='lost'&&s.inicio16){
      const start=copy(s.inicio16),plan=copy(s.plan16);
      prepare();Object.assign(s,start);if(s.facility){for(const v of boxes())if(v.kind==='M')delete s.box[v.id];QX.mejoras.reset(s,item)}s.inicio16=copy(start);
-     if(plan.asignado){s.plan16=plan;current=plan}
+     if(plan.asignado){s.plan16=plan;current=plan;if(s.drawers)s.packPlan=plan.pack}
      return 'Mismo lote · Sin cobros duplicados'
    }
    check(!['lost','end'].includes(s.phase),'Partida terminada');
@@ -620,7 +629,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      cierreOriginal=copy(s);
      const start=copy(s.inicio16),plan=copy(s.plan16);
      s.history.pop();delete s.completed16;delete s.completed17;prepare();
-     Object.assign(s,start,{mejorando:true,plan16:plan,inicio16:copy(start)});current=plan;
+     Object.assign(s,start,{mejorando:true,plan16:plan,inicio16:copy(start)});current=plan;if(s.drawers)s.packPlan=plan.pack;
      if(s.facility){for(const v of boxes())if(v.kind==='M')delete s.box[v.id];QX.mejoras.reset(s,item)}
      return 'Mismo lote · Solo se guarda tu mejor medalla'
    }
@@ -946,7 +955,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      if(modern()){
        const npc=s.people.find(a=>a.no===o.no);
        row.seated=npc?.step==='sentado';row.arrived=npc?.step==='atencion'
-     }
+     }else Object.assign(row,QX.clientes22.apariencia(o));
      const packing=s.box[o.code].pack;
      if(packing&&!packing.done){
        row.pack=packing;row.waiting=packing.agreedAt==null

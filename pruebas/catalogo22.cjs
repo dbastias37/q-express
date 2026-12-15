@@ -1,0 +1,101 @@
+// La campaña, el visor y las salas deben coincidir incluso al reanudar.
+'use strict';
+const assert=require('node:assert/strict');
+const {QX:q,sim,config}=require('../tools/base.cjs');
+const {bases,objetos,perfil}=q.catalogo22,C=q.clientes22,E=q.embalaje;
+const nombres=new Set(),muestras=new Set(),frases=new Set(),caras=new Set(),embalados=new Set();
+assert.equal(bases.length,30);
+assert.equal(objetos.length,200);
+assert.equal(new Set(objetos.map(a=>a.nombre)).size,200);
+assert.equal(C.ficha(0,0).articulo22,68);
+assert.equal(C.ficha(1,0).articulo22,134);
+for(const {base,hombre} of bases)for(let v=0;v<10;v++){
+ const ficha=C.ficha(base,v);
+ assert.equal(hombre,base%2===1);
+ assert.equal(perfil(base,v).hombre,hombre);
+ assert.equal(ficha.articulo,objetos[ficha.articulo22]);
+ assert(ficha.articulo.frases.some(f=>ficha.entrada.includes(f)));
+ nombres.add(ficha.nombre);muestras.add(ficha.articulo22);frases.add(ficha.entrada)
+}
+assert.deepEqual([nombres.size,muestras.size,frases.size],[300,200,300]);
+const hombres=new Set('Gabriel Beto Raúl Lucho Simón Patricio Santi Fabián Yuri Lalo Mauro Nico Rodrigo Lautaro Rafael Matías Benja Camilo Ramón Leo Manuel Iván Pedro'.split(' '));
+const usados=new Map(),nivel=q.nivel10(config.reglas,'normal');
+for(const {i,C:retiros,E:envios,M} of q.planes){
+ const plan=q.semana16.crear(config,i,nivel),otra=q.semana16.crear(config,i,nivel,false);
+ assert.deepEqual(plan.solicitudes,otra.solicitudes);
+ assert.deepEqual(plan.pack,otra.pack);
+ assert.equal(plan.solicitudes.length,retiros+envios);
+ assert.equal(Object.keys(plan.pack).length,M);
+ const hoy=new Set(),articulos=new Set(),textos=new Set();
+ let envio=0;
+ for(const d of plan.solicitudes){
+   const o={...d,type:d.tipo,person:d.persona},p=d.tipo==='envio'&&plan.pack[envio++];
+   const {base,variante}=C.apariencia(o),f=C.ficha(base,variante);
+   assert(!hoy.has(f.nombre));hoy.add(f.nombre);caras.add(d.npc22);
+   const cliente=d.articulo22!=null?C.dialogo(o,p):d.perfil||config.clientes[d.tipo][d.persona];
+   assert.equal(f.nombre,cliente.nombre);
+   assert(!textos.has(cliente.entrada));textos.add(cliente.entrada);
+   assert.doesNotMatch(cliente.entrada,/undefined|NaN/);
+   if(d.articulo22==null){
+     assert.equal(bases[base].hombre,hombres.has(f.nombre.split(' ')[0]));
+     assert.deepEqual(C.apariencia({...o,npc22:undefined}),{base,variante});
+     if(p)for(const id of p.articulos22){assert(!articulos.has(id));articulos.add(id)}
+   }else{
+     if(p)assert(cliente.entrada.includes(objetos[d.articulo22].frases[p.linea22]));
+     if(!usados.has(d.npc22))usados.set(d.npc22,new Set());
+     for(const id of p?p.articulos22:[d.articulo22]){
+       assert(!articulos.has(id));articulos.add(id);
+       assert(!usados.get(d.npc22).has(id));usados.get(d.npc22).add(id)
+     }
+   }
+   if(!p)continue;
+   const nuevo=E.create(p),antes=E.create({items:p.items,phrase:p.phrase});
+   assert.equal(nuevo.net,antes.net);assert.equal(nuevo.tare,215);
+   assert.deepEqual(nuevo.items,antes.items);
+   assert.equal(E.articulo(antes),undefined);
+   assert.equal(p.articulos22.length,p.items.length);
+   assert.equal(new Set(p.articulos22).size,p.items.length);
+   if(d.perfil?.nombre==='Paula Rojas')assert.deepEqual(p.articulos22,i===16?[172]:[172,70]);
+   embalados.add(p.articulos22[0]);
+   for(const [j,id] of p.articulos22.entries()){
+     const nombre=objetos[id].nombre;
+     assert.equal(E.articulo(nuevo,j),objetos[id]);
+     assert(E.contents(nuevo).includes(nombre));
+     const estado={...nuevo,inside:j,agreedAt:0,placedAt:100};
+     for(const mano of [null,{what:'item'}]){
+       const paso=E.step(estado,4,mano,{},1000);
+       assert(paso.title.includes(E.minuscula(nombre)))
+     }
+   }
+ }
+}
+assert.deepEqual([caras.size,embalados.size],[300,200]);
+console.log('OK · 300 perfiles, 200 artículos principales en el mesón y 42 jornadas sin repetir identidades en la fila');
+
+// Recuperar en mitad de un embalaje. En una partida previa el texto y la
+// representación de la caja deben seguir indicando sus artículos originales.
+let checked=false;
+require('./turno13.cjs')({days:3,walk:false,checkpoint(name,s){
+ if(checked||name!=='partial')return;
+ const orden=s.orders.find(o=>o.win===4&&o.out==null);
+ if(orden?.articulo22==null)return;
+ const clone=JSON.parse(JSON.stringify(s));
+ const cargar=state=>q.partida(config,{sim,state}).view(0);
+ const ver=v=>v.list.find(r=>r.code===orden.code),persona=v=>v.shift.people.find(p=>p.no===orden.no);
+ const actual=cargar(clone),p=persona(actual);
+ assert.equal(ver(actual).person.name,C.ficha(p.base,p.variante).nombre);
+ assert.equal(ver(actual).pack.pours.length,5);
+ assert.deepEqual(actual,cargar(JSON.parse(JSON.stringify(clone))));
+ const original=clone.orders.find(o=>o.no===orden.no),caja=clone.box[orden.code].pack;
+ for(const k of ['npc22','articulo22','frase22'])delete original[k];
+ delete caja.articulos22;delete caja.linea22;
+ for(const h of clone.people){delete h.base;delete h.variante}
+ const antiguo=cargar(clone),fila=persona(antiguo);
+ assert.equal(ver(antiguo).person.name,config.clientes[original.type][original.person].nombre);
+ assert.equal(fila.style,p.style);assert.equal(fila.step,p.step);assert.equal(fila.seat,p.seat);
+ assert.equal(C.ficha(fila.base,fila.variante).nombre,ver(antiguo).person.name);
+ assert.deepEqual(ver(antiguo).pack,caja);assert.equal(E.articulo(caja),undefined);
+ checked=true
+}});
+assert(checked);
+console.log('OK · Nombre y artículo del mesón al reanudar, clientes antiguos y cinco porciones ya servidas');

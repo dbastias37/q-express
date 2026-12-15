@@ -1,0 +1,23 @@
+// npm ci && node construir.mjs   (desde tools/npc22)
+import {build} from 'esbuild';
+import fs from 'node:fs';
+import path from 'node:path';
+import {articulos} from './articulos.js';
+import {listaA} from './objetos-a.js';
+import {listaB} from './objetos-b.js';
+import {listaC} from './objetos-c.js';
+import {bases} from './perfiles.js';
+import {strict as assert} from 'node:assert';
+const root=path.resolve(process.argv[2]||'../..','dist/js');
+const read=p=>fs.readFileSync(p,'utf8');
+assert.deepEqual([bases.length,listaA.length,listaB.length,listaC.length],[30,68,66,66]);
+assert.equal(new Set(articulos.map(x=>x.nombre)).size,200);
+assert.equal(new Set(articulos.flatMap(x=>x.frases)).size,400);
+const aviso='// Generado con tools/npc22/construir.mjs. Editar los módulos fuente.\n';
+const catalogo=aviso+'(()=>{\n'+read('perfiles.js').replace(/export /g,'')+'\nQX.catalogo22={perfil,bases,objetos:'+JSON.stringify(articulos,null,1)+'};\n})();\n';
+const licence='/*\n'+read('node_modules/three/LICENSE')+'\n*/';
+const cfg={entryPoints:['integracion.js'],bundle:true,format:'iife',target:'es2020',minify:true,legalComments:'none',write:false,banner:{js:aviso+licence}};
+const output=await build(cfg);
+fs.writeFileSync(path.join(root,'figuras22.js'),output.outputFiles[0].contents);
+fs.writeFileSync(path.join(root,'catalogo22.js'),catalogo);
+console.log('30 × 10 modelos, 200 artículos y 400 parlamentos.');

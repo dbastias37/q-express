@@ -336,11 +336,16 @@ QX.meson14=function(O,sim){
    const a=O.actors['primera'+d];
    O.pose(a,...pos,yaw);a.pitch=pitch;a.hand=held
  };
+ // El actor heredado conserva su trayectoria, escala física y prioridad en mano.
+ function modelo(actor,p,i){
+   actor.art22=p.articulos22?.[i];
+   actor.dim22=QX.embalaje.goods[p.items[i]]
+ }
  function client(pack,taking,world,center,r){
    const start=pack.inside+(taking?1:0),items=pack.items.slice(start);
    items.forEach((id,n)=>{
      const side=items.length>1?(n-.5)*.188:0;
-     put(id,world([center[0]+side,center[1]-.076,center[2]]),r+PI)
+     modelo(put(id,world([center[0]+side,center[1]-.076,center[2]]),r+PI),pack,start+n)
    })
  }
  function drawer(w,d,t){
@@ -373,7 +378,7 @@ QX.meson14=function(O,sim){
      const age=j===p.inside-1?(t-p.dropAt)/1000:1;
      const u=clamp(age/.31),v=clamp((age-.31)/.13),soft=id==='chaleco';
      const dx=.055*(1-u),bounce=soft?0:.018*sin(v*PI);
-     put(id,[x+side+dx,y+.017+.471*(1-u*u)+bounce,z+.016*(1-u)],.055*(1-j),-.13*(1-u),.082*(1-u))
+     modelo(put(id,[x+side+dx,y+.017+.471*(1-u*u)+bounce,z+.016*(1-u)],.055*(1-j),-.13*(1-u),.082*(1-u)),p,j)
    }
  }
  // Distribución reproducible. Cada porción viaja desde el pico del dosificador
@@ -471,7 +476,7 @@ QX.meson14=function(O,sim){
        const id=p.items[p.inside],g=E.goods[id];
        let pos=right(home,0,-g.h*.44,0);
        if(g.big&&local)pos=relative(.1,-.255,-.552);
-       put(id,pos,r,0,0,local);
+       modelo(put(id,pos,r,0,0,local),p,p.inside);
        if(local)for(const d of g.big?sides:[1])glove(d,right(pos,d*(g.w*.48+.038),g.h*.39,.051),r,-.084,true)
      }else if(held.what==='tape'){
        put('roll',home,r+.66,-.45,.21,local);

@@ -98,8 +98,22 @@ function secuencia(p){
  if(i===4)result=[...'rerererrrerrrerrre'];
  return result
 }
+// Las identidades y los artículos dependen del guion, nunca del orden en
+// que se abren las salas. Cada partida recibe su propia copia del día.
+const visitas=QX.planes.map(p=>{
+ const i=p.i,solicitudes=secuencia(p).map(t=>({tipo:t==='e'?'envio':'retiro'}));
+ const per=especiales[i]||[[0,(i+2)%6]];
+ for(const [j,k,frase,resena] of per){
+   const d=typeof j==='string'?solicitudes.filter(a=>a.tipo==='envio')[+j.slice(1)]:solicitudes[j];
+   const [nombre,entrada,comentario]=vecinos[p.sede][k];
+   d.perfil={nombre,entrada:frase||entrada,resena:resena||comentario,despedida:'¡Gracias, que te vaya bien!',style:[1,18,3,19,6,21,2,20,4,22,5,7,8,9,10,11,12,18][(p.sede*6+k)%18]}
+ }
+ return {solicitudes,pack:empaques(p)}
+});
+QX.clientes22.repartir(visitas);
 function crear(config,i,level,casos=true){
- const p=QX.planes[i],sede=QX.sedes[p.sede],pack=empaques(p);
+ const p=QX.planes[i],sede=QX.sedes[p.sede];
+ const {solicitudes,pack}=JSON.parse(JSON.stringify(visitas[i]));
  const lote=String(i+1).padStart(3,'0'),cantidad=p.C+p.E;
  const create=(n,out=false)=>{
    const r=(n+i+(out?1:0))%3,numero=1+(i*13+n+(out?50:0))%99;
@@ -107,24 +121,18 @@ function crear(config,i,level,casos=true){
    const gramos=!i&&!out?[1720,4850,3160][n]:560+10*((49*i+97*n+(out?179:116))%502);
    return {codigo,canal:'B'+(r+1),gramos}
  };
- const cargaDeclarada=Array.from({length:p.C},(_,n)=>create(n)),solicitudes=[];
+ const cargaDeclarada=Array.from({length:p.C},(_,n)=>create(n));
  const lotes=i>=21?(i%7===6||p.sede===5?[.23,.48,.79]:i%2?[.32,.64]:[.54]).map(v=>Math.round(v*cantidad)):i===20?[14,28]:[5,7,9,11,13,15,17,19].includes(i)?[Math.ceil(cantidad/2)]:[Math.ceil(cantidad*.45),Math.ceil(cantidad*.78)];
  const casosDia={},extra=(p.C-3)*16+(p.E-2)*32+p.M*26+(p.sede===1?2:p.sede===2?4:0)*cantidad;
  let r=0,e=0,at=0;
- for(const [j,t] of secuencia(p).entries()){
-   const envio=t==='e',tanda=lotes.filter(k=>k<=j).length;
+ for(const [j,turno] of solicitudes.entries()){
+   const envio=turno.tipo==='envio',tanda=lotes.filter(k=>k<=j).length;
    const d=envio?{...create(e,true),tipo:'envio',formato:i===9&&e<2?'mediana':['mediana','pequeña','grande'][(i+e)%3]}:{codigo:cargaDeclarada[r].codigo,tipo:'retiro'};
    if(j)at+=i>=21?(lotes.includes(j)?[48,74,83][p.sede-3]:p.sede===3?2+(j+i)%2:4+(j+i)%5):i===4&&j>=7&&j<=11?2:i===13&&j!==17?3:i===20&&j%14?4:lotes.includes(j)?(i===13?54:24):i===0?13+[0,4,2,1][j-1]:5+((i+j*7)%6);
    if(envio)e++;else r++;
    const grupo=config.clientes?.[d.tipo]?.length||1;
    const persona=((envio?e:r)-1+i*(envio?2:3))%grupo;
-   solicitudes.push({...d,enS:at,tanda,persona})
- }
- const per=especiales[i]||[[0,(i+2)%6]];
- for(const [j,k,frase,resena] of per){
-   const d=typeof j==='string'?solicitudes.filter(a=>a.tipo==='envio')[+j.slice(1)]:solicitudes[j];
-   const [nombre,entrada,comentario]=vecinos[p.sede][k];
-   d.perfil={nombre,entrada:frase||entrada,resena:resena||comentario,despedida:'¡Gracias, que te vaya bien!',style:[1,18,3,19,6,21,2,20,4,22,5,7,8,9,10,11,12,18][(p.sede*6+k)%18]}
+   Object.assign(turno,d,{enS:at,tanda,persona})
  }
  const id=sede.nombre+'/'+p.dia+'/'+lote+'/';
  if(casos&&p.casos.includes('R')){

@@ -1,0 +1,151 @@
+// La identidad es estable durante toda la campaña. El número de actor (style)
+// sólo reserva una posición libre en la fila y se puede reutilizar al salir.
+(()=>{
+'use strict';
+const {bases,objetos}=QX.catalogo22;
+const cantidad=bases.length;
+const modelo=id=>({base:id%cantidad,variante:Math.floor(id/cantidad)});
+// Los vecinos que vuelven en otro día o sucursal conservan su apariencia.
+// El índice es variante * 30 + base. Pares para mujeres, impares para hombres.
+const vecinos={
+ 'Maritza Ríos':28,'Natalia Soto':2,'Gabriel Soto':17,'Caro Uribe':14,'Beto León':9,'Dani Araya':22,
+ 'Raúl Vega':25,'Sol Molina':10,'Lucho Pérez':5,'Eva Muñoz':24,'Simón Bruna':21,'Patricio Núñez':19,
+ 'Paula Rojas':6,'Santi Roco':27,'Luz Guerra':18,'Fabián Jara':13,'Greta Toro':4,'Yuri Bravo':23,
+ 'Bárbara Ulloa':26,'Lalo Vidal':11,'Pilar Díaz':12,'Mauro Solís':3,'Irma Tapia':20,'Nico Neira':15,
+ 'Olga Mena':58,'Rodrigo Araya':29,'Ana Vera':32,'Lautaro Soto':55,'Cata Lagos':42,'Rafael Salas':49,
+ 'Flor Flores':36,'Matías Arias':41,'Andrea Molina':44,'Benja Peña':7,'Sara Paz':54
+};
+// Mismo orden que los personajes originales de datos/jornadas.json.
+// También permite recuperar tutoriales y turnos de versiones anteriores.
+const habituales={
+ envio:[['Julia M.',8],['Camilo R.',31],['Emilia S.',0],['Fabián L.',43],['Inés C.',34],
+        ['Benja V.',37],['Dora P.',50],['Ramón G.',35],['Carla D.',38],['Leo B.',39]],
+ retiro:[['Pilar O.',16],['Manuel A.',45],['Sol F.',40],['Iván T.',53],['Elena N.',48],
+         ['Pedro Z.',47],['Amparo J.',46],['Simón H.',51],['Rocío E.',52]]
+};
+function apariencia(o){
+ if(o.base!=null)return {base:o.base,variante:o.variante};
+ return modelo(o.npc22??vecinos[o.perfil?.nombre]??habituales[o.type]?.[o.person]?.[1]??0)
+}
+const reservados=new Map([...Object.entries(vecinos),...habituales.envio,...habituales.retiro].map(([nombre,id])=>[id,nombre]));
+const reparto=Array.from({length:cantidad*10},(_,i)=>{
+ const base=i*7%cantidad,tono=(base+Math.floor(i/cantidad)*3)%10;
+ return base+cantidad*tono
+}).filter(id=>!reservados.has(id));
+const apellidos=['Castro','Tapia','Valdés','Pino','Riquelme','Roa','Aguilera','Sanhueza','Mella','Contreras','Pavez','Muñoz','Torres','Cruz','Vidal','Reyes','Lagos','Morales','Rosas'];
+const nombreDe=(base,variante)=>reservados.get(base+cantidad*variante)||bases[base].nombre+' '+apellidos[(base+variante)%apellidos.length];
+const vozDe=(base,variante)=>base+variante*3;
+// La galería muestra un ejemplo reproducible. En la campaña cada visita
+// puede traer un encargo distinto, sin cambiar de nombre ni de aspecto.
+function ficha(base,variante=0){
+ const voz=vozDe(base,variante),id=(base+variante*cantidad)*37%objetos.length;
+ const articulo22=({0:68,68:0,37:134,134:37})[id]??id;
+ const articulo=objetos[articulo22],entrada=saludos[voz%saludos.length]+articulo.frases[voz%articulo.frases.length];
+ return {nombre:nombreDe(base,variante),articulo22,articulo,entrada}
+}
+
+// Recorrer el catálogo por familias. El primer artículo de cada pedido tiene
+// su propio parlamento. El segundo se toma de otra parte de la misma rueda.
+const familias=[
+ {piezas:['discos','estuche','reloj','audifonos','camara'],inicio:0,n:68},
+ {piezas:['taza','vino','maceta','cactus','planta'],inicio:68,n:66},
+ {piezas:['libros','figura','zapatilla','chaleco'],inicio:134,n:66}
+];
+// Índice de jornada y de envío dentro de la jornada. Mantener las piezas
+// que exige cada misión, como el zorro de Paula en sus dos visitas.
+const encargos={
+ 2:[[153]],5:[[22,21]],10:[[20]],16:[[172],[184,69]],17:[[129]],18:[[51,55]],20:[[172,70]],
+ 23:[[30]],25:[[52]],29:[[86]],32:[[92]],37:[[175]]
+};
+function repartir(visitas){
+ let turno=0;
+ const presentados={retiro:new Set(),envio:new Set()};
+ const listos=objetos.map((_,i)=>i*37%objetos.length);
+ const vueltas=familias.map(f=>[0,1].map(j=>Array.from({length:f.n},
+   (_,i)=>f.inicio+(i*19+j*Math.floor(f.n/2))%f.n)));
+ const atendidos=new Map(),uso=objetos.map(()=>({retiro:0,envio:0,pack:0}));
+ for(const [dia,{solicitudes,pack}] of visitas.entries()){
+   const puestos=new Set(),pendientes=[];
+   let envio=0,retiro=0;
+   for(const d of solicitudes){
+     const tipo=d.tipo,n=tipo==='envio'?envio++:retiro++,p=tipo==='envio'&&pack[n];
+     if(d.perfil){
+       d.npc22=vecinos[d.perfil.nombre];
+       const elegidos=p&&encargos[dia]?.[n];
+       if(elegidos){
+         p.articulos22=elegidos.slice();
+         for(const id of elegidos)puestos.add(id)
+       }
+       continue
+     }
+     const persona=(n+dia*(tipo==='envio'?2:3))%habituales[tipo].length;
+     if(!p&&!presentados[tipo].has(persona)){
+       // Conservar la primera aparición de cada diálogo del juego original.
+       presentados[tipo].add(persona);
+       d.npc22=habituales[tipo][persona][1];
+       continue
+     }
+     d.npc22=reparto[turno++%reparto.length];
+     pendientes.push({d,p});
+   }
+   // Reservar primero las piezas que se ven en el mesón y luego el contenido
+   // de las cajas cerradas. No repetir en el día ni para una misma persona.
+   function elegir(d,opciones){
+     if(!atendidos.has(d.npc22))atendidos.set(d.npc22,new Set());
+     const anteriores=atendidos.get(d.npc22);
+     const index=opciones.findIndex(k=>!puestos.has(k)&&!anteriores.has(k));
+     const [id]=opciones.splice(index,1);opciones.push(id);
+     puestos.add(id);anteriores.add(id);
+     return id
+   }
+   for(let j=0;j<2;j++)for(const {d,p} of pendientes)if(p?.items?.[j]){
+     const i=familias.findIndex(f=>f.piezas.includes(p.items[j]));
+     const id=elegir(d,vueltas[i][j]);
+     (p.articulos22??=[]).push(id);
+     if(!j){d.articulo22=id;p.linea22=uso[id].pack++%2}
+   }
+   for(const {d,p} of pendientes)if(!p){
+     d.articulo22=elegir(d,listos);
+     d.frase22=uso[d.articulo22][d.tipo]++
+   }
+ }
+}
+
+const retiros=[
+ 'Vengo a buscar #. Traje la boleta.',
+ 'Me avisaron que llegó el encargo. Estoy esperando #. ¿Me lo puede revisar?',
+ '¿Tendrán por acá un paquete con #? Anoté el folio en la boleta.',
+ 'Tengo un retiro a mi nombre. Me enviaron #.',
+ 'Me mandaron #. Pasé a buscar el encargo antes de volver a casa.',
+ 'Aquí está mi comprobante. ¿Llegó la caja con #?',
+ 'Recibí el aviso justo cuando venía pasando. Pedí #.',
+ 'Me encargaron retirar #. ¿Le sirve esta copia de la boleta?'
+];
+const envios=[
+ 'Traigo # en esta caja. ¿Me confirma que va a {ciudad}?',
+ 'Tengo que mandar # a {ciudad}. Traigo la caja lista.',
+ 'Es un envío a {ciudad}. Dejé # en la caja.',
+ '¿Me ayuda a despachar esta encomienda? Lleva # y va a {ciudad}.',
+ 'Me encargaron # desde {ciudad}. Alcancé a cerrar la caja antes de salir.',
+ 'Quiero enviar # a {ciudad}. ¿Podemos revisar el peso?',
+ 'Acá traigo #. ¿Me puede dar un recibo para avisar en {ciudad}?',
+ 'Me pidieron # en {ciudad}. Va todo en un solo paquete.'
+];
+const saludos=['¡Hola! ','Buenas. ','Permiso. ','¡Buen día! ','Disculpe. ','¿Cómo le va? ','',''];
+const gracias=[
+ '¡Gracias! Voy a avisar al tiro.','Muchas gracias por la ayuda.','¡Se pasó! Que tenga un buen día.',
+ '¡Gracias! Alcancé justo antes de la micro.','Mil gracias, que le vaya bien.','¡Muchas gracias! Nos vemos.'
+];
+function dialogo(o,p){
+ const {base,variante}=modelo(o.npc22),voz=vozDe(base,variante);
+ const nombre=nombreDe(base,variante);
+ const retiro=o.type==='retiro',opciones=retiro?retiros:envios;
+ const articulo=objetos[o.articulo22],detalle=QX.embalaje.describir(articulo.nombre);
+ const texto=p?QX.embalaje.text(p,'{ciudad}'):opciones[(o.articulo22+o.frase22)%opciones.length].replace('#',detalle);
+ const resena=retiro?'Retiré '+detalle+' al primer llamado.':
+    p?'Llegué sin caja y me ayudaron a embalar '+QX.embalaje.detalle(p)+'.':
+      'Despaché '+detalle+' y me explicaron el recibo.';
+ return {nombre,entrada:saludos[voz%saludos.length]+texto,despedida:gracias[(voz+o.articulo22)%gracias.length],resena}
+}
+QX.clientes22={apariencia,repartir,dialogo,ficha};
+})();

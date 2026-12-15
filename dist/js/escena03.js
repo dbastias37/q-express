@@ -501,6 +501,12 @@
    put('cabeza',...head);
    if(!staff)put(state.angry?'enojo':'cejas',...head);
    put('sombra',[0,.013,0]);
+   // Pose visual independiente del actor que sigue resolviendo carga y gestos.
+   const manos={};
+   if(!staff)a[key].npc22={x,y,z,r,time,cycle:phase/(2*PI),walk:m,sit,manos,
+     forward:p.forward,side:p.side,run:p.run,carga:grip,pitch:p.pitch,look:p.lookYaw,
+     base:state.base,variante:state.variante,talk:state.hablando||state.angry?1:0,
+     mood:state.angry||state.molesto?[0,1,0]:state.receipt!=null?[1,0,0]:[.18,0,0]};
    let center=[sway*.77,1.119+.71*(lift-.84)-.058*(1-grip)-.069*sit,-.414+.022*sin(phase)*m+.112*sit];
    if(state.center)center=state.center;
    if(cargo){
@@ -514,6 +520,7 @@
        a[key].payload={world,center,r}
      }else put('bulto',center)
    }
+   if(!staff&&state.apoyo22)a[key].npc22.apoyo={center,...state.apoyo22};
    for(const d of [-1,1]){
      const step=phase+(d<0?PI:0),u=sin(step),up=Math.max(0,cos(step))*m;
      const stride=u*m*(.292+.103*(p.run||0)),side=p.side||0,forward=p.forward??1;
@@ -542,7 +549,9 @@
      bone('brazo'+d,arm,mid,.303);bone('codo'+d,mid,hand,.31);
      const relaxed=staff?!(state.held&&d===1):state.empty||d===1&&!state.angry;
      const palm=(relaxed?fore-PI/2:.21)*(1-grip)-.054*grip;
-     put('mano'+d,hand,gesture?.pitch??palm,gesture?.roll||0,gesture?.yaw||0)
+     put('mano'+d,hand,gesture?.pitch??palm,gesture?.roll||0,gesture?.yaw||0);
+     if(!staff&&(grip||gesture||state.reach&&d===1||state.angry&&d===1||d===-1&&(state.receipt!=null||!cargo&&!state.empty)))
+       manos[d]={pos:hand,pitch:gesture?.pitch??palm,roll:gesture?.roll,yaw:gesture?.yaw}
    }
  }
  // Lía comparte la postura, la mirada, la cinemática y las sombras de persona().
@@ -570,7 +579,7 @@
      const t=sim.reducirMovimiento?0:elapsed;
      const wave=smooth(t/.38)*smooth((1.93-t)/.45);
      p.pitch=-.19*wave*sin(PI*clamp((t-.21)/.75));
-     persona(O,librera,p,{empty:true,hands(d){
+     persona(O,librera,p,{empty:true,hablando:wave>.25,hands(d){
        // La mano opuesta a la puerta deja la cara despejada al entrar.
        const u=d===(door<x?-1:1)?wave:0;
        // Invertir el giro del cuerpo mantiene las manos fijas sobre la madera.
@@ -702,7 +711,7 @@
        for(let n=Math.round(60*dt);n>0;n--)avanzar(p,t);
        if(!p.queue.length&&p.leaving){people.delete(no);continue}
        if(hypot(sim.player.x-p.x,sim.player.z-p.z)>.47)
-         persona(O,p.k,p,{box:p.hasBox?{w:.392}:null,angry:t?.red&&!p.queue.length},dt)
+         persona(O,p.k,p,{...QX.clientes22?.apariencia(p.t),box:p.hasBox?{w:.392}:null,angry:t?.red&&!p.queue.length},dt)
      }
      paseo(s,dt);
      for(let door of sim.scene.puertas)if(door.id==='entrada'||door.id==='salida'){
@@ -788,7 +797,8 @@
      for(const p of people){
        const held=handOff?.no===p.no;
        const phase=held?handTime:2;
-       const state={box:p.box?{w:.392}:null,empty:!p.box&&!p.ticket&&!p.receipt,
+       const state={base:p.base,variante:p.variante,hablando:p.step==='atencion'||p.receipt,
+         molesto:p.step==='atencion'&&s.list.some(o=>o.no===p.no&&o.red),box:p.box?{w:.392}:null,empty:!p.box&&!p.ticket&&!p.receipt,
          receipt:p.receipt?smooth(phase/.41)*smooth((1.07-phase)/.44):null};
        const request=s.list.find(o=>o.no===p.no&&o.pack);
        if(request){
@@ -796,7 +806,9 @@
          const remaining=pkg.items.slice(offset);
          if(remaining.length){
            state.box={w:remaining.length===2?.326:QX.embalaje.goods[remaining[0]].w};
-           state.packPerson=true;state.atDesk=p.step==='atencion'
+           state.packPerson=true;state.atDesk=p.step==='atencion';
+           if(Number.isInteger(pkg.articulos22?.[offset]))
+             state.apoyo22={separacion:remaining.length===2?.094:Math.min(.085,state.box.w*.28),bajar:.076}
          }
        }
        const key='publico'+p.style;

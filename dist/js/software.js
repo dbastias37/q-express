@@ -127,11 +127,19 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    stats.calls=stats.vertices=0;
    for(let b of batches)b.dist=Math.hypot(b.mid[0]-cam[0],b.mid[1]-cam[1],b.mid[2]-cam[2])-b.r*.52;
    batches.sort((a,b)=>a.pass-b.pass||a.dist-b.dist);
+   const frame=QX.figuras22?.prepare(scene,cam,fr,true);
+   let pendiente=!!frame?.streams.length;
+   function figurasOpacas(){
+     if(!pendiente)return;
+     pendiente=false;QX.figuras22.raster(frame,W,H,focus,cam,cy,sy,cp,sp,Z,out,luz,rojo,verde,azul,stats)
+   }
    for(let b of batches){
+     if(pendiente&&b.pass>0)figurasOpacas();
      if(b.pass===1.98)continue;
      const ref=b.leaf>=100?scene.actores[b.leaf-100]:scene.piezas[b.leaf];
      if(ref?.wrapped||scene.inspection&&(!ref?.copies||ref.key.startsWith('m14')))continue;
      for(const l of ref?.copies||[ref]){
+     if(frame?.hidden.has(l))continue;
      if(l&&(l.visible===false||b.leaf>=100&&!l.hand&&!fr.intersectsSphere(l.tx,l.door.y,l.tz,l.radius||.74)))continue;
      foreground=!!l?.hand;
      const cv=Math.cos(l?.pitch||0),sv=Math.sin(l?.pitch||0),cr=Math.cos(l?.roll||0),sr=Math.sin(l?.roll||0),size=l?.size||1;
@@ -161,7 +169,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
      }
    }
    }
-   ctx.putImageData(image,0,0);
+   figurasOpacas();ctx.putImageData(image,0,0);
    output.drawImage(screen,0,0,canvas.width,canvas.height);
    stats.resolution=[W,H]
  }

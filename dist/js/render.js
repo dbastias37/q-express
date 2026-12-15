@@ -356,6 +356,7 @@ QX.pintor=function(canvas,scene,assets){
  const stats={baked:ok,version,batches:batches.length,vertices:0,calls:0,vao:binding.supported};
  g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
  const hour=U('turno');
+ const figuras=g.createBuffer(),indices=g.createBuffer();
  function draw(cam,yaw,pitch,scale=1){
    const light=scene.turno||[0,0,0],dusk=light[0],night=light[1];
    g.uniform3fv(hour,light);
@@ -378,10 +379,30 @@ QX.pintor=function(canvas,scene,assets){
    function flush(){
      if(count){g.drawArrays(g.TRIANGLES,start,count);stats.calls++;stats.vertices+=count;count=0}
    }
+   const frame=QX.figuras22?.prepare(scene,cam,frustum);
+   let pendiente=!!frame?.streams.length;
+   function figurasOpacas(){
+     if(!pendiente)return;
+     flush();pendiente=false;
+     g.uniform4f(toyUniform,0,0,1,0);g.uniform2f(fold,1,0);
+     g.uniform4f(pose,0,0,1,0);g.uniform1f(lift,0);
+     binding.bind(figuras,setup);
+     g.bindBuffer(g.ARRAY_BUFFER,figuras);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,indices);
+     for(const q of frame.streams){
+       g.depthRange(0,q.hand?.09:1);
+       g.bufferData(g.ARRAY_BUFFER,q.v.subarray(0,q.count*14),g.STREAM_DRAW);
+       g.bufferData(g.ELEMENT_ARRAY_BUFFER,q.i.subarray(0,q.used),g.STREAM_DRAW);
+       g.drawElements(g.TRIANGLES,q.used,g.UNSIGNED_SHORT,0);stats.calls++;stats.vertices+=q.used
+     }
+     g.depthRange(0,1);g.__qxHand=g.__qxTilt=false;leaf=-2;
+     binding.bind(buffer,setup)
+   }
    for(let b of batches){
+    if(pendiente&&b.pass>0)figurasOpacas();
     const ref=b.leaf>=100?scene.actores[b.leaf-100]:null;
     if(ref?.wrapped||scene.inspection&&(!ref?.copies||ref.key.startsWith('m14')))continue;
     for(const actor of ref?.copies||[ref]){
+    if(frame?.hidden.has(actor))continue;
     if(actor&&(!actor.visible||!actor.hand&&!frustum.intersectsSphere(actor.tx,actor.door.y,actor.tz,actor.radius||.74)))continue;
     if(b.leaf<0&&!frustum.intersectsSphere(...b.mid,b.r))continue;
     if(b.toyBatch!==toyBatch){
@@ -404,7 +425,7 @@ QX.pintor=function(canvas,scene,assets){
     if(!count)start=b.first;count+=b.count
     }
    }
-   flush();if(g.__qxHand){g.depthRange(0,1);g.__qxHand=false}g.depthMask(true);g.disable(g.BLEND);
+   figurasOpacas();flush();if(g.__qxHand){g.depthRange(0,1);g.__qxHand=false}g.depthMask(true);g.disable(g.BLEND);
  }
  return {draw,stats,gl:g};
 };

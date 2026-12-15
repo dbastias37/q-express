@@ -85,6 +85,12 @@ QX.escaparate15=function(O,sim,m,persona,rig){
    for(let w=1;w<=4;w++)a['vent'+w].visible=false
  }
  const person=(style,p,state={empty:true})=>persona(O,typeof style==='number'?'publico'+style:style,p,state,1/60);
+ // Las dos piezas de la vitrina siguen la trayectoria del escaparate original.
+ const sampleId=id=>id==='figura'?172:153;
+ function piece(id,...args){
+   const copy=put(id,...args);
+   copy.art22=sampleId(id);copy.dim22=QX.embalaje.goods[id]
+ }
  const parcelState=center=>({box:{w:.45},center,prop:(pos,r)=>put('carton',[pos[0],pos[1]-.135,pos[2]],r),empty:false});
  const outside=[
    [13,1,-2.31,0],[15,-1,-1.57,5],[16,1,-2.31,22],[17,-1,-1.57,28],[20,1,-2.31,34],[18,-1,-1.57,51]
@@ -145,9 +151,10 @@ QX.escaparate15=function(O,sim,m,persona,rig){
      const state={empty:true};
      if(u<step){
        state.box={w:pack?.31:.45};
+       if(pack)state.apoyo22={separacion:j?.086:.042,bajar:.074};
        state.center=[0,1.153+.044*reach-.031*p.walk,-.414-.224*reach];
        state.prop=(v,r)=>{
-         if(pack)put(j?'zapatilla':'figura',[v[0],v[1]-.074,v[2]],r+PI);
+         if(pack)piece(j?'zapatilla':'figura',[v[0],v[1]-.074,v[2]],r+PI);
          else put('carton',[v[0],v[1]-.135,v[2]],r)
        }
      }else if(u<step+.56){p.grip=1-ramp(u,step,step+.56)}
@@ -161,13 +168,14 @@ QX.escaparate15=function(O,sim,m,persona,rig){
    // Se usan la misma caja, caída, dosificador y cinta que en Atención.
    const now=1000*work,pack={inside:1,items:[wrap(t+2.47)<28?'figura':'zapatilla'],dropAt:10280,
      pours:Array.from({length:QX.embalaje.portions},(_,i)=>10850+i*QX.embalaje.interval),foldAt:14120};
+   pack.articulos22=pack.items.map(sampleId);
    const rightState={empty:true};
    if(work>=3.07&&work<16.25){
      const lift=1-ramp(work,3.07,3.66);
      cardboard([X,Y+.18*lift,Z+.29*lift],pack,now);
      if(work>=9.71&&work<10.28){
        const q=ramp(work,9.71,10.28);
-       put(pack.items[0],[mix(12.68,X,q),1.123+.328*q,mix(3.798,Z,q)])
+       piece(pack.items[0],[mix(12.68,X,q),1.123+.328*q,mix(3.798,Z,q)])
      }
      if(work>=10.28&&work<15){goods(pack,X,Y,Z,now);foam(pack,X,Y,Z,now)}
      if(work>=15.15)seal(X,Y,Z,now-15150);

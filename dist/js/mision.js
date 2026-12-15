@@ -576,9 +576,9 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function packStatus(o){
    const p=o.pack,E=QX.embalaje,fill=E.progress(p);
    const doing=me.bundle?.what;
-   const title=doing==='item'?E.goods[p.items[p.inside]].name:doing?E.tools[doing]:'Embalaje';
+   const title=doing==='item'?E.nombre(p,p.inside):doing?E.tools[doing]:'Embalaje';
    return '<section id="carrying" class="pack14">'+icon('box')+'<div><b>'+esc(title)+'</b> · '+QX.numero(o.win)+' · '+esc(o.code)+
-     '<small>'+p.items.map((k,j)=>(j<p.inside?'✓ ':'')+E.goods[k].name).join('  ·  ')+'</small>'+
+     '<small>'+p.items.map((k,j)=>(j<p.inside?'✓ ':'')+esc(E.nombre(p,j))).join('  ·  ')+'</small>'+
      (doing==='foam'||fill?'<div class="level14" role="progressbar" aria-label="Plumavit" aria-valuenow="'+Math.round(fill*100)+'"><i style="width:'+fill*100+'%"></i></div>':'')+'</div></section>'
  }
  async function send(c,then){
