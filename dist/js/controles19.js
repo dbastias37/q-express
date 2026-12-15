@@ -2,38 +2,8 @@
 // del ratón pueden estar en cualquiera de las vistas cuando llega un keyup.
 (()=>{
  'use strict';
- const right={
-   ArrowUp:'KeyW',ArrowLeft:'KeyA',ArrowDown:'KeyS',ArrowRight:'KeyD',
-   KeyI:'ArrowUp',KeyJ:'ArrowLeft',KeyK:'ArrowDown',KeyL:'ArrowRight',
-   F9:'F8',Enter:'KeyE',NumpadEnter:'KeyE',ShiftRight:'ShiftRight',Backspace:'Escape',
-   KeyO:'KeyT',KeyP:'KeyR',KeyU:'KeyI',KeyY:'KeyQ',KeyN:'KeyB',Period:'KeyH',
-   Comma:'KeyF',Numpad0:'Numpad0',Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',Numpad4:'Digit4'
- };
- const left={KeyC:'KeyI',KeyZ:'ArrowLeft',KeyX:'ArrowRight',KeyG:'ArrowUp',KeyV:'ArrowDown'};
+ const fixed={Numpad0:'Numpad0',F9:'F8',NumpadEnter:'KeyE',Backspace:'Escape',Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',Numpad4:'Digit4'};
  const moves={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight'};
- const bindings=[
-   ['Caminar','W A S D','Flechas','Stick izquierdo'],
-   ['Mirar','Ratón','I J K L','Stick derecho'],
-   ['Gestos','Clic rueda','Num 0 · J / L','R3 · Stick der.'],
-   ['Correr','Mayús izq.','Mayús der.','Gatillo izq. o L3'],
-   ['Acción / Aceptar','E','Enter','A / ✕ o RT'],
-   ['Volver / Ayuda','Esc','Retroceso','B / ○'],
-   ['Tablilla','T','O','X / □'],
-   ['Inspeccionar','C','U','Y / △'],
-   ['Bolsillo','Q','Y','LB / L1'],
-   ['Reseñas / Envase','R','P','RB / R1'],
-   ['Guardar lectura','B','N','Cruceta ↓'],
-   ['Ayudas','H','Punto','Cruceta ↑'],
-   ['Probar juguete','F','Coma','Select']
- ];
- function help(){
-   return '<section><small>Q-EXPRESS &nbsp; / &nbsp; DÚO LOCAL</small><h2>Partida en pausa</h2>'+
-     '<table><thead><tr><th>Acción</th><th>J1</th><th>J2</th><th>J2 · Control</th></tr></thead><tbody>'+
-     bindings.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+
-     '</tbody></table><p>En los paneles, usa las teclas de movimiento o la cruceta. Al abrir un PC, pulsa arriba para elegir Inicio. En el inventario, sube o baja para elegir fila y usa izquierda o derecha para asignar la repisa.</p>'+
-     '<p>J1 puede mirar también con Z, X, G y V. F6 invierte los lados. F1 o Start pausa a los dos.</p>'+
-     '<footer><button id="exit19">Volver al menú</button><button id="continue19">Seguir jugando</button></footer></section>'
- }
  // El indicador de selección es independiente del foco nativo. Se conserva
  // por identificador cuando la jornada vuelve a construir el panel.
  function cursor(seat){
@@ -41,6 +11,7 @@
    function list(){
      root=seat.frame.contentDocument.getElementById('desk03');
      if(mode!==seat.input.panel.mode){mode=seat.input.panel.mode;selected=''}
+     if(!root)return [];
      const menu=root.querySelector('.xpMenu');
      const items=[...(menu||root).querySelectorAll('button:not([disabled]),select[data-cell]')].filter(b=>b.getClientRects().length);
      // Acceso inmediato con la cruceta hacia arriba, incluso en un lote de 48 filas.
@@ -100,16 +71,18 @@
    const v=Math.min(1,(len-.17)/.83)/len;
    return [x*v,y*v]
  }
- // Los avisos muestran el dispositivo que J2 está usando. Guardar los
- // valores originales evita transformar dos veces un mismo atajo.
- const names=[
-   {I:'C'},
-   {E:'Enter',Q:'Y',T:'O',I:'U',F:'Coma',R:'P',B:'N',H:'Punto',Esc:'Retroceso'},
-   {E:'A / ✕',Q:'LB',T:'X / □',I:'Y / △',F:'Select',R:'RB',B:'↓',H:'↑',Esc:'B / ○'}
- ];
- function labels(seat){
-   const doc=seat.frame.contentDocument;
-   const key=k=>names[seat.i+(seat.usingPad?1:0)][k]||k;
+ // El HUD se regenera con frecuencia. Guardar la letra lógica evita traducir
+ // una segunda vez una tecla que el jugador ya ha cambiado.
+ function labels(seat,profile){
+   const doc=seat.frame.contentDocument,settings=QX.ajustes;
+   const key=k=>{
+     if(k==='WASD')return seat.usingPad?'Stick izq.':['W','A','S','D'].map(key).join('');
+     if(k==='Mayús')return settings.display(settings.profiles[seat.usingPad?'pad':profile].ShiftLeft);
+     const code=k==='Esc'?'Escape':'Key'+k;
+     if(k==='Esc'&&!seat.usingPad)return seat.i?'Retroceso':k;
+     const value=settings.profiles[seat.usingPad?'pad':profile][code];
+     return value==null?k:settings.display(value)
+   };
    function update(){
      for(const el of doc.querySelectorAll('#game kbd')){
        const k=el.dataset.original19??=el.textContent,v=key(k);
@@ -121,25 +94,25 @@
    // Sólo adaptar instrucciones. La letra B de un canal o una columna
    // del inventario siempre conserva su nombre.
    seat.keys=text=>text?.replace(/(\b(?:con|Con|pulsa|Pulsa|Usa|usa|Mantén|mantén|presiona|Presiona) |^)(E|T|Q|I|R|B|H|F|Esc)\b/g,
-     (_,prefix,k)=>prefix+key(k)).replace(/\bWASD\b/g,seat.i?(seat.usingPad?'el stick izquierdo':'las flechas'):'WASD')
-     .replace('Mira con el ratón.',seat.i?(seat.usingPad?'Mira con el stick derecho.':'Mira con I, J, K y L.'):'Mira con el ratón.');
-   seat.keyName=key;
+     (_,prefix,k)=>prefix+key(k)).replace(/\bWASD\b/g,seat.usingPad?'el stick izquierdo':['W','A','S','D'].map(key).join(''))
+     .replace('Mira con el ratón.',seat.usingPad?'Mira con el stick derecho.':seat.i?'Mira con '+['Up','Left','Down','Right'].map(dir=>settings.display(settings.profiles.right['Arrow'+dir])).join(' ')+'.':'Mira con el ratón.');
+   seat.keyName=key;seat.sim.hints=seat;
    const observer=new MutationObserver(changes=>{
      if(changes.some(c=>[...c.addedNodes].some(n=>n.nodeType===1&&(n.tagName==='KBD'||n.querySelector('kbd')))))update()
    });
    observer.observe(doc.getElementById('game'),{childList:true,subtree:true});
    seat.refreshKeys=update;update()
  }
- function router({seats,pause,swap,tell,byId}){
+ function router({seats,menu,swap,tell,byId}){
    const generated=new WeakSet(),held=new Map(),cursors=seats.map(cursor);
-   const padState=seats[1].pad={x:0,y:0,h:0,v:0,run:false};
+   const split=seats.length===2,j=split?1:0,player=seats[j],settings=QX.ajustes;
+   const padState=player.pad??={x:0,y:0,h:0,v:0,run:false};
    let active=false,padId=null,lastButtons=[],repeatAt=0,lastDir='',ignorePad=false;
-   function send(i,code,down,repeat=false,shift=false){
+   function send(i,code,down,repeat=false,shift=false,fromPad=false){
      const seat=seats[i];
-     if(!seat.input)return;
-     if(down&&seat.paused)return;
+     if(!seat.input||down&&seat.paused)return;
      const {panel,shop}=seat.input;
-     if(down&&(shop.active||panel.active)){
+     if(down&&(shop.active||panel.active)&&(split||fromPad)){
        const alt=moves[code]||code;
        if(!shop.active&&!panel.powerActive&&cursors[i].press(alt))return;
        code=alt
@@ -150,35 +123,47 @@
      generated.add(event);w.document.body.dispatchEvent(event)
    }
    function route(e){
-     if(generated.has(e)||e.target?.closest?.('.qxPortal input'))return;
+     if(!active||generated.has(e))return;
      const down=e.type==='keydown',k=e.code;
      if(down&&(e.metaKey||e.ctrlKey||e.altKey))return;
-     if(!active)return;
-     if(seats[0].paused){
-       if(e.target.ownerDocument!==document){e.stopImmediatePropagation();e.preventDefault()}
-       if(down&&!e.repeat&&['F1','Escape','Backspace'].includes(k)){e.preventDefault();pause(false)}
-       return
+     const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+     if(menu.active){
+       stop();if(down)menu.key(e);return
      }
-     if(k==='F1'||k==='F6'){
-       e.preventDefault();e.stopImmediatePropagation();
-       if(down&&!e.repeat){if(k==='F6')swap();else pause(true)}
-       return
+     if(!down&&held.has(k)){stop();release(k);return}
+     const {panel,shop}=seats[0].input;
+     if((k==='F1'||k==='Escape'&&!seats[0].input.gestures?.active&&!panel.active&&!shop.active)&&menu.available){
+       stop();if(down&&!e.repeat)menu.open();return
      }
-     e.preventDefault();e.stopImmediatePropagation();
-     const i=Object.hasOwn(right,k)?1:0,code=right[k]||left[k]||k;
-     if(!down){release(k);return}
-     if(i===1)device(false);
+     if(split&&k==='F6'){stop();if(down&&!e.repeat)swap();return}
+     // El texto de Intranet, el crucigrama y las teclas de los menús son literales.
+     if(e.target?.closest?.('input,textarea,[contenteditable]')||!split&&(!menu.available||shop.reading))return;
+     if(!down||!split&&e.target?.closest?.('select'))return;
+     const second=split&&(settings.code('right',k)||fixed[k]);
+     const i=second?1:0,primary=split?'left':'solo';
+     let code=second||settings.code(primary,k);
+     if(!split&&k==='ShiftRight'&&!code&&settings.profiles.solo.ShiftLeft==='ShiftLeft')code='ShiftLeft';
+     if(i===j)device(false);
+     if(!code){
+       if(k==='ShiftRight')return stop();
+       // Al reasignar una acción, su antigua tecla deja de dispararla.
+       if(Object.hasOwn(settings.labels,k)&&k!=='Escape'&&!k.startsWith('Digit')){stop();return}
+       if(!split)return;
+       code=k
+     }
+     stop();
      if(e.repeat){
        if(held.has(k)&&(seats[i].input.panel.active||seats[i].input.shop.active)&&
            (moves[code]||code.startsWith('Arrow')))send(i,code,true,true);
        return
      }
-     press(k,i,code,held.has(i?'ShiftRight':'ShiftLeft'))
+     const shift=[...held.values()].some(v=>v.i===i&&v.code==='ShiftLeft')||i===j&&padState.run;
+     press(k,i,code,shift)
    }
    function press(source,i,code,shift=false){
      if(held.has(source))return;
      held.set(source,{i,code});
-     send(i,code,true,false,shift)
+     send(i,code,true,false,shift,source.startsWith('pad'))
    }
    function release(source){
      const item=held.get(source);if(!item)return;
@@ -196,27 +181,35 @@
      resetStick();ignorePad=padId!==null;
      for(const seat of seats)seat.input?.clear()
    }
+   function refresh(){
+     for(const seat of seats)seat.refreshKeys?.();
+     if(!split)return;
+     byId('device19').textContent=player.usingPad?'Control':'Teclado';
+     byId('hint19').textContent=player.usingPad?'Sticks · '+player.keyName('E'):player.keys('WASD')+' · '+player.keyName('E');
+     byId('hintLeft19').textContent=seats[0].keys('WASD')+' · '+seats[0].keyName('E')
+   }
    function device(pad){
-     if(seats[1].usingPad===pad)return;
-     seats[1].usingPad=pad;seats[1].refreshKeys?.();
-     byId('device19').textContent=pad?'Control':'Teclado';
-     byId('hint19').textContent=pad?'Sticks · A / ✕':'Flechas · IJKL · Enter'
+     if(player.usingPad===pad)return;
+     player.usingPad=pad;refresh()
    }
    function changeDevice(pad){
-     seats[1].input.gestures?.pad(null);
+     player.input.gestures?.pad(null);
      for(const key of [...held.keys()])if(key.startsWith('pad'))release(key);
      resetStick();ignorePad=false;lastButtons=[];padId=pad?.index??null;
      device(!!pad);
-     if(pad)tell('Control conectado · Jugador 2');
-     else tell('Control desconectado · J2 puede seguir con el teclado')
+     if(pad)tell(split?'Control conectado · Jugador 2':'Control conectado');
+     else tell('Control desconectado · Puedes seguir con el teclado')
    }
    function update(t){
      if(!active){
        for(const seat of seats){
-         labels(seat);listen(seat.frame.contentWindow);
-         seat.frame.contentDocument.addEventListener('pointerdown',()=>cursors[seat.i].reset(),true)
+         labels(seat,!split?'solo':seat.i?'right':'left');
+         if(split)listen(seat.frame.contentWindow);
+         seat.frame.contentDocument.addEventListener('pointerdown',()=>{
+           cursors[seat.i].reset();if(!split)device(false)
+         },true)
        }
-       active=true
+       active=true;refresh()
      }
      for(const c of cursors)c.refresh();
      let pad;
@@ -228,31 +221,34 @@
      const [x,y]=stick(pad,0),[h,v]=stick(pad,2);
      if(ignorePad){if(!b.some(Boolean)&&!x&&!y&&!h&&!v)ignorePad=false;return}
      if(h||v||x||y||b.some(Boolean))device(true);
-     if(b[9]&&!was[9]){pause(!seats[0].paused);return}
-     if(seats[0].paused){if((b[0]&&!was[0])||(b[1]&&!was[1]))pause(false);return}
-     const {panel,shop,gestures}=seats[1].input,menu=panel.active||shop.active;
-     const choosing=gestures?.pad(b,h,v);
-     const blockLook=gestures?.blockLook;
-     if(menu){
-       const dir=b[12]?'ArrowUp':b[13]?'ArrowDown':b[14]?'ArrowLeft':b[15]?'ArrowRight':
-         Math.max(Math.abs(x),Math.abs(y))<.55?'':Math.abs(x)>Math.abs(y)?x>0?'ArrowRight':'ArrowLeft':y>0?'ArrowDown':'ArrowUp';
-       if(dir&&(dir!==lastDir||t>=repeatAt)){
-         send(1,dir,true);send(1,dir,false);repeatAt=t+(dir===lastDir?175:415)
-       }
-       lastDir=dir;Object.assign(padState,{x:0,y:0,h:0,v:0,run:false})
+     const dir=b[12]?'ArrowUp':b[13]?'ArrowDown':b[14]?'ArrowLeft':b[15]?'ArrowRight':
+       Math.max(Math.abs(x),Math.abs(y))<.55?'':Math.abs(x)>Math.abs(y)?x>0?'ArrowRight':'ArrowLeft':y>0?'ArrowDown':'ArrowUp';
+     const step=dir&&(dir!==lastDir||t>=repeatAt);
+     if(step)repeatAt=t+(dir===lastDir?135:375);
+     lastDir=dir;
+     if(menu.active){menu.pad(b.findIndex((on,n)=>on&&!was[n]),step?dir:'');return}
+     if(b[9]&&!was[9]&&menu.available){menu.open(true);return}
+     const {panel,shop,gestures}=player.input,inPanel=panel.active||shop.active;
+     const choosing=gestures?.pad(b,h,v),blockLook=gestures?.blockLook;
+     if(inPanel){
+       if(step){send(j,dir,true,false,false,true);send(j,dir,false)}
+       Object.assign(padState,{x:0,y:0,h:0,v:0,run:false})
      }else{
-       lastDir='';Object.assign(padState,{x,y,h:blockLook?0:h*Math.abs(h),v:blockLook?0:v*Math.abs(v),run:!!(b[6]||b[10])})
+       const map=settings.profiles.pad;
+       Object.assign(padState,{x,y,h:blockLook?0:h*Math.abs(h),v:blockLook?0:v*Math.abs(v),run:!!(b[map.ShiftLeft]||b[map.run2])})
      }
-     const keys=['KeyE','Escape','KeyT','KeyI','KeyQ','KeyR',null,'KeyE','KeyF',null,null,null,'KeyH','KeyB','Digit1','Digit2'];
-     keys.forEach((code,n)=>{
-       if(!code)return;
-       if(!choosing&&b[n]&&!was[n]&&(!menu||n<12))press('pad'+n,1,code);
-       if(!b[n]&&was[n])release('pad'+n)
+     b.forEach((on,n)=>{
+       if(!on&&was[n])release('pad'+n);
+       if(choosing||!on||was[n])return;
+       // La navegación siempre conserva A/B y la cruceta, incluso tras remapear.
+       const action=inPanel?(n===0||n===7?'KeyE':n===1?'Escape':n>=12?'':settings.code('pad',n)):settings.code('pad',n);
+       if(!action||action==='ShiftLeft'||action==='run2')return;
+       press('pad'+n,j,action==='use2'?'KeyE':action,padState.run)
      })
    }
    listen(window);
    addEventListener('blur',()=>{if(!document.hasFocus())clear()});
-   return {update,clear}
+   return {update,clear,refresh}
  }
- QX.controles19={router,help,stick}
+ QX.controles19={router,stick}
 })();

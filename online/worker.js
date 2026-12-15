@@ -22,8 +22,9 @@ async function commandDB(db,b){
    check(row||create,'Sala inexistente',404);
    const o=service.init(id,row?JSON.parse(row.estado):{practice:b.practice===true,difficulty:b.difficulty,incidencias:b.incidencias!==false});
    const {seq,phase,players}=o.game.state,last=o.last.slice(),coords=players.map(({x,z,yaw,pitch})=>[x,z,yaw,pitch]);
+   const previousBreaks=o.breaks.slice();
    const reply=service.api(o,b),i=reply.i,p=players[i],a=coords[i];
-   if(b.type==='sync'&&!b.action&&seq===o.game.state.seq&&phase===o.game.state.phase&&o.last[i]-last[i]<1000&&
+   if(!previousBreaks[i]&&!b.pause&&b.type==='sync'&&!b.action&&seq===o.game.state.seq&&phase===o.game.state.phase&&o.last[i]-last[i]<1000&&
       p.x===a[0]&&p.z===a[1]&&p.yaw===a[2]&&p.pitch===a[3])return reply;
    const q=create?
     db.prepare('INSERT OR IGNORE INTO salas(codigo,estado) VALUES (?,?)').bind(id,pack(o)):

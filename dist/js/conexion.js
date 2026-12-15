@@ -1,6 +1,7 @@
 // El cliente no suministra hora ni elige el trabajador de una orden de red.
 // Una única solicitud en curso conserva el orden de los pasos y de las acciones.
 QX.conexion=function({sim,config,onView,onError,onDisconnect}){
+ let paused=false,restartVote=false,pausedAt=0,pausedMs=0;
  let transient=false,auth,local,base,player=0,steps=[],pending=[],running=false,stopped=false,view,offline=false,force=true,last=0,seq=0;
  const store=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
  const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
@@ -46,11 +47,13 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  function show(v){
    if(stopped||cambio(v))return;
    if(!view||v.day!==view.day||v.attempt!==view.attempt||v.practice!==view.practice||v.one!==view.one)force=true;
+   if(force)restartVote=false;
    view=v;
    if(force){reset();force=false;steps=[]}
    onView(view)
  }
  function soloTick(){
+   if(paused)return;
    let s=local.state;if(['lost','end','balance'].includes(s.phase))return;
    Object.assign(s.players[player],pos());local.advance(now());show(local.view(player));
    if(['balance','end','lost'].includes(s.phase)||Date.now()-last>1400)saveLocal()
@@ -75,7 +78,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    return v
  }
  function push(precise=false){
-   if(local||!auth||!view||offline||stopped)return;
+   if(paused||local||!auth||!view||offline||stopped)return;
    const {x,y,z,yaw,pitch}=sim.player,q=steps.at(-1);
    if(q&&q[0]===x&&q[1]===y&&q[2]===z&&q[3]===yaw&&q[4]===pitch)return;
    if(precise||!q||Math.hypot(q[0]-x,q[2]-z)>.119||Math.abs(yaw-q[3])>.14||Math.abs(pitch-q[4])>.14)steps.push([x,y,z,yaw,pitch]);
@@ -88,7 +91,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    const item=pending[0];push(true);
    const batch=steps.splice(0,72);
    try{
-     const a=await request({...auth,type:'sync',day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
+     const a=await request({...auth,type:'sync',pause:paused,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
      if(stopped)return;
      if(a.correct||offline)force=true;
      if(offline){offline=false;onDisconnect(false)}
@@ -103,6 +106,18 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  const timer=setInterval(()=>{if(stopped)return;if(local)soloTick();else if(auth)sync()},85);
  addEventListener('pagehide',saveLocal);
  return {
+  pause(value){
+    if(value===paused)return;
+    if(local&&value){soloTick();saveLocal();pausedAt=Date.now()}
+    if(local&&!value)pausedMs+=Date.now()-pausedAt;
+    paused=value;restartVote=false;
+    if(local&&!value)base=Date.now()-local.state.clock/local.state.speed
+  },
+  vote(value){restartVote=!!value&&paused&&!!auth},
+  restart(){
+    if(!paused||!local?.restart())return false;
+    base=Date.now();force=true;show(local.view(player));saveLocal();return true
+  },
   get solo(){return !!local},get id(){return player},get code(){return auth?.code},
   get campaign(){return guardado()?.s},get relocating(){return going},mapExit(){writing=true},get saved(){return guardado()?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
   async local(speed,resume=false,practice=false,one=true,difficulty='normal',sample=null,test=null,incidencias=true){
@@ -110,10 +125,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     transient=!!sample||!!test;
     const old=sample?{s:sample}:resume?one?guardado():read('qx3:partida'):null;
     force=true;steps=[];
-    local=QX.partida(config,{sim,apagones:true,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias});player=old?.player||0;base=old?.base||Date.now();
+    local=QX.partida(config,{sim,nowMs:()=>(paused?pausedAt:Date.now())-pausedMs,apagones:true,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias});player=old?.player||0;base=old?.base||Date.now();
     // La campaña individual se congela al volver al menú. Una práctica
     // aparte no consume el tiempo guardado de quienes esperan en la fila.
-    if(old&&one)base=Date.now()-local.state.clock/local.state.speed;
+    if(old)base=Date.now()-local.state.clock/local.state.speed;
     local.advance(now());show(local.view(player));saveLocal()
   },
   async connect(type,code,practice=false,difficulty='normal',incidencias=true){
@@ -123,11 +138,12 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     player=a.i;show(a.view);return a.code
   },
   swap(){
-    if(!local||local.state.one||stopped)return;
+    if(paused||!local||local.state.one||stopped)return;
     Object.assign(local.state.players[player],pos());player=1-player;force=true;
     local.advance(now());show(local.view(player));saveLocal()
   },
   async command(c){
+    if(paused)return {ok:false,msg:'Partida en pausa'};
     if(stopped||offline)return {ok:false,msg:'Esperando conexión'};
     if(local){
       const s=local.state;Object.assign(s.players[player],pos());
@@ -140,6 +156,6 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     })
   },
   step:push,
-  stop(clear=false){if(!clear&&local?.state.one)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice&&!local.state.one)store('qx3:partida',null)}
+  stop(clear=false){if(!clear&&local)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice&&!local.state.one)store('qx3:partida',null)}
  }
 };

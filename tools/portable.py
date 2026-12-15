@@ -28,6 +28,8 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
     html=(root/'index.html').read_text(encoding='utf8').replace('href="marca/simbolo.svg"','href="'+data('marca/simbolo.svg')+'"')
     css=(root/'interfaz.css').read_text(encoding='utf8')+'\n'+(root/'intranet21.css').read_text(encoding='utf8')
     html=html.replace('<link rel="stylesheet" href="intranet21.css">','')
+    css+='\n'+(root/'pausa.css').read_text(encoding='utf8')
+    html=html.replace('<link rel="stylesheet" href="pausa.css">','')
     css=re.sub(r'url\(([^)]+)\)',lambda m:'url('+data(m[1])+')',css)
     html=html.replace('<link rel="stylesheet" href="interfaz.css">','<style>'+css+'</style>')
     if libreria: html=html.replace('</title>', ' · Muestra</title><script>window.LIBRERIA18=true</script>')

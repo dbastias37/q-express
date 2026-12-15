@@ -111,7 +111,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  scene.caras.length=0;
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const music=new Audio(window.PACK?PACK['audio/invierno.mp3']:'audio/invierno.mp3');
- music.preload='auto';music.volume=.91;
+ music.preload='auto';music.volume=.91*(QX.ajustes?.levels.master??100)*(QX.ajustes?.levels.music??100)/10000;
  try{music.muted=!preview&&(localStorage.getItem('qx3:mute')==='1'||localStorage.getItem('qx3:noMusic')==='1')}catch{}
  const logo='<span class="logo17" aria-label="Q-Express"></span>';
  const chapters=[[0,'Verónica'],[11,'La carta'],[80,'El homenaje'],[96,'Cordillera'],[115,'Créditos']];

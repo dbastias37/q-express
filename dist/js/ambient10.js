@@ -706,12 +706,37 @@ function connect(ctx){
      case 'open':tone(.03,407,.034,.28,1.54);break;
    }
  }
- return {master,music,section,soft,fx}
+ return {master,music,effects,section,soft,fx}
 }
 
 QX.ambient10=function(){
  let ctx=null,mixer=null,part=null,timer=0,muted=false,enabled=true;
  let index=0,offset=0,epoch=0,cursor=0;
+ try{const saved=Number(localStorage.getItem('qx3:track'));if(Number.isInteger(saved)&&album[saved])index=saved}catch{}
+ const levels=QX.ajustes?.levels||{master:100,music:100,effects:100,alerts:100};
+ // Las alarmas y los sonidos físicos proceden de otros contextos de Web Audio.
+ // Mantener un único bus por grupo y contexto permite cambiar el nivel al vuelo.
+ const buses=new Map();
+ const volume=type=>muted?0:levels.master*levels[type]/10000;
+ function output(ac,type){
+   if(!buses.has(ac)){
+     buses.set(ac,{});
+     ac.addEventListener('statechange',()=>{if(ac.state==='closed')buses.delete(ac)})
+   }
+   const channels=buses.get(ac);
+   if(!channels[type]){
+     const gain=channels[type]=ac.createGain();gain.gain.value=volume(type);gain.connect(ac.destination)
+   }
+   return channels[type]
+ }
+ function mix(){
+   for(const [ac,channels] of buses)for(const [type,g] of Object.entries(channels))
+     if(ac.state!=='closed')g.gain.setTargetAtTime(volume(type),ac.currentTime,.013);
+   if(!mixer)return;
+   mixer.soft(mixer.master,muted?0:levels.master/100,.018);
+   mixer.soft(mixer.music,enabled&&!muted ? .91*levels.music/100 : 0,.09);
+   mixer.soft(mixer.effects,levels.effects/100,.018)
+ }
  function tick(){
    if(!ctx||!part||ctx.state==='closed')return;
    const t=ctx.currentTime;
@@ -735,10 +760,9 @@ QX.ambient10=function(){
    part.end();part=null
  }
  function sync(){
+   mix();
    if(!ctx||!mixer)return;
    const musicOn=enabled&&!muted;
-   mixer.soft(mixer.master,muted?0:1,.018);
-   mixer.soft(mixer.music,musicOn?.91:0,.09);
    if(!musicOn){pause();return}
    if(!part){
      part=mixer.section(index);
@@ -771,10 +795,15 @@ QX.ambient10=function(){
    ctx=mixer=null;offset=0
  }
  return {
-   start,stop,
+   start,stop,mix,output,
+   get muted(){return muted},get enabled(){return enabled},
    mute(v){muted=!!v;sync()},
    music(v){enabled=!!v;sync()},
-   next(){pause();offset=0;index=(index+1)%album.length;sync();return album[index].title},
+   next(direction=1){
+     pause();offset=0;index=(index+(direction<0?-1:1)+album.length)%album.length;
+     try{localStorage.setItem('qx3:track',index)}catch{}
+     sync();return album[index].title
+   },
    get title(){return album[index].title},
    get index(){return index},
    get count(){return album.length},

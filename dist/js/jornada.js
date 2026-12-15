@@ -210,7 +210,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(loc.startsWith('L')&&!b.first)b.first=slot(loc);
    if(loc.startsWith('a')&&/^a\d$/.test(loc))b.inStore=true
  }
- function prepare(){
+ function prepare(start=null){
    gestures.events.length=0;
    s.edition=config.version>=17?17:config.version>=16?16:config.version>=15?15:config.version>=14?14:config.version>=13?13:12;
    s.drawers=s.packPlan=null;
@@ -219,7 +219,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.edition>=17)for(const h of s.history){delete h.parcels;delete h.book;delete h.orders}
    s.plan16=null;s.cases=null;s.pendingLabel=null;s.observed16=false;
    if(campaña()){
-     s.plan16=QX.semana16.crear(config,s.day,level,s.incidencias!==false);
+     s.plan16=start?.plan||QX.semana16.crear(config,s.day,level,s.incidencias!==false);
      s.cases=copy(s.plan16.casos);delete s.reason;s.attempt=(s.attempt||0)+1
    }
    if(s.edition>=14&&!training&&s.day>=2){
@@ -236,7 +236,10 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     bill:[],numbers:s.day>0,truck:'fuera',truckAt:0,order:false,
     damage:[],visitas:{},locked:false,closed:s.players.map(()=>false),votes:s.players.map(()=>null),doors:{},admission:true,issued:0,logbook:[],saved:false});
    for(let p of s.players)Object.assign(p,QX.inicioOperador(p.id),{punched:false,receipt:null,bundle:null,label16:null});
-   QX.tienda.reset(s);
+   // El saldo del inicio ya incluye el sueldo y las compras de días anteriores.
+   if(start)Object.assign(s,start.saldo);
+   else QX.tienda.reset(s);
+   if(training&&one)s.samples={ocho:null,dopamine:null};
    for(let [i,d] of declared().entries())if(day().cargaReal.includes(d.codigo)){
       const b=item(d,(modern()?[1,2,0]:[1,2,1])[i%3],'R');
       if(s.cases?.R?.code===b.id)b.rotulo=s.cases.R.falso;
@@ -253,7 +256,18 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      s.power=power.fresh(s,end,true);
      if(s.test?.power)drill()
    }
-   if(campaña())s.inicio16=copy(saldo())
+   if(training)s.attempt=(s.attempt||0)+1;
+   if(campaña()||training)s.inicio16=copy(saldo())
+ }
+ // Sólo el anfitrión puede reiniciar. No se acepta como acción de un cliente.
+ function restart(){
+   if(!s.inicio16||!['prep','live','close'].includes(s.phase))return false;
+   const inicial=copy(s.inicio16);
+   if(inicial.previous?.status==='reclamo'&&s.history.at(-1)?.cases?.G?.id===inicial.previous.id)
+     s.history.at(-1).cases.G.status='reclamo';
+   prepare({saldo:inicial,plan:copy(s.plan16)});
+   s.rev++;
+   return true
  }
  // El banco usa la misma jornada y la misma cola. No escribe en el progreso.
  function drill(){
@@ -1041,7 +1055,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const shift=modern()?{morning:morning(),openAt:s.openAt,ready:morning()&&ready(),end,
      total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
      left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
-   return copy({i,one,emotes:gestures.sample(s),...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
+   return copy({i,one,emotes:gestures.sample(s),canRestart:!!s.inicio16,...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
     facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,closed,votes,admission,trip,reason,numbers,rev,
@@ -1053,7 +1067,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     delivered:!!s.list,sent:!!s.sent,saved:s.saved,downloaded:order&&loaded(),tasks:closing?tasks():[],
     differences:s.list?compare().filter(a=>a.wrong).map(a=>a.code+' · '+a.why):[]})
  }
- return {get state(){return s},emotes:gestures.events,advance,command,view,compare,tasks,location}
+ return {get state(){return s},emotes:gestures.events,advance,command,restart,view,compare,tasks,location}
 }
 QX.partida=partida;
 })();

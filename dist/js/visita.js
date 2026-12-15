@@ -54,8 +54,8 @@
  const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
  const soundscape=seat?.audio||QX.ambient10();
- const muted=()=>{try{return localStorage.getItem('qx3:mute')==='1'}catch{return false}};
- soundscape.mute(muted());
+ const muted=()=>soundscape.muted;
+ try{soundscape.mute(localStorage.getItem('qx3:mute')==='1')}catch{}
  try{soundscape.music(localStorage.getItem('qx3:noMusic')!=='1')}catch{}
  for(const event of ['pointerdown','pointerup','keydown','click'])document.addEventListener(event,soundscape.start,true);
  addEventListener('pagehide',soundscape.stop);
@@ -74,7 +74,7 @@
  const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live});
  if(!params.has('dev'))scene.caras.length=0;
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
- const key=new Set(),joy={x:0,y:0,id:-1},pad=seat?.pad;
+ const key=new Set(),joy={x:0,y:0,id:-1},pad=seat?.pad||{x:0,y:0,h:0,v:0,run:false};
  const coarse=!seat&&(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil'));
  const help=$('help'),tip=$('use'),diag=$('diag'),touch=$('touch'),dot=$('reticle');
  let pouring=null,aim=null,active=false,dirty=true,drag=false,dev=!mission&&params.has('dev'),measure=!mission&&params.has('medir');
@@ -91,7 +91,7 @@
    locking=false;retry=wantsLook;show(false)
  }
  sim.centrarRaton=()=>{
-   if(seat?.i===1||seat?.paused||!mouse||dragOnly||document.hidden||!document.hasFocus())return;
+   if(seat?.i===1||sim.paused?.()||!mouse||dragOnly||document.hidden||!document.hasFocus())return;
    wantsLook=true;retry=false;
    canvas.focus({preventScroll:true});
    if(locking||document.pointerLockElement===canvas)return;
@@ -101,7 +101,8 @@
  const scale=+(params.get('escala')||1),maxPixels=seat?1200000:coarse?1140000:2880000;
  function size(){
    const r=Math.min(1.6,devicePixelRatio,Math.sqrt(maxPixels/(innerWidth*innerHeight)))*Math.max(.4,Math.min(1.5,scale));
-   canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);dirty=true
+   canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);dirty=true;
+   if(sim.paused?.())paint(true)
  }
  addEventListener('resize',size);size();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();retirar();$('message').textContent='Se interrumpió la imagen. Recuperando WebGL…';$('message').hidden=false});
@@ -123,7 +124,7 @@
      let t=audio.currentTime+.155*i,osc=audio.createOscillator(),amp=audio.createGain();
      amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.052,t+.009);
      amp.gain.exponentialRampToValueAtTime(.0001,t+(cl==='llamar'?.43:.14));osc.frequency.value=hz;
-     osc.connect(amp);amp.connect(audio.destination);osc.start(t);osc.stop(t+.46)
+     osc.connect(amp);amp.connect(soundscape.output(audio,'alerts'));osc.start(t);osc.stop(t+.46)
     })
    }catch{}
  }
@@ -145,7 +146,7 @@
        source.buffer=noise;filter.type=type;filter.frequency.value=freq;filter.Q.value=1.25;
        amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(vol,t+.012);
        amp.gain.exponentialRampToValueAtTime(.0001,t+len);
-       source.connect(filter);filter.connect(amp);amp.connect(audio.destination);
+       source.connect(filter);filter.connect(amp);amp.connect(soundscape.output(audio,'effects'));
        source.start(t,Math.random()*.4);source.stop(t+len+.01)
      };
      if(id==='drawer14'){stroke(0,.22,660,.17);stroke(.18,.135,230,.34,'lowpass')}
@@ -165,7 +166,7 @@
          const pitch=320+Math.random()*210+kg*17;
          v.frequency.setValueAtTime(pitch*1.52,t);v.frequency.exponentialRampToValueAtTime(pitch*.51,t+.042);
          amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.042+Math.random()*.03,t+.004);
-         amp.gain.exponentialRampToValueAtTime(.0001,t+.064);v.connect(amp);amp.connect(audio.destination);
+         amp.gain.exponentialRampToValueAtTime(.0001,t+.064);v.connect(amp);amp.connect(soundscape.output(audio,'effects'));
          v.start(t);v.stop(t+.07);stroke(delay,.073,2100+Math.random()*1400,.073)
        }
      }
@@ -198,7 +199,6 @@
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
  if(mission)gestures=QX.ruedaGestos({O,seat,panel,shop,avisar});
  const focused=(shift=key.has('ShiftLeft')||key.has('ShiftRight')||!!pad?.run)=>mission&&QX.energia.off(O.estado)?panel.action(shift):shop.select(mission?panel.action(shift):QX.accion(sim,O,panel.open));
- if(!mission){const home=document.createElement('button');home.id='home03';home.innerText=window.LIBRERIA18?'Reiniciar':'Menú';home.onclick=()=>{if(window.LIBRERIA18)location.reload();else location.search='?inicio=1'};hud.appendChild(home)}
  const toggle=()=>{
    const off=hud.classList.toggle('minimal'),el=$('toggle');clear();
    el.innerHTML=panel.icon(off?'blind':'eye');el.title=off?'Mostrar controles (H)':'Ocultar controles (H)';el.setAttribute('aria-label',el.title);dirty=true
@@ -209,7 +209,7 @@
    let action=focused(),label=action?.label,signature=label+'|'+action?.detail;
    if(aim!==signature){
      if(label){
-       const detail=seat?.keys?.(action.detail)??action.detail;
+       const detail=sim.hints?.keys?.(action.detail)??action.detail;
        tip.querySelector('span').innerHTML=label+(detail?'<small>'+detail+'</small>':'')
      }
      dot.classList.toggle('on',!!action);tap.classList.toggle('on',!!action);
@@ -231,7 +231,7 @@
  // Solo una pérdida real del foco cancela también la selección del jugador.
  function loseFocus(){gestures?.close();clear()}
  function look(dx,dy){
-   if(seat?.paused||gestures?.active||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
+   if(sim.paused()||gestures?.active||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
    a.yaw-=dx*.002;a.pitch=Math.max(-1.546,Math.min(1.546,a.pitch-dy*.002));dirty=true
  }
  function use(shift){
@@ -281,7 +281,7 @@
  }
 
  canvas.addEventListener('pointerdown',e=>{
-   if(seat?.paused||gestures?.active||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
+   if(sim.paused()||gestures?.active||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
    show(true);
    if(document.pointerLockElement===canvas)return;
    drag=e.pointerId;canvas.setPointerCapture?.(drag);
@@ -298,24 +298,32 @@
    if(document.pointerLockElement===canvas){
      if(!wantsLook){document.exitPointerLock();return}
      retry=false;firstMotion=true;show(true)
-   }else{loseFocus();show(false)}
+   }else{
+     const escaped=wantsLook&&active&&!gestures?.active&&!panel.active&&!shop.active;
+     loseFocus();show(false);
+     // Esc suele quedar en manos del navegador al soltar el bloqueo.
+     // Los paneles llaman antes a liberarRaton y no deben abrir la pausa.
+     if(escaped)sim.pause()
+   }
  });
  document.addEventListener('pointerlockerror',refused);
  if(dragOnly)help.querySelector('b').textContent='Arrastra para mirar';
  document.addEventListener('mousemove',e=>{
-   if(document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
+   // Chromium puede actualizar pointerLockElement y reenviar la posición del
+   // último clic antes de pointerlockchange. Ese movimiento aún es del menú.
+   if(locking||!wantsLook||document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
    // Algunos navegadores entregan el desplazamiento desde el último botón
    // al recentrar. Se descarta solo ese salto, antes del primer giro real.
    if(firstMotion){
      firstMotion=false;
      if(Math.hypot(e.movementX,e.movementY)>Math.min(innerWidth,innerHeight)*.18)return
    }
-   look(e.movementX,e.movementY)
+   const k=QX.ajustes.levels.mouse/100;look(e.movementX*k,e.movementY*k)
  });
  canvas.addEventListener('pointermove',e=>{
    if(drag===e.pointerId&&document.pointerLockElement!==canvas){
     if(!active)show(true);
-    let k=e.pointerType==='mouse'?1.7:2.6;look((e.clientX-px)*k,(e.clientY-py)*k);px=e.clientX;py=e.clientY
+    let k=e.pointerType==='mouse'?1.7*QX.ajustes.levels.mouse/100:2.6;look((e.clientX-px)*k,(e.clientY-py)*k);px=e.clientX;py=e.clientY
    }
  });
  if(coarse){
@@ -356,18 +364,20 @@
  });
  document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
  if(!seat)addEventListener('blur',loseFocus);
- if(pad)sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:Math.min(1,Math.hypot(pad.x,pad.y));
+ if(!coarse)sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:Math.min(1,Math.hypot(pad.x,pad.y));
  const down=k=>Number(key.has(k));
  let pending=0,acc=0,last=null,delta=[],times=[],prev=0,metrics={},total=0;
  function frame(t){
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
-   if(!document.hidden&&!seat?.paused){
+   if(!seat&&!document.hidden){menu.update();inputs.update(t)}
+   if(!document.hidden&&!sim.paused()){
     panel.update(d);shop.update(d);gestures?.poll();updatePour();acc+=d;
     while(acc+1e-9>=sim.dt){
      const analog=pad&&!panel.active&&!shop.active?pad:null;
      const f=down('KeyW')-down('KeyS')-joy.y-(analog?.y||0),s=down('KeyD')-down('KeyA')+joy.x+(analog?.x||0);
      let h=down('ArrowRight')-down('ArrowLeft'),v=down('ArrowDown')-down('ArrowUp');
-     if(h||v||analog?.h||analog?.v)look(h*16+(analog?.h||0)*22,v*14+(analog?.v||0)*17);
+     const k=QX.ajustes.levels.stick/100;
+     if(h||v||analog?.h||analog?.v)look(h*16+(analog?.h||0)*22*k,v*14+(analog?.v||0)*17*k);
      let moved=sim.tick(panel.powerActive?0:f,panel.powerActive?0:s,!!analog?.run||down('ShiftRight')||down('ShiftLeft')||Math.hypot(joy.x,joy.y)>.87);
      if(a.distance<lastStep)lastStep=a.distance;
      if(!panel.active&&!shop.active&&a.distance-lastStep>=.67){lastStep=a.distance;soundscape.fx('step')}
@@ -402,7 +412,36 @@
  }
  document.addEventListener('visibilitychange',()=>{last=null;acc=0;prev=0;loseFocus();dirty=true});
  if(!mission&&(dev||measure))window.inspeccion={shop,sim,render,metrics,scene,O,panel,use,redraw:()=>dirty=true};
- if(seat)await seat.ready({panel,shop,clear:loseFocus,gestures});
+ const input={panel,shop,gestures,clear:loseFocus,freeze(){
+   shop.release();loseFocus();sim.liberarRaton();clearTimeout(pending);last=null
+ },resume(){
+   last=null;dirty=true;aim=null;
+   if(!panel.active&&!shop.active)sim.centrarRaton()
+ }};
+ let menu,inputs;
+ sim.resetTurn=()=>{clear();shop.resetTurn();aim=null;dirty=true;lastStep=0;acc=0};
+ sim.paused=()=>!!(seat?seat.paused:menu?.active);
+ sim.pause=()=>seat?seat.pause():menu.open();
+ if(seat)await seat.ready(input);
+ else{
+   const single={i:0,sim,input,pad,frame:{contentWindow:window,contentDocument:document},get paused(){return sim.paused()}};
+   menu=QX.pausa({audio:soundscape,see:()=>panel.turn,bank:!mission,online:()=>panel.onlineRoom,
+     freeze(value){
+       if(value)input.freeze();
+       if(mission)panel.pause(value);
+       inputs.clear();
+       if(!value){inputs.refresh();input.resume()}
+     },
+     audioChanged:()=>panel.audioChanged?.(),vote:v=>panel.vote(v),
+     restart:()=>mission?panel.restart():location.reload(),
+     exit:()=>mission?panel.exitTitle():QX.portada()
+   });
+   inputs=QX.controles19.router({seats:[single],menu,tell:avisar});
+   if(!mission){
+     const home=document.createElement('button');home.id='home03';home.innerText='Ⅱ Pausa';
+     home.onclick=sim.pause;hud.appendChild(home)
+   }
+ }
  $('game').hidden=false;$('message').hidden=true;show(false);
  // La escena se dibuja debajo de la cortina antes de habilitar controles y reloj.
  await new Promise(done=>requestAnimationFrame(done));

@@ -141,14 +141,6 @@
      prevR3=r3;confirm=a;back=cancel;
      return was||source==='pad'
    }
-   function poll(){
-     update();
-     if(seat)return;
-     let p;
-     try{p=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected&&g.axes.length>=4&&g.buttons.length>=12)}catch{}
-     if(p)pad(p.buttons.map(b=>b.pressed||b.value>.55),...QX.controles19.stick(p,2));
-     else if(source==='pad'||prevR3)pad(null)
-   }
-   return {key,poll,close,pad,get active(){return !!source},get blockLook(){return !!source||stickBusy}}
+   return {key,poll:update,close,pad,get active(){return !!source},get blockLook(){return !!source||stickBusy}}
  }
 })();

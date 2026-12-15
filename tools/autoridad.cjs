@@ -51,11 +51,21 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
  };
  function init(code,data={}){
    const o={code,tokens:data.tokens||[secret(),null],sessions:[null,null],epoch:data.epoch??now(),last:[0,0],lastMove:[0,0],credit:[.42,.42],lastSave:0,
+    breaks:data.breaks||[0,0],votes:data.votes||[false,false],heldAt:data.heldAt??null,
     game:build(data.state,data)};
    if(data.sessions)for(const k of ["sessions","credit","lastMove","last"])o[k]=data[k];return o
  }
  function advance(o,t,fn){
    const s=o.game.state;
+   // Dos confirmaciones vivas detienen el reloj. Si una pestaña desaparece
+   // su señal vence, incluso cuando la sala se restaura entre solicitudes.
+   if(o.heldAt!==null){
+     const limit=Math.min(...o.breaks);
+     const elapsed=Math.max(0,Math.min(t,limit)-o.heldAt);
+     o.epoch+=elapsed;
+     for(const e of o.game.emotes)if(e)e.start+=elapsed;
+     o.heldAt=t>=limit?null:Math.max(o.heldAt,t)
+   }
    let at=['live','close'].includes(s.phase)?Math.max(s.clock,Math.round((t-o.epoch)*s.speed)):s.clock;
    const old=s.phase,seq=s.seq,map=index(s);
    const result=fn?fn(at):o.game.advance(at);
@@ -85,7 +95,7 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
      check(b.type==='sync','Solicitud desconocida');
      const m=mundo(index(o.game.state));
      const current=o.game.state;
-     ok=(b.day==null||b.day===current.day)&&(b.attempt==null||b.attempt===current.attempt)&&mover(m.sim,o,i,b.steps,t,m.QX);
+     ok=!(o.heldAt!==null&&b.pause&&b.action)&&(b.day==null||b.day===current.day)&&(b.attempt==null||b.attempt===current.attempt)&&mover(m.sim,o,i,b.steps,t,m.QX);
      if(b.action){
        check(typeof b.id==='string'&&/^[\w.-]{1,80}$/.test(b.id)&&b.action.day===o.game.state.day,'Acción desactualizada');
        if(ok)result=advance(o,t,at=>o.game.command(i,b.action,at,b.id));
@@ -93,7 +103,18 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
      }
    }
    if(!result||!ok)advance(o,t);
+   const s=o.game.state;
+   const paused=!start&&ok&&b.pause===true&&b.day===s.day&&b.attempt===s.attempt&&['prep','live','close'].includes(s.phase);
+   o.breaks[i]=paused?t+5000:0;
+   o.votes[i]=paused&&b.restart===true;
+   o.heldAt=Math.min(...o.breaks)>t?t:null;
+   if(o.heldAt!==null&&o.votes.every(Boolean)&&o.game.restart()){
+     o.heldAt=null;o.breaks.fill(0);o.votes.fill(false);
+     o.epoch=t;o.credit=[.5,.5];o.lastMove=[t,t];save(o)
+   }
    const view=o.game.view(i);
+   view.pausedTogether=o.heldAt!==null;
+   view.restartRequested=o.votes[1-i]&&o.breaks[1-i]>t;
    view.online=o.last.map(last=>last>0&&t-last<4900);
    return {code,i,...start&&{token:o.tokens[i],session:o.sessions[i]},result,correct:!ok,view}
  }

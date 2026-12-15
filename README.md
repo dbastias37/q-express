@@ -4,6 +4,19 @@ Los monitores de los dos pisos muestran la fila y la ventanilla de cada llamada.
 
 Los ensayos rápidos de Cordillera no guardan resultados ni reemplazan partidas. La sucursal ya está abierta y hay un operador frente a cada gabinete en el ensayo de dos jugadores.
 
+## Tablilla de pausa
+
+Abre **Pausa** con **Esc** durante la partida, **F1**, **Start** o el botón de la pantalla. Si estás en el PC, la rueda de gestos u otro panel, **Esc** vuelve primero al juego. Con **F1** puedes pausar sin cerrar el PC.
+
+- Usa el mouse, las flechas o la cruceta para elegir. Confirma con **Enter** o **A / ✕** y vuelve con **Esc** o **B / ○**.
+- En **Controles**, ajusta la sensibilidad del mouse y del stick derecho entre 20 % y 300 %. Elige una acción y pulsa la nueva tecla o botón. Si ya lo usas para otra acción, ambas se intercambian. Los dos teclados de pantalla dividida no pueden compartir una tecla. **Start** y **R3** conservan sus funciones.
+- En **Sonido**, cambia de pista con las flechas y ajusta el volumen general, la música, los efectos y los avisos. Los ajustes se guardan en este navegador.
+- **Reiniciar jornada** pide confirmación y recupera el lote, el dinero y el equipo del inicio del día. **Volver al menú inicial** vuelve a la portada. Las prácticas y las visitas de prueba se mantienen separadas de la campaña.
+
+En una sala online, el reloj sigue mientras un compañero esté jugando. Se detiene cuando ambos abren la pausa. Para reiniciar, ambos deben confirmar en su propia tablilla. Volver al juego cancela la solicitud.
+
+Ejecuta `npm run test:pausa` para comprobar los ajustes, los relojes y el reinicio. La prueba opcional `node pruebas/navegadorPausa.cjs` usa Playwright y acepta la ruta de Chromium en `QX_CHROMIUM`.
+
 ## Gestos de los trabajadores
 
 Mantén pulsada la rueda del mouse, mueve el puntero hacia un gesto y suelta. Con control, mantén **R3**, inclina el stick derecho y suelta **R3**. También puedes dar un toque para dejar la rueda abierta, elegir y confirmar con otro clic o con **R3**. Cancela con **Esc** o **B / ○**.
@@ -93,7 +106,8 @@ En **Dúo → Pantalla dividida**, elijan la dificultad y pulsen **Empezar en d�
 | Gestos | Clic de la rueda | 0 numérico y J / L | R3 y stick derecho |
 | Correr | Mayús izquierda | Mayús derecha | Gatillo izquierdo o L3 |
 | Actuar y confirmar | E | Enter | A / ✕ o gatillo derecho |
-| Volver o consultar la bitácora | Esc | Retroceso | B / ○ |
+| Volver | Esc | Retroceso | B / ○ |
+| Pausar | Esc o F1 | F1 | Start |
 | Tablilla | T | O | X / □ |
 | Inspeccionar | C | U | Y / △ |
 | Bolsillo | Q | Y | LB / L1 |
@@ -102,7 +116,7 @@ En **Dúo → Pantalla dividida**, elijan la dificultad y pulsen **Empezar en d�
 
 Pulsa un botón del control para que el navegador lo detecte. J2 puede volver al teclado en cualquier momento. En los paneles usa las teclas de movimiento o la cruceta y confirma con la acción. En el PC de inventario usa arriba y abajo para recorrer filas e izquierda y derecha para elegir una repisa. Si el teclado bloquea combinaciones simultáneas, usa un control para J2.
 
-**F1** o **Start** abre los controles y pausa a los dos. **Volver al menú** permite continuar desde la misma pestaña. La campaña dividida se guarda en la sesión de esa pestaña, en `qx19:dividida`. La campaña individual, la modalidad por turnos, el tutorial y las salas online son independientes. El HTML autónomo funciona sin servidor para los modos locales.
+**F1** o **Start** abre la tablilla y pausa a los dos. **Volver al menú inicial** permite continuar desde la misma pestaña. La campaña dividida se guarda en la sesión de esa pestaña, en `qx19:dividida`. La campaña individual, la modalidad por turnos, el tutorial y las salas online son independientes. El HTML autónomo funciona sin servidor para los modos locales.
 
 ## Llegando a destino
 

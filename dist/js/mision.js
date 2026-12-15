@@ -81,7 +81,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
         const pan=audio.createStereoPanner();pan.pan.value=(dx*Math.cos(a.yaw)-dz*Math.sin(a.yaw))/d;
         gain.connect(pan);output=pan;amp/=1+d*.153
       }
-      output.connect(audio.destination);gain.gain.setValueAtTime(.00001,t);
+      output.connect(soundscape?.output?.(audio,'alerts')??audio.destination);gain.gain.setValueAtTime(.00001,t);
       gain.gain.exponentialRampToValueAtTime(amp,t+.007);gain.gain.exponentialRampToValueAtTime(.00001,t+len);v.start(t);v.stop(t+len+.01)
     }
    }catch{}
@@ -284,7 +284,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    },1220)
  }
  function receive(v){
-   const first=!s,change=first||s.day!==v.day||s.attempt!==v.attempt,phase=first||s.phase!==v.phase,swap=!first&&s.i!==v.i;
+   const oldDay=s?.day,first=!s,change=first||s.day!==v.day||s.attempt!==v.attempt,phase=first||s.phase!==v.phase,swap=!first&&s.i!==v.i;
    s=v;i=s.i;me=s.players[i];D=me.y>2.1;
    document.body.classList.toggle('touring11',!!touring());
    projections.sync(s,!connection.solo);electricity?.receive(s);draw();
@@ -314,9 +314,13 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      else if(mode==='result'||mode==='reviews')render();return
    }
    if(change)farewell=null;
+   if(change&&!first&&s.day===oldDay){
+     sim.resetTurn?.();restShown=false;prevHelp='';lastStage='';events.clear();
+     $('toast').hidden=true;camera=null;zoom=0
+   }
    if(change&&!first){
-     close(s.one);curtain(badge16());
-     if(s.camp)header16();else if(!s.one)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
+     close(s.one&&!sim.paused?.());curtain(badge16());
+     if(s.camp)header16();else if(!s.one&&s.day!==oldDay)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
      else stamp('Día '+(s.day+1)+' · '+s.name,s.descarga?'Doble descarga · 2.ª tanda en B3 a los '+s.descarga.enS+' s':'07:00 · Marca tu entrada en Personal')
    }
    if(swap){
@@ -458,7 +462,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      out=QX.cierre12({s,btn,esc,config,local:connection.solo,split:!!seat})
    }else if(mode==='info'){
      heading='Bitácora · '+floor(me);sub=s.name+' · '+(seat?'Pantalla dividida':connection.code?'Sala '+connection.code:s.one?'1 jugador':'Dúo por turnos');
-     body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 muestra los controles y pausa a los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla desde cualquier piso. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
+     body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 abre la pausa para los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla desde cualquier piso. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
       '<p><b>Gestos</b> · Con las manos libres, mantén '+(seat?.i?'R3 y mueve el stick derecho, o usa el 0 del teclado numérico y elige con J y L':'el clic de la rueda y mueve el mouse'+(seat?'':' o mantén R3 y mueve el stick derecho'))+'. Suelta para hacer el gesto. Un toque breve deja la rueda abierta.</p>'+
       '<p>La 01 está junto a la entrada. Personal queda antes de la última ventanilla, al lado de la salida. La escalera está al centro. D1 al extremo derecho del mesón. A comunica ambos pisos. B comunica con el camión.</p>'+
       '<p>Si se corta la luz, hay un tablero junto al locker y otro junto a B3. Pulsa E para abrir. Parte de 10 y aplica cada fusible a su número en orden. Usa las flechas para elegir y E para tomar, colocar o retirar. Elige la palanca a la derecha. En dúo, bajen las dos con menos de 1,5 segundos de diferencia. En solitario y por turnos, la primera queda trabada hasta bajar la segunda.</p>'+
@@ -498,7 +502,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(!out)out='<div class="card03"><header><div><small>'+sub+'</small><h2>'+heading+'</h2></div>'+(!fixed?btn('close',icon('close')+'<span class="sr03">Cerrar</span>','x03'):'')+'</header><div class="content03">'+body+'</div>'+(foot?'<footer>'+foot+'</footer>':'')+'</div>';
    const customer=['shipment','receipt'].includes(mode)&&s?.list.find(o=>o.code===receiptCode)?.person;
    if(customer)out=out.replace('«'+esc(customer.text)+'»',ink('client13','«'+customer.text+'»'));
-   if(seat?.keys&&desktop?.active!=='intranet')out=seat.keys(out);
+   if(sim.hints?.keys&&desktop?.active!=='intranet'&&s)out=sim.hints.keys(out);
    if(prev!==out){
      prev=out;let scroll=desk.querySelector('.qxView,.t10table,.content03,.r10list,.xpNet')?.scrollTop||0,focus=document.activeElement?.dataset?.c;
      const cell=document.activeElement?.dataset?.cell,side=desk.querySelector('.t10table')?.scrollLeft;
@@ -548,13 +552,14 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(hide)return;
    const lvl=level();
    let alarm=netError?'Recuperando la conexión…':'';
+   if(s.restartRequested)alarm='Tu compañero quiere reiniciar la jornada. Pulsa F1 para decidir.';
    if(s.online&&!s.online[1-i])alarm+=(alarm?' · ':'')+'Compañero sin conexión';
    const danger=s.shift?[]:s.list.filter(o=>o.red||o.level===1);
    critical.classList.toggle('compact',!!mode);
    const criticalText=(alarm?'<div class="network03">'+alarm+'</div>':'')+danger.map(o=>'<div class="urgent '+(o.red?'red':'orange')+'">'+(showCoach()?portrait('alerta'):'')+'<b>'+line(o.red?'rojo':'naranjo',{codigo:o.code,segundos:o.seconds,limite:o.limit})+'</b></div>').join('');
    if(criticalText!==tv){critical.innerHTML=tv=criticalText}desk.classList.toggle('withAlerts',!!criticalText);
    if(mode)return;
-   tip=QX.consejo(s,connection.solo,coarse);helper=seat?.keys?.(tip.text)??tip.text;
+   tip=QX.consejo(s,connection.solo,coarse);helper=sim.hints?.keys?.(tip.text)??tip.text;
    if(s.practice&&lastStage!==lesson()){if(lastStage)beep(1,820,.02,.1);lastStage=lesson()}
    const packaging=tip.packing&&s.list.find(o=>o.code===tip.packing);
    const visible=s.shift?s.list.slice().sort((a,b)=>Number(!!b.win)-Number(!!a.win)).slice(0,window.innerHeight<500?3:6):s.list;
@@ -565,12 +570,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      'Auditoría <b>'+s.audit.ok+' / '+s.audit.total+'</b> · '+(s.differences.length?'Revisar '+esc(s.differences[0].split(' ')[0]):!s.delivered?'Lista D1':!s.sent?'Enviar inventario':'Conciliada')+'</div>':'';
    const closingHint=s.shift&&!s.locked?'Girar cartel de entrada':s.truck==='salio'?'Cerrar en Personal':s.truck==='saliendo'?'Camión saliendo…':s.tasks.length?'Revisar cierre · '+s.tasks.length:'Liberar camión en D1';
    const out='<section id="staff"><div class="inlineLogo"></div><div><small>'+(s.camp?badge16():s.name)+(s.mejorando?' · Solo medalla':'')+' · '+(s.one?'1 jugador':'J'+(i+1)+(connection.code?' · '+connection.code:''))+'</small><strong>'+floor(me)+'</strong></div><div><small>'+(s.practice?'Sin reloj':lvl.nombre)+'</small><strong>'+message+'</strong></div>'+'</section>'+
-     '<section id="quick">'+(s.test?btn('exit','Prueba · Sin progreso &nbsp; ✕','test16'):'')+(connection.solo&&!s.one?btn('swap','Cambiar jugador <kbd>Tab</kbd>'):'')+(s.order?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
+     '<section id="quick">'+(s.test?btn('exit','Prueba · Sin progreso &nbsp; ✕','test16'):'')+(connection.solo&&!s.one?btn('swap','Cambiar jugador <kbd>Tab</kbd>'):'')+(s.order?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+(seat?'':btn('pause','<span aria-hidden="true">Ⅱ</span> Pausa','pauseQuick'))+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
      '<section id="line03">'+(prep?s.players.map(v=>'<div class="fila"><b>J'+(v.id+1)+'</b><span>'+esc(s.facility?.names?.[v.id]||v.trabajador22?.nombre||'Entrada')+'</span><strong>'+(v.punched?'✓ Marcada':'Pendiente')+'</strong></div>').join(''):
        (!s.practice?'<div class="count03 prestige07">Día '+(s.camp?s.camp.dia+'/7':s.day+1)+' · '+(s.descarga?'Descarga':'Rendimiento')+' <b>'+(s.descarga?(s.descarga.recibida?'✓':s.descarga.disponible?s.descarga.codigo+' · '+s.descarga.canal:clock(s.descarga.enS*1000-s.t)):s.performance==null?'—':s.performance+' %')+'</b></div>':'')+(!s.practice?'<div class="count03 prestige07">Prestigio <b>'+s.prestige+' pts</b></div>':'')+(s.shift?'<div class="count03 status13">'+(s.shift.morning?(s.shift.ready?'Listo · Gira el cartel':'Camión · '+s.shift.arrivals+' cajas'):(s.shift.total-s.shift.left-s.list.length)+' / '+s.shift.total+' atendidos'+(extra?' · +'+extra+' en fila':''))+'</div>':'<div class="glass03">Vidrio <span>'+Array.from({length:lvl.resistenciaVentana},(_,j)=>'<i class="'+(j<s.damage.length?'cracked':'')+'"></i>').join('')+'</span></div>')+queue+
        '<div class="count03">Entradas '+s.stats.received+' / '+(s.rows.length||'—')+' &nbsp; · &nbsp; Cargas '+s.stats.loaded+'</div>'+audit)+'</section>'+
      (packaging?packStatus(packaging):'')+
-     (me.label16?'<div id="carrying">Rótulo '+me.label16+' · Pegar con '+(seat?.keyName?.('E')||'E')+'</div>':'')+(me.receipt?'<div id="carrying">'+icon('tag')+'<span><b>Recibo '+esc(me.receipt.code)+'</b><small>'+(seat?.keyName?.('E')||'E')+' · Entregar en la '+QX.numero(me.receipt.win)+'</small></span></div>':'')+
+     (me.label16?'<div id="carrying">Rótulo '+me.label16+' · Pegar con '+(sim.hints?.keyName?.('E')||'E')+'</div>':'')+(me.receipt?'<div id="carrying">'+icon('tag')+'<span><b>Recibo '+esc(me.receipt.code)+'</b><small>'+(sim.hints?.keyName?.('E')||'E')+' · Entregar en la '+QX.numero(me.receipt.win)+'</small></span></div>':'')+
      (farewell?'<div class="thanks13"><b>'+esc(farewell.name)+'</b>'+ink('thanks13',farewell.text)+'</div>':'')+
      (h?'<div id="carrying">'+icon(hand()?'box':'tag')+'<span><b>'+h.id+'</b> · '+(h.kind==='M'?QX.mejoras.catalog[h.sku].name:hand()&&h.kind==='Q'&&!h.guide?'Declara '+QX.kg(h.declared??h.g):QX.kg(h.g))+'<small>'+(h.kind==='M'?(a.y>2?'Baja por un canal A':me.plan?'Instalar con E · Mayús + E para cerrar':'E para abrir en bodega'):h.pass?'Devolver · '+h.channel:paper()?'Guía · '+QX.centros[h.center]:h.kind==='Q'?QX.centros[h.center]+' · '+h.channel:'Retiro · '+(s.list.find(o=>o.code===h.id)?.win?'0'+s.list.find(o=>o.code===h.id).win:'Llegadas'))+'</small></span></div>':'')+
      (touring()&&s.stats.delivered&&(!selectedBoth()||me.life.held)?'<section id="tourStops11">'+tourCards()+'</section>':'')+
@@ -631,6 +636,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }
  async function click(cmd){
    if(!cmd)return;
+   if(cmd==='pause'){sim.pause?.();return}
    let [k,x,y]=cmd.split(':');
    if(k==='xp'){
      if(!desktop)return;
@@ -910,13 +916,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    desk.style.setProperty('--monW',fit+1+'px');desk.style.setProperty('--monH',fit*9/16+1+'px');
    return [eye.map((v,j)=>v+(dst[j]-v)*e),a.yaw+Math.atan2(Math.sin(-a.yaw),Math.cos(-a.yaw))*e,a.pitch*(1-e)]
  }
- if(seat){
-   seat.audioChanged=()=>{
-     musicOn=!getPref('noMusic');muted=getPref('mute');
-     if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}
-     if(mode==='info')render()
-   }
+ function audioChanged(){
+   musicOn=soundscape.enabled;muted=soundscape.muted;
+   if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}
+   if(mode==='info')render()
  }
+ if(seat)seat.audioChanged=audioChanged;
  else if(params?.has('visita')&&QX.planes[Number(params.get('visita'))]){
    const day=Number(params.get('visita')),tour=params.get('modo')==='tour';
    difficulty=QX.nivel10(r,params.get('nivel')).id;inc16=params.get('casos')!=='0';
@@ -939,7 +944,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(server&&params.has('sala')&&mode==='menu'){lobbyCode=params.get('sala').replace(/[^a-zA-Z2-9]/g,'').slice(0,6);open('coop')}
    else if(mode==='coop')render()
  }).catch(()=>{});
- return {key,update,view,open,close,shop:send,icon:basic.icon,
+ return {key,update,view,open,close,audioChanged,
+  get turn(){return s},get onlineRoom(){return !!connection.code},
+  pause:v=>connection.pause(v),restart:()=>connection.restart(),vote:v=>connection.vote(v),
+  exitTitle(){connection.stop();QX.portada()},
+  shop:send,icon:basic.icon,
   get canEmote(){return !!s&&!busy&&!talk&&!zoom&&!enCierre&&['prep','live','close'].includes(s.phase)},
   async emote(kind){
     const result=await connection.command({op:'emote',kind});

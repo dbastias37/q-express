@@ -1919,7 +1919,146 @@ body.startup22:not(.focusing22) #power22 b{font-size:23px}
  .qxLogin{display:block}.qxWelcome>.qxArt,.qxWelcome p{display:none}
  .qxBrand{height:1.08em}.qxBar{font-size:.92em}
 }
+
+/* Guía de turno. Todas las medidas impresas se refieren al ancho de la tabla. */
+#quick .pauseQuick{gap:5px}
+#quick .pauseQuick span{color:var(--sun);font-weight:700}
+.qp-paused #game,.qp-paused #head19,.qp-paused #notice19{visibility:hidden}
+#pausa{
+  position:fixed;inset:0;z-index:1090;display:grid;place-items:center;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 39%,#001c2836,#02121bd1 115%),#031e293b;
+  backdrop-filter:blur(5px) saturate(.72);color:#143b43;cursor:default;
+  animation:qp-dim .22s ease-out both;
+}
+@keyframes qp-dim{from{opacity:0}}
+@keyframes qp-raise{from{transform:translateY(12vh) rotate(-4deg) scale(.95);opacity:0}}
+#pausa .qp-board{
+  width:min(92vw,68dvh,610px);aspect-ratio:1/1.272;container-type:inline-size;position:relative;
+  top:1.9dvh;transform:rotate(-.9deg);border-radius:2.4% / 1.95%;
+  background:linear-gradient(125deg,#dfbb7f,#bd8f52 56%,#dcb373);
+  box-shadow:inset 0 2px 2px #fff1c5a6,inset 0 0 0 1px #5b381d9c,0 3px #946332,0 5px #56391f,0 18px 25px #0005,0 36px 90px #0008;
+  animation:qp-raise .29s cubic-bezier(.21,.79,.3,1.13) both
+}
+.qp-board::before,.qp-paper::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgMTgwIDE4MCI+CiA8ZmlsdGVyIGlkPSJmIiB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgogIDxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuNTYgLjY5IiBudW1PY3RhdmVzPSI0IiBzZWVkPSIzNyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPgogIDxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz4KICA8ZmVDb21wb25lbnRUcmFuc2Zlcj4KICAgPGZlRnVuY1IgdHlwZT0ibGluZWFyIiBzbG9wZT0iMi43IiBpbnRlcmNlcHQ9Ii0uODciLz48ZmVGdW5jRyB0eXBlPSJsaW5lYXIiIHNsb3BlPSIyLjciIGludGVyY2VwdD0iLS44NyIvPjxmZUZ1bmNCIHR5cGU9ImxpbmVhciIgc2xvcGU9IjIuNyIgaW50ZXJjZXB0PSItLjg3Ii8+PGZlRnVuY0EgdHlwZT0ibGluZWFyIiBzbG9wZT0iMCIgaW50ZXJjZXB0PSIxIi8+CiAgPC9mZUNvbXBvbmVudFRyYW5zZmVyPgogPC9maWx0ZXI+CiA8cGF0aCBmaWxsPSIjZmZmIiBkPSJNMCAwaDE4MHYxODBIMHoiIGZpbHRlcj0idXJsKCNmKSIvPgo8L3N2Zz4K);mix-blend-mode:multiply;opacity:.36}
+.qp-clip{position:absolute;z-index:3;width:39%;aspect-ratio:320/122;left:30.5%;top:-5.8%;
+  background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMTIyIj4KIDxkZWZzPgogIDxsaW5lYXJHcmFkaWVudCBpZD0iY3JvbW8iIHgyPSIwLjA5IiB5Mj0iMSI+CiAgIDxzdG9wIHN0b3AtY29sb3I9IiM0MTM5MzEiLz48c3RvcCBvZmZzZXQ9Ii4wNyIgc3RvcC1jb2xvcj0iI2Y2ZjhmMyIvPjxzdG9wIG9mZnNldD0iLjI3IiBzdG9wLWNvbG9yPSIjOWZhNmE0Ii8+CiAgIDxzdG9wIG9mZnNldD0iLjQ4IiBzdG9wLWNvbG9yPSIjZmVmY2RlIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI2ZmZmVmMCIvPjxzdG9wIG9mZnNldD0iLjg4IiBzdG9wLWNvbG9yPSIjOGY4YzgwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2IzNTJjIi8+CiAgPC9saW5lYXJHcmFkaWVudD4KICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIj4KICAgPHN0b3Agc3RvcC1jb2xvcj0iIzNmNDEzZCIvPjxzdG9wIG9mZnNldD0iLjAzIiBzdG9wLWNvbG9yPSIjZDljNzk1Ii8+PHN0b3Agb2Zmc2V0PSIuMTQiIHN0b3AtY29sb3I9IiNmZWZiZWMiLz48c3RvcCBvZmZzZXQ9Ii4yNSIgc3RvcC1jb2xvcj0iIzY0NmM2OSIvPgogICA8c3RvcCBvZmZzZXQ9Ii4zOSIgc3RvcC1jb2xvcj0iI2Q3ZDRjNyIvPjxzdG9wIG9mZnNldD0iLjY1IiBzdG9wLWNvbG9yPSIjZmZmZGVhIi8+PHN0b3Agb2Zmc2V0PSIuODIiIHN0b3AtY29sb3I9IiM4MDdlNzAiLz48c3RvcCBvZmZzZXQ9Ii45NSIgc3RvcC1jb2xvcj0iI2YwZGZiNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzRiNGEzZSIvPgogIDwvbGluZWFyR3JhZGllbnQ+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJhenVsIiB4Mj0iLjMiIHkyPSIuOTgiPgogICA8c3RvcCBzdG9wLWNvbG9yPSIjMGIxNzI2Ii8+PHN0b3Agb2Zmc2V0PSIuMTgiIHN0b3AtY29sb3I9IiMxNzM5NGUiLz48c3RvcCBvZmZzZXQ9Ii4zMiIgc3RvcC1jb2xvcj0iIzBmMjUzYiIvPgogICA8c3RvcCBvZmZzZXQ9Ii41OSIgc3RvcC1jb2xvcj0iIzA2MTMyYSIvPjxzdG9wIG9mZnNldD0iLjc4IiBzdG9wLWNvbG9yPSIjMTIyZTQyIi8+PHN0b3Agb2Zmc2V0PSIuOTMiIHN0b3AtY29sb3I9IiMwNjE4MjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZDFkMzEiLz4KICA8L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0ibGFiaW8iIHgyPSIwIiB5Mj0iMSI+CiAgIDxzdG9wIHN0b3AtY29sb3I9IiMwMjBiMTciLz48c3RvcCBvZmZzZXQ9Ii4xMiIgc3RvcC1jb2xvcj0iI2JhYzdjNiIvPjxzdG9wIG9mZnNldD0iLjE5IiBzdG9wLWNvbG9yPSIjNDE1MTY0Ii8+CiAgIDxzdG9wIG9mZnNldD0iLjI2IiBzdG9wLWNvbG9yPSIjMTcyNjM0Ii8+PHN0b3Agb2Zmc2V0PSIuNTIiIHN0b3AtY29sb3I9IiMwNjExMjYiLz48c3RvcCBvZmZzZXQ9Ii44NCIgc3RvcC1jb2xvcj0iIzAyMGExNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY4Nzc4MyIvPgogIDwvbGluZWFyR3JhZGllbnQ+CiAgPGcgaWQ9InJlbWFjaGUiPjxjaXJjbGUgcj0iOCIgZmlsbD0iI2Y3ZjNkYyIvPjxjaXJjbGUgY3k9Ii0xIiByPSI3LjQiIGZpbGw9IiM1YTU3NGYiLz48Y2lyY2xlIHI9IjUuNiIgZmlsbD0idXJsKCNjcm9tbykiLz48Y2lyY2xlIHI9IjMiIGZpbGw9IiMzNzM4MzIiLz48L2c+CiA8L2RlZnM+CiA8cGF0aCBkPSJNMzggNzNWNTZRNTcgMzMgMTE1IDM0SDIwNVEyNjMgMzMgMjgyIDU2VjczWiIgZmlsbD0idXJsKCNib3JkZSkiIHN0cm9rZT0iIzUzNGQ0MyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiA8cGF0aCBkPSJNMzkgNzBWNTZRNTcgMzMgMTE1IDM0SDIwNVEyNjMgMzMgMjgxIDU2VjcwWiIgZmlsbD0idXJsKCNjcm9tbykiLz4KIDxwYXRoIGQ9Ik0zOSA1NlE1NyAzMyAxMTUgMzRIMjA1UTI2MyAzMyAyODEgNTYiIHN0cm9rZT0iI2ZmZmNmNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiA8dXNlIGhyZWY9IiNyZW1hY2hlIiB4PSI3MCIgeT0iNTUiLz48dXNlIGhyZWY9IiNyZW1hY2hlIiB4PSIyNTAiIHk9IjU1Ii8+CiA8cGF0aCBkPSJNODYgMzZIMjM0VjkwSDg2WiIgZmlsbD0iIzE4MWQyMiIgb3BhY2l0eT0iLjUzIi8+CiA8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9InVybCgjYXp1bCkiIHN0cm9rZT0idXJsKCNib3JkZSkiIHN0cm9rZS13aWR0aD0iNCIgZD0iTTQgMTA4UTEgOTMgMTcgODlMMTAwIDc3UTEwNyA3NiAxMDcgNjdWNTJRMTA3IDM5IDEyNCAzNEMxMjUgLTggMTk1IC04IDE5NiAzNFEyMTMgMzkgMjEzIDUyVjY3UTIxMyA3NiAyMjAgNzdMMzAzIDg5UTMxOSA5MyAzMTYgMTA4Wk0xNDkgMjZhMTEgMTEgMCAxIDAgMjIgMGExMSAxMSAwIDEgMC0yMiAwWiIvPgogPHBhdGggZD0iTTExMCA2NVY1MlExMTAgNDIgMTI3IDM2QzEyOCAtNCAxOTIgLTQgMTkzIDM2UTIxMCA0MiAyMTAgNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2MyZDVkYSIgc3Ryb2tlLXdpZHRoPSIxLjIiIG9wYWNpdHk9Ii40NCIvPgogPHBhdGggZD0iTTIwNiA3MlEyMDUgODEgMjIwIDgyTDMwMiA5M00xOSA5Mkw5MyA4MSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTZhZmI0IiBvcGFjaXR5PSIuMzUiLz4KIDxyZWN0IHg9IjMiIHk9Ijk5IiB3aWR0aD0iMzE0IiBoZWlnaHQ9IjE5IiByeD0iNSIgZmlsbD0idXJsKCNsYWJpbykiIHN0cm9rZT0iIzBhMGUxNCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KIDxwYXRoIGQ9Ik0xMSAxMDNIMjc5IiBzdHJva2U9IiNlY2Y2ZmYiIG9wYWNpdHk9Ii4zNyIvPgo8L3N2Zz4K) no-repeat 50%/contain;
+  filter:drop-shadow(0 .5cqw .27cqw #240f029c) drop-shadow(.4cqw 1cqw .7cqw #38230d59);pointer-events:none}
+.qp-board::after,.qp-paper{position:absolute;inset:4.5% 3.85% 3.55%;box-shadow:.2cqw .45cqw .76cqw #31190663,0 .1cqw .17cqw #2312024d}
+.qp-board::after{content:"";background:#dfd9c2;transform:rotate(-.85deg) translate(-.35%,.4%);border-bottom:.43cqw double #b4a991}
+.qp-paper{
+  z-index:1;transform:rotate(.46deg);padding:5.5cqw 5.4cqw 3.3cqw;display:grid;
+  grid-template-rows:11.7cqw 17cqw minmax(0,1fr) 6.4cqw 12cqw;
+  background:linear-gradient(164deg,#d1cabb5e,transparent 11%,#ffffff70 44%,#a69c8121 86%,#fff8ea88),
+    linear-gradient(92deg,#e4e1d6 0%,#fffcf0 6%,#faf8ef 62%,#fffdf2 95%,#e0dcd0);
+  font:700 4cqw/1.15 Plex,Arial,sans-serif;
+}
+.qp-paper::after{opacity:.078;z-index:2}
+.qp-paper::before{position:absolute;inset:0;content:"";pointer-events:none;z-index:2;
+  background:linear-gradient(179deg,transparent 53.8%,#54453008 54.9%,#fff4 55.2%,transparent 55.95%),
+    linear-gradient(87deg,transparent 70%,#53463705 71%,transparent 72%)}
+.qp-brand,.qp-caption,.qp-paper footer,.qp-pair,.qp-pager,.qp-song{display:flex;align-items:center;justify-content:space-between}
+.qp-brand{border-bottom:.32cqw solid #18434a;padding-bottom:1.85cqw}
+.qp-brand>div:first-child{height:100%;width:47%;position:relative;
+  background:#103d46 url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTYgOTYiIHdpZHRoPSI0OTYiIGhlaWdodD0iOTYiIHJvbGU9ImltZyI+PHRpdGxlPlEtZXhwcmVzczwvdGl0bGU+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjRkZGRkZGIiBkPSJNMjMgM0g1OVE3OSAzIDc5IDIzVjU5UTc5IDc5IDU5IDc5SDIzUTMgNzkgMyA1OVYyM1EzIDMgMjMgM1pNMjcgMjBRMjAgMjAgMjAgMjdWNTVRMjAgNjIgMjcgNjJINTVRNjIgNjIgNjIgNTVWMjdRNjIgMjAgNTUgMjBINDhWMzdMNDEgMzNMMzQgMzdWMjBaIi8+PHBhdGggZmlsbD0iI0ZGQkEzOSIgZD0iTTM5IDQ4SDYyTDkxIDgySDY4WiIvPjxnIGZpbGw9IiNGRkZGRkYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg3IDcxKSBzY2FsZSgwLjA5OTYwMzYgLTAuMDk5NjAzNikiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGQ9Ik02OCAxOThWMzEySDM2NFYxOThaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAwIDApIiBkPSJNMjk2IC0xNFEyMjIgLTE0IDE2NS41IDE3LjVRMTA5IDQ5IDc3LjUgMTA2LjVRNDYgMTY0IDQ2IDI0MlYyNTRRNDYgMzMyIDc3LjAgMzg5LjVRMTA4IDQ0NyAxNjQuMCA0NzguNVEyMjAgNTEwIDI5NCA1MTBRMzY3IDUxMCA0MjEuMCA0NzcuNVE0NzUgNDQ1IDUwNS4wIDM4Ny41UTUzNSAzMzAgNTM1IDI1NFYyMTFIMTc0UTE3NiAxNjAgMjEyLjAgMTI4LjBRMjQ4IDk2IDMwMCA5NlEzNTMgOTYgMzc4LjAgMTE5LjBRNDAzIDE0MiA0MTYgMTcwTDUxOSAxMTZRNTA1IDkwIDQ3OC41IDU5LjVRNDUyIDI5IDQwOC4wIDcuNVEzNjQgLTE0IDI5NiAtMTRaTTE3NSAzMDVINDA3UTQwMyAzNDggMzcyLjUgMzc0LjBRMzQyIDQwMCAyOTMgNDAwUTI0MiA0MDAgMjEyLjAgMzc0LjBRMTgyIDM0OCAxNzUgMzA1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk0NSAwKSIgZD0iTTI2IDAgMjA2IDI1MCAyOCA0OTZIMTc0TDI4NyAzMzFIMzA1TDQxOCA0OTZINTY0TDM4NiAyNTBMNTY2IDBINDE4TDMwNSAxNjdIMjg3TDE3NCAwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MDUgMCkiIGQ9Ik03MCAtMjAwVjQ5NkgxOTRWNDM2SDIxMlEyMjkgNDY1IDI2NS4wIDQ4Ny41UTMwMSA1MTAgMzY4IDUxMFE0MjggNTEwIDQ3OS4wIDQ4MC41UTUzMCA0NTEgNTYxLjAgMzk0LjBRNTkyIDMzNyA1OTIgMjU2VjI0MFE1OTIgMTU5IDU2MS4wIDEwMi4wUTUzMCA0NSA0NzkuMCAxNS41UTQyOCAtMTQgMzY4IC0xNFEzMjMgLTE0IDI5Mi41IC0zLjVRMjYyIDcgMjQzLjUgMjMuNVEyMjUgNDAgMjE0IDU3SDE5NlYtMjAwWk0zMzAgOTZRMzg5IDk2IDQyNy41IDEzMy41UTQ2NiAxNzEgNDY2IDI0M1YyNTNRNDY2IDMyNSA0MjcuMCAzNjIuNVEzODggNDAwIDMzMCA0MDBRMjcyIDQwMCAyMzMuMCAzNjIuNVExOTQgMzI1IDE5NCAyNTNWMjQzUTE5NCAxNzEgMjMzLjAgMTMzLjVRMjcyIDk2IDMzMCA5NloiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTExIDApIiBkPSJNNzAgMFY0OTZIMTk0VjQ0MEgyMTJRMjIzIDQ3MCAyNDguNSA0ODQuMFEyNzQgNDk4IDMwOCA0OThIMzY4VjM4NkgzMDZRMjU4IDM4NiAyMjcuMCAzNjAuNVExOTYgMzM1IDE5NiAyODJWMFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDc1IDApIiBkPSJNMjk2IC0xNFEyMjIgLTE0IDE2NS41IDE3LjVRMTA5IDQ5IDc3LjUgMTA2LjVRNDYgMTY0IDQ2IDI0MlYyNTRRNDYgMzMyIDc3LjAgMzg5LjVRMTA4IDQ0NyAxNjQuMCA0NzguNVEyMjAgNTEwIDI5NCA1MTBRMzY3IDUxMCA0MjEuMCA0NzcuNVE0NzUgNDQ1IDUwNS4wIDM4Ny41UTUzNSAzMzAgNTM1IDI1NFYyMTFIMTc0UTE3NiAxNjAgMjEyLjAgMTI4LjBRMjQ4IDk2IDMwMCA5NlEzNTMgOTYgMzc4LjAgMTE5LjBRNDAzIDE0MiA0MTYgMTcwTDUxOSAxMTZRNTA1IDkwIDQ3OC41IDU5LjVRNDUyIDI5IDQwOC4wIDcuNVEzNjQgLTE0IDI5NiAtMTRaTTE3NSAzMDVINDA3UTQwMyAzNDggMzcyLjUgMzc0LjBRMzQyIDQwMCAyOTMgNDAwUTI0MiA0MDAgMjEyLjAgMzc0LjBRMTgyIDM0OCAxNzUgMzA1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwMjAgMCkiIGQ9Ik0yNzYgLTE0UTE3OSAtMTQgMTE3LjAgMjguMFE1NSA3MCA0MiAxNDhMMTU4IDE3OFExNjUgMTQzIDE4MS41IDEyMy4wUTE5OCAxMDMgMjIyLjUgOTQuNVEyNDcgODYgMjc2IDg2UTMyMCA4NiAzNDEuMCAxMDEuNVEzNjIgMTE3IDM2MiAxNDBRMzYyIDE2MyAzNDIuMCAxNzUuNVEzMjIgMTg4IDI3OCAxOTZMMjUwIDIwMVExOTggMjExIDE1NS4wIDIyOC41UTExMiAyNDYgODYuMCAyNzcuMFE2MCAzMDggNjAgMzU3UTYwIDQzMSAxMTQuMCA0NzAuNVExNjggNTEwIDI1NiA1MTBRMzM5IDUxMCAzOTQuMCA0NzMuMFE0NDkgNDM2IDQ2NiAzNzZMMzQ5IDM0MFEzNDEgMzc4IDMxNi41IDM5NC4wUTI5MiA0MTAgMjU2IDQxMFEyMjAgNDEwIDIwMS4wIDM5Ny41UTE4MiAzODUgMTgyIDM2M1ExODIgMzM5IDIwMi4wIDMyNy41UTIyMiAzMTYgMjU2IDMxMEwyODQgMzA1UTM0MCAyOTUgMzg1LjUgMjc4LjVRNDMxIDI2MiA0NTcuNSAyMzEuNVE0ODQgMjAxIDQ4NCAxNDlRNDg0IDcxIDQyNy41IDI4LjVRMzcxIC0xNCAyNzYgLTE0WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1MTIgMCkiIGQ9Ik0yNzYgLTE0UTE3OSAtMTQgMTE3LjAgMjguMFE1NSA3MCA0MiAxNDhMMTU4IDE3OFExNjUgMTQzIDE4MS41IDEyMy4wUTE5OCAxMDMgMjIyLjUgOTQuNVEyNDcgODYgMjc2IDg2UTMyMCA4NiAzNDEuMCAxMDEuNVEzNjIgMTE3IDM2MiAxNDBRMzYyIDE2MyAzNDIuMCAxNzUuNVEzMjIgMTg4IDI3OCAxOTZMMjUwIDIwMVExOTggMjExIDE1NS4wIDIyOC41UTExMiAyNDYgODYuMCAyNzcuMFE2MCAzMDggNjAgMzU3UTYwIDQzMSAxMTQuMCA0NzAuNVExNjggNTEwIDI1NiA1MTBRMzM5IDUxMCAzOTQuMCA0NzMuMFE0NDkgNDM2IDQ2NiAzNzZMMzQ5IDM0MFEzNDEgMzc4IDMxNi41IDM5NC4wUTI5MiA0MTAgMjU2IDQxMFEyMjAgNDEwIDIwMS4wIDM5Ny41UTE4MiAzODUgMTgyIDM2M1ExODIgMzM5IDIwMi4wIDMyNy41UTIyMiAzMTYgMjU2IDMxMEwyODQgMzA1UTM0MCAyOTUgMzg1LjUgMjc4LjVRNDMxIDI2MiA0NTcuNSAyMzEuNVE0ODQgMjAxIDQ4NCAxNDlRNDg0IDcxIDQyNy41IDI4LjVRMzcxIC0xNCAyNzYgLTE0WiIvPjwvZz48L3N2Zz4=) no-repeat 26% 56%/79% auto;
+  clip-path:polygon(0 0,100% 0,91% 100%,0 100%)}
+.qp-brand>div:first-child::after{content:"";position:absolute;right:5%;width:4%;transform:skew(-19deg);top:0;bottom:0;background:#ffb72e}
+.qp-brand>div:last-child{text-align:right;letter-spacing:.18em;font-size:2.58cqw}
+.qp-brand b{display:block;font:bold 4cqw/1.22 'Courier New',monospace;color:#a3422d;letter-spacing:.045em;margin-top:.4cqw}
+.qp-caption{border-bottom:1cqw double #183c42}
+#qpTitle{display:flex;align-items:center;gap:2cqw;font:700 11.2cqw/.95 Plex,Arial,sans-serif;letter-spacing:-.055em;color:#103940}
+#qpTitle::before{content:"";height:7.6cqw;width:2.4cqw;background:#f2a526;box-shadow:3.8cqw 0 #f2a526;margin-right:3.8cqw}
+.qp-caption>div{text-align:right;text-transform:uppercase;font-size:3.75cqw;letter-spacing:.026em}
+.qp-caption span{display:block;margin-top:.7cqw;font:700 3cqw/1.1 'Courier New',monospace;color:#465e5e;letter-spacing:.045em}
+.qp-sheet{grid-row:3;grid-column:1;display:flex;flex-direction:column;min-height:0;padding-top:1.4cqw;font-size:3.93cqw}
+.qp-old{pointer-events:none}
+.qp-sheet h2{font:700 5.35cqw/1.15 Plex,Arial,sans-serif;text-transform:uppercase;letter-spacing:-.024em;padding:1.5cqw 1cqw}
+.qp-sheet :is(button,.qp-range){position:relative;isolation:isolate;flex:1;min-height:0;display:flex;align-items:center;text-align:left;
+  justify-content:flex-start;gap:2.6cqw;padding:0 2cqw;border-bottom:1px solid #204c514d;
+  cursor:pointer;outline:none;filter:none;transition:color .13s;letter-spacing:-.018em;line-height:1.13}
+.qp-sheet :is(button,.qp-range)::before{
+  content:"";position:absolute;inset:6% -1.2% 5%;background:linear-gradient(90deg,#ffba24c4,#ffc641e3 70%,#ffc03ccd);
+  transform:scaleX(.06);transform-origin:0 50%;transition:transform .16s cubic-bezier(.18,.7,.23,1),opacity .1s;opacity:0;z-index:-1;
+  clip-path:polygon(.7% 8%,22% 2%,37% 5%,70% 1%,97% 5%,99.9% 3%,99.5% 18%,100% 83%,98% 86%,98.4% 95%,75% 98%,66% 96%,26% 100%,0% 95%,.6% 76%,.1% 72%,.8% 28%)
+}
+.qp-sheet :is(button,.qp-range).qp-on::before{transform:scaleX(1);opacity:1}
+.qp-sheet button:active::before{filter:saturate(1.5)}
+.qp-sheet button svg{width:4.65cqw;height:4.65cqw;flex-shrink:0}
+.qp-sheet button span{transition:transform .15s}
+.qp-sheet button.qp-on span{transform:translateX(.85cqw)}
+.qp-sheet[data-page=main] button{font-size:5.1cqw;letter-spacing:-.029em;gap:3.6cqw;padding:0 3.1cqw}
+.qp-sheet[data-page=main] button>svg{width:5.65cqw;height:5.65cqw}
+.qp-sheet button i{margin-left:auto;border:.39cqw solid #28495499;border-radius:.38cqw;width:4.5cqw;height:4.5cqw;position:relative;display:block}
+.qp-sheet button i svg{position:absolute;width:6.4cqw;height:6.4cqw;bottom:-.65cqw;left:-.46cqw;stroke:#0a4247;stroke-width:3.6;transform:rotate(-9deg) scale(.7);opacity:0;transition:.13s ease-out}
+.qp-sheet .qp-on i svg{opacity:1;transform:rotate(-9deg)}
+.qp-sheet .qp-on i{border-color:#183d43}
+.qp-range span{flex:1}
+.qp-range output{width:10cqw;font:700 3.6cqw/1 monospace;text-align:right}
+.qp-range input{width:29cqw;height:5cqw;border:0;background:transparent;appearance:none;cursor:ew-resize;margin:0;outline:none;touch-action:pan-y}
+.qp-range input::-webkit-slider-runnable-track{height:1.25cqw;background:linear-gradient(to right,#11444b var(--val),#19414a35 var(--val))}
+.qp-range input::-webkit-slider-thumb{appearance:none;height:4.35cqw;width:2.6cqw;margin-top:-1.55cqw;background:#143b43;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)}
+.qp-range input::-moz-range-track{height:1.25cqw;background:linear-gradient(to right,#11444b var(--val),#19414a35 var(--val))}
+.qp-range input::-moz-range-thumb{border:none;background:#143b43;width:2.6cqw;height:4.35cqw}
+.qp-sheet[data-page=controls] .qp-range{font-size:3.6cqw;gap:1cqw}
+.qp-sheet[data-page=controls] .qp-range input{width:25cqw}
+.qp-sheet .qp-pair{gap:2cqw;flex:1}
+.qp-sheet .qp-pair button{font-size:3.55cqw;justify-content:center;text-align:center;height:100%;gap:1.5cqw}
+.qp-pager,.qp-song{height:9cqw;border-bottom:1px dashed currentColor}
+.qp-song{height:12cqw}
+.qp-pager h2{font-size:4.4cqw}
+.qp-sheet :is(.qp-pager,.qp-song) button{justify-content:center;height:100%;flex:0 0 11cqw;font:700 7cqw/1 Plex,Arial;border:0}
+.qp-sheet :is(.qp-pager,.qp-song) button span{transform:translateY(-.6cqw)}
+.qp-song>div{text-align:center}
+.qp-song strong{font-size:4.4cqw;display:block}
+.qp-song small{font:700 2.8cqw/1.1 monospace;letter-spacing:.11em;color:#8f3925}
+.qp-bind{height:45cqw;display:grid;grid-template-rows:repeat(6,1fr)}
+.qp-bind button{font-size:3.95cqw;justify-content:space-between}
+.qp-bind b{font:700 3.5cqw/1 monospace;margin-left:auto;color:#185659}
+.qp-question{flex:2;display:flex;flex-direction:column;justify-content:center}
+.qp-question h2{text-transform:none;font-size:5.85cqw}
+.qp-question p{padding:1cqw;font-size:4.15cqw;font-weight:400;line-height:1.37}
+.qp-note{align-self:center;color:#456063;text-align:center;font-size:2.86cqw;line-height:1;letter-spacing:.006em}
+.qp-paper footer{position:relative;border-top:.35cqw dashed #143b4390;padding-top:1.7cqw;font:700 2.55cqw/1.4 'Courier New',monospace}
+.qp-code{width:29%}
+.qp-code div{height:5.6cqw;background:repeating-linear-gradient(90deg,#142f32 0 .37cqw,transparent .37cqw .8cqw,#142f32 .8cqw 1.12cqw,transparent 1.12cqw 1.39cqw,#142f32 1.39cqw 2.26cqw,transparent 2.26cqw 2.64cqw,#142f32 2.64cqw 2.94cqw,transparent 2.94cqw 3.5cqw,#142f32 3.5cqw 4.12cqw,transparent 4.12cqw 4.4cqw)}
+.qp-code span{letter-spacing:.13em;display:block;text-align:center;font-size:2.35cqw}
+.qp-stamp{position:absolute;width:15cqw;left:31%;top:-1.7cqw;transform:rotate(-15deg);color:#23706b;mix-blend-mode:multiply;opacity:.83}
+.qp-stamp svg{width:100%;height:auto}
+.qp-legend{text-align:right;letter-spacing:-.05em;font-size:2.72cqw}
+@media (max-height:520px) and (orientation:landscape){
+ #pausa .qp-board{width:min(126dvh,91vw);aspect-ratio:1.45;top:1.2dvh}
+ .qp-clip{width:21%;left:39%;top:-6%}
+ .qp-paper{padding:3.3cqw 3cqw 2.5cqw;grid-template-rows:9cqw 15cqw 1fr 8cqw 10cqw;grid-template-columns:33% 63%;column-gap:4%}
+ .qp-brand{padding-bottom:1cqw;justify-content:center}
+ .qp-brand>div:first-child{width:95%;height:95%}
+ .qp-brand>div:last-child,.qp-code{display:none}
+ .qp-caption{flex-direction:column;justify-content:center;gap:1cqw;border:0}
+ .qp-caption>div{text-align:center;font-size:3cqw}
+ .qp-caption span{font-size:2.4cqw}
+ #qpTitle{font-size:6.9cqw}
+ #qpTitle::before{height:4.5cqw;width:1.5cqw;box-shadow:2.5cqw 0 #f2a526;margin-right:2.1cqw}
+ .qp-sheet{grid-row:1/-1;grid-column:2;padding:0;font-size:3.05cqw}
+ .qp-sheet[data-page=main] button{font-size:3.55cqw;gap:2.3cqw;padding:0 1.2cqw}
+ .qp-sheet[data-page=main] button>svg,.qp-sheet button svg{height:4cqw;width:4cqw}
+ .qp-sheet :is(button,.qp-range){font-size:3cqw;gap:1cqw;padding:0 1cqw}
+ .qp-range output,.qp-bind b{width:auto;font-size:2.8cqw}
+ .qp-sheet[data-page=controls] .qp-range{font-size:2.7cqw}
+ .qp-sheet .qp-range input,.qp-sheet[data-page=controls] .qp-range input{width:17cqw}
+ .qp-song,.qp-pager{height:8cqw}
+ .qp-song strong,.qp-sheet .qp-pair button{font-size:2.7cqw}
+ .qp-sheet h2{font-size:3.5cqw}
+ .qp-bind{height:37cqw}
+ .qp-question p{font-size:3cqw}
+ .qp-note{grid-column:1;grid-row:4;font-size:2.3cqw}
+ .qp-paper footer{grid-column:1;grid-row:5;justify-content:center}
+ .qp-stamp{top:-24cqw;left:24%}
+ .qp-legend{text-align:center;font-size:2cqw}
+}
+@media(prefers-reduced-motion:reduce){
+ #pausa,#pausa .qp-board{animation:none}
+ .qp-sheet *,.qp-sheet *::before{transition:none!important}
+}
 </style>
+
 
 <!-- IBM Plex
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
@@ -9069,7 +9208,14 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    toys3D.end();return view
  }
  sim.ritmo=run=>T.pace(life(),run);
- return {key,update,render,display,select,wheel,toys3D,get active(){return !!inspection||wheel.active||reader.active},get sample(){return samples},get state(){return state()}};
+ return {key,update,render,display,select,wheel,toys3D,
+   get reading(){return reader.active},
+   release(){holdKey=null;if(wheel.active)wheel.close()},
+   resetTurn(){
+     holdKey=null;animation=sleeve=null;previous.clear();samples.clear();falls.clear();
+     if(inspection)back();if(reader.active)reader.close(true);if(wheel.active)wheel.close()
+   },
+   get active(){return !!inspection||wheel.active||reader.active},get sample(){return samples},get state(){return state()}};
 };
 
 </script>
@@ -13033,7 +13179,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(loc.startsWith('L')&&!b.first)b.first=slot(loc);
    if(loc.startsWith('a')&&/^a\d$/.test(loc))b.inStore=true
  }
- function prepare(){
+ function prepare(start=null){
    gestures.events.length=0;
    s.edition=config.version>=17?17:config.version>=16?16:config.version>=15?15:config.version>=14?14:config.version>=13?13:12;
    s.drawers=s.packPlan=null;
@@ -13042,7 +13188,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.edition>=17)for(const h of s.history){delete h.parcels;delete h.book;delete h.orders}
    s.plan16=null;s.cases=null;s.pendingLabel=null;s.observed16=false;
    if(campaña()){
-     s.plan16=QX.semana16.crear(config,s.day,level,s.incidencias!==false);
+     s.plan16=start?.plan||QX.semana16.crear(config,s.day,level,s.incidencias!==false);
      s.cases=copy(s.plan16.casos);delete s.reason;s.attempt=(s.attempt||0)+1
    }
    if(s.edition>=14&&!training&&s.day>=2){
@@ -13059,7 +13205,10 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     bill:[],numbers:s.day>0,truck:'fuera',truckAt:0,order:false,
     damage:[],visitas:{},locked:false,closed:s.players.map(()=>false),votes:s.players.map(()=>null),doors:{},admission:true,issued:0,logbook:[],saved:false});
    for(let p of s.players)Object.assign(p,QX.inicioOperador(p.id),{punched:false,receipt:null,bundle:null,label16:null});
-   QX.tienda.reset(s);
+   // El saldo del inicio ya incluye el sueldo y las compras de días anteriores.
+   if(start)Object.assign(s,start.saldo);
+   else QX.tienda.reset(s);
+   if(training&&one)s.samples={ocho:null,dopamine:null};
    for(let [i,d] of declared().entries())if(day().cargaReal.includes(d.codigo)){
       const b=item(d,(modern()?[1,2,0]:[1,2,1])[i%3],'R');
       if(s.cases?.R?.code===b.id)b.rotulo=s.cases.R.falso;
@@ -13076,7 +13225,18 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      s.power=power.fresh(s,end,true);
      if(s.test?.power)drill()
    }
-   if(campaña())s.inicio16=copy(saldo())
+   if(training)s.attempt=(s.attempt||0)+1;
+   if(campaña()||training)s.inicio16=copy(saldo())
+ }
+ // Sólo el anfitrión puede reiniciar. No se acepta como acción de un cliente.
+ function restart(){
+   if(!s.inicio16||!['prep','live','close'].includes(s.phase))return false;
+   const inicial=copy(s.inicio16);
+   if(inicial.previous?.status==='reclamo'&&s.history.at(-1)?.cases?.G?.id===inicial.previous.id)
+     s.history.at(-1).cases.G.status='reclamo';
+   prepare({saldo:inicial,plan:copy(s.plan16)});
+   s.rev++;
+   return true
  }
  // El banco usa la misma jornada y la misma cola. No escribe en el progreso.
  function drill(){
@@ -13864,7 +14024,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const shift=modern()?{morning:morning(),openAt:s.openAt,ready:morning()&&ready(),end,
      total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
      left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
-   return copy({i,one,emotes:gestures.sample(s),...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
+   return copy({i,one,emotes:gestures.sample(s),canRestart:!!s.inicio16,...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
     facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,closed,votes,admission,trip,reason,numbers,rev,
@@ -13876,7 +14036,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     delivered:!!s.list,sent:!!s.sent,saved:s.saved,downloaded:order&&loaded(),tasks:closing?tasks():[],
     differences:s.list?compare().filter(a=>a.wrong).map(a=>a.code+' · '+a.why):[]})
  }
- return {get state(){return s},emotes:gestures.events,advance,command,view,compare,tasks,location}
+ return {get state(){return s},emotes:gestures.events,advance,command,restart,view,compare,tasks,location}
 }
 QX.partida=partida;
 })();
@@ -19307,6 +19467,7 @@ QX.escaparate15=function(O,sim,m,persona,rig){
 // El cliente no suministra hora ni elige el trabajador de una orden de red.
 // Una única solicitud en curso conserva el orden de los pasos y de las acciones.
 QX.conexion=function({sim,config,onView,onError,onDisconnect}){
+ let paused=false,restartVote=false,pausedAt=0,pausedMs=0;
  let transient=false,auth,local,base,player=0,steps=[],pending=[],running=false,stopped=false,view,offline=false,force=true,last=0,seq=0;
  const store=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
  const read=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}};
@@ -19352,11 +19513,13 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  function show(v){
    if(stopped||cambio(v))return;
    if(!view||v.day!==view.day||v.attempt!==view.attempt||v.practice!==view.practice||v.one!==view.one)force=true;
+   if(force)restartVote=false;
    view=v;
    if(force){reset();force=false;steps=[]}
    onView(view)
  }
  function soloTick(){
+   if(paused)return;
    let s=local.state;if(['lost','end','balance'].includes(s.phase))return;
    Object.assign(s.players[player],pos());local.advance(now());show(local.view(player));
    if(['balance','end','lost'].includes(s.phase)||Date.now()-last>1400)saveLocal()
@@ -19381,7 +19544,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    return v
  }
  function push(precise=false){
-   if(local||!auth||!view||offline||stopped)return;
+   if(paused||local||!auth||!view||offline||stopped)return;
    const {x,y,z,yaw,pitch}=sim.player,q=steps.at(-1);
    if(q&&q[0]===x&&q[1]===y&&q[2]===z&&q[3]===yaw&&q[4]===pitch)return;
    if(precise||!q||Math.hypot(q[0]-x,q[2]-z)>.119||Math.abs(yaw-q[3])>.14||Math.abs(pitch-q[4])>.14)steps.push([x,y,z,yaw,pitch]);
@@ -19394,7 +19557,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    const item=pending[0];push(true);
    const batch=steps.splice(0,72);
    try{
-     const a=await request({...auth,type:'sync',day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
+     const a=await request({...auth,type:'sync',pause:paused,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
      if(stopped)return;
      if(a.correct||offline)force=true;
      if(offline){offline=false;onDisconnect(false)}
@@ -19409,6 +19572,18 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  const timer=setInterval(()=>{if(stopped)return;if(local)soloTick();else if(auth)sync()},85);
  addEventListener('pagehide',saveLocal);
  return {
+  pause(value){
+    if(value===paused)return;
+    if(local&&value){soloTick();saveLocal();pausedAt=Date.now()}
+    if(local&&!value)pausedMs+=Date.now()-pausedAt;
+    paused=value;restartVote=false;
+    if(local&&!value)base=Date.now()-local.state.clock/local.state.speed
+  },
+  vote(value){restartVote=!!value&&paused&&!!auth},
+  restart(){
+    if(!paused||!local?.restart())return false;
+    base=Date.now();force=true;show(local.view(player));saveLocal();return true
+  },
   get solo(){return !!local},get id(){return player},get code(){return auth?.code},
   get campaign(){return guardado()?.s},get relocating(){return going},mapExit(){writing=true},get saved(){return guardado()?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
   async local(speed,resume=false,practice=false,one=true,difficulty='normal',sample=null,test=null,incidencias=true){
@@ -19416,10 +19591,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     transient=!!sample||!!test;
     const old=sample?{s:sample}:resume?one?guardado():read('qx3:partida'):null;
     force=true;steps=[];
-    local=QX.partida(config,{sim,apagones:true,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias});player=old?.player||0;base=old?.base||Date.now();
+    local=QX.partida(config,{sim,nowMs:()=>(paused?pausedAt:Date.now())-pausedMs,apagones:true,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias});player=old?.player||0;base=old?.base||Date.now();
     // La campaña individual se congela al volver al menú. Una práctica
     // aparte no consume el tiempo guardado de quienes esperan en la fila.
-    if(old&&one)base=Date.now()-local.state.clock/local.state.speed;
+    if(old)base=Date.now()-local.state.clock/local.state.speed;
     local.advance(now());show(local.view(player));saveLocal()
   },
   async connect(type,code,practice=false,difficulty='normal',incidencias=true){
@@ -19429,11 +19604,12 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     player=a.i;show(a.view);return a.code
   },
   swap(){
-    if(!local||local.state.one||stopped)return;
+    if(paused||!local||local.state.one||stopped)return;
     Object.assign(local.state.players[player],pos());player=1-player;force=true;
     local.advance(now());show(local.view(player));saveLocal()
   },
   async command(c){
+    if(paused)return {ok:false,msg:'Partida en pausa'};
     if(stopped||offline)return {ok:false,msg:'Esperando conexión'};
     if(local){
       const s=local.state;Object.assign(s.players[player],pos());
@@ -19446,7 +19622,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     })
   },
   step:push,
-  stop(clear=false){if(!clear&&local?.state.one)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice&&!local.state.one)store('qx3:partida',null)}
+  stop(clear=false){if(!clear&&local)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice&&!local.state.one)store('qx3:partida',null)}
  }
 };
 
@@ -19835,6 +20011,77 @@ QX.selector09=function(paths,selected,touch){
     '<span class="go09" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12h17m-8-8 8 8-8 8"/></svg></span></button>'
   ).join('')+'</nav><footer><span>'+(touch?'Toca un modo para empezar':'<kbd>←</kbd> <kbd>→</kbd> Elegir &nbsp; &nbsp; <kbd>Enter</kbd> Confirmar')+'</span><button type="button" data-c="bank">Banco libre <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="m4 20 15-15M6 5h13v13"/></svg></button></footer></main>'
 };
+
+</script>
+<script>
+// Una configuración por dispositivo. En dúo local las dos vistas usan el objeto
+// del anfitrión. Los códigos lógicos se mantienen estables para todos los paneles.
+(()=>{
+ 'use strict';
+ if(globalThis.QXLocal19){QX.ajustes=QXLocal19.settings;return}
+ const storage='qx:ajustes:1';
+ const labels={
+   KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Ir a la izquierda',KeyD:'Ir a la derecha',
+   ShiftLeft:'Correr',KeyE:'Interactuar',KeyT:'Tablilla',KeyQ:'Bolsillo',KeyI:'Inspeccionar',
+   KeyR:'Reseñas / Envase',KeyB:'Guardar lectura',KeyH:'Ayudas',KeyF:'Probar juguete',KeyM:'Música',
+   ArrowUp:'Mirar arriba',ArrowDown:'Mirar abajo',ArrowLeft:'Mirar a la izquierda',ArrowRight:'Mirar a la derecha',
+   Escape:'Volver / Ayuda',Digit1:'Opción 1',Digit2:'Opción 2',run2:'Correr (alternativo)',use2:'Acción alternativa'
+ };
+ const solo=Object.fromEntries(Object.keys(labels).filter(k=>/^(Key|Shift|Arrow)/.test(k)).map(k=>[k,k]));
+ const left={...solo,KeyI:'KeyC',ArrowUp:'KeyG',ArrowDown:'KeyV',ArrowLeft:'KeyZ',ArrowRight:'KeyX'};
+ const right={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight',ShiftLeft:'ShiftRight',
+   KeyE:'Enter',KeyT:'KeyO',KeyQ:'KeyY',KeyI:'KeyU',KeyR:'KeyP',KeyB:'KeyN',KeyH:'Period',KeyF:'Comma',
+   ArrowUp:'KeyI',ArrowDown:'KeyK',ArrowLeft:'KeyJ',ArrowRight:'KeyL'};
+ const pad={KeyE:0,Escape:1,KeyT:2,KeyI:3,KeyQ:4,KeyR:5,ShiftLeft:6,use2:7,KeyF:8,run2:10,KeyH:12,KeyB:13,Digit1:14,Digit2:15};
+ const defaults={solo,left,right,pad};
+ const keys={ShiftLeft:'Mayús izq.',ShiftRight:'Mayús der.',Space:'Espacio',Comma:'Coma',Period:'Punto',Minus:'Guion',
+   ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Escape:'Esc',Enter:'Enter',Backspace:'Retroceso'};
+ const buttons=['A / ✕','B / ○','X / □','Y / △','LB / L1','RB / R1','LT / L2','RT / R2','Select','Start','L3','R3','Cruceta ↑','Cruceta ↓','Cruceta ←','Cruceta →'];
+ const allowed=(name,v)=>name==='pad'?Object.values(pad).includes(v):typeof v==='string'&&/^(Key[A-Z]|ShiftLeft|ShiftRight|ArrowUp|ArrowDown|ArrowLeft|ArrowRight|Space|Enter|Period|Comma|Minus)$/.test(v);
+ const display=v=>typeof v==='number'?buttons[v]:keys[v]||v.replace(/^Key/,'');
+ const profiles={},inverse={};
+ const limits={mouse:[20,300],stick:[20,300],master:[0,100],music:[0,100],effects:[0,100],alerts:[0,100]};
+ const levels={};
+ let data;
+ try{data=JSON.parse(localStorage.getItem(storage))}catch{}
+ for(const [k,[min,max]] of Object.entries(limits)){
+   const v=data?.levels?.[k];
+   levels[k]=Number.isInteger(v)&&v>=min&&v<=max?v:100
+ }
+ function index(name){
+   inverse[name]=Object.fromEntries(Object.entries(profiles[name]).map(([code,v])=>[v,code]))
+ }
+ function reset(name){
+   profiles[name]={...defaults[name]};index(name)
+ }
+ for(const [name,layout] of Object.entries(defaults)){
+   reset(name);
+   const saved=data?.profiles?.[name],codes=Object.keys(layout),values=codes.map(k=>saved?.[k]);
+   if(new Set(values).size===codes.length&&values.every(v=>allowed(name,v))){
+     profiles[name]=Object.fromEntries(codes.map(k=>[k,saved[k]]));index(name)
+   }
+ }
+ if(Object.keys(inverse.left).some(k=>Object.hasOwn(inverse.right,k))){reset('left');reset('right')}
+ function save(){
+   try{localStorage.setItem(storage,JSON.stringify({profiles,levels}));return true}catch{return false}
+ }
+ function assign(name,action,value){
+   const layout=profiles[name];
+   if(!Object.hasOwn(layout,action)||!allowed(name,value))return {error:name==='pad'?'Botón reservado':'Tecla reservada'};
+   const other=name==='left'?'right':name==='right'?'left':null;
+   if(other&&inverse[other][value])return {error:'En uso por '+(name==='left'?'J2':'J1')};
+   const prior=inverse[name][value];
+   if(prior===action)return {};
+   if(prior)layout[prior]=layout[action];
+   layout[action]=value;index(name);
+   return {swapped:prior}
+ }
+ function restore(name){
+   if(name==='left'||name==='right'){reset('left');reset('right')}else reset(name)
+ }
+ const code=(name,value)=>inverse[name][value];
+ QX.ajustes={levels,limits,profiles,code,labels,display,assign,restore,save}
+})();
 
 </script>
 <script>
@@ -20546,12 +20793,37 @@ function connect(ctx){
      case 'open':tone(.03,407,.034,.28,1.54);break;
    }
  }
- return {master,music,section,soft,fx}
+ return {master,music,effects,section,soft,fx}
 }
 
 QX.ambient10=function(){
  let ctx=null,mixer=null,part=null,timer=0,muted=false,enabled=true;
  let index=0,offset=0,epoch=0,cursor=0;
+ try{const saved=Number(localStorage.getItem('qx3:track'));if(Number.isInteger(saved)&&album[saved])index=saved}catch{}
+ const levels=QX.ajustes?.levels||{master:100,music:100,effects:100,alerts:100};
+ // Las alarmas y los sonidos físicos proceden de otros contextos de Web Audio.
+ // Mantener un único bus por grupo y contexto permite cambiar el nivel al vuelo.
+ const buses=new Map();
+ const volume=type=>muted?0:levels.master*levels[type]/10000;
+ function output(ac,type){
+   if(!buses.has(ac)){
+     buses.set(ac,{});
+     ac.addEventListener('statechange',()=>{if(ac.state==='closed')buses.delete(ac)})
+   }
+   const channels=buses.get(ac);
+   if(!channels[type]){
+     const gain=channels[type]=ac.createGain();gain.gain.value=volume(type);gain.connect(ac.destination)
+   }
+   return channels[type]
+ }
+ function mix(){
+   for(const [ac,channels] of buses)for(const [type,g] of Object.entries(channels))
+     if(ac.state!=='closed')g.gain.setTargetAtTime(volume(type),ac.currentTime,.013);
+   if(!mixer)return;
+   mixer.soft(mixer.master,muted?0:levels.master/100,.018);
+   mixer.soft(mixer.music,enabled&&!muted ? .91*levels.music/100 : 0,.09);
+   mixer.soft(mixer.effects,levels.effects/100,.018)
+ }
  function tick(){
    if(!ctx||!part||ctx.state==='closed')return;
    const t=ctx.currentTime;
@@ -20575,10 +20847,9 @@ QX.ambient10=function(){
    part.end();part=null
  }
  function sync(){
+   mix();
    if(!ctx||!mixer)return;
    const musicOn=enabled&&!muted;
-   mixer.soft(mixer.master,muted?0:1,.018);
-   mixer.soft(mixer.music,musicOn?.91:0,.09);
    if(!musicOn){pause();return}
    if(!part){
      part=mixer.section(index);
@@ -20611,10 +20882,15 @@ QX.ambient10=function(){
    ctx=mixer=null;offset=0
  }
  return {
-   start,stop,
+   start,stop,mix,output,
+   get muted(){return muted},get enabled(){return enabled},
    mute(v){muted=!!v;sync()},
    music(v){enabled=!!v;sync()},
-   next(){pause();offset=0;index=(index+1)%album.length;sync();return album[index].title},
+   next(direction=1){
+     pause();offset=0;index=(index+(direction<0?-1:1)+album.length)%album.length;
+     try{localStorage.setItem('qx3:track',index)}catch{}
+     sync();return album[index].title
+   },
    get title(){return album[index].title},
    get index(){return index},
    get count(){return album.length},
@@ -22325,7 +22601,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
         const pan=audio.createStereoPanner();pan.pan.value=(dx*Math.cos(a.yaw)-dz*Math.sin(a.yaw))/d;
         gain.connect(pan);output=pan;amp/=1+d*.153
       }
-      output.connect(audio.destination);gain.gain.setValueAtTime(.00001,t);
+      output.connect(soundscape?.output?.(audio,'alerts')??audio.destination);gain.gain.setValueAtTime(.00001,t);
       gain.gain.exponentialRampToValueAtTime(amp,t+.007);gain.gain.exponentialRampToValueAtTime(.00001,t+len);v.start(t);v.stop(t+len+.01)
     }
    }catch{}
@@ -22528,7 +22804,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    },1220)
  }
  function receive(v){
-   const first=!s,change=first||s.day!==v.day||s.attempt!==v.attempt,phase=first||s.phase!==v.phase,swap=!first&&s.i!==v.i;
+   const oldDay=s?.day,first=!s,change=first||s.day!==v.day||s.attempt!==v.attempt,phase=first||s.phase!==v.phase,swap=!first&&s.i!==v.i;
    s=v;i=s.i;me=s.players[i];D=me.y>2.1;
    document.body.classList.toggle('touring11',!!touring());
    projections.sync(s,!connection.solo);electricity?.receive(s);draw();
@@ -22558,9 +22834,13 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      else if(mode==='result'||mode==='reviews')render();return
    }
    if(change)farewell=null;
+   if(change&&!first&&s.day===oldDay){
+     sim.resetTurn?.();restShown=false;prevHelp='';lastStage='';events.clear();
+     $('toast').hidden=true;camera=null;zoom=0
+   }
    if(change&&!first){
-     close(s.one);curtain(badge16());
-     if(s.camp)header16();else if(!s.one)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
+     close(s.one&&!sim.paused?.());curtain(badge16());
+     if(s.camp)header16();else if(!s.one&&s.day!==oldDay)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
      else stamp('Día '+(s.day+1)+' · '+s.name,s.descarga?'Doble descarga · 2.ª tanda en B3 a los '+s.descarga.enS+' s':'07:00 · Marca tu entrada en Personal')
    }
    if(swap){
@@ -22702,7 +22982,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      out=QX.cierre12({s,btn,esc,config,local:connection.solo,split:!!seat})
    }else if(mode==='info'){
      heading='Bitácora · '+floor(me);sub=s.name+' · '+(seat?'Pantalla dividida':connection.code?'Sala '+connection.code:s.one?'1 jugador':'Dúo por turnos');
-     body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 muestra los controles y pausa a los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla desde cualquier piso. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
+     body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 abre la pausa para los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla desde cualquier piso. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
       '<p><b>Gestos</b> · Con las manos libres, mantén '+(seat?.i?'R3 y mueve el stick derecho, o usa el 0 del teclado numérico y elige con J y L':'el clic de la rueda y mueve el mouse'+(seat?'':' o mantén R3 y mueve el stick derecho'))+'. Suelta para hacer el gesto. Un toque breve deja la rueda abierta.</p>'+
       '<p>La 01 está junto a la entrada. Personal queda antes de la última ventanilla, al lado de la salida. La escalera está al centro. D1 al extremo derecho del mesón. A comunica ambos pisos. B comunica con el camión.</p>'+
       '<p>Si se corta la luz, hay un tablero junto al locker y otro junto a B3. Pulsa E para abrir. Parte de 10 y aplica cada fusible a su número en orden. Usa las flechas para elegir y E para tomar, colocar o retirar. Elige la palanca a la derecha. En dúo, bajen las dos con menos de 1,5 segundos de diferencia. En solitario y por turnos, la primera queda trabada hasta bajar la segunda.</p>'+
@@ -22742,7 +23022,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(!out)out='<div class="card03"><header><div><small>'+sub+'</small><h2>'+heading+'</h2></div>'+(!fixed?btn('close',icon('close')+'<span class="sr03">Cerrar</span>','x03'):'')+'</header><div class="content03">'+body+'</div>'+(foot?'<footer>'+foot+'</footer>':'')+'</div>';
    const customer=['shipment','receipt'].includes(mode)&&s?.list.find(o=>o.code===receiptCode)?.person;
    if(customer)out=out.replace('«'+esc(customer.text)+'»',ink('client13','«'+customer.text+'»'));
-   if(seat?.keys&&desktop?.active!=='intranet')out=seat.keys(out);
+   if(sim.hints?.keys&&desktop?.active!=='intranet'&&s)out=sim.hints.keys(out);
    if(prev!==out){
      prev=out;let scroll=desk.querySelector('.qxView,.t10table,.content03,.r10list,.xpNet')?.scrollTop||0,focus=document.activeElement?.dataset?.c;
      const cell=document.activeElement?.dataset?.cell,side=desk.querySelector('.t10table')?.scrollLeft;
@@ -22792,13 +23072,14 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(hide)return;
    const lvl=level();
    let alarm=netError?'Recuperando la conexión…':'';
+   if(s.restartRequested)alarm='Tu compañero quiere reiniciar la jornada. Pulsa F1 para decidir.';
    if(s.online&&!s.online[1-i])alarm+=(alarm?' · ':'')+'Compañero sin conexión';
    const danger=s.shift?[]:s.list.filter(o=>o.red||o.level===1);
    critical.classList.toggle('compact',!!mode);
    const criticalText=(alarm?'<div class="network03">'+alarm+'</div>':'')+danger.map(o=>'<div class="urgent '+(o.red?'red':'orange')+'">'+(showCoach()?portrait('alerta'):'')+'<b>'+line(o.red?'rojo':'naranjo',{codigo:o.code,segundos:o.seconds,limite:o.limit})+'</b></div>').join('');
    if(criticalText!==tv){critical.innerHTML=tv=criticalText}desk.classList.toggle('withAlerts',!!criticalText);
    if(mode)return;
-   tip=QX.consejo(s,connection.solo,coarse);helper=seat?.keys?.(tip.text)??tip.text;
+   tip=QX.consejo(s,connection.solo,coarse);helper=sim.hints?.keys?.(tip.text)??tip.text;
    if(s.practice&&lastStage!==lesson()){if(lastStage)beep(1,820,.02,.1);lastStage=lesson()}
    const packaging=tip.packing&&s.list.find(o=>o.code===tip.packing);
    const visible=s.shift?s.list.slice().sort((a,b)=>Number(!!b.win)-Number(!!a.win)).slice(0,window.innerHeight<500?3:6):s.list;
@@ -22809,12 +23090,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      'Auditoría <b>'+s.audit.ok+' / '+s.audit.total+'</b> · '+(s.differences.length?'Revisar '+esc(s.differences[0].split(' ')[0]):!s.delivered?'Lista D1':!s.sent?'Enviar inventario':'Conciliada')+'</div>':'';
    const closingHint=s.shift&&!s.locked?'Girar cartel de entrada':s.truck==='salio'?'Cerrar en Personal':s.truck==='saliendo'?'Camión saliendo…':s.tasks.length?'Revisar cierre · '+s.tasks.length:'Liberar camión en D1';
    const out='<section id="staff"><div class="inlineLogo"></div><div><small>'+(s.camp?badge16():s.name)+(s.mejorando?' · Solo medalla':'')+' · '+(s.one?'1 jugador':'J'+(i+1)+(connection.code?' · '+connection.code:''))+'</small><strong>'+floor(me)+'</strong></div><div><small>'+(s.practice?'Sin reloj':lvl.nombre)+'</small><strong>'+message+'</strong></div>'+'</section>'+
-     '<section id="quick">'+(s.test?btn('exit','Prueba · Sin progreso &nbsp; ✕','test16'):'')+(connection.solo&&!s.one?btn('swap','Cambiar jugador <kbd>Tab</kbd>'):'')+(s.order?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
+     '<section id="quick">'+(s.test?btn('exit','Prueba · Sin progreso &nbsp; ✕','test16'):'')+(connection.solo&&!s.one?btn('swap','Cambiar jugador <kbd>Tab</kbd>'):'')+(s.order?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+(seat?'':btn('pause','<span aria-hidden="true">Ⅱ</span> Pausa','pauseQuick'))+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
      '<section id="line03">'+(prep?s.players.map(v=>'<div class="fila"><b>J'+(v.id+1)+'</b><span>'+esc(s.facility?.names?.[v.id]||v.trabajador22?.nombre||'Entrada')+'</span><strong>'+(v.punched?'✓ Marcada':'Pendiente')+'</strong></div>').join(''):
        (!s.practice?'<div class="count03 prestige07">Día '+(s.camp?s.camp.dia+'/7':s.day+1)+' · '+(s.descarga?'Descarga':'Rendimiento')+' <b>'+(s.descarga?(s.descarga.recibida?'✓':s.descarga.disponible?s.descarga.codigo+' · '+s.descarga.canal:clock(s.descarga.enS*1000-s.t)):s.performance==null?'—':s.performance+' %')+'</b></div>':'')+(!s.practice?'<div class="count03 prestige07">Prestigio <b>'+s.prestige+' pts</b></div>':'')+(s.shift?'<div class="count03 status13">'+(s.shift.morning?(s.shift.ready?'Listo · Gira el cartel':'Camión · '+s.shift.arrivals+' cajas'):(s.shift.total-s.shift.left-s.list.length)+' / '+s.shift.total+' atendidos'+(extra?' · +'+extra+' en fila':''))+'</div>':'<div class="glass03">Vidrio <span>'+Array.from({length:lvl.resistenciaVentana},(_,j)=>'<i class="'+(j<s.damage.length?'cracked':'')+'"></i>').join('')+'</span></div>')+queue+
        '<div class="count03">Entradas '+s.stats.received+' / '+(s.rows.length||'—')+' &nbsp; · &nbsp; Cargas '+s.stats.loaded+'</div>'+audit)+'</section>'+
      (packaging?packStatus(packaging):'')+
-     (me.label16?'<div id="carrying">Rótulo '+me.label16+' · Pegar con '+(seat?.keyName?.('E')||'E')+'</div>':'')+(me.receipt?'<div id="carrying">'+icon('tag')+'<span><b>Recibo '+esc(me.receipt.code)+'</b><small>'+(seat?.keyName?.('E')||'E')+' · Entregar en la '+QX.numero(me.receipt.win)+'</small></span></div>':'')+
+     (me.label16?'<div id="carrying">Rótulo '+me.label16+' · Pegar con '+(sim.hints?.keyName?.('E')||'E')+'</div>':'')+(me.receipt?'<div id="carrying">'+icon('tag')+'<span><b>Recibo '+esc(me.receipt.code)+'</b><small>'+(sim.hints?.keyName?.('E')||'E')+' · Entregar en la '+QX.numero(me.receipt.win)+'</small></span></div>':'')+
      (farewell?'<div class="thanks13"><b>'+esc(farewell.name)+'</b>'+ink('thanks13',farewell.text)+'</div>':'')+
      (h?'<div id="carrying">'+icon(hand()?'box':'tag')+'<span><b>'+h.id+'</b> · '+(h.kind==='M'?QX.mejoras.catalog[h.sku].name:hand()&&h.kind==='Q'&&!h.guide?'Declara '+QX.kg(h.declared??h.g):QX.kg(h.g))+'<small>'+(h.kind==='M'?(a.y>2?'Baja por un canal A':me.plan?'Instalar con E · Mayús + E para cerrar':'E para abrir en bodega'):h.pass?'Devolver · '+h.channel:paper()?'Guía · '+QX.centros[h.center]:h.kind==='Q'?QX.centros[h.center]+' · '+h.channel:'Retiro · '+(s.list.find(o=>o.code===h.id)?.win?'0'+s.list.find(o=>o.code===h.id).win:'Llegadas'))+'</small></span></div>':'')+
      (touring()&&s.stats.delivered&&(!selectedBoth()||me.life.held)?'<section id="tourStops11">'+tourCards()+'</section>':'')+
@@ -22875,6 +23156,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }
  async function click(cmd){
    if(!cmd)return;
+   if(cmd==='pause'){sim.pause?.();return}
    let [k,x,y]=cmd.split(':');
    if(k==='xp'){
      if(!desktop)return;
@@ -23154,13 +23436,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    desk.style.setProperty('--monW',fit+1+'px');desk.style.setProperty('--monH',fit*9/16+1+'px');
    return [eye.map((v,j)=>v+(dst[j]-v)*e),a.yaw+Math.atan2(Math.sin(-a.yaw),Math.cos(-a.yaw))*e,a.pitch*(1-e)]
  }
- if(seat){
-   seat.audioChanged=()=>{
-     musicOn=!getPref('noMusic');muted=getPref('mute');
-     if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}
-     if(mode==='info')render()
-   }
+ function audioChanged(){
+   musicOn=soundscape.enabled;muted=soundscape.muted;
+   if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}
+   if(mode==='info')render()
  }
+ if(seat)seat.audioChanged=audioChanged;
  else if(params?.has('visita')&&QX.planes[Number(params.get('visita'))]){
    const day=Number(params.get('visita')),tour=params.get('modo')==='tour';
    difficulty=QX.nivel10(r,params.get('nivel')).id;inc16=params.get('casos')!=='0';
@@ -23183,7 +23464,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(server&&params.has('sala')&&mode==='menu'){lobbyCode=params.get('sala').replace(/[^a-zA-Z2-9]/g,'').slice(0,6);open('coop')}
    else if(mode==='coop')render()
  }).catch(()=>{});
- return {key,update,view,open,close,shop:send,icon:basic.icon,
+ return {key,update,view,open,close,audioChanged,
+  get turn(){return s},get onlineRoom(){return !!connection.code},
+  pause:v=>connection.pause(v),restart:()=>connection.restart(),vote:v=>connection.vote(v),
+  exitTitle(){connection.stop();QX.portada()},
+  shop:send,icon:basic.icon,
   get canEmote(){return !!s&&!busy&&!talk&&!zoom&&!enCierre&&['prep','live','close'].includes(s.phase)},
   async emote(kind){
     const result=await connection.command({op:'emote',kind});
@@ -23308,7 +23593,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  scene.caras.length=0;
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const music=new Audio(window.PACK?PACK['audio/invierno.mp3']:'audio/invierno.mp3');
- music.preload='auto';music.volume=.91;
+ music.preload='auto';music.volume=.91*(QX.ajustes?.levels.master??100)*(QX.ajustes?.levels.music??100)/10000;
  try{music.muted=!preview&&(localStorage.getItem('qx3:mute')==='1'||localStorage.getItem('qx3:noMusic')==='1')}catch{}
  const logo='<span class="logo17" aria-label="Q-Express"></span>';
  const chapters=[[0,'Verónica'],[11,'La carta'],[80,'El homenaje'],[96,'Cordillera'],[115,'Créditos']];
@@ -23457,42 +23742,321 @@ QX.despedida17=async function({canvas,get,img,params}){
 
 </script>
 <script>
+// Guía de turno. Se monta una sola vez por partida, fuera del HUD y de los PC.
+(()=>{
+ 'use strict';
+ const iconos={
+   play:'M6 3l14 9-14 9z',
+   controls:'M7 6h10q3 0 4 6l1 5q0 4-3 3l-4-4H9l-4 4q-3 1-3-3l1-5q1-6 4-6ZM6 11h4m-2-2v4m7-1h.1m2.5-2h.1',
+   audio:'M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-10q6 7 0 14',
+   restart:'M3 5v6h6m-6 0a9 9 0 1 1 2 7',
+   exit:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
+   back:'M20 12H4m7-7-7 7 7 7',
+   keys:'M2 5h20v14H2zM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8',
+   check:'M2 13l6 6L22 4'
+ };
+ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="'+iconos[k]+'"/></svg>';
+ const two=n=>String(n).padStart(2,'0');
+ const names={solo:'Teclado',left:'Teclado J1',right:'Teclado J2',pad:'Control'};
+ const settings=QX.ajustes;
+ QX.portada=()=>{
+   const url=new URL(location.href);url.search='';url.hash='';
+   if(url.href===location.href)location.reload();else location.replace(url.href)
+ };
+ function build(){
+   const el=document.createElement('div');
+   el.id='pausa';el.hidden=true;el.setAttribute('role','dialog');
+   el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','qpTitle');
+   el.innerHTML=`
+     <div class="qp-board">
+       <div class="qp-clip" aria-hidden="true"></div>
+       <div class="qp-paper">
+         <header class="qp-brand">
+           <div role="img" aria-label="Q-Express"></div>
+           <div>GUÍA DE TURNO<b id="qpFolio"></b></div>
+         </header>
+         <div class="qp-caption">
+           <h1 id="qpTitle">PAUSA</h1>
+           <div><b id="qpSite"></b><span id="qpDay"></span></div>
+         </div>
+         <div class="qp-sheet"></div>
+         <div class="qp-note" role="status"></div>
+         <footer>
+           <div class="qp-code"><div></div><span></span></div>
+           <div class="qp-stamp" aria-hidden="true">
+             <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
+               <defs><path id="qpArc" d="M14 50a36 36 0 0 1 72 0"/></defs>
+               <circle cx="50" cy="50" r="47" stroke-width="3"/><circle cx="50" cy="50" r="42"/>
+               <circle cx="50" cy="50" r="30" stroke-width="1.5"/>
+               <text fill="currentColor" stroke="none" text-anchor="middle" font-weight="700" font-size="10" letter-spacing="1.6"><textPath href="#qpArc" startOffset="50%">Q-EXPRESS</textPath></text>
+               <path stroke-width="3.2" stroke-linejoin="round" d="M32 40l18-9 18 9v20l-18 9-18-9zm0 0 18 10 18-10M50 50v19M41 35l18 10v8"/>
+               <path fill="currentColor" stroke="none" d="M50 81l1.6 3 3.4.6-2.5 2.3.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.3 3.4-.6z"/>
+               <path d="M18 66q8 15 23 18m18 0q15-3 23-18" stroke-width="2"/>
+             </svg>
+           </div>
+           <div class="qp-legend"></div>
+         </footer>
+       </div>
+     </div>`;
+   document.body.append(el);return el
+ }
+ QX.pausa=function({audio,see,freeze,restart,exit,audioChanged,bank=false,split=false,online=()=>false,vote}){
+   const el=build(),sheet=el.querySelector('.qp-sheet'),note=el.querySelector('.qp-note'),legend=el.querySelector('.qp-legend');
+   const stage=document.getElementById(split?'dividida19':'game');
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   const available=()=>!document.getElementById('llegada')&&(bank||['prep','live','close'].includes(see()?.phase));
+   let page,profile,part=0,selected,capture,hold=false,usePad=false,attempt,day,previousFocus;
+   let temporary='',until=0;
+   function help(){
+     if(el.hidden)return;
+     let text='';
+     if(capture)text=profile==='pad'?'Pulsa un botón del control · Start cancela':'Pulsa una tecla · Esc cancela';
+     else if(temporary&&performance.now()<until)text=temporary;
+     else if(online()&&see()?.restartRequested)text='Tu compañero solicita reiniciar la jornada';
+     else if(online())text=see()?.pausedTogether?'Ambos en pausa · Reloj detenido':'El reloj sigue hasta que ambos estén en pausa';
+     else if(page==='controls'||page==='bindings')text=page==='bindings'&&profile==='pad'?'En menús, A acepta y B vuelve':'Los cambios se guardan automáticamente';
+     else if(page==='sound')text='Ajusta con ← → o arrastra la marca';
+     else if(page==='main')text=split?'Dúo local · Ambos jugadores en pausa':bank?'Banco libre':see()?.practice?'Práctica guiada':see()?.one?'1 jugador':'Dúo por turnos';
+     if(note.textContent!==text)note.textContent=text;
+     const hint=usePad?'Cruceta · Elegir<br>A Aceptar &nbsp; B Volver':'↑ ↓ Elegir &nbsp; ↵ Aceptar<br>Esc Volver';
+     if(legend.dataset.pad!==String(usePad)){legend.dataset.pad=usePad;legend.innerHTML=hint}
+   }
+   function flash(text){temporary=text;until=performance.now()+2300;help()}
+   function save(text='Cambios guardados'){
+     const ok=settings.save();flash(ok?text:'Sin almacenamiento · Solo esta sesión');
+     audio.fx(ok?'save':'error')
+   }
+   function row(cmd,label,k,tail=''){
+     return '<button type="button" data-qp="'+cmd+'">'+(k?icon(k):'')+'<span>'+label+'</span>'+tail+'</button>'
+   }
+   function line(cmd,label,k){
+     return row(cmd,label,k,'<i aria-hidden="true">'+icon('check')+'</i>')
+   }
+   function level(id,label){
+     const [min,max]=settings.limits[id],value=settings.levels[id];
+     return '<label class="qp-range"><span>'+label+'</span><input aria-label="'+label+'" type="range" data-qp="'+id+'" min="'+min+'" max="'+max+'" step="5" value="'+value+'"><output>'+value+'%</output></label>'
+   }
+   const title=text=>'<h2>'+text+'</h2>';
+   const backRow=()=>row('back','Volver','back');
+   const actions=()=>Object.keys(settings.profiles[profile]),size=6;
+   const pages=()=>Math.ceil(actions().length/size);
+   function bindingRows(){
+     const cells=actions().slice(part*size,(part+1)*size).map(code=>
+       row('bind-'+code,settings.labels[code],null,'<b>'+settings.display(settings.profiles[profile][code])+'</b>')).join('');
+     return '<div class="qp-pager">'+row('prev','‹')+title(names[profile]+' &nbsp; '+(part+1)+' / '+pages())+row('next','›')+'</div>'+
+       '<div class="qp-bind">'+cells+'</div><div class="qp-pair">'+backRow()+row('reset','Restablecer','restart')+'</div>'
+   }
+   function song(){
+     return '<div class="qp-song">'+row('prevSong','‹')+'<div><small>PISTA '+two(audio.index+1)+' / '+two(audio.count)+'</small><strong></strong></div>'+row('nextSong','›')+'</div>'
+   }
+   function confirm(heading,detail,label){
+     return '<div class="qp-question">'+title(heading)+'<p>'+detail+'</p></div>'+row('back','Cancelar','back')+row('accept',label,'check')
+   }
+   function content(){
+     switch(page){
+       case 'main':return line('play','Volver al juego','play')+line('controls','Controles','controls')+line('sound','Sonido','audio')+
+         line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
+       case 'controls':return title('Controles')+level('mouse','Sensibilidad del mouse')+level('stick','Sensibilidad del control')+
+         (split?row('left','Asignar teclas · J1','keys')+row('right','Asignar teclas · J2','keys'):row('solo','Asignar teclas','keys'))+
+         row('pad','Asignar botones del control','controls')+backRow();
+       case 'bindings':return bindingRows();
+       case 'sound':return title('Sonido')+song()+level('master','General')+level('music','Música')+level('effects','Efectos')+level('alerts','Avisos')+
+         '<div class="qp-pair">'+row('musicOn',audio.enabled?'Pausar música':'Activar música')+row('mute',audio.muted?'Activar sonido':'Silenciar todo')+'</div>'+backRow();
+       case 'exit':return confirm('¿Volver al menú inicial?',online()?'Saldrás de la sala. Tu compañero podrá seguir jugando.':
+         bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú inicial');
+       case 'restart':return confirm(bank?'¿Reiniciar el banco?':'¿Reiniciar la jornada?',bank?'Se retirarán todos los objetos del ensayo.':
+         'Se perderá lo hecho hoy. Conservarás los días anteriores.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),online()?'Confirmar reinicio':'Reiniciar');
+       case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':split?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
+       case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir Reiniciar jornada en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
+     }
+   }
+   const items=()=>[...sheet.querySelectorAll('[data-qp]')];
+   const get=cmd=>sheet.querySelector('[data-qp="'+cmd+'"]');
+   function mark(item,focus=false,sound=true){
+     if(!item)return;
+     if(selected!==item){
+       selected?.closest('button,label')?.classList.remove('qp-on');
+       selected=item;item.closest('button,label').classList.add('qp-on');
+       if(sound)audio.fx('select')
+     }
+     if(focus)item.focus({preventScroll:true})
+   }
+   function go(next,target,fade=true){
+     const previous=page;
+     page=next;capture=null;selected=null;temporary='';
+     // El papel, el folio y el clip no se mueven. Sólo se disuelve la tinta.
+     for(const animation of sheet.getAnimations?.()||[])animation.cancel();
+     for(const old of el.querySelectorAll('.qp-old'))old.remove();
+     if(fade&&previous&&!reduced.matches&&sheet.animate){
+       const old=sheet.cloneNode(true);old.inert=true;old.querySelectorAll('[data-qp]').forEach(n=>n.removeAttribute('data-qp'));old.setAttribute('aria-hidden','true');old.classList.add('qp-old');
+       sheet.before(old);
+       const out=old.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(3px)'}],{duration:115,fill:'both'});
+       out.finished.then(()=>old.remove(),()=>old.remove());
+       sheet.animate([{opacity:0,filter:'blur(3px)'},{opacity:1,filter:'blur(0)'}],{duration:155,delay:82,fill:'backwards'})
+     }
+     sheet.dataset.page=page;sheet.innerHTML=content();
+     for(const [cmd,name] of Object.entries({prev:'Página anterior',next:'Página siguiente',prevSong:'Pista anterior',nextSong:'Pista siguiente'}))
+       get(cmd)?.setAttribute('aria-label',name);
+     if(page==='sound')sheet.querySelector('.qp-song strong').textContent=audio.title;
+     for(const input of sheet.querySelectorAll('input'))paint(input);
+     mark(get(target)||items()[0],true,false);help()
+   }
+   function paint(input){
+     input.style.setProperty('--val',100*(input.value-input.min)/(input.max-input.min)+'%');
+     input.nextElementSibling.textContent=input.value+'%'
+   }
+   function change(input){
+     const key=input.dataset.qp;
+     settings.levels[key]=input.valueAsNumber;paint(input);audio.mix();
+     if(!settings.save())flash('Sin almacenamiento · Solo esta sesión')
+   }
+   function track(dir){
+     audio.next(dir);audio.music(true);
+     try{localStorage.setItem('qx3:noMusic','0')}catch{}
+     audioChanged();audio.start();go('sound',dir>0?'nextSong':'prevSong',false)
+   }
+   function bind(value){
+     const code=capture,result=settings.assign(profile,code,value);
+     if(result.error){
+       capture=null;go('bindings','bind-'+code,false);flash(result.error);audio.fx('error');return
+     }
+     go('bindings','bind-'+code,false);
+     save(result.swapped?'Intercambio con «'+settings.labels[result.swapped]+'»':'Asignación guardada')
+   }
+   function back(){
+     if(capture){go('bindings','bind-'+capture,false);return}
+     if(page==='main'){close();return}
+     if(page==='wait'){vote(false);go('main','restart');return}
+     if(page==='bindings'){go('controls',profile);return}
+     if(page==='reset'){go('bindings','reset');return}
+     go('main',page)
+   }
+   function choose(cmd){
+     if(capture){back();return}
+     audio.fx('key');
+     switch(cmd){
+       case 'play':close();break;
+       case 'back':back();break;
+       case 'solo':case 'left':case 'right':case 'pad':profile=cmd;part=0;go('bindings','bind-'+actions()[0]);break;
+       case 'prev':case 'next':part=(part+(cmd==='next'?1:-1)+pages())%pages();go('bindings',cmd);break;
+       case 'prevSong':case 'nextSong':track(cmd==='nextSong'?1:-1);break;
+       case 'mute':case 'musicOn':{
+         if(cmd==='mute')audio.mute(!audio.muted);else audio.music(!audio.enabled);
+         try{localStorage.setItem('qx3:mute',audio.muted?'1':'0');localStorage.setItem('qx3:noMusic',audio.enabled?'0':'1')}catch{}
+         audioChanged();audio.start();go('sound',cmd,false);break
+       }
+       case 'accept':
+         if(page==='reset'){settings.restore(profile);go('bindings','reset');save('Controles restablecidos')}
+         else if(page==='exit'){exit()}
+         else if(page==='restart'){
+           if(online()){vote(true);go('wait')}
+           else if(restart()!==false)close();
+           else flash('No se pudo recuperar el inicio del día')
+         }
+         break;
+       case 'restart':
+         if(!bank&&!see()?.canRestart){flash('Esta partida antigua no tiene inicio guardado');return}
+         go(cmd);break;
+       case 'sound':case 'controls':case 'exit':case 'reset':go(cmd);break;
+       default:
+         if(cmd.startsWith('bind-')){
+           capture=cmd.slice(5);selected.querySelector('b').textContent='…';help()
+         }
+     }
+   }
+   function navigate(code,shift=false){
+     const list=items(),pos=list.indexOf(selected),cmd=selected?.dataset.qp;
+     if(code==='Escape'||code==='Backspace'){back();return}
+     if(code==='F1'){close();return}
+     if(['ArrowDown','ArrowUp','Tab'].includes(code)){
+       mark(list[(pos+(code==='ArrowUp'||code==='Tab'&&shift?-1:1)+list.length)%list.length],true);return
+     }
+     if(['ArrowLeft','ArrowRight'].includes(code)){
+       const dir=code==='ArrowLeft'?-1:1;
+       if(selected.type==='range'){if(dir>0)selected.stepUp();else selected.stepDown();change(selected);audio.fx('select')}
+       else if(page==='bindings')choose(dir<0?'prev':'next');
+       else if(page==='sound'&&cmd.endsWith('Song'))track(dir);
+       else mark(list[(pos+dir+list.length)%list.length],true);
+       return
+     }
+     if(['Enter','NumpadEnter','Space','KeyE'].includes(code)&&selected.type!=='range')choose(cmd)
+   }
+   function key(e){
+     if(e.repeat&&(capture||!e.code.startsWith('Arrow')))return;
+     usePad=false;
+     if(capture){
+       if(e.code==='Escape'||e.code==='F1')back();
+       else if(profile!=='pad'&&!e.repeat)bind(e.code);
+       return
+     }
+     navigate(e.code,e.shiftKey)
+   }
+   function pad(button,dir){
+     if(button<0&&!dir)return;
+     usePad=true;
+     if(capture){
+       if(button===9)back();
+       else if(profile==='pad'&&button>=0)bind(button);
+       else if(button===1)back();
+       return
+     }
+     if(button===9)close();
+     else if(button===1)back();
+     else if(button===0)navigate('Enter');
+     else if(dir)navigate(dir)
+   }
+   sheet.addEventListener('pointermove',e=>{
+     const item=e.target.closest('button,label');
+     if(!capture&&item&&(e.movementX||e.movementY)){usePad=false;mark(item.matches('button')?item:item.querySelector('input'))}
+   });
+   sheet.addEventListener('focusin',e=>{if(!capture&&e.target.dataset.qp)mark(e.target,false,false)});
+   sheet.oninput=e=>change(e.target);
+   sheet.onclick=e=>{
+     const item=e.target.closest('button');
+     if(!item)return;
+     if(!capture)mark(item,false,false);
+     choose(item.dataset.qp)
+   };
+   function open(padMode=false){
+     if(!el.hidden||!available())return;
+     usePad=padMode===true;previousFocus=document.activeElement;
+     hold=true;el.hidden=false;freeze(true);
+     if(!available()){close();return}
+     const s=see(),site=QX.local.i+1,lot=s?.lot||'000';
+     day=s?.day;attempt=s?.attempt;
+     el.querySelector('#qpSite').textContent=QX.local.nombre;
+     el.querySelector('#qpDay').textContent=bank?'Banco libre':s.practice?'Inducción':'Día '+(s.camp?.dia||s.day+1)+' de 7';
+     el.querySelector('#qpFolio').textContent='N° '+two(site)+'–'+lot;
+     el.querySelector('.qp-code span').textContent='QX '+two(site)+' '+lot+' '+two(attempt||1);
+     stage.inert=true;document.body.classList.add('qp-paused');
+     page=null;go('main');audio.start();audio.fx('paper')
+   }
+   function close(){
+     if(!hold)return;
+     hold=false;el.hidden=true;stage.inert=false;capture=null;
+     document.body.classList.remove('qp-paused');
+     for(const old of el.querySelectorAll('.qp-old'))old.remove();
+     if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+     freeze(false);audio.fx('paper')
+   }
+   function update(){
+     if(!hold)return;
+     if(!available()||see()?.attempt!==attempt||see()?.day!==day){close();return}
+     if(page==='sound'&&sheet.querySelector('.qp-song strong').textContent!==audio.title)go('sound',selected.dataset.qp,false);
+     help()
+   }
+   return {open,update,key,pad,get active(){return hold},get available(){return available()}}
+ }
+})();
+
+</script>
+<script>
 // Un teclado físico, dos juegos de teclas. El foco del navegador y el bloqueo
 // del ratón pueden estar en cualquiera de las vistas cuando llega un keyup.
 (()=>{
  'use strict';
- const right={
-   ArrowUp:'KeyW',ArrowLeft:'KeyA',ArrowDown:'KeyS',ArrowRight:'KeyD',
-   KeyI:'ArrowUp',KeyJ:'ArrowLeft',KeyK:'ArrowDown',KeyL:'ArrowRight',
-   F9:'F8',Enter:'KeyE',NumpadEnter:'KeyE',ShiftRight:'ShiftRight',Backspace:'Escape',
-   KeyO:'KeyT',KeyP:'KeyR',KeyU:'KeyI',KeyY:'KeyQ',KeyN:'KeyB',Period:'KeyH',
-   Comma:'KeyF',Numpad0:'Numpad0',Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',Numpad4:'Digit4'
- };
- const left={KeyC:'KeyI',KeyZ:'ArrowLeft',KeyX:'ArrowRight',KeyG:'ArrowUp',KeyV:'ArrowDown'};
+ const fixed={Numpad0:'Numpad0',F9:'F8',NumpadEnter:'KeyE',Backspace:'Escape',Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',Numpad4:'Digit4'};
  const moves={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight'};
- const bindings=[
-   ['Caminar','W A S D','Flechas','Stick izquierdo'],
-   ['Mirar','Ratón','I J K L','Stick derecho'],
-   ['Gestos','Clic rueda','Num 0 · J / L','R3 · Stick der.'],
-   ['Correr','Mayús izq.','Mayús der.','Gatillo izq. o L3'],
-   ['Acción / Aceptar','E','Enter','A / ✕ o RT'],
-   ['Volver / Ayuda','Esc','Retroceso','B / ○'],
-   ['Tablilla','T','O','X / □'],
-   ['Inspeccionar','C','U','Y / △'],
-   ['Bolsillo','Q','Y','LB / L1'],
-   ['Reseñas / Envase','R','P','RB / R1'],
-   ['Guardar lectura','B','N','Cruceta ↓'],
-   ['Ayudas','H','Punto','Cruceta ↑'],
-   ['Probar juguete','F','Coma','Select']
- ];
- function help(){
-   return '<section><small>Q-EXPRESS &nbsp; / &nbsp; DÚO LOCAL</small><h2>Partida en pausa</h2>'+
-     '<table><thead><tr><th>Acción</th><th>J1</th><th>J2</th><th>J2 · Control</th></tr></thead><tbody>'+
-     bindings.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+
-     '</tbody></table><p>En los paneles, usa las teclas de movimiento o la cruceta. Al abrir un PC, pulsa arriba para elegir Inicio. En el inventario, sube o baja para elegir fila y usa izquierda o derecha para asignar la repisa.</p>'+
-     '<p>J1 puede mirar también con Z, X, G y V. F6 invierte los lados. F1 o Start pausa a los dos.</p>'+
-     '<footer><button id="exit19">Volver al menú</button><button id="continue19">Seguir jugando</button></footer></section>'
- }
  // El indicador de selección es independiente del foco nativo. Se conserva
  // por identificador cuando la jornada vuelve a construir el panel.
  function cursor(seat){
@@ -23500,6 +24064,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    function list(){
      root=seat.frame.contentDocument.getElementById('desk03');
      if(mode!==seat.input.panel.mode){mode=seat.input.panel.mode;selected=''}
+     if(!root)return [];
      const menu=root.querySelector('.xpMenu');
      const items=[...(menu||root).querySelectorAll('button:not([disabled]),select[data-cell]')].filter(b=>b.getClientRects().length);
      // Acceso inmediato con la cruceta hacia arriba, incluso en un lote de 48 filas.
@@ -23559,16 +24124,18 @@ QX.despedida17=async function({canvas,get,img,params}){
    const v=Math.min(1,(len-.17)/.83)/len;
    return [x*v,y*v]
  }
- // Los avisos muestran el dispositivo que J2 está usando. Guardar los
- // valores originales evita transformar dos veces un mismo atajo.
- const names=[
-   {I:'C'},
-   {E:'Enter',Q:'Y',T:'O',I:'U',F:'Coma',R:'P',B:'N',H:'Punto',Esc:'Retroceso'},
-   {E:'A / ✕',Q:'LB',T:'X / □',I:'Y / △',F:'Select',R:'RB',B:'↓',H:'↑',Esc:'B / ○'}
- ];
- function labels(seat){
-   const doc=seat.frame.contentDocument;
-   const key=k=>names[seat.i+(seat.usingPad?1:0)][k]||k;
+ // El HUD se regenera con frecuencia. Guardar la letra lógica evita traducir
+ // una segunda vez una tecla que el jugador ya ha cambiado.
+ function labels(seat,profile){
+   const doc=seat.frame.contentDocument,settings=QX.ajustes;
+   const key=k=>{
+     if(k==='WASD')return seat.usingPad?'Stick izq.':['W','A','S','D'].map(key).join('');
+     if(k==='Mayús')return settings.display(settings.profiles[seat.usingPad?'pad':profile].ShiftLeft);
+     const code=k==='Esc'?'Escape':'Key'+k;
+     if(k==='Esc'&&!seat.usingPad)return seat.i?'Retroceso':k;
+     const value=settings.profiles[seat.usingPad?'pad':profile][code];
+     return value==null?k:settings.display(value)
+   };
    function update(){
      for(const el of doc.querySelectorAll('#game kbd')){
        const k=el.dataset.original19??=el.textContent,v=key(k);
@@ -23580,25 +24147,25 @@ QX.despedida17=async function({canvas,get,img,params}){
    // Sólo adaptar instrucciones. La letra B de un canal o una columna
    // del inventario siempre conserva su nombre.
    seat.keys=text=>text?.replace(/(\b(?:con|Con|pulsa|Pulsa|Usa|usa|Mantén|mantén|presiona|Presiona) |^)(E|T|Q|I|R|B|H|F|Esc)\b/g,
-     (_,prefix,k)=>prefix+key(k)).replace(/\bWASD\b/g,seat.i?(seat.usingPad?'el stick izquierdo':'las flechas'):'WASD')
-     .replace('Mira con el ratón.',seat.i?(seat.usingPad?'Mira con el stick derecho.':'Mira con I, J, K y L.'):'Mira con el ratón.');
-   seat.keyName=key;
+     (_,prefix,k)=>prefix+key(k)).replace(/\bWASD\b/g,seat.usingPad?'el stick izquierdo':['W','A','S','D'].map(key).join(''))
+     .replace('Mira con el ratón.',seat.usingPad?'Mira con el stick derecho.':seat.i?'Mira con '+['Up','Left','Down','Right'].map(dir=>settings.display(settings.profiles.right['Arrow'+dir])).join(' ')+'.':'Mira con el ratón.');
+   seat.keyName=key;seat.sim.hints=seat;
    const observer=new MutationObserver(changes=>{
      if(changes.some(c=>[...c.addedNodes].some(n=>n.nodeType===1&&(n.tagName==='KBD'||n.querySelector('kbd')))))update()
    });
    observer.observe(doc.getElementById('game'),{childList:true,subtree:true});
    seat.refreshKeys=update;update()
  }
- function router({seats,pause,swap,tell,byId}){
+ function router({seats,menu,swap,tell,byId}){
    const generated=new WeakSet(),held=new Map(),cursors=seats.map(cursor);
-   const padState=seats[1].pad={x:0,y:0,h:0,v:0,run:false};
+   const split=seats.length===2,j=split?1:0,player=seats[j],settings=QX.ajustes;
+   const padState=player.pad??={x:0,y:0,h:0,v:0,run:false};
    let active=false,padId=null,lastButtons=[],repeatAt=0,lastDir='',ignorePad=false;
-   function send(i,code,down,repeat=false,shift=false){
+   function send(i,code,down,repeat=false,shift=false,fromPad=false){
      const seat=seats[i];
-     if(!seat.input)return;
-     if(down&&seat.paused)return;
+     if(!seat.input||down&&seat.paused)return;
      const {panel,shop}=seat.input;
-     if(down&&(shop.active||panel.active)){
+     if(down&&(shop.active||panel.active)&&(split||fromPad)){
        const alt=moves[code]||code;
        if(!shop.active&&!panel.powerActive&&cursors[i].press(alt))return;
        code=alt
@@ -23609,35 +24176,47 @@ QX.despedida17=async function({canvas,get,img,params}){
      generated.add(event);w.document.body.dispatchEvent(event)
    }
    function route(e){
-     if(generated.has(e)||e.target?.closest?.('.qxPortal input'))return;
+     if(!active||generated.has(e))return;
      const down=e.type==='keydown',k=e.code;
      if(down&&(e.metaKey||e.ctrlKey||e.altKey))return;
-     if(!active)return;
-     if(seats[0].paused){
-       if(e.target.ownerDocument!==document){e.stopImmediatePropagation();e.preventDefault()}
-       if(down&&!e.repeat&&['F1','Escape','Backspace'].includes(k)){e.preventDefault();pause(false)}
-       return
+     const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+     if(menu.active){
+       stop();if(down)menu.key(e);return
      }
-     if(k==='F1'||k==='F6'){
-       e.preventDefault();e.stopImmediatePropagation();
-       if(down&&!e.repeat){if(k==='F6')swap();else pause(true)}
-       return
+     if(!down&&held.has(k)){stop();release(k);return}
+     const {panel,shop}=seats[0].input;
+     if((k==='F1'||k==='Escape'&&!seats[0].input.gestures?.active&&!panel.active&&!shop.active)&&menu.available){
+       stop();if(down&&!e.repeat)menu.open();return
      }
-     e.preventDefault();e.stopImmediatePropagation();
-     const i=Object.hasOwn(right,k)?1:0,code=right[k]||left[k]||k;
-     if(!down){release(k);return}
-     if(i===1)device(false);
+     if(split&&k==='F6'){stop();if(down&&!e.repeat)swap();return}
+     // El texto de Intranet, el crucigrama y las teclas de los menús son literales.
+     if(e.target?.closest?.('input,textarea,[contenteditable]')||!split&&(!menu.available||shop.reading))return;
+     if(!down||!split&&e.target?.closest?.('select'))return;
+     const second=split&&(settings.code('right',k)||fixed[k]);
+     const i=second?1:0,primary=split?'left':'solo';
+     let code=second||settings.code(primary,k);
+     if(!split&&k==='ShiftRight'&&!code&&settings.profiles.solo.ShiftLeft==='ShiftLeft')code='ShiftLeft';
+     if(i===j)device(false);
+     if(!code){
+       if(k==='ShiftRight')return stop();
+       // Al reasignar una acción, su antigua tecla deja de dispararla.
+       if(Object.hasOwn(settings.labels,k)&&k!=='Escape'&&!k.startsWith('Digit')){stop();return}
+       if(!split)return;
+       code=k
+     }
+     stop();
      if(e.repeat){
        if(held.has(k)&&(seats[i].input.panel.active||seats[i].input.shop.active)&&
            (moves[code]||code.startsWith('Arrow')))send(i,code,true,true);
        return
      }
-     press(k,i,code,held.has(i?'ShiftRight':'ShiftLeft'))
+     const shift=[...held.values()].some(v=>v.i===i&&v.code==='ShiftLeft')||i===j&&padState.run;
+     press(k,i,code,shift)
    }
    function press(source,i,code,shift=false){
      if(held.has(source))return;
      held.set(source,{i,code});
-     send(i,code,true,false,shift)
+     send(i,code,true,false,shift,source.startsWith('pad'))
    }
    function release(source){
      const item=held.get(source);if(!item)return;
@@ -23655,27 +24234,35 @@ QX.despedida17=async function({canvas,get,img,params}){
      resetStick();ignorePad=padId!==null;
      for(const seat of seats)seat.input?.clear()
    }
+   function refresh(){
+     for(const seat of seats)seat.refreshKeys?.();
+     if(!split)return;
+     byId('device19').textContent=player.usingPad?'Control':'Teclado';
+     byId('hint19').textContent=player.usingPad?'Sticks · '+player.keyName('E'):player.keys('WASD')+' · '+player.keyName('E');
+     byId('hintLeft19').textContent=seats[0].keys('WASD')+' · '+seats[0].keyName('E')
+   }
    function device(pad){
-     if(seats[1].usingPad===pad)return;
-     seats[1].usingPad=pad;seats[1].refreshKeys?.();
-     byId('device19').textContent=pad?'Control':'Teclado';
-     byId('hint19').textContent=pad?'Sticks · A / ✕':'Flechas · IJKL · Enter'
+     if(player.usingPad===pad)return;
+     player.usingPad=pad;refresh()
    }
    function changeDevice(pad){
-     seats[1].input.gestures?.pad(null);
+     player.input.gestures?.pad(null);
      for(const key of [...held.keys()])if(key.startsWith('pad'))release(key);
      resetStick();ignorePad=false;lastButtons=[];padId=pad?.index??null;
      device(!!pad);
-     if(pad)tell('Control conectado · Jugador 2');
-     else tell('Control desconectado · J2 puede seguir con el teclado')
+     if(pad)tell(split?'Control conectado · Jugador 2':'Control conectado');
+     else tell('Control desconectado · Puedes seguir con el teclado')
    }
    function update(t){
      if(!active){
        for(const seat of seats){
-         labels(seat);listen(seat.frame.contentWindow);
-         seat.frame.contentDocument.addEventListener('pointerdown',()=>cursors[seat.i].reset(),true)
+         labels(seat,!split?'solo':seat.i?'right':'left');
+         if(split)listen(seat.frame.contentWindow);
+         seat.frame.contentDocument.addEventListener('pointerdown',()=>{
+           cursors[seat.i].reset();if(!split)device(false)
+         },true)
        }
-       active=true
+       active=true;refresh()
      }
      for(const c of cursors)c.refresh();
      let pad;
@@ -23687,33 +24274,36 @@ QX.despedida17=async function({canvas,get,img,params}){
      const [x,y]=stick(pad,0),[h,v]=stick(pad,2);
      if(ignorePad){if(!b.some(Boolean)&&!x&&!y&&!h&&!v)ignorePad=false;return}
      if(h||v||x||y||b.some(Boolean))device(true);
-     if(b[9]&&!was[9]){pause(!seats[0].paused);return}
-     if(seats[0].paused){if((b[0]&&!was[0])||(b[1]&&!was[1]))pause(false);return}
-     const {panel,shop,gestures}=seats[1].input,menu=panel.active||shop.active;
-     const choosing=gestures?.pad(b,h,v);
-     const blockLook=gestures?.blockLook;
-     if(menu){
-       const dir=b[12]?'ArrowUp':b[13]?'ArrowDown':b[14]?'ArrowLeft':b[15]?'ArrowRight':
-         Math.max(Math.abs(x),Math.abs(y))<.55?'':Math.abs(x)>Math.abs(y)?x>0?'ArrowRight':'ArrowLeft':y>0?'ArrowDown':'ArrowUp';
-       if(dir&&(dir!==lastDir||t>=repeatAt)){
-         send(1,dir,true);send(1,dir,false);repeatAt=t+(dir===lastDir?175:415)
-       }
-       lastDir=dir;Object.assign(padState,{x:0,y:0,h:0,v:0,run:false})
+     const dir=b[12]?'ArrowUp':b[13]?'ArrowDown':b[14]?'ArrowLeft':b[15]?'ArrowRight':
+       Math.max(Math.abs(x),Math.abs(y))<.55?'':Math.abs(x)>Math.abs(y)?x>0?'ArrowRight':'ArrowLeft':y>0?'ArrowDown':'ArrowUp';
+     const step=dir&&(dir!==lastDir||t>=repeatAt);
+     if(step)repeatAt=t+(dir===lastDir?135:375);
+     lastDir=dir;
+     if(menu.active){menu.pad(b.findIndex((on,n)=>on&&!was[n]),step?dir:'');return}
+     if(b[9]&&!was[9]&&menu.available){menu.open(true);return}
+     const {panel,shop,gestures}=player.input,inPanel=panel.active||shop.active;
+     const choosing=gestures?.pad(b,h,v),blockLook=gestures?.blockLook;
+     if(inPanel){
+       if(step){send(j,dir,true,false,false,true);send(j,dir,false)}
+       Object.assign(padState,{x:0,y:0,h:0,v:0,run:false})
      }else{
-       lastDir='';Object.assign(padState,{x,y,h:blockLook?0:h*Math.abs(h),v:blockLook?0:v*Math.abs(v),run:!!(b[6]||b[10])})
+       const map=settings.profiles.pad;
+       Object.assign(padState,{x,y,h:blockLook?0:h*Math.abs(h),v:blockLook?0:v*Math.abs(v),run:!!(b[map.ShiftLeft]||b[map.run2])})
      }
-     const keys=['KeyE','Escape','KeyT','KeyI','KeyQ','KeyR',null,'KeyE','KeyF',null,null,null,'KeyH','KeyB','Digit1','Digit2'];
-     keys.forEach((code,n)=>{
-       if(!code)return;
-       if(!choosing&&b[n]&&!was[n]&&(!menu||n<12))press('pad'+n,1,code);
-       if(!b[n]&&was[n])release('pad'+n)
+     b.forEach((on,n)=>{
+       if(!on&&was[n])release('pad'+n);
+       if(choosing||!on||was[n])return;
+       // La navegación siempre conserva A/B y la cruceta, incluso tras remapear.
+       const action=inPanel?(n===0||n===7?'KeyE':n===1?'Escape':n>=12?'':settings.code('pad',n)):settings.code('pad',n);
+       if(!action||action==='ShiftLeft'||action==='run2')return;
+       press('pad'+n,j,action==='use2'?'KeyE':action,padState.run)
      })
    }
    listen(window);
    addEventListener('blur',()=>{if(!document.hasFocus())clear()});
-   return {update,clear}
+   return {update,clear,refresh}
  }
- QX.controles19={router,help,stick}
+ QX.controles19={router,stick}
 })();
 
 </script>
@@ -23809,7 +24399,11 @@ QX.despedida17=async function({canvas,get,img,params}){
      paused=value;epoch=now();offset=s.clock
    }
    publish(true);
-   return {tick,command,save,pause,get paused(){return paused}}
+   function restart(){
+     if(!paused||moving||!game.restart())return false;
+     publish(true);return true
+   }
+   return {tick,command,save,pause,restart,get paused(){return paused}}
  }
  function memo(fn){
    const cache=new Map();
@@ -23831,12 +24425,11 @@ QX.despedida17=async function({canvas,get,img,params}){
    const page=template(),byId=k=>document.getElementById(k);
    const board=document.createElement('main');
    let game,reverse=old?old.reverse:params.get('lados')==='1',leaving=false,failed=false;
-   const help=QX.controles19.help;
    board.id='dividida19';
-   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>Teclado y ratón</strong><span>WASD · E</span></div>'+
-     '<div class="buttons19"><button id="swap19" title="Invertir lados (F6)" aria-label="Invertir lados">⇄ <span>Lados</span></button><button id="pause19">Controles <kbd>F1</kbd></button></div>'+
+   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>Teclado y ratón</strong><span id="hintLeft19">WASD · E</span></div>'+
+     '<div class="buttons19"><button id="swap19" title="Invertir lados (F6)" aria-label="Invertir lados">⇄ <span>Lados</span></button><button id="pause19">Ⅱ Pausa <kbd>F1</kbd></button></div>'+
      '<div class="id19 id1"><b>J2</b><strong id="device19">Teclado</strong><span id="hint19">Flechas · IJKL · Enter</span></div></header>'+
-     '<div id="views19"></div><div id="help19" role="dialog" aria-modal="true" aria-label="Controles" hidden>'+help()+'</div>'+
+     '<div id="views19"></div><div id="help19" role="dialog" aria-modal="true" aria-label="Error al iniciar" hidden></div>'+
      '<div id="notice19" role="status" hidden></div>';
    document.body.append(board);
    const views=byId('views19'),modal=byId('help19'),notice=byId('notice19');
@@ -23868,7 +24461,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    }
    const controls=QX.controles19;
    const seats=QX.sala19=[0,1].map(i=>({
-     i,sede:QX.local.i,audio,get:getData,img:getImage,fail,
+     i,sede:QX.local.i,audio,settings:QX.ajustes,pause:()=>menu.open(),get:getData,img:getImage,fail,
      get paused(){return !!game?.paused||leaving||failed},
      link(sim,receive){
        this.sim=sim;this.receive=receive;
@@ -23889,18 +24482,20 @@ QX.despedida17=async function({canvas,get,img,params}){
    function swap(){
      reverse=!reverse;setOrder();game?.save()
    }
-   function pause(value){
-     if(!game||failed||game.paused===value)return;
-     inputs.clear();
-     if(value)for(const seat of seats)seat.sim.liberarRaton();
-     game.pause(value);modal.hidden=!value;
-     if(value)byId('continue19').focus({preventScroll:true})
-   }
-   const inputs=controls.router({seats,swap,pause,tell,byId});
-   byId('swap19').onclick=swap;byId('pause19').onclick=()=>pause(true);
-   byId('continue19').onclick=()=>pause(false);byId('exit19').onclick=()=>leave();
+   const menu=QX.pausa({audio,split:true,see:()=>seats[0].input?.panel.turn,
+     freeze(value){
+       if(value)for(const seat of seats)seat.input.freeze();
+       game.pause(value);inputs.clear();
+       if(!value){inputs.refresh();for(const seat of seats)seat.input.resume()}
+     },
+     audioChanged:()=>seats.forEach(seat=>seat.audioChanged()),
+     restart:()=>game.restart(),
+     exit:()=>{leaving=true;game.save();audio.stop();QX.portada()}
+   });
+   const inputs=controls.router({seats,swap,menu,tell,byId});
+   byId('swap19').onclick=swap;byId('pause19').onclick=()=>menu.open();
    addEventListener('pagehide',()=>{game?.save();inputs.clear();audio.stop()});
-   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+   document.addEventListener('visibilitychange',()=>{if(document.hidden&&game)menu.open()});
    async function launch(){
      const config=await getData('datos/jornadas.json');
      const qx=seats[0].frame.contentWindow.QX;
@@ -23913,7 +24508,7 @@ QX.despedida17=async function({canvas,get,img,params}){
      function frame(t){
        if(leaving||failed)return;
        if(!document.hidden){
-         inputs.update(t);
+         menu.update();inputs.update(t);
          if(t-last>=48){last=t;game.tick()}
        }
        requestAnimationFrame(frame)
@@ -24075,15 +24670,7 @@ QX.despedida17=async function({canvas,get,img,params}){
      prevR3=r3;confirm=a;back=cancel;
      return was||source==='pad'
    }
-   function poll(){
-     update();
-     if(seat)return;
-     let p;
-     try{p=Array.from(navigator.getGamepads?.()||[]).find(g=>g?.connected&&g.axes.length>=4&&g.buttons.length>=12)}catch{}
-     if(p)pad(p.buttons.map(b=>b.pressed||b.value>.55),...QX.controles19.stick(p,2));
-     else if(source==='pad'||prevR3)pad(null)
-   }
-   return {key,poll,close,pad,get active(){return !!source},get blockLook(){return !!source||stickBusy}}
+   return {key,poll:update,close,pad,get active(){return !!source},get blockLook(){return !!source||stickBusy}}
  }
 })();
 
@@ -24145,8 +24732,8 @@ QX.despedida17=async function({canvas,get,img,params}){
  const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
  const soundscape=seat?.audio||QX.ambient10();
- const muted=()=>{try{return localStorage.getItem('qx3:mute')==='1'}catch{return false}};
- soundscape.mute(muted());
+ const muted=()=>soundscape.muted;
+ try{soundscape.mute(localStorage.getItem('qx3:mute')==='1')}catch{}
  try{soundscape.music(localStorage.getItem('qx3:noMusic')!=='1')}catch{}
  for(const event of ['pointerdown','pointerup','keydown','click'])document.addEventListener(event,soundscape.start,true);
  addEventListener('pagehide',soundscape.stop);
@@ -24165,7 +24752,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live});
  if(!params.has('dev'))scene.caras.length=0;
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
- const key=new Set(),joy={x:0,y:0,id:-1},pad=seat?.pad;
+ const key=new Set(),joy={x:0,y:0,id:-1},pad=seat?.pad||{x:0,y:0,h:0,v:0,run:false};
  const coarse=!seat&&(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil'));
  const help=$('help'),tip=$('use'),diag=$('diag'),touch=$('touch'),dot=$('reticle');
  let pouring=null,aim=null,active=false,dirty=true,drag=false,dev=!mission&&params.has('dev'),measure=!mission&&params.has('medir');
@@ -24182,7 +24769,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    locking=false;retry=wantsLook;show(false)
  }
  sim.centrarRaton=()=>{
-   if(seat?.i===1||seat?.paused||!mouse||dragOnly||document.hidden||!document.hasFocus())return;
+   if(seat?.i===1||sim.paused?.()||!mouse||dragOnly||document.hidden||!document.hasFocus())return;
    wantsLook=true;retry=false;
    canvas.focus({preventScroll:true});
    if(locking||document.pointerLockElement===canvas)return;
@@ -24192,7 +24779,8 @@ QX.despedida17=async function({canvas,get,img,params}){
  const scale=+(params.get('escala')||1),maxPixels=seat?1200000:coarse?1140000:2880000;
  function size(){
    const r=Math.min(1.6,devicePixelRatio,Math.sqrt(maxPixels/(innerWidth*innerHeight)))*Math.max(.4,Math.min(1.5,scale));
-   canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);dirty=true
+   canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);dirty=true;
+   if(sim.paused?.())paint(true)
  }
  addEventListener('resize',size);size();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();retirar();$('message').textContent='Se interrumpió la imagen. Recuperando WebGL…';$('message').hidden=false});
@@ -24214,7 +24802,7 @@ QX.despedida17=async function({canvas,get,img,params}){
      let t=audio.currentTime+.155*i,osc=audio.createOscillator(),amp=audio.createGain();
      amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.052,t+.009);
      amp.gain.exponentialRampToValueAtTime(.0001,t+(cl==='llamar'?.43:.14));osc.frequency.value=hz;
-     osc.connect(amp);amp.connect(audio.destination);osc.start(t);osc.stop(t+.46)
+     osc.connect(amp);amp.connect(soundscape.output(audio,'alerts'));osc.start(t);osc.stop(t+.46)
     })
    }catch{}
  }
@@ -24236,7 +24824,7 @@ QX.despedida17=async function({canvas,get,img,params}){
        source.buffer=noise;filter.type=type;filter.frequency.value=freq;filter.Q.value=1.25;
        amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(vol,t+.012);
        amp.gain.exponentialRampToValueAtTime(.0001,t+len);
-       source.connect(filter);filter.connect(amp);amp.connect(audio.destination);
+       source.connect(filter);filter.connect(amp);amp.connect(soundscape.output(audio,'effects'));
        source.start(t,Math.random()*.4);source.stop(t+len+.01)
      };
      if(id==='drawer14'){stroke(0,.22,660,.17);stroke(.18,.135,230,.34,'lowpass')}
@@ -24256,7 +24844,7 @@ QX.despedida17=async function({canvas,get,img,params}){
          const pitch=320+Math.random()*210+kg*17;
          v.frequency.setValueAtTime(pitch*1.52,t);v.frequency.exponentialRampToValueAtTime(pitch*.51,t+.042);
          amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(.042+Math.random()*.03,t+.004);
-         amp.gain.exponentialRampToValueAtTime(.0001,t+.064);v.connect(amp);amp.connect(audio.destination);
+         amp.gain.exponentialRampToValueAtTime(.0001,t+.064);v.connect(amp);amp.connect(soundscape.output(audio,'effects'));
          v.start(t);v.stop(t+.07);stroke(delay,.073,2100+Math.random()*1400,.073)
        }
      }
@@ -24289,7 +24877,6 @@ QX.despedida17=async function({canvas,get,img,params}){
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
  if(mission)gestures=QX.ruedaGestos({O,seat,panel,shop,avisar});
  const focused=(shift=key.has('ShiftLeft')||key.has('ShiftRight')||!!pad?.run)=>mission&&QX.energia.off(O.estado)?panel.action(shift):shop.select(mission?panel.action(shift):QX.accion(sim,O,panel.open));
- if(!mission){const home=document.createElement('button');home.id='home03';home.innerText=window.LIBRERIA18?'Reiniciar':'Menú';home.onclick=()=>{if(window.LIBRERIA18)location.reload();else location.search='?inicio=1'};hud.appendChild(home)}
  const toggle=()=>{
    const off=hud.classList.toggle('minimal'),el=$('toggle');clear();
    el.innerHTML=panel.icon(off?'blind':'eye');el.title=off?'Mostrar controles (H)':'Ocultar controles (H)';el.setAttribute('aria-label',el.title);dirty=true
@@ -24300,7 +24887,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    let action=focused(),label=action?.label,signature=label+'|'+action?.detail;
    if(aim!==signature){
      if(label){
-       const detail=seat?.keys?.(action.detail)??action.detail;
+       const detail=sim.hints?.keys?.(action.detail)??action.detail;
        tip.querySelector('span').innerHTML=label+(detail?'<small>'+detail+'</small>':'')
      }
      dot.classList.toggle('on',!!action);tap.classList.toggle('on',!!action);
@@ -24322,7 +24909,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  // Solo una pérdida real del foco cancela también la selección del jugador.
  function loseFocus(){gestures?.close();clear()}
  function look(dx,dy){
-   if(seat?.paused||gestures?.active||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
+   if(sim.paused()||gestures?.active||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
    a.yaw-=dx*.002;a.pitch=Math.max(-1.546,Math.min(1.546,a.pitch-dy*.002));dirty=true
  }
  function use(shift){
@@ -24372,7 +24959,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  }
 
  canvas.addEventListener('pointerdown',e=>{
-   if(seat?.paused||gestures?.active||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
+   if(sim.paused()||gestures?.active||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
    show(true);
    if(document.pointerLockElement===canvas)return;
    drag=e.pointerId;canvas.setPointerCapture?.(drag);
@@ -24389,24 +24976,32 @@ QX.despedida17=async function({canvas,get,img,params}){
    if(document.pointerLockElement===canvas){
      if(!wantsLook){document.exitPointerLock();return}
      retry=false;firstMotion=true;show(true)
-   }else{loseFocus();show(false)}
+   }else{
+     const escaped=wantsLook&&active&&!gestures?.active&&!panel.active&&!shop.active;
+     loseFocus();show(false);
+     // Esc suele quedar en manos del navegador al soltar el bloqueo.
+     // Los paneles llaman antes a liberarRaton y no deben abrir la pausa.
+     if(escaped)sim.pause()
+   }
  });
  document.addEventListener('pointerlockerror',refused);
  if(dragOnly)help.querySelector('b').textContent='Arrastra para mirar';
  document.addEventListener('mousemove',e=>{
-   if(document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
+   // Chromium puede actualizar pointerLockElement y reenviar la posición del
+   // último clic antes de pointerlockchange. Ese movimiento aún es del menú.
+   if(locking||!wantsLook||document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
    // Algunos navegadores entregan el desplazamiento desde el último botón
    // al recentrar. Se descarta solo ese salto, antes del primer giro real.
    if(firstMotion){
      firstMotion=false;
      if(Math.hypot(e.movementX,e.movementY)>Math.min(innerWidth,innerHeight)*.18)return
    }
-   look(e.movementX,e.movementY)
+   const k=QX.ajustes.levels.mouse/100;look(e.movementX*k,e.movementY*k)
  });
  canvas.addEventListener('pointermove',e=>{
    if(drag===e.pointerId&&document.pointerLockElement!==canvas){
     if(!active)show(true);
-    let k=e.pointerType==='mouse'?1.7:2.6;look((e.clientX-px)*k,(e.clientY-py)*k);px=e.clientX;py=e.clientY
+    let k=e.pointerType==='mouse'?1.7*QX.ajustes.levels.mouse/100:2.6;look((e.clientX-px)*k,(e.clientY-py)*k);px=e.clientX;py=e.clientY
    }
  });
  if(coarse){
@@ -24447,18 +25042,20 @@ QX.despedida17=async function({canvas,get,img,params}){
  });
  document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
  if(!seat)addEventListener('blur',loseFocus);
- if(pad)sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:Math.min(1,Math.hypot(pad.x,pad.y));
+ if(!coarse)sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:Math.min(1,Math.hypot(pad.x,pad.y));
  const down=k=>Number(key.has(k));
  let pending=0,acc=0,last=null,delta=[],times=[],prev=0,metrics={},total=0;
  function frame(t){
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
-   if(!document.hidden&&!seat?.paused){
+   if(!seat&&!document.hidden){menu.update();inputs.update(t)}
+   if(!document.hidden&&!sim.paused()){
     panel.update(d);shop.update(d);gestures?.poll();updatePour();acc+=d;
     while(acc+1e-9>=sim.dt){
      const analog=pad&&!panel.active&&!shop.active?pad:null;
      const f=down('KeyW')-down('KeyS')-joy.y-(analog?.y||0),s=down('KeyD')-down('KeyA')+joy.x+(analog?.x||0);
      let h=down('ArrowRight')-down('ArrowLeft'),v=down('ArrowDown')-down('ArrowUp');
-     if(h||v||analog?.h||analog?.v)look(h*16+(analog?.h||0)*22,v*14+(analog?.v||0)*17);
+     const k=QX.ajustes.levels.stick/100;
+     if(h||v||analog?.h||analog?.v)look(h*16+(analog?.h||0)*22*k,v*14+(analog?.v||0)*17*k);
      let moved=sim.tick(panel.powerActive?0:f,panel.powerActive?0:s,!!analog?.run||down('ShiftRight')||down('ShiftLeft')||Math.hypot(joy.x,joy.y)>.87);
      if(a.distance<lastStep)lastStep=a.distance;
      if(!panel.active&&!shop.active&&a.distance-lastStep>=.67){lastStep=a.distance;soundscape.fx('step')}
@@ -24493,7 +25090,36 @@ QX.despedida17=async function({canvas,get,img,params}){
  }
  document.addEventListener('visibilitychange',()=>{last=null;acc=0;prev=0;loseFocus();dirty=true});
  if(!mission&&(dev||measure))window.inspeccion={shop,sim,render,metrics,scene,O,panel,use,redraw:()=>dirty=true};
- if(seat)await seat.ready({panel,shop,clear:loseFocus,gestures});
+ const input={panel,shop,gestures,clear:loseFocus,freeze(){
+   shop.release();loseFocus();sim.liberarRaton();clearTimeout(pending);last=null
+ },resume(){
+   last=null;dirty=true;aim=null;
+   if(!panel.active&&!shop.active)sim.centrarRaton()
+ }};
+ let menu,inputs;
+ sim.resetTurn=()=>{clear();shop.resetTurn();aim=null;dirty=true;lastStep=0;acc=0};
+ sim.paused=()=>!!(seat?seat.paused:menu?.active);
+ sim.pause=()=>seat?seat.pause():menu.open();
+ if(seat)await seat.ready(input);
+ else{
+   const single={i:0,sim,input,pad,frame:{contentWindow:window,contentDocument:document},get paused(){return sim.paused()}};
+   menu=QX.pausa({audio:soundscape,see:()=>panel.turn,bank:!mission,online:()=>panel.onlineRoom,
+     freeze(value){
+       if(value)input.freeze();
+       if(mission)panel.pause(value);
+       inputs.clear();
+       if(!value){inputs.refresh();input.resume()}
+     },
+     audioChanged:()=>panel.audioChanged?.(),vote:v=>panel.vote(v),
+     restart:()=>mission?panel.restart():location.reload(),
+     exit:()=>mission?panel.exitTitle():QX.portada()
+   });
+   inputs=QX.controles19.router({seats:[single],menu,tell:avisar});
+   if(!mission){
+     const home=document.createElement('button');home.id='home03';home.innerText='Ⅱ Pausa';
+     home.onclick=sim.pause;hud.appendChild(home)
+   }
+ }
  $('game').hidden=false;$('message').hidden=true;show(false);
  // La escena se dibuja debajo de la cortina antes de habilitar controles y reloj.
  await new Promise(done=>requestAnimationFrame(done));

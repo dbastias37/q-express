@@ -89,7 +89,11 @@
      paused=value;epoch=now();offset=s.clock
    }
    publish(true);
-   return {tick,command,save,pause,get paused(){return paused}}
+   function restart(){
+     if(!paused||moving||!game.restart())return false;
+     publish(true);return true
+   }
+   return {tick,command,save,pause,restart,get paused(){return paused}}
  }
  function memo(fn){
    const cache=new Map();
@@ -111,12 +115,11 @@
    const page=template(),byId=k=>document.getElementById(k);
    const board=document.createElement('main');
    let game,reverse=old?old.reverse:params.get('lados')==='1',leaving=false,failed=false;
-   const help=QX.controles19.help;
    board.id='dividida19';
-   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>Teclado y ratón</strong><span>WASD · E</span></div>'+
-     '<div class="buttons19"><button id="swap19" title="Invertir lados (F6)" aria-label="Invertir lados">⇄ <span>Lados</span></button><button id="pause19">Controles <kbd>F1</kbd></button></div>'+
+   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>Teclado y ratón</strong><span id="hintLeft19">WASD · E</span></div>'+
+     '<div class="buttons19"><button id="swap19" title="Invertir lados (F6)" aria-label="Invertir lados">⇄ <span>Lados</span></button><button id="pause19">Ⅱ Pausa <kbd>F1</kbd></button></div>'+
      '<div class="id19 id1"><b>J2</b><strong id="device19">Teclado</strong><span id="hint19">Flechas · IJKL · Enter</span></div></header>'+
-     '<div id="views19"></div><div id="help19" role="dialog" aria-modal="true" aria-label="Controles" hidden>'+help()+'</div>'+
+     '<div id="views19"></div><div id="help19" role="dialog" aria-modal="true" aria-label="Error al iniciar" hidden></div>'+
      '<div id="notice19" role="status" hidden></div>';
    document.body.append(board);
    const views=byId('views19'),modal=byId('help19'),notice=byId('notice19');
@@ -148,7 +151,7 @@
    }
    const controls=QX.controles19;
    const seats=QX.sala19=[0,1].map(i=>({
-     i,sede:QX.local.i,audio,get:getData,img:getImage,fail,
+     i,sede:QX.local.i,audio,settings:QX.ajustes,pause:()=>menu.open(),get:getData,img:getImage,fail,
      get paused(){return !!game?.paused||leaving||failed},
      link(sim,receive){
        this.sim=sim;this.receive=receive;
@@ -169,18 +172,20 @@
    function swap(){
      reverse=!reverse;setOrder();game?.save()
    }
-   function pause(value){
-     if(!game||failed||game.paused===value)return;
-     inputs.clear();
-     if(value)for(const seat of seats)seat.sim.liberarRaton();
-     game.pause(value);modal.hidden=!value;
-     if(value)byId('continue19').focus({preventScroll:true})
-   }
-   const inputs=controls.router({seats,swap,pause,tell,byId});
-   byId('swap19').onclick=swap;byId('pause19').onclick=()=>pause(true);
-   byId('continue19').onclick=()=>pause(false);byId('exit19').onclick=()=>leave();
+   const menu=QX.pausa({audio,split:true,see:()=>seats[0].input?.panel.turn,
+     freeze(value){
+       if(value)for(const seat of seats)seat.input.freeze();
+       game.pause(value);inputs.clear();
+       if(!value){inputs.refresh();for(const seat of seats)seat.input.resume()}
+     },
+     audioChanged:()=>seats.forEach(seat=>seat.audioChanged()),
+     restart:()=>game.restart(),
+     exit:()=>{leaving=true;game.save();audio.stop();QX.portada()}
+   });
+   const inputs=controls.router({seats,swap,menu,tell,byId});
+   byId('swap19').onclick=swap;byId('pause19').onclick=()=>menu.open();
    addEventListener('pagehide',()=>{game?.save();inputs.clear();audio.stop()});
-   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+   document.addEventListener('visibilitychange',()=>{if(document.hidden&&game)menu.open()});
    async function launch(){
      const config=await getData('datos/jornadas.json');
      const qx=seats[0].frame.contentWindow.QX;
@@ -193,7 +198,7 @@
      function frame(t){
        if(leaving||failed)return;
        if(!document.hidden){
-         inputs.update(t);
+         menu.update();inputs.update(t);
          if(t-last>=48){last=t;game.tick()}
        }
        requestAnimationFrame(frame)

@@ -82,7 +82,9 @@ async function run(){
    await page.evaluate(()=>{pads.length=0});await frames();
    assert.deepEqual(await poses(),after);
    await keys('Backspace','F6','F1');
-   await page.locator('#exit19').click();
+   await page.locator('[data-qp="exit"]').click();
+   await page.locator('[data-qp="accept"]').click();
+   await menu('begin');await keys('Escape');
    await menu('duo19');await menu('config19');await menu('resume19');await ready();
    assert.deepEqual(await poses(),after);
    assert.deepEqual(Object.values((await state()).draft),['L1','L2']);

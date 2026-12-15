@@ -467,5 +467,12 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    toys3D.end();return view
  }
  sim.ritmo=run=>T.pace(life(),run);
- return {key,update,render,display,select,wheel,toys3D,get active(){return !!inspection||wheel.active||reader.active},get sample(){return samples},get state(){return state()}};
+ return {key,update,render,display,select,wheel,toys3D,
+   get reading(){return reader.active},
+   release(){holdKey=null;if(wheel.active)wheel.close()},
+   resetTurn(){
+     holdKey=null;animation=sleeve=null;previous.clear();samples.clear();falls.clear();
+     if(inspection)back();if(reader.active)reader.close(true);if(wheel.active)wheel.close()
+   },
+   get active(){return !!inspection||wheel.active||reader.active},get sample(){return samples},get state(){return state()}};
 };

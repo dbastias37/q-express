@@ -30,6 +30,14 @@ const env={DB:{prepare(sql){const q=db.prepare(sql);return {bind(...args){return
  assert(v.every(k=>k.result.ok));
  const old=await send({type:'resume',code,token:p.token});
  assert(old.view.players.every(k=>k.punched&&!k.role));assert.equal(old.view.phase,'live');
+ const pause=(who,paused,restart=false)=>send({type:'sync',code,token:who.token,session:who.session,
+   day:0,attempt:old.view.attempt,pause:paused,restart});
+ await pause(old,true);mark+=200;
+ const frozen=await pause(d,true);assert(frozen.view.pausedTogether);
+ mark+=900;assert.equal((await pause(old,true,true)).view.clock,frozen.view.clock);
+ const again=await pause(d,true,true);
+ assert.equal(again.view.phase,'prep');assert.equal(again.view.attempt,old.view.attempt+1);
+ assert.equal((await pause(old,false)).view.clock,0);
  console.log('OK · Worker y SQLite · recursos idénticos, entradas concurrentes y reanudación');
  try{await require('./campana-red.cjs')(async (b,time)=>{mark=time;return send(b)})}finally{Date.now=clock}
 })().catch(e=>{console.error(e.message,e.stack?.slice(0,480));process.exitCode=1}).finally(()=>{db.close();fs.rmSync(dir,{recursive:true,force:true})});

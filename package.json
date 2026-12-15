@@ -9,7 +9,8 @@
   "scripts":{
     "start":"node servidor.cjs",
     "test:gestos":"node pruebas/gestos.cjs",
-    "test":"node pruebas/gestos.cjs && node pruebas/animaciones.cjs && node pruebas/turnero.cjs && node pruebas/puertas.cjs && node pruebas/fila13.cjs && node pruebas/turno13.cjs && node pruebas/interfaz13.cjs && node pruebas/escritorio.cjs && node pruebas/meson14.cjs && node pruebas/campana-red.cjs && node pruebas/legado12.cjs && node pruebas/duo20.cjs && node pruebas/mejoras21.cjs && node pruebas/energia.cjs",
+    "test:pausa":"node pruebas/pausa.cjs",
+    "test":"node pruebas/pausa.cjs && node pruebas/musica.cjs && node pruebas/gestos.cjs && node pruebas/animaciones.cjs && node pruebas/turnero.cjs && node pruebas/puertas.cjs && node pruebas/fila13.cjs && node pruebas/turno13.cjs && node pruebas/interfaz13.cjs && node pruebas/escritorio.cjs && node pruebas/meson14.cjs && node pruebas/campana-red.cjs && node pruebas/legado12.cjs && node pruebas/duo20.cjs && node pruebas/mejoras21.cjs && node pruebas/energia.cjs",
     "test:animaciones":"node pruebas/animaciones.cjs",
     "test:turnero":"node pruebas/turnero.cjs",
     "test:energia":"node pruebas/energia.cjs",
