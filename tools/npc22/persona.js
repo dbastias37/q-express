@@ -29,7 +29,8 @@ export function speak(b,time){
 }
 export function cliente(base=0,op={}){
   const profile={...perfil(+base,op.variante||0),oficio:op.oficio,medio:op.medio,lejano:op.lejano};
-  const name=profile.nombre,b=profile.hombre,root=group(null,name),c={...profile.colores,perfil:profile};
+  const name=op.oficio==='libreria'?'Lía':op.oficio==='operador'?profile.nombrePersonal:profile.nombre;
+  const b=profile.hombre,root=group(null,name),c={...profile.colores,perfil:profile};
   const torso=group(root,'Torso'),face=rostro(torso,b,c.skin,profile);
   if(esPersonal(c))uniforme(torso,b,c);
   else jacket(torso,b,c);

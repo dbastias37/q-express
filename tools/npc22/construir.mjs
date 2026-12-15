@@ -14,7 +14,7 @@ assert.deepEqual([bases.length,listaA.length,listaB.length,listaC.length],[30,68
 assert.equal(new Set(articulos.map(x=>x.nombre)).size,200);
 assert.equal(new Set(articulos.flatMap(x=>x.frases)).size,400);
 const aviso='// Generado con tools/npc22/construir.mjs. Editar los módulos fuente.\n';
-const catalogo=aviso+'(()=>{\n'+read('perfiles.js').replace(/export /g,'')+'\nQX.catalogo22={perfil,bases,objetos:'+JSON.stringify(articulos,null,1)+'};\n})();\n';
+const catalogo=aviso+'(()=>{\n'+read('perfiles.js').replace(/export /g,'')+'\nQX.catalogo22={perfil,bases,nombresPorBase,objetos:'+JSON.stringify(articulos,null,1)+'};\n})();\n';
 const licence='/*\n'+read('node_modules/three/LICENSE')+'\n*/';
 const cfg={entryPoints:['integracion.js'],bundle:true,format:'iife',target:'es2020',minify:true,legalComments:'none',write:false,banner:{js:aviso+licence}};
 const output=await build(cfg);

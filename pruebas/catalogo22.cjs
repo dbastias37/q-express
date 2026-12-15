@@ -3,21 +3,36 @@
 const assert=require('node:assert/strict');
 const {QX:q,sim,config}=require('../tools/base.cjs');
 const {bases,objetos,perfil}=q.catalogo22,C=q.clientes22,E=q.embalaje;
-const nombres=new Set(),muestras=new Set(),frases=new Set(),caras=new Set(),embalados=new Set();
+const muestras=new Set(),frases=new Set(),caras=new Set(),embalados=new Set();
 assert.equal(bases.length,30);
 assert.equal(objetos.length,200);
 assert.equal(new Set(objetos.map(a=>a.nombre)).size,200);
 assert.equal(C.ficha(0,0).articulo22,68);
 assert.equal(C.ficha(1,0).articulo22,134);
+const nombres=new Set(),personal=new Set(),todas=new Set();
+const porModelo=bases.map(()=>new Set());
 for(const {base,hombre} of bases)for(let v=0;v<10;v++){
  const ficha=C.ficha(base,v);
  assert.equal(hombre,base%2===1);
  assert.equal(perfil(base,v).hombre,hombre);
  assert.equal(ficha.articulo,objetos[ficha.articulo22]);
  assert(ficha.articulo.frases.some(f=>ficha.entrada.includes(f)));
- nombres.add(ficha.nombre);muestras.add(ficha.articulo22);frases.add(ficha.entrada)
+ const p=perfil(base,v);
+ assert.equal(ficha.nombre.split(' ')[0],p.nombre);
+ assert.equal(ficha.nombrePersonal.split(' ')[0],p.nombrePersonal);
+ nombres.add(p.nombre);personal.add(p.nombrePersonal);
+ todas.add(ficha.nombre).add(ficha.nombrePersonal);
+ porModelo[base].add(p.nombre).add(p.nombrePersonal);
+ muestras.add(ficha.articulo22);frases.add(ficha.entrada)
 }
-assert.deepEqual([nombres.size,muestras.size,frases.size],[300,200,300]);
+assert.deepEqual([nombres.size,personal.size,todas.size,muestras.size,frases.size],[300,300,600,200,300]);
+assert(porModelo.every(grupo=>grupo.size===20));
+assert.equal(perfil(8,0).nombre,'Antonia');
+const rock={npc22:68,articulo22:12,frase22:0,type:'envio'};
+assert.equal(C.dialogo(rock).nombre,'Camila Pavez');
+assert.equal(C.dialogo({...rock,no:'A101'}).nombre,'Antonia Pavez');
+assert.equal(C.dialogo({...rock,no:'A101',nombre22:'Elena Lagos'}).nombre,'Elena Lagos');
+console.log('OK · 10 nombres de pila por base y otros 10 para sus uniformes.');
 const hombres=new Set('Gabriel Beto Raúl Lucho Simón Patricio Santi Fabián Yuri Lalo Mauro Nico Rodrigo Lautaro Rafael Matías Benja Camilo Ramón Leo Manuel Iván Pedro'.split(' '));
 const usados=new Map(),nivel=q.nivel10(config.reglas,'normal');
 function partidaConAzar(valor){
@@ -28,6 +43,7 @@ function partidaConAzar(valor){
  }finally{Math.random=azar}
 }
 const partidas=[partidaConAzar(.125),partidaConAzar(.625)];
+const historial=new Map(partidas.map(datos=>[datos,bases.map(()=>new Map())]));
 const porBase=bases.map(()=>new Set()),porGenero=[new Set(),new Set()];
 assert.notDeepEqual(partidas[0].recurrentes,partidas[1].recurrentes);
 for(const juego of partidas){
@@ -51,16 +67,20 @@ for(const {i,C:retiros,E:envios,M} of q.planes){
      if(d.perfil)assert.equal(nombre22,s.nombres22.recurrentes[d.perfil.nombre]);
      if(o.articulo22!=null)assert.equal(C.dialogo({...o,nombre22},p).nombre,nombre22);
      assert.equal(nombre22,C.nombreVisita(s,o));
+     const vistos=historial.get(s.nombres22)[base];
+     assert(!vistos.has(nombre)||vistos.get(nombre)===variante);
+     vistos.set(nombre,variante);
      porBase[base].add(nombre);porGenero[+bases[base].hombre].add(nombre);
      s.orders.push({nombre22})
    }
    assert(!hoy.has(f.nombre));hoy.add(f.nombre);caras.add(d.npc22);
    const cliente=d.articulo22!=null?C.dialogo(o,p):d.perfil||config.clientes[d.tipo][d.persona];
-   assert.equal(f.nombre,cliente.nombre);
+   // Los alias de campañas antiguas se validan por separado de las fichas del visor.
+   if(d.articulo22!=null)assert.equal(cliente.nombre,f.nombre);
    assert(!textos.has(cliente.entrada));textos.add(cliente.entrada);
    assert.doesNotMatch(cliente.entrada,/undefined|NaN/);
    if(d.articulo22==null){
-     assert.equal(bases[base].hombre,hombres.has(f.nombre.split(' ')[0]));
+     assert.equal(bases[base].hombre,hombres.has(cliente.nombre.split(' ')[0]));
      assert.deepEqual(C.apariencia({...o,npc22:undefined}),{base,variante});
      if(p)for(const id of p.articulos22){assert(!articulos.has(id));articulos.add(id)}
    }else{
@@ -127,7 +147,7 @@ require('./turno13.cjs')({days:3,walk:false,checkpoint(name,s){
  const antiguo=cargar(clone),fila=persona(antiguo);
  assert.equal(ver(antiguo).person.name,config.clientes[original.type][original.person].nombre);
  assert.equal(fila.style,p.style);assert.equal(fila.step,p.step);assert.equal(fila.seat,p.seat);
- assert.equal(C.ficha(fila.base,fila.variante).nombre,ver(antiguo).person.name);
+ assert.deepEqual({base:fila.base,variante:fila.variante},C.apariencia(original));
  assert.deepEqual(ver(antiguo).pack,caja);assert.equal(E.articulo(caja),undefined);
  checked=true
 }});

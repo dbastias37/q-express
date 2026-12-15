@@ -2,7 +2,7 @@
 // El nombre del catálogo es ilustrativo. La partida sortea sus propios nombres.
 (()=>{
 'use strict';
-const {bases,objetos}=QX.catalogo22;
+const {bases,objetos,nombresPorBase}=QX.catalogo22;
 const cantidad=bases.length;
 const modelo=id=>({base:id%cantidad,variante:Math.floor(id/cantidad)});
 // Los vecinos que vuelven en otro día o sucursal conservan su apariencia.
@@ -33,27 +33,8 @@ const reparto=Array.from({length:cantidad*10},(_,i)=>{
  return base+cantidad*tono
 }).filter(id=>!reservados.has(id));
 const apellidos=['Castro','Tapia','Valdés','Pino','Riquelme','Roa','Aguilera','Sanhueza','Mella','Contreras','Pavez','Muñoz','Torres','Cruz','Vidal','Reyes','Lagos','Morales','Rosas'];
-const nombreDe=(base,variante)=>reservados.get(base+cantidad*variante)||bases[base].nombre+' '+apellidos[(base+variante)%apellidos.length];
-const nombres=[
- ('Agustina Alejandra Alicia Amanda Amparo Ana Andrea Antonia Aurora Bárbara Beatriz Belén '+
-  'Blanca Camila Carla Carolina Catalina Cecilia Clara Claudia Constanza Daniela Diana Dominga '+
-  'Eliana Elisa Emilia Emma Esperanza Estefanía Eva Fernanda Florencia Francisca Gabriela Gloria '+
-  'Ignacia Inés Irene Isabel Isidora Javiera Josefa Julia Laura Leonor Loreto Lorena '+
-  'Lucía Luisa Magdalena Maite Manuela Marcela Margarita María Mariana Martina Marta Matilde '+
-  'Micaela Mónica Natalia Nicole Olivia Pamela Patricia Paula Paz Pilar Rafaela Rayén '+
-  'Rebeca Renata Rocío Rosario Rosa Sandra Sara Sofía Sol Tamara Teresa Trinidad '+
-  'Valentina Valeria Verónica Victoria Violeta Ximena Yasna Ángela Ámbar Carmen Débora Jimena '+
-  'Marisol Romina Susana').split(' '),
- ('Agustín Alberto Alejandro Alfonso Alonso Andrés Antonio Arturo Benjamín Bernardo Vicente Bruno '+
-  'Camilo Carlos Claudio Cristián Cristóbal Daniel David Diego Eduardo Elías Emilio Enrique '+
-  'Esteban Fabián Felipe Fernando Francisco Gabriel Gaspar Gonzalo Guillermo Gustavo Héctor Hugo '+
-  'Ignacio Iván Javier Joaquín Jorge José Juan Julián Julio Leonardo Lucas Luis '+
-  'Manuel Marcelo Marco Mario Martín Matías Mauricio Maximiliano Miguel Nicolás Óscar Pablo '+
-  'Patricio Pedro Rafael Raimundo Ramón Raúl Ricardo Roberto Rodrigo Rubén Salvador Samuel '+
-  'Santiago Sebastián Sergio Simón Tomás Valentín Víctor Álvaro Ángel Axel Baltazar César '+
-  'Clemente Damián Dante Darío Ernesto Facundo Félix Hernán Ismael Jaime Jerónimo Joel '+
-  'Lorenzo Marcos Mateo Omar Renato').split(' ')
-];
+const nombres=[false,true].map(hombre=>bases.filter(b=>b.hombre===hombre).flatMap(b=>nombresPorBase[b.base]));
+const nombreDe=(base,variante)=>nombresPorBase[base][variante]+' '+apellidos[(base+variante)%apellidos.length];
 const familiasChile=apellidos.concat(('Alarcón Araya Arriagada Bravo Cáceres Carrasco Castillo Cifuentes Correa Díaz Espinoza Farías '+
   'Flores Fuentes Gaete García González Gutiérrez Hernández Herrera Ibáñez Jara Jiménez Leiva '+
   'León López Martínez Medina Miranda Molina Navarro Núñez Orellana Ortega Peña Pérez '+
@@ -97,13 +78,34 @@ function crearEquipo({semilla,recurrentes={}}){
    return {base:cara.base,variante,nombre:nombre+' '+identidad(familiasChile)}
  })
 }
+// Se baraja por partida, sin depender del orden de llegada. Cada variante
+// usa una parte distinta de la lista, incluso en días y sucursales diferentes.
+const repartosDeNombres=new WeakMap();
+function gruposDeNombres(datos){
+ if(repartosDeNombres.has(datos))return repartosDeNombres.get(datos);
+ const elegir=azar(datos.semilla^0xc0f00221);
+ const fijos=new Set(Object.values(datos.recurrentes).map(n=>n.split(' ')[0]));
+ const grupos=nombres.map(lista=>{
+   const libres=lista.filter(n=>!fijos.has(n));
+   const turnos=Array.from({length:10},()=>[]);
+   for(let i=0;libres.length;i++){
+     const nombre=elegir(libres);
+     libres.splice(libres.indexOf(nombre),1);
+     turnos[i%10].push(nombre)
+   }
+   return turnos
+ });
+ repartosDeNombres.set(datos,grupos);
+ return grupos
+}
 function nombreVisita(s,o){
  const {semilla,recurrentes}=s.nombres22;
  if(o.perfil&&recurrentes[o.perfil.nombre])return recurrentes[o.perfil.nombre];
  const usados=new Set(Object.values(recurrentes).map(n=>n.split(' ')[0]));
  for(const p of s.players||[])if(p.trabajador22)usados.add(p.trabajador22.nombre.split(' ')[0]);
  for(const anterior of s.orders)if(anterior.nombre22)usados.add(anterior.nombre22.split(' ')[0]);
- const lista=nombres[+bases[apariencia(o).base].hombre];
+ const {base,variante=0}=apariencia(o);
+ const lista=gruposDeNombres(s.nombres22)[+bases[base].hombre][variante];
  const libres=lista.filter(n=>!usados.has(n));
  const elegir=azar(semilla^Math.imul(s.day+1,0x9e3779b1)^Math.imul(s.orders.length+1,0x85ebca6b));
  return elegir(libres.length?libres:lista)+' '+elegir(familiasChile)
@@ -115,7 +117,9 @@ function ficha(base,variante=0){
  const voz=vozDe(base,variante),id=(base+variante*cantidad)*37%objetos.length;
  const articulo22=({0:68,68:0,37:134,134:37})[id]??id;
  const articulo=objetos[articulo22],entrada=saludos[voz%saludos.length]+articulo.frases[voz%articulo.frases.length];
- return {nombre:nombreDe(base,variante),articulo22,articulo,entrada}
+ const otro=QX.catalogo22.perfil(base,variante).nombrePersonal;
+ const nombrePersonal=otro+' '+familiasChile[apellidos.length+(base*7+variante)%(familiasChile.length-apellidos.length)];
+ return {nombre:nombreDe(base,variante),nombrePersonal,articulo22,articulo,entrada}
 }
 
 // Recorrer el catálogo por familias. El primer artículo de cada pedido tiene
@@ -212,7 +216,10 @@ const gracias=[
 ];
 function dialogo(o,p){
  const {base,variante}=modelo(o.npc22),voz=vozDe(base,variante);
- const nombre=o.nombre22??nombreDe(base,variante);
+ // Las órdenes anteriores al sorteo conservan el nombre con que se emitieron.
+ const nombre=o.nombre22??(o.no
+   ?reservados.get(o.npc22)??bases[base].nombre+' '+apellidos[(base+variante)%apellidos.length]
+   :nombreDe(base,variante));
  const retiro=o.type==='retiro',opciones=retiro?retiros:envios;
  const articulo=objetos[o.articulo22],detalle=QX.embalaje.describir(articulo.nombre);
  const texto=p?QX.embalaje.text(p,'{ciudad}'):opciones[(o.articulo22+o.frase22)%opciones.length].replace('#',detalle);
