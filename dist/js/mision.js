@@ -59,7 +59,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    return '<fieldset class="choose10"><legend>Dificultad</legend><div>'+r.dificultades.map(t=>'<button type="button" data-c="level:'+t.id+'" aria-pressed="'+(t.id===d.id)+'">'+t.nombre+'</button>').join('')+'</div><small>'+'Día 1 · 3 retiros y 2 envíos · '+clock(d.duracionAtencionS*1000)+' de atención'+'</small></fieldset>'
  }
  function playlist(){
-   return '<section class="album10"><small>AMBIENT &nbsp; / &nbsp; '+(1+(soundscape?.index||0))+' DE 4</small><strong>'+esc(soundscape?.title)+'</strong><div class="row">'+btn('music',musicOn?'Pausar música':'Activar música')+btn('track','Siguiente pista ›')+btn('mute',muted?'Activar sonido':'Silenciar todo')+'</div></section>'
+   return '<section class="album10"><small>AMBIENT &nbsp; / &nbsp; '+(1+(soundscape?.index||0))+' DE '+(soundscape?.count||1)+'</small><strong>'+esc(soundscape?.title)+'</strong><div class="row">'+btn('music',musicOn?'Pausar música':'Activar música')+btn('track','Siguiente pista ›')+btn('mute',muted?'Activar sonido':'Silenciar todo')+'</div></section>'
  }
  const projections=QX.proyectar(O,sim,r);
  document.body.classList.add('mission');if(coarse)document.body.classList.add('touch03');

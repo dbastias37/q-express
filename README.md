@@ -178,6 +178,12 @@ El barrio se genera por módulos. La distribución de cada edificio se mantiene 
 5. Termina la atención, cierra el local, despacha al camión y completa las tareas de salida. Cuando el lector de Personal muestre **SALIDA** en ámbar, pulsa **E** para firmar. En Dúo firman las dos personas. Revisa la boleta y acuerda la mejora o el ahorro de puntos de prestigio. **Reintentar este día** repite el mismo lote y los mismos casos. Mejorar una medalla conserva el premio ya cobrado.
 6. Cada sucursal se aprueba después de siete días. El último turno de Pudahuel termina tras la firma en Personal. En Dúo deben firmar ambos operadores. La partida queda guardada antes de la despedida.
 
+## Música de la sucursal
+
+La lista tiene 14 temas. **M** pausa o reanuda la música y **Mayús + M** pasa al siguiente tema. Al terminar *A la luz del letrero* vuelve a sonar *Sol de cordillera*. El epílogo tiene su propia partitura y queda fuera de esta rotación.
+
+Los temas 5 a 14 son *Primer reparto*, *Lluvia en los aleros*, *La vuelta de la micro*, *Postales de Chiloé*, *Cinco para las seis*, *La plaza a mediodía*, *Cinta transportadora*, *Nieve en la ventana*, *Cruce de andenes* y *A la luz del letrero*. Web Audio los interpreta desde las partituras de `dist/js/ambient10.js`. Puedes probar la rotación completa con `node pruebas/musica.cjs`.
+
 ## Mañana, aunque llueva
 
 El epílogo dura 2 minutos y 16 segundos. Verónica y el Operador 01 aparecen con los retratos del juego y diálogos escritos. Una pieza original de cuerdas y piano retoma el tema de *Sol de cordillera*. El marco y la fachada se dibujan en el escenario de Cordillera con la cámara del juego. Los créditos son provisionales y se editan en `QX.creditos17` dentro de `dist/js/final17.js`.
@@ -263,7 +269,7 @@ La prueba `pruebas/libreria18.cjs` recorre las seis entradas, apunta a los estan
 
 El informe histórico `pruebas/resultados17.json` recoge el recorrido automático de la versión 17. La prueba actual verifica el libre acceso a los dos pisos en las seis sucursales. Los tiempos son del simulador y suponen tiempos fijos para leer y actuar. Para obtener partidas de prueba y mediciones, ejecuta `QX_EVIDENCIA=../evidencia npm run test:17`. Los ensayos HTTP verifican las firmas, compras, traslados y reconexión con dos clientes. Las pruebas no estiman la dificultad subjetiva de una partida humana.
 
-Los seis atlas de iluminación ya se incluyen. Si cambias la geometría estática, regenera el atlas correspondiente con Pillow, Node y g++ con OpenMP. La música se puede reconstruir con `python3 tools/invierno.py`, NumPy, SciPy, FFmpeg y Node.
+Los seis atlas de iluminación ya se incluyen. Si cambias la geometría estática, regenera el atlas correspondiente con Pillow, Node y g++ con OpenMP. La música del epílogo se puede reconstruir con `python3 tools/invierno.py`, NumPy, SciPy, FFmpeg y Node.
 
 ```sh
 QX_MAPA= sh tools/bake.sh 32 18
