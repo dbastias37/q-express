@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path');
 const cache=new Map();
 const read=name=>fs.readFileSync(path.join(__dirname,'../dist/js',name+'.js'),'utf8');
 const physics=read('../qbits/physics-manager').replace('globalThis.QBitsPhysics=', 'QBitsPhysics=');
-const logic=['equipo','movimiento','operacion','puestos','tienda','juguetes06','libreria18','retos18','fila13','embalaje14','semana16','jornada','guia','accion'];
+const logic=['equipo','movimiento','operacion','puestos','tienda','juguetes06','libreria18','retos18','fila13','embalaje14','semana16','mejoras21','robot21','jornada','guia','accion'];
 const geom=['geometria','arquitectura','atencion','bodega','despacho','servicios','calle','barrio16'];
 function fuente(worker=false){
  const files=worker?logic:[...geom,...logic,'local05','local06','local18'];

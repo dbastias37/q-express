@@ -109,7 +109,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  const campaña=()=>s.edition>=16&&!training;
  const sede=()=>campaña()?QX.mapa(s.day):QX.sedes[0];
  const dia=()=>QX.planes[s.day];
- const saldo=()=>({money:s.money,reviews:s.reviews,players:s.players,upgrade:s.upgrade,goods:s.goods,previous:s.previous});
+ const saldo=()=>({facility:s.facility,nextGood:s.nextGood,money:s.money,reviews:s.reviews,players:s.players,upgrade:s.upgrade,goods:s.goods,previous:s.previous});
  
 
  // El ID 0 es una elección válida. La muestra queda anotada incluso si
@@ -190,6 +190,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function place(b,loc,floor){
    const old=b.loc;
+   if(b.return21)delete b.return21;
    b.loc=loc;b.floor=floor||null;b.trace.push([s.clock,loc]);
    if(old.startsWith('piso'))for(const q of boxes())if(q.floor?.base===b.id){
     q.floor.base=null;q.floor.y=b.floor?.y||(+q.floor.y>2.85?2.88:0);
@@ -229,7 +230,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
       if(campaña()&&s.day===6&&i<3){b.wrap='Foto de curso';b.size=1}
       if(campaña()&&s.day===15&&(!i||i===25)){b.wrap='Regalo';b.size=2}
    }
+   if(campaña())QX.mejoras.reset(s,item);
    if(s.test?.tour){
+     s.money=900;
      Object.assign(s.players[0],{x:16.85,z:-3.41,y:0,yaw:Math.PI,pitch:.085,punched:true});
      Object.assign(s,{phase:'live',truck:'listo',doors:{despacho:true,personal:true}});
    }
@@ -256,6 +259,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  if(!state)prepare();else if(!s.players[0].life)QX.tienda.reset(s);
  for(const player of s.players)player.life.pocket??=[];
  s.cameraStops??=[];
+ if(campaña())QX.mejoras.ensure(s,item);
  function issue(d){
    if(d.tipo==='retiro'&&!s.box[d.codigo])return;
    const index=s.orders.filter(o=>o.type===d.tipo).length;
@@ -351,6 +355,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    s.phase='lost';s.reason=reason;s.events=[];log(reason);
  }
  function pre(){
+   if(s.facility?.bot)QX.robot21.tick(s,sim,place,log);
    if(s.drawers)for(const b of boxes())if(b.loc==='turno'&&b.pack?.tapeAt!=null&&s.clock>=b.pack.tapeAt+QX.embalaje.seal){
      b.pack.done=s.clock;place(b,'pack'+b.pack.win);log('sellada14',b.id,b.pack.win)
    }
@@ -509,13 +514,13 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(b.loc.startsWith('mano'))return 'Operario '+(+b.loc.at(-1)+1);
    if(b.floor)return 'Piso '+(b.floor.y>2?'alto':'bajo')+' · X '+b.floor.x.toFixed(1)+' Z '+b.floor.z.toFixed(1);
    if(/^[LS]/.test(b.loc))return QX.sector(sede().i,label(b.loc));
-   return ({peso6:'Balanza '+QX.numero(6),camion:'Camión',peso:'Balanza',turno:'Mesón',cliente:'Entregada',anulada:'Anulada',cargada:'Cargada',devuelta:'Devuelta',extraviada:'Incidencia'})[b.loc]||label(b.loc)
+   return ({peso6:'Balanza '+QX.numero(6),camion:'Camión',robot21:'En Q-01',peso:'Balanza',turno:'Mesón',cliente:'Entregada',anulada:'Anulada',cargada:'Cargada',devuelta:'Devuelta',extraviada:'Incidencia'})[b.loc]||label(b.loc)
  }
  function tasks(){
    const tasks=[];
    if(!s.order)tasks.push('Recibir orden en D1');
    for(const b of boxes()){
-     if(done(b))continue;
+     if(done(b)||b.kind==='M')continue;
      if(b.pack&&!b.accepted){tasks.push(b.id+' · '+(!b.pack.done?'Terminar embalaje':!b.guide?'Pesar e imprimir etiqueta':'Entregar recibo')+' · '+location(b));continue}
      const lower=b.loc.startsWith('peso')||/^(?:a[0123]|[SLM]|base|apoyo)/.test(b.loc)||
        b.floor?.y<2||b.loc.startsWith('mano')&&s.players[+b.loc.at(-1)].y<2;
@@ -537,7 +542,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     stops:s.cameraStops.length}
  }
  function summary(){
-   return {received:boxes().filter(b=>b.received).length,delivered:boxes().filter(b=>b.loc==='cliente').length,
+   return {received:boxes().filter(b=>b.received&&b.kind!=='M').length,delivered:boxes().filter(b=>b.loc==='cliente').length,
     returned:boxes().filter(b=>b.loc==='devuelta').length,accepted:boxes().filter(b=>b.accepted).length,
     loaded:boxes().filter(b=>b.loc==='cargada').length,lost:boxes().filter(b=>b.loc==='extraviada').map(b=>b.id)}
  }
@@ -583,7 +588,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    check(c.attempt==null||c.attempt===s.attempt,'Intento anterior');
    if(op==='retry'&&s.phase==='lost'&&s.inicio16){
      const start=copy(s.inicio16),plan=copy(s.plan16);
-     prepare();Object.assign(s,start);s.inicio16=copy(start);
+     prepare();Object.assign(s,start);if(s.facility){for(const v of boxes())if(v.kind==='M')delete s.box[v.id];QX.mejoras.reset(s,item)}s.inicio16=copy(start);
      if(plan.asignado){s.plan16=plan;current=plan}
      return 'Mismo lote · Sin cobros duplicados'
    }
@@ -595,7 +600,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      check(Math.abs(p.y-other.y)<.5&&!QX.enTramo(p.x,p.z),'Recibe en el mismo piso');
      const obj=QX.enMano(other,boxes());
      check(obj&&obj.code===code&&obj.kind===k,'Tu compañero ya no tiene ese objeto');
-     if(k==='box')place(b,'mano'+i);
+     if(k==='box'){delete other.plan;place(b,'mano'+i)}
      else if(k==='guide')guide.loc='papel'+i;
      else {p[k]=other[k];other[k]=null}
      log('traspaso',code,i);
@@ -616,6 +621,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      const start=copy(s.inicio16),plan=copy(s.plan16);
      s.history.pop();delete s.completed16;delete s.completed17;prepare();
      Object.assign(s,start,{mejorando:true,plan16:plan,inicio16:copy(start)});current=plan;
+     if(s.facility){for(const v of boxes())if(v.kind==='M')delete s.box[v.id];QX.mejoras.reset(s,item)}
      return 'Mismo lote · Solo se guarda tu mejor medalla'
    }
    if(s.phase==='balance'){
@@ -633,6 +639,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      }
      return 'Elección registrada'
    }
+   if(op==='equipment')return QX.mejoras.command({s,p,i,c,sim,h,near,check,free,item,log});
    const R=s.cases?.R,G=s.cases?.G;
    if(op==='inspect16'||op==='label16'||op==='attach16'){
      check(morning()&&s.order&&R&&R.code===code&&b?.rotulo,'No hay rótulo pendiente');
@@ -655,7 +662,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(op==='fix16'||op==='rectify16'){
      check(G&&G.code===code&&G.status==='pendiente'&&b,'Referencia ya resuelta');
      if(op==='fix16'){
-       near('pc'+k);check(b.loc===QX.balanza(k)&&!guide&&b.window===k,'Corrige en el PC de origen')
+       near('pc'+k);check(QX.mejoras.atScale(s,b,k)&&!guide&&b.window===k,'Corrige en el PC de origen')
      }else{
        near('D1');check(b.loc==='cargada'&&s.truck==='listo','Sólo antes de liberar el camión');
        guide.ref=G.original
@@ -762,6 +769,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      s.draft[code]=x;s.saved=false;return ''
    }
    if(op==='paperDown'||op==='paperUp'){
+     check(!s.facility||op==='paperUp','Usa la bandeja de la impresora');
      check(k==='apoyo1'||k==='apoyo2','Apoyo inválido');near(k);
      if(op==='paperDown'){
        check(paperIn&&!qAt(k)&&!boxes().some(w=>w.guide?.loc===k),'Deja la guía en un apoyo vacío');
@@ -776,7 +784,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      check(s.order&&s.truck==='listo','Reciban la orden en D1');
      if(k[0]==='b'){
        if(!h){
-         const row=declared().find(d=>d.canal===label(k)&&s.box[d.codigo]?.loc==='camion'),q=row&&s.box[row.codigo];
+         const row=declared().find(d=>d.canal===label(k)&&s.box[d.codigo]?.loc==='camion'),q=boxes().find(v=>v.kind==='M'&&v.channel===label(k)&&v.loc==='camion')||(row&&s.box[row.codigo]);
          if(modern()){
            check(q,'Ya descargaste todas las cajas de '+label(k));
            check(sede().A.some(n=>!qAt('a'+n)&&!qAt('u'+n)&&!s.trip.some(j=>[j.from,j.to].includes('a'+n))),'Baja y despeja un conducto A antes de pedir otra caja')
@@ -790,11 +798,12 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      check(h,'Toma una caja');
      if(h.pack)check(h.pack.done&&h.receipt,'Falta sellar y entregar el recibo');
      if(k[0]==='a')check(h.pass||h.kind==='Q'&&h.accepted,'Solo envíos aceptados o retornos');
-     else check(h.kind==='R'&&!h.pass,'Esta caja debe salir por '+h.channel);
+     else check((h.kind==='R'||h.kind==='M')&&!h.pass,'Esta caja debe salir por '+h.channel);
+     check(!QX.robot21.locked(s,'a'+num),'Q-01 está usando este canal');
      return transfer(h,k,(k[0]==='a'?'u':'a')+num)
    }
    if(op==='take'||op==='stick'){
-     check(b&&QX.sitioCaja(b)&&!done(b),'Ya se retiró la caja');near(QX.sitioCaja(b));
+     check(b&&QX.sitioCaja(b)&&!done(b),'Ya se retiró la caja');check(!QX.robot21.locked(s,b.loc),'Q-01 está trasladando esta caja');near(QX.sitioCaja(b));
      if(op==='stick'){
        check(paperIn===b&&guide?.code===code&&guide.g===b.g&&guide.center===b.center,'La guía no corresponde a esta caja');
        guide.loc='pegando';guide.until=s.clock+ms(r.adhesionS);log('pegar',b.id);return 'Pegando guía · '+code
@@ -807,7 +816,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    if(op==='put'){
      check(h&&typeof k==='string','No llevas caja');near(k);
-     if(k==='apoyo1'||k==='apoyo2')return set(k,h);
+     check(!QX.robot21.locked(s,k),'Q-01 reservó este espacio');
+     check(!p.plan,'Cierra el plano con Mayús + E');
+     if(!s.facility&&(k==='apoyo1'||k==='apoyo2'))return set(k,h);
+     if(s.facility?.scales.includes(k)){
+       check(h.kind==='Q'&&!h.accepted&&!qAt(k),'Balanza ocupada o trámite inválido');
+       const reading=weigh(h.g,h.size);h.scale={at:s.clock+reading.delay,g:reading.g};return set(k,h)
+     }
+     if(k.startsWith('base'))check(!QX.mejoras.scaleNear(s,point[k].x),'Hay una balanza en este lugar');
      if(Object.hasOwn(sede().balanzas,k)){
        check(!campaña()||k===QX.balanza(h.window),'Usa la balanza '+QX.numero(h.window===6?6:4));
        check(h.kind==='Q'&&!h.accepted&&!qAt(k),'Balanza ocupada o trámite inválido');
@@ -827,10 +843,10 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
        check(h.size<=base.size&&base.floor.y+QX.tamanos[base.size][2]+H<y+1.84,'Usa una base estable');
        x=base.floor.x;z=base.floor.z;y=base.floor.y+QX.tamanos[base.size][2]
      }
-     near({x,y,z});check(x>.36&&x<19&&z>5.18&&z<sede().fondo-.39&&(p.y===0||p.y===2.88)&&!(x>7.52&&x<10.3&&z>9.05&&z<15.65)&&Math.abs(sim.floor(x,z,p.y)-p.y)<.03&&
-      !QX.extra(s.upgrade==='mesa',x,z,y)&&!sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<1.45)&&!sim.scene.obstaculos.some(v=>v.y+v.h/2>y+.01&&v.y-v.h/2<y+H&&Math.abs(v.x-x)<(v.w+w)/2+.03&&Math.abs(v.z-z)<(v.d+d)/2+.03)&&
+     check(!p.plan,'Cierra el plano con Mayús + E');near({x,y,z});check(x>.36&&x<19&&z>5.18&&z<sede().fondo-.39&&(p.y===0||p.y===2.88)&&!(x>7.52&&x<10.3&&z>9.05&&z<15.65)&&Math.abs(sim.floor(x,z,p.y)-p.y)<.03&&
+      !QX.extra(s.upgrade==='mesa',x,z,y,s.facility)&&!sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<1.45)&&!sim.scene.obstaculos.some(v=>v.y+v.h/2>y+.01&&v.y-v.h/2<y+H&&Math.abs(v.x-x)<(v.w+w)/2+.03&&Math.abs(v.z-z)<(v.d+d)/2+.03)&&
       !boxes().some(u=>u.floor&&Math.hypot(x-u.floor.x,z-u.floor.z)<.69&&u.floor.y+QX.tamanos[u.size][2]>y+.01),
-      'Busca piso libre o usa los apoyos junto a la escalera');
+      'Busca espacio en el piso o el mesón');
      place(h,'piso'+h.id,{x,y,z,base:base?.id});log('apoyo',h.id);return 'Caja en el piso'
    }
    if(op==='call'||op==='read'||op==='serve'||op==='receive'||op==='receipt'){
@@ -857,7 +873,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
        check(k>1&&b?.loc==='turno','La caja ya fue retirada');
        // Hay al menos doce modelos disponibles de cada tamaño, contando
        // ambos pisos y los conductos. Las cargas terminadas liberan el suyo.
-       if(modern())check(boxes().filter(q=>q.size===b.size&&!done(q)&&(q.loc!=='turno'||q.pack?.agreedAt!=null)).length<(QX.local.i>=3?24:12),
+       if(modern())check(boxes().filter(q=>q.kind!=='M'&&q.size===b.size&&!done(q)&&(q.loc!=='turno'||q.pack?.agreedAt!=null)).length<(QX.local.i>=3?24:12),
          'Falta espacio. Carga en el camión un envío de este tamaño antes de recibir otro.');
        free();if(campaña())b.window=k;
        if(b.pack){
@@ -883,7 +899,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    // campos distintos sin sobrescribir la elección de la otra.
    if(op==='guideField'){
      check(Number.isInteger(k)&&k>0&&k<=sede().ventanas,'Puesto inválido');near('pc'+k);
-     check(b?.loc===QX.balanza(k)&&b.scale&&!guide&&(!b.window||b.window===k),'La caja ya cambió');
+     check(QX.mejoras.atScale(s,b,k)&&b.scale&&!guide&&(!b.window||b.window===k),'La caja ya cambió');
      const field=c.field;
      check(field==='dest'?Number.isInteger(x)&&!!config.rutas[x]:field==='weight'&&['adjust','same'].includes(x)&&b.scale.at<=s.clock,'Dato de guía inválido');
      check(c.at===b.scale.at&&c.previous===(b.scale[field]??null),'El pesaje ya cambió. Revisa la guía.');
@@ -892,7 +908,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(op==='print'){
      check(Number.isInteger(k)&&k>=1&&k<=sede().ventanas,'Impresora inválida');near('pc'+k);
      if(campaña())check(b?.window===k,'Imprime en el PC del turno');
-     check(b&&b.loc===QX.balanza(k)&&b.scale?.at<=s.clock&&b.scale.g===b.g&&b.g>=20&&b.g<=30000,'Espera un peso válido y estable en la balanza del puesto');
+     check(b&&QX.mejoras.atScale(s,b,k)&&b.scale?.at<=s.clock&&b.scale.g===b.g&&b.g>=20&&b.g<=30000,'Espera un peso válido y estable en la balanza del puesto');
      check(!guide&&!boxes().some(q=>q.guide?.printer===k&&['imprimiendo','imp'+k,'papel0','papel1'].includes(q.guide.loc)),'Retira o pega la guía anterior');
      check((c.at==null||c.at===b.scale.at)&&(b.scale.dest==null||b.scale.dest===x)&&(b.scale.weight==null||b.scale.weight===c.weight),'La guía cambió. Revisa los datos.');
      check(x===b.center,'Corrige el centro · '+config.rutas[b.center].nombreProvisional);
@@ -960,7 +976,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }):[];
    const {phase,t,day:dayNo,history,money,upgrade,speed,players,doors,clock,truck,truckAt,damage,order,closed,votes,admission,trip,reason,numbers,rev}=s;
    // El piloto de cada conducto solo revela si está ocupado, nunca el contenido.
-   const busyA=sede().A.map(n=>!!(qAt('a'+n)||qAt('u'+n)||s.trip.some(j=>[j.from,j.to].includes('a'+n))));
+   const busyA=sede().A.map(n=>!!(qAt('a'+n)||qAt('u'+n)||QX.robot21.locked(s,'a'+n)||s.trip.some(j=>[j.from,j.to].includes('a'+n))));
    // El rendimiento define la medalla. El prestigio de la sucursal se acredita al firmar.
    const rated=s.orders.filter(o=>Number.isFinite(o.points));
    const prestige=s.money+(!training&&!s.test&&['live','close'].includes(phase)?prestigeToday().net:0);
@@ -969,7 +985,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
      left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
    return copy({i,one,...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
-    shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
+    facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,closed,votes,admission,trip,reason,numbers,rev,
     name:day().nombre,lot:day().lote,descarga:day().descarga?{...day().descarga,disponible:!!s.box[day().descarga.codigo],recibida:!!s.box[day().descarga.codigo]?.received}:null,

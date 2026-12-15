@@ -194,7 +194,7 @@
  const basic=QX.paneles(O,sim,avisar,clear,()=>dirty=true);
  const panel=mission?QX.misionUI({O,sim,avisar,clear,draw:()=>dirty=true,basic,config,words,coarse,params,foley,soundscape}):basic;
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
- const focused=()=>shop.select(mission?panel.action():QX.accion(sim,O,panel.open));
+ const focused=(shift=key.has('ShiftLeft')||key.has('ShiftRight')||!!pad?.run)=>shop.select(mission?panel.action(shift):QX.accion(sim,O,panel.open));
  if(!mission){const home=document.createElement('button');home.id='home03';home.innerText=window.LIBRERIA18?'Reiniciar':'Menú';home.onclick=()=>{if(window.LIBRERIA18)location.reload();else location.search='?inicio=1'};hud.appendChild(home)}
  const toggle=()=>{
    const off=hud.classList.toggle('minimal'),el=$('toggle');clear();
@@ -228,9 +228,9 @@
    if(seat?.paused||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
    a.yaw-=dx*.002;a.pitch=Math.max(-1.546,Math.min(1.546,a.pitch-dy*.002));dirty=true
  }
- function use(){
+ function use(shift){
    if(shop.active||panel.active)return;
-   let action=focused();
+   let action=focused(shift===true?true:undefined);
    if(action){if(['pc','ticket','list','door','generator'].includes(action.kind))tone('press');action.run()}else avisar('Acércate y apunta al objeto');
    dirty=true;show(true)
  }
@@ -334,7 +334,7 @@
    if(!/^(Key[WASDE]|Shift(Left|Right)|Arrow(Up|Down|Left|Right))$/.test(e.code))return;
    e.preventDefault();if(e.repeat)return;
    if(retry&&!seat?.i)sim.centrarRaton();
-   if(e.code==='KeyE'){if(!holdPour('E'))use()}else{key.add(e.code);show(true)}
+   if(e.code==='KeyE'){if(!holdPour('E'))use(e.shiftKey)}else{key.add(e.code);show(true)}
  });
  document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
  if(!seat)addEventListener('blur',clear);

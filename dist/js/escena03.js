@@ -1,7 +1,7 @@
 // Todo lo que cambia en la misión se dibuja como pieza móvil. Ninguna
 // sombra de estos actores se graba en el atlas precalculado.
 (()=>{
- const signs=[null,null,'APOYO','D1','M1','M2','!  RECLAMO',...[1,2,3,4].map(QX.numero),'ENTRADA','L1','L2','L3','S1','S2','S3'];
+ const signs=[null,null,null,'D1','M1','M2','!  RECLAMO',...[1,2,3,4].map(QX.numero),'ENTRADA','L1','L2','L3','S1','S2','S3'];
  QX.regiones.huella=[3,1876,79,79];
  for(let i=1;i<signs.length;i++)QX.regiones['astro'+i]=[3+i%9*226,1876+Math.floor(i/9)*84,222,79];
  QX.regiones.vigilancia=[532,1456,QX.local.i>=2?307:590,153];
@@ -852,8 +852,9 @@
  QX.proyectar=function(O,sim,rules){
    O.rules=rules;
    const a=O.actors,pose=O.pose,station=QX.sitios;
-   O.solid(6.926,.92,9.24,1.57,.63);O.solid(.835,.91,5.35,1.41,.63);
-   sim.extra=(x,z,y)=>blockBox(x,z)||QX.extra(O.estado?.upgrade==='mesa',x,z,y)||
+   const equipment=QX.equipo21?.(O,sim);
+   O.solid(.835,.91,5.35,1.41,.63);
+   sim.extra=(x,z,y)=>blockBox(x,z)||QX.extra(O.estado?.upgrade==='mesa',x,z,y,O.estado?.facility)||
      (O.estado?.locked&&z<.3);
    function blockBox(x,z){
      if(!O.hand||!QX.pasoConCaja(sim.player,x,z))return false;
@@ -869,7 +870,7 @@
    function sync(s,network=false){
      opening?.stop();
      sim.scene.turno=QX.luzTurno(s,rules);
-     O.estado=s;const sig=s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
+     O.estado=s;equipment?.sync(s);const sig=s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
      const same=prev===sig;prev=sig;
      for(const c of O.canales){c.busy=null;c.box=null}
      const channel=id=>O.canales.find(c=>c.id===id);
@@ -881,7 +882,7 @@
      for(const b of s.boxes){
        let q=O.boxes.find(q=>q?.uid===b.uid);
        if(!q){
-         let j=Array.from({length:QX.cupos},(_,i)=>i).find(i=>O.sizeFor(i)===b.size&&!O.boxes[i]);
+         let j=b.kind==='M'?Array.from({length:5},(_,i)=>i+QX.cupos).find(i=>!O.boxes[i]):Array.from({length:QX.cupos},(_,i)=>i).find(i=>O.sizeFor(i)===b.size&&!O.boxes[i]);
          q=O.fresh(j,b.id,b.g,b.center,b.kind);q.uid=b.uid
        }
        q.wrapped=a['c'+q.j].wrapped=!!(packing&&b.pack?.done);
@@ -952,7 +953,7 @@
        // Centrar el letrero en una hoja para que el montante no tape el texto.
        pose(v,d.x+d.leaves[0].w/2,1.852,d.z+.03);v.visible=!s.shift&&!!s.locked&&d.t<.04
      }
-     pose(a.apoyo,6.925,.01,9.24,Math.PI);pose(a.mesa,.835,0,5.35);a.mesa.visible=s.upgrade==='mesa';
+     a.apoyo.visible=false;pose(a.mesa,.835,0,5.35);a.mesa.visible=s.upgrade==='mesa';
      for(const [j,[l,h,f,b]] of [...QX.planta.salidas,...QX.planta.llegadas].entries()){
        pose(a['nums'+j],(l+h)/2,1.996,(f+b)/2,j<QX.local.filas?0:Math.PI/2);a['nums'+j].visible=s.numbers;
        if(j>=QX.local.filas){pose(a['led'+j],(l+h)/2,1.845,(f+b)/2,Math.PI/2);a['led'+j].visible=s.lit.includes('L'+(j-QX.local.filas+1))}
@@ -993,7 +994,7 @@
      }
      if(s.shift)street(s,dt);else crowd(s,dt);
      const u=O.hand;
-     if(u){
+     if(u&&!s.players[s.i].plan){
        const v=a['c'+u.j],c=v.cos,h=v.sin,cv=cos(v.pitch),sv=sin(v.pitch);
        const bounce=.008*sin(sim.player.phase*2)*sim.player.gait;
        v.door.y+=bounce;
@@ -1004,7 +1005,8 @@
          glove.pitch=v.pitch;glove.hand=v.hand
        }
      }
-     packing?.draw(s,...(view||[sim.camera(),sim.player.yaw,sim.player.pitch]))
+     packing?.draw(s,...(view||[sim.camera(),sim.player.yaw,sim.player.pitch]));
+     equipment?.draw(s,dt)
    }
    return {sync,draw}
  }

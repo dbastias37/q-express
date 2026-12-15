@@ -165,7 +165,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  }
  function select(fallback){
    if(inhibited()||inspection||wheel.active||reader.active)return null;
-   if(fallback?.kind==='cierre'||fallback?.kind==='confirm'){holdKey=null;return fallback}
+   if(fallback?.kind?.startsWith('locker')||fallback?.kind==='cierre'||fallback?.kind==='confirm'){holdKey=null;return fallback}
    const v=aim();
    if(!v)return fallback;
    const {kind,g}=v,p=catalogo[g.id],make=(k,label,detail='')=>({kind:'shop',label,detail,run:()=>send(k,g)});
@@ -397,7 +397,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    }
    const [cam,yaw,pitch]=view,g=l.held,other=s.players[1-s.i];
    const visible=new Set();
-   for(const q of s.goods){
+   for(const q of s.facility?.locker?[...s.goods,...QX.mejoras.displayed(s.facility)]:s.goods){
      const p=catalogo[q.id],flat=ice(p)||p.toy||p.readable,key=q.key;
      visible.add(key);
      const dest=[q.x,q.y+(p.readable?p.deep/2:p.toy?J.half(q):flat?.016:p.h/2)+.002,q.z];

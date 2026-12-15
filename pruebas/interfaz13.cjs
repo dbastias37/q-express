@@ -16,6 +16,7 @@ const ctx={document:{getElementById:node,body:node('body')},window:{innerWidth:1
      const r=game.command(0,c);assert(r.ok,r.msg);onView(game.view(0));return r
    }}
  }}};
+vm.runInNewContext(fs.readFileSync('dist/js/intranet21.js','utf8'),ctx);
 vm.runInNewContext(fs.readFileSync('dist/js/mision.js','utf8'),ctx);
 const ui=ctx.QX.misionUI({sim,O:{},avisar:noop,clear:noop,draw:noop,basic:{icon:()=>''},config,words,foley:noop});
 function load(k){
@@ -123,5 +124,35 @@ async function play(){
  assert.match(nodes.desk03.innerHTML,/Guía en manos de J2/);
  ui.close();assert.match(nodes.ui03.innerHTML,/Prestigio/);
  console.log('OK · El PC abierto recibe la edición de J2, conserva la selección y actualiza la bandeja');
+ game=q.partida(config,{sim,one:true,solo:true,test:{day:0,tour:true}});
+ const desk=nodes.desk03,fields={'#qxName':{value:'Martina',focus:noop},'#qxPass':{value:'cordillera',focus:noop}};
+ desk.querySelector=k=>fields[k]||null;
+ const keyPC=code=>ui.key({code,preventDefault:noop,target:{closest:k=>k==='input'}});
+ const nav=async k=>{
+   assert(desk.innerHTML.includes('data-c="intra:'+k+'"'),k);
+   click('intra:'+k);await new Promise(resolve=>setImmediate(resolve))
+ };
+ for(const w of [1,2,3,4,0]){
+   const pc=q.sitios[w?'pc'+w:'pc'],p=game.state.players[0];
+   Object.assign(p,{x:pc.x,y:w?0:2.88,z:pc.z+.97});
+   Object.assign(sim.player,p);onView(game.view(0));ui.open(w?'win':'pc',w);
+   if(w===0)keyPC('F8');else{click('xp:menu');click('xp:abrir:intranet')}
+   assert.match(desk.innerHTML,/Iniciar sesión/);assert.match(desk.innerHTML,/xp:barra:intranet/);
+   fields['#qxPass'].value='cordillera';
+   keyPC('KeyE');keyPC('Enter');await new Promise(resolve=>setImmediate(resolve));
+   click('xp:min');assert.doesNotMatch(desk.innerHTML,/qxPortal/);
+   click('xp:barra:intranet');
+   assert.match(desk.innerHTML,/Sucursal Cordillera/);assert.match(desk.innerHTML,/Martina/);
+   for(const tab of ['chart','docs']){await nav(tab);assert.match(desk.innerHTML,/404.*En construcción/)}
+   await nav('shop');assert.match(desk.innerHTML,/Balanza digital.*Locker metálico.*Robot de bodega/);
+   if(w===0){
+     await nav('ask:bot');await nav('shop');assert.equal(game.state.money,900);
+     await nav('ask:bot');await nav('buy');assert.equal(game.state.money,520);
+     await nav('dispatch');assert.equal(game.state.box['M-01'].loc,'camion');
+   }
+   await nav('logout');assert.match(desk.innerHTML,/Iniciar sesión/);
+   click('xp:cerrar');assert.doesNotMatch(desk.innerHTML,/qxPortal/);ui.close()
+ }
+ console.log('OK · Intranet de Atención y Despacho, perfil, secciones 404, compra y simulación de entrega');
 }
 play().catch(e=>{console.error(e);process.exitCode=1});

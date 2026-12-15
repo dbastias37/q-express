@@ -29,7 +29,7 @@ function suggest(s,solo=false,touch=false){
  const grab=(step,b,text)=>choose(step,text,b.floor||b.loc,b.id+' · '+(b.floor?'Suelo':codeOf(b.loc)),null);
  const trans=s.trip.find(j=>j.to?.startsWith('a')),cargo=s.trip.find(j=>j.to?.startsWith('u'));
  const tray=boxes.find(is(/^a\d$/)),incoming=boxes.find(is(/^u\d$/)),boca=boxes.find(is(/^b\d$/));
- const scale=any('peso')||any('peso6');
+ const scale=any('peso')||any('peso6')||boxes.find(v=>v.loc.startsWith('pesoM'));
  const pending=rows.find(v=>!v.received&&!v.missing&&!s.trip.some(j=>j.code===v.codigo));
  const wrong=s.differences.find(m=>m.includes('tablilla'));
  const useList=touch?'Toca la tablilla arriba':'Pulsa T';
@@ -101,10 +101,16 @@ function suggest(s,solo=false,touch=false){
  const leg=(b,up)=>{
    const largo=QX.local.i>=2&&(!up&&rows.findIndex(v=>v.codigo===b.id)%QX.local.filas>=3||up&&me.z>15);
    const n=[...(largo?[3]:[]),b.center,...QX.local.A].find(n=>!s.busyA?.[n]&&!s.trip.some(j=>j.to==='a'+n||j.to==='u'+n)&&!any('a'+n)&&!any('u'+n));
-   if(n==null)return pause('Conductos ocupados','Deja la caja en un apoyo o en el piso y despeja un canal A en el otro piso.');
+   if(n==null)return pause('Conductos ocupados','Deja la caja en el mesón o en el piso y despeja un canal A en el otro piso.');
    const k=(up?'a':'u')+n;
    return choose(up?'Subir la caja':'Bajar la caja',up?'Envía '+b.id+' por A'+(n+1)+(one?'. Después sube a recogerla.':'. Cualquiera puede recogerla arriba.'):'Con '+b.id+' en mano, apunta a A'+(n+1)+' y pulsa E. Sale por el mismo número abajo.',k,'A'+(n+1)+' · '+b.id)
  };
+ if(h?.kind==='M'){
+   if(!h.inStore)return D?leg(h,false):choose('Subir a Despacho','Usa un canal A para recibir la mejora en bodega.','u'+h.center,'A'+(h.center+1));
+   const sku=QX.mejoras.catalog[h.sku];
+   return me.plan?next('Instalar '+sku.name,sku.zone+' · Azul para instalar con E. Rojo si falta espacio. Mayús + E cierra el plano.'):
+     next('Pedido '+h.id,'Abre la caja con E en bodega. '+sku.name+' · '+sku.zone+'.')
+ }
  if(one&&practice&&s.samples){
    const rest=descanso();if(rest)return rest
  }
@@ -154,7 +160,7 @@ function suggest(s,solo=false,touch=false){
    if(h.pass||h.accepted){
      if(!D)return leg(h,true);
      const k='b'+h.center;
-     if(any(k))return choose('Despejar '+h.channel,'Deja '+h.id+' en el apoyo y retira primero la llegada de '+h.channel+'.','apoyo1','Apoyo');
+     if(any(k))return choose('Despejar '+h.channel,'Deja '+h.id+' en el piso y retira primero la llegada de '+h.channel+'.',k,h.channel);
      return choose(h.pass?'Devolver':'Cargar al camión','Apunta a '+h.channel+' y pulsa E. '+h.id+(h.pass?' regresa al camión con su pase.':' viaja a '+QX.centros[h.center]+'.'),k,h.channel+' · '+h.id)
    }
    if(h.kind==='R'&&!h.inStore&&!D)return choose('Volver al canal A','Sube a Despacho y envía la caja por A para que quede recibida en Atención.','u'+h.center,'A'+(h.center+1));
@@ -322,7 +328,7 @@ QX.ayudaPanel=function(s,mode,w,dest){
    if(rows.some(v=>v.direct))return at('«Directo» indica que entregaste la caja sin usar repisa. Revisa la columna D y envía el inventario.','record');
    return at('Ya hay acuse. Enviar cruza tu inventario con la lista y las cajas. Revisa antes de enviar. Una diferencia resta puntos de prestigio.','record')
  }
- const b=s.boxes.find(v=>v.loc===QX.balanza(w)),o=s.list.find(o=>o.win===w);
+ const b=QX.mejoras.reading(s,w),o=s.list.find(o=>o.win===w);
  if(o&&s.players[1-s.i]?.receipt?.code===o.code)return at('Tu compañero tiene el recibo. Puedes recibirlo con E al apuntarle de cerca.','close');
  if(s.shift&&o&&w>1&&s.boxes.some(v=>v.id===o.code&&v.guide?.loc==='pegada'))return at('Emite el recibo. Luego mira al cliente y entrégaselo en mano con E.','emit:'+o.code);
  if(QX.retiro(w)&&o&&!o.read)return at('Abre la boleta de '+o.no+', revisa el código y confirma «Boleta leída».','receipt:'+o.code);

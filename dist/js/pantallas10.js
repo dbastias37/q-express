@@ -100,7 +100,7 @@
  function counter({s,win,dest,weight,btn,esc,icon,sim}){
    const at=loc=>s.boxes.find(b=>b.loc===loc),hand=at('mano'+s.i);
    const paper=s.boxes.find(b=>b.guide?.loc==='papel'+s.i);
-   const plat=at(QX.balanza(win)),q=!plat?.window||plat.window===win?plat:null,guide=q?.guide,stable=q?.scale&&s.clock>=q.scale.at;
+   const q=QX.mejoras.reading(s,win),guide=q?.guide,stable=q?.scale&&s.clock>=q.scale.at;
    const busy=s.boxes.find(b=>b.guide?.printer===win&&['imprimiendo','imp'+win,'papel0','papel1'].includes(b.guide.loc));
    const active=s.list.filter(o=>o.win===win);
    const pending=s.list.filter(o=>!o.win&&(o.type==='retiro')===(QX.retiro(win)));
@@ -143,7 +143,7 @@
      btn('weight:same','Coincide',weight==='same'?'t10pick':'',!stable)+
      btn('weight:adjust','Corregir',weight==='adjust'?'t10pick':'',!stable)+'</div>':'';
    const html='<div class="t10columns"><div class="t10work">'+turns+
-     '<div class="t10weigh"><div class="t10pair"><div><small>'+symbol('scale')+'Balanza '+QX.numero(win===6?6:4)+'</small><strong>'+(stable?QX.kg(q.scale.g):'— kg')+'</strong></div>'+
+     '<div class="t10weigh"><div class="t10pair"><div><small>'+symbol('scale')+'Balanza '+(q?.loc.startsWith('pesoM')?'B-30':QX.numero(win===6?6:4))+'</small><strong>'+(stable?QX.kg(q.scale.g):'— kg')+'</strong></div>'+
      '<div><small>'+(q?esc(q.id)+' · '+(stable?'Estable':'Midiendo…'):'Plataforma libre')+'</small><strong>'+esc(requested||'—')+'</strong></div></div>'+
      weighing+'<div class="t10destination">Centro de destino'+(wrong?'<em>Revisa el destino</em>':'')+'</div>'+route+'</div></div>'+
      '<div class="t10preview"><div class="t10caption">'+icon('tag')+'Vista previa de etiqueta</div>'+label+'</div></div>';
@@ -194,7 +194,7 @@
  QX.terminal10=function(o){
    const {desktop,icon,esc,coachHTML,s}=o;
    let body='';
-   if(desktop.active==='intranet')body=QX.vistaIntranetPC(o);
+   if(desktop.active==='intranet')body=o.portal&&s.facility&&!s.practice?o.portal.page():QX.vistaIntranetPC(o);
    else if(desktop.active){
      const {html,footer}=desktop.active==='pc'?inventory(o):counter(o);
      body='<div class="t10app"><div class="content03">'+html+'</div>'+(coachHTML||'')+

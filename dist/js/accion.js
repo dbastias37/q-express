@@ -114,7 +114,7 @@ QX.accion=function(sim,O,open){
 };
 
 // Variante de misión. El servidor vuelve a verificar cada punto y objeto.
-QX.accion03=function(sim,s,send,open){
+QX.accion03=function(sim,s,send,open,shift=false){
  if(!s||!['prep','live','close'].includes(s.phase))return null;
  const p=sim.player,i=s.i,me=s.players[i],D=p.y>2.1,spots=QX.sitios;
  const h=s.boxes.find(b=>b.loc==='mano'+i),t=s.boxes.find(b=>b.guide?.loc==='papel'+i);
@@ -145,6 +145,7 @@ QX.accion03=function(sim,s,send,open){
    if(!me.punched)offer('ficha','Marcar entrada','Lector de huella · J'+(i+1),{op:'punch'},-.38);
    return best
  }
+ const focus=QX.mejoras?.focus({p,s,h,t,send,offer,shift});if(focus)return focus;
  const other=s.players[1-i],item=QX.enMano(other,s.boxes);
  if(item&&!h&&!t&&!me.receipt&&!me.bundle&&!me.label16&&!me.life.held&&Math.abs(p.y-other.y)<.5){
    offer(QX.puntoEntrega(other),'Recibir '+item.name+' · '+item.code,'De J'+(other.id+1)+' · Continuar tarea',
@@ -221,6 +222,16 @@ QX.accion03=function(sim,s,send,open){
  }
  for(const b of s.boxes){
    const m=QX.sitioCaja(b);if(!m)continue;
+   if(b.kind==='M'){
+     if(!t&&!h)offer(m,'Tomar '+QX.mejoras.catalog[b.sku].name,b.id+(D?' · Enviar por A':' · Abrir en bodega'),{op:'take',code:b.id},-.46,.15);
+     continue
+   }
+   if(QX.robot21.locked(s,b.loc)){
+     offer(m,'Q-01 · En traslado',b.id,()=>{},0,.16);continue
+   }
+   if(s.facility?.bot&&!h&&!t&&/^L[1-4]\./.test(b.loc)&&spots['a'+(+b.loc[1]-1)]){
+     if(shift){offer(m,'Q-01 · Llevar '+b.id+' a A'+b.loc[1],'Dejar en la toma del canal',{op:'equipment',k:'retrieve',code:b.id},-.43,.14);continue}
+   }
    if(!D&&b.rotulo&&b.inStore&&!h&&s.rows.some(r=>r.codigo===b.id&&r.mark==='Revisar')){
      const pegar=me.label16===b.id;
      offer(m,pegar?'Pegar rótulo · '+b.id:'⚠ Ampliar sello de origen','Etiqueta lateral · '+b.rotulo,
@@ -235,28 +246,31 @@ QX.accion03=function(sim,s,send,open){
    const more=b.pass?'No entregada · Devolver por '+b.channel:
      (b.kind==='Q'&&!b.guide&&!b.loc.startsWith('peso')?'Declaró '+QX.kg(b.declared??b.g):b.loc.startsWith('peso')&&s.clock<b.scale?.at?'Pesando…':QX.kg(b.g))+' · '+QX.centros[b.center];
    if(h){if(b.floor)offer(m,'Apilar sobre '+b.id,more,{op:'drop',px:m.x,pz:m.z,code:b.id},0,QX.tamanos[b.size][2]);continue}
-   offer({...m,r:Math.max(.31,Math.min(m.r||0,.46))},t?'Pegar guía en '+b.id:b.rotulo?'⚠ Por revisar · '+b.rotulo:'Tomar '+b.id,more,{op:t?'stick':'take',code:b.id},-.32,QX.tamanos[b.size][2]*.61)
+   offer({...m,r:Math.max(.31,Math.min(m.r||0,.46))},t?'Pegar guía en '+b.id:b.rotulo?'⚠ Por revisar · '+b.rotulo:'Tomar '+b.id,more+(!t&&s.facility?.bot&&/^L[1-4]\./.test(b.loc)&&spots['a'+(+b.loc[1]-1)]?' · Mayús + E para Q-01':''),{op:t?'stick':'take',code:b.id},-.32,QX.tamanos[b.size][2]*.61)
  }
  for(const k of ['apoyo1','apoyo2']){
    const b=s.boxes.find(q=>q.guide?.loc===k);
-   if(t&&!b&&!s.boxes.some(q=>q.loc===k))offer(k,'Dejar guía en el apoyo',t.id,{op:'paperDown',k},-.25);
+   if(!s.facility&&t&&!b&&!s.boxes.some(q=>q.loc===k))offer(k,'Dejar guía en el apoyo',t.id,{op:'paperDown',k},-.25);
    if(!D&&b&&!h&&!t)offer(k,'Recoger guía del apoyo',b.id,{op:'paperUp',k,code:b.id},-.25)
  }
  if(!t)for(const ch of QX.canales){
    if(D===(ch.tipo==='subir')||s.boxes.some(b=>b.loc===ch.id))continue;
    const k=ch.id,b=k[0]==='b',busy=s.trip.some(j=>j.from===k||j.to===k);
    const remaining=b&&s.shift?s.rows.filter(r=>r.canal===ch.name&&!r.received&&!s.trip.some(j=>j.code===r.codigo)).length:0;
-   const detail=b?QX.centros[ch.k]+(s.shift&&!h?' · '+remaining+' por descargar':''):D?'Hacia bodega':'Hacia Despacho';
-   offer(k,ch.name+' · '+(busy?'En tránsito':h?(b?'Despachar ':'Enviar ')+h.id:b?'Recibir caja':'Libre'),detail,{op:'channel',k},.03,.22);
+   const due=b&&s.facility?.orders.find(o=>o.due<=s.day&&o.channel===ch.name&&!s.boxes.some(v=>v.id===o.code));
+   const detail=due&&!h?'Mejora · '+QX.mejoras.catalog[due.sku].name:b?QX.centros[ch.k]+(s.shift&&!h?' · '+remaining+' por descargar':''):D?'Hacia bodega':'Hacia Despacho';
+   offer(k,ch.name+' · '+(busy?'En tránsito':h?(b?'Despachar ':'Enviar ')+h.id:b?due?'Recibir mejora':'Recibir caja':'Libre'),detail,{op:'channel',k},.03,.22);
  }
  if(h){
    for(const m of Object.values(spots)){
-     if((/^apoyo/.test(m.id)||!D&&(/^[LS]/.test(m.id)||/^base/.test(m.id)||m.id.startsWith('M')&&s.upgrade==='mesa'))&&!s.boxes.some(b=>b.loc===m.id||b.guide?.loc===m.id)){
+     if(h.kind==='M'&&!m.id.startsWith('base'))continue;
+     if(QX.robot21.locked(s,m.id)||m.id.startsWith('base')&&QX.mejoras.scaleNear(s,m.x))continue;
+     if((!s.facility&&/^apoyo/.test(m.id)||!D&&(/^[LS]/.test(m.id)||/^base/.test(m.id)||m.id.startsWith('M')&&s.upgrade==='mesa'))&&!s.boxes.some(b=>b.loc===m.id||b.guide?.loc===m.id)){
        const name=m.ignore==='mesa'?m.id:m.ignore==='apoyo'?'apoyo':m.ignore;
        offer(m,'Guardar en '+QX.sector(QX.local.i,name),h.id+(m.id.includes('.')?' · Nivel '+(1+Math.floor(+m.id.split('.')[1]/4)):''),{op:'put',k:m.id},m.ignore==='mesón'?.48:.09,QX.tamanos[h.size][2]*.5)
      }
    }
-   if(!best&&p.pitch<-.28)best={label:'Dejar en el piso',detail:h.id,run:()=>send({op:'drop',px:p.x-Math.sin(p.yaw),pz:p.z-Math.cos(p.yaw)})}
+   if((!best||h.kind==='M'&&shift)&&p.pitch<-.28)best={label:'Dejar en el piso',detail:h.id,run:()=>send({op:'drop',px:p.x-Math.sin(p.yaw),pz:p.z-Math.cos(p.yaw)})}
  }
  return best
 };

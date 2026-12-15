@@ -105,7 +105,7 @@ QX.rotulos=function(O){
     for(const x of [45,193,330])b(x,50,2,180,'#b4ccc2');
     frame(t,b,w,h,c,'Inventario de Despacho',st?.sent?'Enviado':rows.length+' cajas');
   });
-  if(O.mission)QX.carteles(paint,st);
+  if(O.mission){QX.carteles(paint,st);QX.marcadores21?.(paint,st)}
   const {turn}=O,peso=st?{g:scale?.g||0,stable:scale&&scale.scale.at<=st.clock}:O.peso;
   if(QX.local.i>=2){
     const v=st?.boxes.find(b=>b.loc==='peso6'),ok=v&&v.scale.at<=st.clock;
@@ -129,7 +129,7 @@ QX.rotulos=function(O){
     const v=ch.busy?'EN TRÁNSITO':ch.box?ch.box.code:ch.tipo==='camión'?QX.centros[ch.k]:(ch.tipo==='bajar'?'BODEGA':'DESPACHO');
     paint('l'+j,v,(t,b,w,h)=>{b(0,0,10,h,ch.busy?A:ch.box?M:'#c0d3d8');t(v.toUpperCase(),w/2,h*.7,Math.min(34,h*.72),W,700,'center',185)})
   });
-  for(let q of O.boxes)if(q){
+  for(let q of O.boxes)if(q&&q.kind!=='M'){
    for(let k of (q.ticket?['e','g']:['g'])){
    let label=k==='e'?q.ticket:q.label;
    const key=(q.rotulo||q.code)+q.wrap+'-'+(label?.id||0);

@@ -5,7 +5,7 @@
  const right={
    ArrowUp:'KeyW',ArrowLeft:'KeyA',ArrowDown:'KeyS',ArrowRight:'KeyD',
    KeyI:'ArrowUp',KeyJ:'ArrowLeft',KeyK:'ArrowDown',KeyL:'ArrowRight',
-   Enter:'KeyE',NumpadEnter:'KeyE',ShiftRight:'ShiftRight',Backspace:'Escape',
+   F9:'F8',Enter:'KeyE',NumpadEnter:'KeyE',ShiftRight:'ShiftRight',Backspace:'Escape',
    KeyO:'KeyT',KeyP:'KeyR',KeyU:'KeyI',KeyY:'KeyQ',KeyN:'KeyB',Period:'KeyH',
    Comma:'KeyF',Numpad1:'Digit1',Numpad2:'Digit2',Numpad3:'Digit3',Numpad4:'Digit4'
  };
@@ -149,7 +149,7 @@
      generated.add(event);w.document.body.dispatchEvent(event)
    }
    function route(e){
-     if(generated.has(e))return;
+     if(generated.has(e)||e.target?.closest?.('.qxPortal input'))return;
      const down=e.type==='keydown',k=e.code;
      if(down&&(e.metaKey||e.ctrlKey||e.altKey))return;
      if(!active)return;
@@ -172,7 +172,7 @@
            (moves[code]||code.startsWith('Arrow')))send(i,code,true,true);
        return
      }
-     press(k,i,code,held.has('ShiftLeft'))
+     press(k,i,code,held.has(i?'ShiftRight':'ShiftLeft'))
    }
    function press(source,i,code,shift=false){
      if(held.has(source))return;

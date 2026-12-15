@@ -1,0 +1,90 @@
+/* Portal de operadores. Su marco lo proporciona el monitor de la sucursal. */
+#desk03 .xpFrame>.qxPortal{flex:1;min-height:0;overflow:hidden;margin:0 var(--edgeXP) var(--edgeXP);background:#f3f6f7;color:#103b46;container-type:size}
+.qxPage{display:flex;flex-direction:column;height:100%;font:clamp(13px,min(1.58cqw,2.89cqh),22px)/1.3 Plex,Arial,sans-serif}
+.qxDefs{position:absolute;width:0;height:0}
+#desk03 .qxPage h2{margin:0;color:inherit;font-size:1.68em;letter-spacing:-.035em;line-height:1.1}
+#desk03 .qxPage p{margin:.5em 0;line-height:1.36;color:inherit;font-size:1em}
+#desk03 .qxPage small{font-size:.86em;color:#55727a}
+#desk03 .qxPage button{border:1px solid #cbd9dc;color:#103b46;background:white;border-radius:.36em;min-height:2.25em;font:bold .94em/1.16 Plex,Arial,sans-serif;padding:.54em .85em}
+#desk03 .qxPage button:hover:enabled{color:#103b46;border-color:#103b46;background:#e5f2f4}
+#desk03 .qxPage .qxCTA{background:#ffba39;color:#132e35;border-color:#f3ac26}
+#desk03 .qxPage .qxCTA:hover:enabled{background:#ffd06c}
+#desk03 .qxPage button:disabled{background:#edf1f2;color:#526c73;opacity:1;border-color:#e1e8e9}
+.qxBar{background:linear-gradient(110deg,#103b46 58%,#175561 58% 68%,#103b46 68%);display:flex;align-items:center;gap:1em;padding:.84em 1.5em;color:white;box-shadow:inset 0 -3px #ffba39}
+.qxBrand{height:1.67em;aspect-ratio:496/96;background:url(marca/logo_inverso.svg) center/contain no-repeat}
+.qxBar b{border-left:1px solid #8da8ab;padding-left:.8em;font-size:1.28em;letter-spacing:-.02em}
+.qxBar>span:last-child{margin-left:auto;font-size:.92em}
+.qxPerks{font-size:.88em;margin:.86em 0;color:#47626a}
+.qxPerks summary{cursor:pointer;font-weight:bold;padding:.64em 0}
+.qxPerks .qxLine{margin-bottom:.3em}
+.qxLogin,.qxMain{flex:1;min-height:0;display:grid;grid-template-columns:24% minmax(0,1fr)}
+.qxLogin{grid-template-columns:44% 56%;overflow:auto;background:white}
+.qxWelcome{background:#e6eff0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:2.2em 3em;gap:.5em}
+.qxWelcome>span{font-size:.8em;font-weight:bold;letter-spacing:.14em;border-bottom:3px solid #ffba39}
+#desk03 .qxWelcome h2{font-size:2.4em}
+.qxWelcome .qxArt{align-self:center;max-height:35cqh;width:87%;background:radial-gradient(ellipse at center,white,#ffffff00 70%)}
+.qxAccess{display:flex;flex-direction:column;justify-content:center;padding:2em 16%;gap:1.24em}
+.qxAccess label{font-weight:bold}
+#desk03 .qxAccess input{display:block;width:100%;margin-top:.36em;padding:.67em .85em;border:1px solid #a9bfc5;font:normal 1em Plex,Arial,sans-serif;color:#103b46;border-radius:.35em;background:#f9fbfb;user-select:text}
+#desk03 .qxAccess .qxCTA{padding:.76em;font-size:1.07em}
+.qxLeft,.qxView{overflow:auto;scrollbar-width:thin}
+.qxLeft{background:white;border-right:1px solid #dbe4e5;padding:1em .83em;display:flex;flex-direction:column;gap:.42em}
+.qxPerson{display:grid;text-align:center;justify-items:center;gap:.24em;padding:.6em .4em 1.3em;overflow-wrap:anywhere}
+.qxPerson>span{display:grid;place-content:center;width:3.35em;height:3.35em;border-radius:50%;background:#103b46;color:#fff;font-weight:bold;font-size:1.4em;outline:2px solid #ffba39;border:3px solid white;margin-bottom:.45em}
+.qxPerson>b{font-size:1.15em}
+#desk03 .qxLeft button{justify-content:flex-start;text-align:left;gap:.7em;border-color:transparent;padding:.87em .76em;min-height:max-content}
+#desk03 .qxLeft button.qxCurrent{background:#103b46;color:white;border-left:4px solid #ffba39}
+.qxLeft svg,.qxDelivery svg{height:1.48em;width:1.48em;flex:none}
+#desk03 .qxLeft .qxLogout{margin-top:auto;justify-content:center;color:#536f75}
+.qxView{padding:1.34em 1.46em}
+.qxHead,.qxDelivery,.qxLine,.qxRobot{display:flex;align-items:center;gap:.58em}
+.qxHead,.qxLine{justify-content:space-between}
+.qxHead span{font-size:.91em}
+.qxHead b{font-size:1.18em;margin-left:.3em;white-space:nowrap}
+.qxDelivery{color:#48626a;margin:.64em 0 1em;font-size:.93em}
+.qxCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.83em;margin-bottom:.9em}
+.qxCards article,.qxConfirm{border-radius:.58em;background:white;box-shadow:0 2px 5px #0928310a;border:1px solid #d7e2e4;overflow:hidden;display:flex;flex-direction:column}
+.qxShot{position:relative;display:grid;place-items:center;background:linear-gradient(150deg,#f5f8f8,#e2ebee);padding:.55em .4em .15em}
+.qxShot small{position:absolute;top:.65em;left:.7em;font-weight:bold}
+.qxShot .qxArt{width:100%;height:clamp(90px,24cqh,260px)}
+.qxData{padding:.9em;display:flex;flex-direction:column;flex:1}
+.qxData b{font-size:1.1em;letter-spacing:-.03em}
+#desk03 .qxData p{font-size:.92em;color:#47626a;margin:.4em 0 .66em}
+.qxData strong{font-size:1.35em;margin-top:auto;padding-bottom:.48em}
+.qxConfirm{flex-direction:row;align-items:center;margin-top:1.5em;padding:1.6em;gap:1.6em}
+.qxConfirm .qxArt{width:40%;flex:none}
+.qxConfirm button{margin:.4em .5em 0 0}
+.qxNote,.qxRobot,.qxLine{background:#deefe9;color:#1c5948;padding:.6em .9em;margin-bottom:.6em;border-radius:.35em;font-size:.92em;flex-wrap:wrap}
+.qxRobot,.qxLine{background:white;color:#103b46;border:1px solid #d7e2e4}
+.qxRobot span{margin-right:auto}
+.qxNote.isError{background:#fbe8e5;color:#9a392f}
+.qxEmpty{display:grid;place-content:center;justify-items:center;gap:.5em;height:100%;text-align:center}
+.qxEmpty strong{font-size:5em;letter-spacing:-.05em;line-height:1;border-bottom:5px solid #ffba39}
+@container (max-width:740px){
+ .qxLogin{grid-template-columns:40% 60%}
+ .qxWelcome,.qxAccess{padding:1em 1.35em}
+ .qxMain{grid-template-columns:26% minmax(0,1fr)}
+ .qxLeft,.qxView{padding:.8em}
+ .qxCards{gap:.52em}.qxData{padding:.65em}
+ .qxLeft svg{display:none}
+ .qxBar{gap:.55em;padding:.62em .86em}
+}
+@container (max-width:570px){
+ .qxMain{display:block;overflow:auto}
+ .qxView,.qxLeft{overflow:visible}
+ .qxLeft{display:flex;flex-flow:row wrap;align-items:center;padding:.6em;gap:.32em}
+ .qxPerson{display:flex;flex:1 0 100%;padding:.25em;gap:.4em}
+ .qxPerson>span{width:2.45em;height:2.45em;font-size:.95em;margin:0}
+ #desk03 .qxLeft button{font-size:.86em;padding:.52em}
+ .qxCards{grid-template-columns:1fr}
+ .qxCards article{flex-direction:row}.qxShot{width:39%}
+ .qxAccess{gap:.7em}.qxWelcome{padding:.8em}
+ #desk03 .qxWelcome h2{font-size:1.5em}
+ .qxBar b{font-size:1em}
+ .qxBrand{height:1.24em}
+ .qxHead span{max-width:45%;text-align:right}
+}
+@container (max-width:400px){
+ .qxLogin{display:block}.qxWelcome>.qxArt,.qxWelcome p{display:none}
+ .qxBrand{height:1.08em}.qxBar{font-size:.92em}
+}

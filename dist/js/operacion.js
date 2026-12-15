@@ -30,7 +30,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
   racks.push({id,long,x,z,X,R,F,D});
   for(let j=0;j<3;j++)solid(x,.178+.529*j,z,R-X,D-F,.03)
  }
- const sizeFor=j=>sc.muestras[j]?.size??((j+1)%3);
+ const sizeFor=j=>j>=QX.cupos?1:sc.muestras[j]?.size??((j+1)%3);
  const pose=(v,x,y,z,r=0)=>{v.visible=true;v.tx=x;v.door.y=y;v.tz=z;v.cos=Math.cos(r);v.sin=Math.sin(r)};
  function fresh(j,code,g,center,kind='envío'){
    const size=sizeFor(j),[w,d,H]=QX.tamanos[size];

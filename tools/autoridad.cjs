@@ -17,7 +17,7 @@ function mover(sim,room,i,steps,now,QX){
    for(let k=1;k<=n;k++){
      const X=p.x+dx*k/n,Z=p.z+dz*k/n,Y=sim.floor(X,Z,p.y);
      if(carrying&&QX.pasoConCaja(p,X,Z))return false;
-     if(sim.scene.obstaculos.some(o=>sim.touches(o,X,Z,Y,-.002))||QX.extra(s.upgrade==='mesa',X,Z,Y))return false;
+     if(sim.scene.obstaculos.some(o=>sim.touches(o,X,Z,Y,-.002))||QX.extra(s.upgrade==='mesa',X,Z,Y,s.facility))return false;
      for(const door of doors)if(!QX.pasoAbierto(s,door.id)&&Math.abs(door.y-Y)<.3){
        const high=['baño','despacho'].includes(door.id);
        if((high?(p.x-door.x)*(X-door.x)<0&&Math.abs(Z-door.z)<.61:(p.z-door.z)*(Z-door.z)<0&&Math.abs(X-door.x)<1.05))return false;

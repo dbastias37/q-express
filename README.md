@@ -1,4 +1,4 @@
-# Q-Express 20.1 · Escritorio de sucursal
+# Q-Express 21 · Intranet y mejoras de sucursal
 
 ## Los PC de la sucursal
 
@@ -6,13 +6,25 @@ Pulsa **E** frente a un monitor. Los PC de las ventanillas abren **Atención y g
 
 - La planilla es la misma en los dos pisos. Ambos jugadores ven los cambios en la columna D. Para enviarla, primero hay que presentar la lista en D1.
 - En **Atención y guías** puedes llamar al siguiente cliente e **Imprimir etiqueta** en el puesto donde estás.
-- **Intranet** también se abre con **F8** desde el PC. Muestra el Prestigio y las mejoras de la sucursal. Las decisiones se toman al cerrar la jornada.
+- **Intranet** también se abre con **F8** desde el PC. En pantalla dividida, J2 usa **F9**.
 
 Usa la barra para cambiar de ventana o minimizarla. La X cierra la ventana activa y, si es la última, sales del PC. **Esc** cierra Inicio o te devuelve al juego. En pantalla dividida, cada jugador tiene su propio escritorio. Desde un panel recién abierto, pulsa arriba y confirma para abrir Inicio.
 
-### Integración de Intranet
+## Intranet y pedidos
 
-El menú y F8 usan la misma acción `xp:abrir:intranet`. La ventana de campaña se dibuja en `QX.terminal10` con `QX.vistaIntranetPC` de `dist/js/escritorio.js`. Recibe la vista de la partida, la configuración y la ventanilla física. El banco de pruebas la abre sin una partida. Para incorporar el portal completo se puede sustituir el contenido de esa ventana y conservar el menú, la cámara y los permisos de `QX.sesionPC`.
+Abre **Inicio → Intranet**. Escribe tu nombre de operador y usa el nombre de la sucursal como clave. Puedes minimizar la ventana y volver desde la barra de tareas sin perder la sesión. Las secciones **Balance histórico de la tienda** y **Trámites** muestran **404 · En construcción**.
+
+La numeración y los beneficios de jornada siguen disponibles en el cierre. En **Mejoras** puedes gastar el prestigio que la sucursal ya ganó al cerrar jornadas. Cada pedido requiere confirmación y el descuento es compartido. El camión del día siguiente entrega una caja de color petróleo con cinta amarilla en el canal B indicado. Recibe la orden en D1, sube a Despacho y baja la caja por un canal A. En bodega, tómala con **E** y vuelve a pulsar **E** para abrir el plano. Sigue la flecha. El azul permite instalar con **E**, el rojo indica una ubicación inválida y **Mayús + E** guarda el plano. Si no instalas la mejora, se vuelve a entregar al día siguiente.
+
+| Equipo | Prestigio | Cómo usarlo |
+| --- | ---: | --- |
+| Balanza B-30 | 80 | Instala hasta tres adicionales donde haya espacio en el mesón. Pesa el envío y emite la guía en el PC que lo recibió. |
+| Locker L-04 | 120 | Junto al baño. Apunta a una de las cuatro puertas y pulsa **E** para registrarla. Usa **E** en la manilla para abrir o cerrar. Con la puerta abierta, apunta al interior con una compra en la mano para guardarla en la primera repisa libre. Apunta al producto con la mano vacía para sacarlo. **Mayús + E** concede o retira el permiso al compañero. |
+| Robot Q-01 | 380 | Instala la base junto a la escalera. **E** inicia o detiene el orden automático. También puedes controlarlo desde la intranet. Lleva cada retiro de A1 a L1, de A2 a L2 y así sucesivamente. Apunta a una caja de esas repisas y usa **Mayús + E** para pedir el trayecto inverso con el canal libre. |
+
+La antena del Q-01 está verde durante el funcionamiento normal. En rojo, el robot se detiene y pita hasta que le dejen paso. Con luz amarilla intermitente termina el traslado en curso y vuelve a cargar. También puedes apuntarle con **Mayús + E** para enviarlo a la base.
+
+Para probar sin alterar tu campaña, abre [Cordillera sin reloj](http://localhost:8080/?sede=0&visita=0&modo=tour&casos=1&nivel=normal) en el servidor local. Tienes 900 puntos de prueba y el botón **Simular entrega de mañana**. Ejecuta `npm run test:mejoras` para probar la intranet y los equipos.
 
 ## Dúo cooperativo y Prestigio
 
