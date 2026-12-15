@@ -21,15 +21,15 @@
      if(matchMedia('(prefers-reduced-motion: reduce)').matches||!llegada.animate)return;
      const partes=llegada.querySelectorAll('.viaje,.avance');
      const transcurrido=partes[0].getAnimations?.()[0]?.currentTime||0;
-     if(transcurrido<1250)await espera(1250-transcurrido);
+     if(transcurrido<950)await espera(950-transcurrido);
      // Un temporizador puede expirar durante la compilación de shaders.
      // Esperar el recorrido visible antes de fundir hacia el menú.
      const viajes=Array.from(partes,parte=>parte.animate(
        [{transform:getComputedStyle(parte).transform},{transform:'translateX(100%)'}],
-       {duration:520,easing:'cubic-bezier(.28,.52,.25,1)',fill:'forwards'}));
+       {duration:400,easing:'cubic-bezier(.28,.52,.25,1)',fill:'forwards'}));
      await Promise.allSettled(viajes.map(a=>a.finished));
      if(!llegada.isConnected)return;
-     await llegada.animate([{opacity:1},{opacity:0}],{duration:210,delay:60,fill:'forwards'}).finished?.catch(()=>{})
+     await llegada.animate([{opacity:1},{opacity:0}],{duration:170,delay:40,fill:'forwards'}).finished?.catch(()=>{})
    }finally{retirar()}
  }
  if(window.LIBRERIA18){params.set('banco','1');params.set('libreria','1')}
@@ -41,17 +41,22 @@
  if(!seat&&params.has('dividida')){
    QX.dividida19.host(params,get,img,destino);return
  }
- [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=await Promise.all(['manga18','kiosco18','historias18'].map(k=>img('marca/'+k+'.webp')));
+ const libros=Promise.all(['manga18','kiosco18','historias18'].map(k=>img('marca/'+k+'.webp')));
  if(window.FINAL17||params.has('final')){
+    [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=await libros;
     if(QX.local.i){params.set('sede','0');location.replace('?'+params);return}
     await QX.despedida17({canvas,get,img,params});
     retirar();return
  }
  const lum='luz'+(QX.local.i||'');
- const [json,im,meta,luz]=await Promise.all([get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null),
-   document.fonts?.load('700 64px Plex').catch(()=>{})]);
  const mission=QX.mision=!params.has('banco');
- const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
+ // Las texturas y los datos de la sucursal no dependen unos de otros.
+ const [json,im,meta,luz,config,words,nota,portadas]=await Promise.all([
+   get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null),
+   mission?get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,
+   mission?get('datos/dialogos_es_CL.json'):null,mission&&QX.rotulosEnergia?img('marca/nota-luz.webp'):null,
+   libros,document.fonts?.load('700 64px Plex').catch(()=>{})]);
+ [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=portadas;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
  const soundscape=seat?.audio||QX.ambient10();
  const muted=()=>soundscape.muted;
@@ -60,7 +65,7 @@
  for(const event of ['pointerdown','pointerup','keydown','click'])document.addEventListener(event,soundscape.start,true);
  addEventListener('pagehide',soundscape.stop);
  let lastStep=0;
- if(mission&&QX.rotulosEnergia)QX.rotulosEnergia(await img('marca/nota-luz.webp'));
+ if(nota)QX.rotulosEnergia(nota);
  const scene=QX.construir(),sim=QX.simular(scene,!mission&&params.has('porche')),a=sim.player;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  sim.reducirMovimiento=motion.matches;
@@ -422,13 +427,14 @@
  sim.resetTurn=()=>{clear();shop.resetTurn();aim=null;dirty=true;lastStep=0;acc=0};
  sim.paused=()=>!!(seat?seat.paused:menu?.active);
  sim.pause=()=>seat?seat.pause():menu.open();
+ sim.configurar=()=>{if(!seat&&!panel.turn&&panel.mode==='modes')menu.configure(sim.hints?.usingPad)};
  if(seat)await seat.ready(input);
  else{
    const single={i:0,sim,input,pad,frame:{contentWindow:window,contentDocument:document},get paused(){return sim.paused()}};
    menu=QX.pausa({audio:soundscape,see:()=>panel.turn,bank:!mission,online:()=>panel.onlineRoom,
      freeze(value){
        if(value)input.freeze();
-       if(mission)panel.pause(value);
+       if(mission&&panel.turn)panel.pause(value);
        inputs.clear();
        if(!value){inputs.refresh();input.resume()}
      },

@@ -35,8 +35,12 @@
    function press(code){
      if(!seat.input.panel.active||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE','Tab'].includes(code))return false;
      const buttons=list();
+     // Una sola pulsación de A abre el selector. El stick no salta la portada.
+     if(mode==='menu')return code!=='KeyE';
      if(mode==='story'&&code==='KeyE'&&!selected)return false;
-     let n=buttons.findIndex(b=>id(b)===selected),b=buttons[n];
+     let n=buttons.findIndex(b=>id(b)===selected);
+     if(mode==='modes'&&n<0)n=buttons.findIndex(b=>b.classList.contains('selected04'));
+     let b=buttons[n];
      if(!buttons.length)return false;
      if(code==='KeyE'){
        if(!b){
@@ -61,7 +65,9 @@
        n=dir>0?buttons.findIndex(x=>x.tagName==='SELECT'||!['close','exit','skip'].includes(id(x))):buttons.length-1;
        if(n<0)n=0
      }else n=(n+dir+buttons.length)%buttons.length;
-     mark(buttons[n]);return true
+     mark(buttons[n]);
+     if(mode==='modes')buttons[n].focus({preventScroll:true});
+     return true
    }
    return {press,refresh,reset:()=>mark(null)}
  }

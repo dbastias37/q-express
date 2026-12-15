@@ -45,6 +45,10 @@
 .qp-caption{border-bottom:1cqw double #183c42}
 #qpTitle{display:flex;align-items:center;gap:2cqw;font:700 11.2cqw/.95 Plex,Arial,sans-serif;letter-spacing:-.055em;color:#103940}
 #qpTitle::before{content:"";height:7.6cqw;width:2.4cqw;background:#f2a526;box-shadow:3.8cqw 0 #f2a526;margin-right:3.8cqw}
+.qp-settings #qpTitle{font-size:8.4cqw}
+.qp-settings #qpTitle::before{transform:skew(-16deg);margin-left:1cqw}
+.qp-settings .qp-caption>div{display:none}
+#pausa.qp-settings{background:#03181fc9}
 .qp-caption>div{text-align:right;text-transform:uppercase;font-size:3.75cqw;letter-spacing:.026em}
 .qp-caption span{display:block;margin-top:.7cqw;font:700 3cqw/1.1 'Courier New',monospace;color:#465e5e;letter-spacing:.045em}
 .qp-sheet{grid-row:3;grid-column:1;display:flex;flex-direction:column;min-height:0;padding-top:1.4cqw;font-size:3.93cqw}
@@ -113,6 +117,8 @@
  .qp-caption>div{text-align:center;font-size:3cqw}
  .qp-caption span{font-size:2.4cqw}
  #qpTitle{font-size:6.9cqw}
+ .qp-settings #qpTitle{font-size:3.65cqw}
+ .qp-settings #qpTitle::before{display:none}
  #qpTitle::before{height:4.5cqw;width:1.5cqw;box-shadow:2.5cqw 0 #f2a526;margin-right:2.1cqw}
  .qp-sheet{grid-row:1/-1;grid-column:2;padding:0;font-size:3.05cqw}
  .qp-sheet[data-page=main] button{font-size:3.55cqw;gap:2.3cqw;padding:0 1.2cqw}

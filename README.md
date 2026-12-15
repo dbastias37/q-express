@@ -27,7 +27,7 @@ En pantalla dividida, J1 usa el mouse y J2 usa el control. Si J2 juega con el te
 
 ## Entrar a la prueba
 
-- En el menú, pulsa **Enter → Banco libre → Probar corte de luz** para ensayar solo. Si juegan en el mismo equipo, elijan **Corte en pantalla dividida**. Esperen la entrada del primer cliente y la caída de la red.
+- En la portada, pulsa una tecla y elige **Banco libre → Probar corte de luz** para ensayar solo. Si juegan en el mismo equipo, elijan **Corte en pantalla dividida**. Esperen la entrada del primer cliente y la caída de la red.
 - Para jugar desde dos equipos con Node.js 20 o posterior, ejecuta **Iniciar_cooperativo.cmd** en Windows o `npm start` en la carpeta del servidor. Abre la dirección que imprime el servidor. El segundo jugador usa la dirección de red local desde el otro equipo. Entren en **Dúo → Jugar online** y compartan el código de sala. En una sala normal, el corte llega durante la atención al público con las incidencias activadas.
 - Para volver a generar la versión autónoma desde el código, ejecuta `npm run portable` con Python 3. El archivo resultante es `Q-Express.html`.
 
@@ -118,9 +118,13 @@ Pulsa un botón del control para que el navegador lo detecte. J2 puede volver al
 
 **F1** o **Start** abre la tablilla y pausa a los dos. **Volver al menú inicial** permite continuar desde la misma pestaña. La campaña dividida se guarda en la sesión de esa pestaña, en `qx19:dividida`. La campaña individual, la modalidad por turnos, el tutorial y las salas online son independientes. El HTML autónomo funciona sin servidor para los modos locales.
 
-## Llegando a destino
+## Portada y configuración
 
-Al abrir el juego, la silueta del camión recorre la barra «Llegando a destino». El avance es ilustrativo. El menú aparece después de dibujar la primera escena. Si está activada la opción de reducir movimiento del sistema, el camión permanece quieto y el menú aparece en cuanto la escena esté lista.
+El camión avanza sobre la barra «Enviando su pedido.» mientras se prepara la primera escena. Cuando aparece el letrero 3D de la sucursal, pulsa una tecla, haz clic o toca la pantalla. Tras un breve fundido a negro podrás elegir el modo. El mensaje de bienvenida queda en **Tutorial → Ver mensaje de Vero**. La opción del sistema para reducir movimiento detiene el camión y la cámara y omite la espera de carga simulada.
+
+Abre **Configuración** en la esquina superior derecha del selector de modos. También puedes pulsar **Tab** y **Enter** al entrar. La tablilla comparte con la pausa la sensibilidad, las teclas de cada jugador, los botones del control, las pistas y los volúmenes. Los cambios se guardan en el navegador. Usa **Esc** para volver sin iniciar una partida.
+
+Con Playwright instalado, ejecuta `node pruebas/navegadorInicio.cjs` para comprobar el recorrido. Añade `Q-Express.html` como argumento para probar la versión sin conexión.
 
 Lía comparte el modelo articulado de los NPC del barrio. Tiene moños rosados, delantal verde y credencial. Al entrar te saluda con la mano y, si activaste la reducción de movimiento, conserva el saludo escrito con las manos apoyadas en el mesón.
 

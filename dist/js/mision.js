@@ -91,10 +91,26 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  const beacon=$('beacon04'),quietMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  let cinema=0,selected=0,tip=null,elapsed=0,prevCaption='',lastStage='';
  const front=()=>!s&&['menu','modes','solo','coop','duo19','config19','turnos19','tutorial','story','map16','lab16'].includes(mode);
- function playIntro(){
-   if(trained()||getPref('trained')||soloSaved()){open('modes');return}
-   beep(2,640,.038,.13);beep(2,805,.019,.13);
-   story(['llamada'],()=>{beep(1,365,.035,.2);open('modes')})
+ let starting=false;
+ async function playIntro(){
+   if(starting||mode!=='menu')return;
+   fx('confirm');
+   const fade=$('curtain12');
+   if(!fade?.animate){open('modes');return}
+   // La tecla que abre el selector no debe confirmar también el primer modo.
+   starting=true;fade.textContent='';fade.style.pointerEvents='auto';
+   const cover=fade.animate([{opacity:0},{opacity:1}],
+     {duration:quietMotion?0:260,easing:'ease-in',fill:'forwards'});
+   let reveal;
+   try{
+     await cover.finished.catch(()=>{});
+     if(mode==='menu')open('modes');
+     reveal=fade.animate([{opacity:1},{opacity:0}],
+       {duration:quietMotion?0:300,delay:quietMotion?60:105,easing:'ease-out',fill:'both'});
+     await reveal.finished.catch(()=>{});
+   }finally{
+     cover.cancel();reveal?.cancel();fade.style.pointerEvents='';starting=false
+   }
  }
  const paths=[['solo','1 jugador','Campaña individual'],['duo19','Dúo','Online o pantalla dividida'],['tutorial','Tutorial','1 o 2 jugadores']];
  let trainingRoom=params?.get?.('tutorial')==='2';
@@ -353,7 +369,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    const v=pages[page];
    elapsed+=dt;
    revealed=Math.min(v.text.length,revealed+dt*(v.cold?26:u.caracteresPorSegundo));
-   paintInk('speech',v.text,revealed);$('next03').textContent=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Empezar  ›':u.avanzar+'  ›';
+   paintInk('speech',v.text,revealed);$('next03').textContent=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Volver al tutorial  ›':u.avanzar+'  ›';
    if(v.cold&&elapsed>1.68+v.text.length/20)next();
  }
  function next(){
@@ -399,7 +415,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function render(){
    let out='',cl=mode,sub='',heading='',body='',foot='',fixed=false;
    if(mode==='menu'){
-    out='<button data-c="begin" class="begin04"><span class="title04"><span class="brand04" role="img" aria-label="Q-Express"></span><em>'+esc(config.sucursal.lema)+'</em></span><span class="start04">'+(coarse?'Toca para comenzar':'Presiona <kbd>Enter</kbd> para comenzar')+'</span></button>';
+    out='<button type="button" data-c="begin" class="begin04" aria-label="Q-Express. Presiona una tecla para comenzar"><span class="start04">Presiona una tecla para comenzar</span></button>';
    }else if(mode==='modes'){
      out=options()
    }else if(mode==='map16'){
@@ -433,7 +449,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }else if(mode==='tutorial'){
      heading='Tutorial';sub='Con Vero · Sin reloj';
      body='<p>Practica sin reloj. En solitario, harás una ronda con Vero y visitarás OCHO y DOPAMINE MAXXING. También puedes pasar por la librería.'+(soloSaved()?' La partida guardada se conserva.':' Al terminar empieza el día 1.')+'</p><div class="choices">'+
-       btn('practice','1 jugador','gold')+btn('practice2','2 jugadores')+'</div>'
+       btn('practice','1 jugador','gold')+btn('practice2','2 jugadores')+btn('introVero','Ver mensaje de Vero')+'</div>'
    }else if(mode==='duo19'){
      heading=trainingRoom?'Tutorial en dúo':'Dúo';sub=trainingRoom?'2 jugadores · Sin reloj':'Campaña cooperativa';
      body=QX.dividida19.options(btn)
@@ -635,7 +651,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    return result
  }
  async function click(cmd){
-   if(!cmd)return;
+   if(!cmd||starting)return;
    if(cmd==='pause'){sim.pause?.();return}
    let [k,x,y]=cmd.split(':');
    if(k==='xp'){
@@ -667,6 +683,9 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(k==='solo'){open('map16');return}
    if(k==='config16'){open('solo');return}
    if(k==='toModes'){open('modes');return}
+   if(k==='settings'&&mode==='modes'){
+     sim.configurar();return
+   }
    if(k==='corte22'||k==='corteDuo22'){
      const id=Date.now().toString(36);
      link16(k==='corte22'?{visita:0,modo:'corte',sede:0}:{dividida:id,sede:0,corte:1});return
@@ -693,6 +712,10 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }
    if(['label16','fix16','rectify16','answer'].includes(k)){await send({op:k,k:win,code:x,x:y},k==='label16'?'close':null);return}
    if(k==='begin'){playIntro();return}
+   if(k==='introVero'&&mode==='tutorial'){
+     beep(2,640,.038,.13);beep(2,805,.019,.13);
+     story(['llamada'],()=>open('tutorial'));return
+   }
    if(k==='guideGo'||k==='restNext'){fx('select');close();return}
    if(k==='emit'&&mode==='win'){await send({op:'receipt',k:win,code:x},'close');if(me.receipt)faceClient(win);return}
    if(k==='shipment'){open('shipment',win,x);return}
@@ -786,6 +809,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function key(e){
    if(electricity?.active)return electricity.key(e);
    const k=e.code;
+   if(starting){e.preventDefault();return true}
+   if(mode==='menu'){
+     if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||['F5','F11','F12'].includes(k))return true;
+     e.preventDefault();if(!e.repeat)playIntro();return true
+   }
    if(desktop?.active==='intranet'&&!desktop.menu&&e.target.closest?.('input')&&k!=='Escape'&&k!=='F8')return portal?.key(e);
    if(e.repeat&&(mode||['Tab','KeyH','KeyT','F2','KeyE'].includes(k))){if(k!=='Tab')e.preventDefault();return true}
    if(k==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,select,textarea')){
@@ -800,12 +828,18 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
        e.preventDefault();e.target.click();return true
      }
      if(['map16','lab16'].includes(mode)&&k==='Escape'){e.preventDefault();open('modes');return true}
-     if(mode==='menu'&&['Enter','Space','KeyE','NumpadEnter'].includes(k)){e.preventDefault();playIntro();return true}
      if(mode==='modes'){
        if(k==='Escape'){e.preventDefault();open('menu')}
+       if(k==='Tab'&&!e.shiftKey&&!e.target.closest?.('button')){
+         e.preventDefault();desk.querySelector('[data-c="settings"]')?.focus();return true
+       }
        if(/^Digit[123]$/.test(k)){e.preventDefault();select(+k.slice(-1)-1);click(paths[selected][0]);return true}
        if(['ArrowLeft','KeyA','ArrowRight','KeyD','ArrowUp','KeyW','ArrowDown','KeyS'].includes(k)){e.preventDefault();select(selected+(['ArrowLeft','KeyA','ArrowUp','KeyW'].includes(k)?-1:1));desk.querySelectorAll('.route04 button')[selected]?.focus()}
-       if(['Enter','NumpadEnter','Space','KeyE'].includes(k)){e.preventDefault();click(e.target.closest?.('button')?.dataset.c==='bank'?'bank':paths[selected][0])}
+       if(['Enter','NumpadEnter','Space','KeyE'].includes(k)){
+         e.preventDefault();
+         const target=e.target.closest?.('button')?.dataset.c;
+         click(['settings','bank'].includes(target)?target:paths[selected][0])
+       }
        return true
      }
      if(mode==='shipment'&&['KeyE','Enter','NumpadEnter','Space'].includes(k)&&!e.target.closest?.('button')){
@@ -908,6 +942,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      return [[x,1.51,-10],Math.atan2(x-9,-10),.061]
    }
    if(talk)return conversationView();
+   if(mode==='menu')return QX.vistaLetrero(cinema,window.innerWidth/window.innerHeight);
    if(front())return (QX.arco15||QX.vitrina)(cinema,window.innerWidth/window.innerHeight);
    const eye=sim.camera();if(!camera||!zoom){const v=benchView(eye);showPoint(v);return v}
    // El mismo plano de imagen que usa el motor para WebGL y CPU.

@@ -48,7 +48,7 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #llegada .calzada{position:relative;overflow:hidden;border-radius:20px;background:#ffffff38;height:clamp(9px,1.45vw,13px)}
 #llegada .avance{position:relative;left:-100%;height:100%;background:var(--sun);border-radius:inherit}
 #llegada .calzada::after{content:"";position:absolute;inset:50% 0 auto;height:2px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,transparent 0 9px,#0b303c 9px 22px,transparent 22px 31px)}
-#llegada .viaje,#llegada .avance{animation:reparto 10s cubic-bezier(.12,.64,.18,1) both;will-change:transform}
+#llegada .viaje,#llegada .avance{animation:reparto 7.6s cubic-bezier(.12,.64,.18,1) both;will-change:transform}
 #llegada strong{display:block;margin-top:clamp(18px,3.4vh,32px);font-size:clamp(20px,3.7vw,32px);letter-spacing:-.03em;line-height:1.1}
 @keyframes reparto{from{transform:translateX(0)}to{transform:translateX(94%)}}
 @keyframes suspension{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
@@ -318,16 +318,12 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 
 /* Portada sobre el escaparate. La cámara vive en el escenario, sin imagen de fondo. */
 #desk03:is(.menu,.modes,.solo,.coop,.tutorial,.trained,.room){background:linear-gradient(90deg,#031218f5 0,#06181ce0 21%,#0923288a 47%,transparent 83%),linear-gradient(0deg,#07141be0,transparent 50%);color:white;justify-content:flex-start;padding:4vh 8.8vw}
-#desk03.menu{padding:0;background:radial-gradient(ellipse at 50% 39%,transparent 24%,#08141a38 72%,#020a0dba),linear-gradient(#07172249,transparent 24%,transparent 45%,#03161da1 70%,#031216f0)}
+#desk03.menu{padding:0;background:linear-gradient(#03141dbd,transparent 34% 63%,#02101aec 96%),radial-gradient(ellipse at center,transparent 42%,#05192966 92%)}
 #desk03:is(.menu,.modes,.solo,.coop,.tutorial,.room,.trained):after{content:"";position:absolute;inset:0;pointer-events:none;border-block:3.75vh solid #020709}
-#desk03 button.begin04{display:block;width:100%;height:100%;position:relative;color:white;background:none;border-radius:0;cursor:default;letter-spacing:0;box-shadow:none;filter:none}
-.title04,.start04{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:1vh}
-.title04{bottom:20vh;flex-direction:column;animation:enter04 1.4s ease both}
+#desk03 button.begin04{display:block;width:100%;height:100%;position:relative;color:white;background:none;border-radius:0;cursor:pointer;letter-spacing:0;box-shadow:none;filter:none}
 .brand04{width:min(54vh,62vw,530px);aspect-ratio:496/96;display:block;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTYgOTYiIHdpZHRoPSI0OTYiIGhlaWdodD0iOTYiIHJvbGU9ImltZyI+PHRpdGxlPlEtZXhwcmVzczwvdGl0bGU+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjRkZGRkZGIiBkPSJNMjMgM0g1OVE3OSAzIDc5IDIzVjU5UTc5IDc5IDU5IDc5SDIzUTMgNzkgMyA1OVYyM1EzIDMgMjMgM1pNMjcgMjBRMjAgMjAgMjAgMjdWNTVRMjAgNjIgMjcgNjJINTVRNjIgNjIgNjIgNTVWMjdRNjIgMjAgNTUgMjBINDhWMzdMNDEgMzNMMzQgMzdWMjBaIi8+PHBhdGggZmlsbD0iI0ZGQkEzOSIgZD0iTTM5IDQ4SDYyTDkxIDgySDY4WiIvPjxnIGZpbGw9IiNGRkZGRkYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg3IDcxKSBzY2FsZSgwLjA5OTYwMzYgLTAuMDk5NjAzNikiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGQ9Ik02OCAxOThWMzEySDM2NFYxOThaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAwIDApIiBkPSJNMjk2IC0xNFEyMjIgLTE0IDE2NS41IDE3LjVRMTA5IDQ5IDc3LjUgMTA2LjVRNDYgMTY0IDQ2IDI0MlYyNTRRNDYgMzMyIDc3LjAgMzg5LjVRMTA4IDQ0NyAxNjQuMCA0NzguNVEyMjAgNTEwIDI5NCA1MTBRMzY3IDUxMCA0MjEuMCA0NzcuNVE0NzUgNDQ1IDUwNS4wIDM4Ny41UTUzNSAzMzAgNTM1IDI1NFYyMTFIMTc0UTE3NiAxNjAgMjEyLjAgMTI4LjBRMjQ4IDk2IDMwMCA5NlEzNTMgOTYgMzc4LjAgMTE5LjBRNDAzIDE0MiA0MTYgMTcwTDUxOSAxMTZRNTA1IDkwIDQ3OC41IDU5LjVRNDUyIDI5IDQwOC4wIDcuNVEzNjQgLTE0IDI5NiAtMTRaTTE3NSAzMDVINDA3UTQwMyAzNDggMzcyLjUgMzc0LjBRMzQyIDQwMCAyOTMgNDAwUTI0MiA0MDAgMjEyLjAgMzc0LjBRMTgyIDM0OCAxNzUgMzA1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk0NSAwKSIgZD0iTTI2IDAgMjA2IDI1MCAyOCA0OTZIMTc0TDI4NyAzMzFIMzA1TDQxOCA0OTZINTY0TDM4NiAyNTBMNTY2IDBINDE4TDMwNSAxNjdIMjg3TDE3NCAwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MDUgMCkiIGQ9Ik03MCAtMjAwVjQ5NkgxOTRWNDM2SDIxMlEyMjkgNDY1IDI2NS4wIDQ4Ny41UTMwMSA1MTAgMzY4IDUxMFE0MjggNTEwIDQ3OS4wIDQ4MC41UTUzMCA0NTEgNTYxLjAgMzk0LjBRNTkyIDMzNyA1OTIgMjU2VjI0MFE1OTIgMTU5IDU2MS4wIDEwMi4wUTUzMCA0NSA0NzkuMCAxNS41UTQyOCAtMTQgMzY4IC0xNFEzMjMgLTE0IDI5Mi41IC0zLjVRMjYyIDcgMjQzLjUgMjMuNVEyMjUgNDAgMjE0IDU3SDE5NlYtMjAwWk0zMzAgOTZRMzg5IDk2IDQyNy41IDEzMy41UTQ2NiAxNzEgNDY2IDI0M1YyNTNRNDY2IDMyNSA0MjcuMCAzNjIuNVEzODggNDAwIDMzMCA0MDBRMjcyIDQwMCAyMzMuMCAzNjIuNVExOTQgMzI1IDE5NCAyNTNWMjQzUTE5NCAxNzEgMjMzLjAgMTMzLjVRMjcyIDk2IDMzMCA5NloiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTExIDApIiBkPSJNNzAgMFY0OTZIMTk0VjQ0MEgyMTJRMjIzIDQ3MCAyNDguNSA0ODQuMFEyNzQgNDk4IDMwOCA0OThIMzY4VjM4NkgzMDZRMjU4IDM4NiAyMjcuMCAzNjAuNVExOTYgMzM1IDE5NiAyODJWMFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDc1IDApIiBkPSJNMjk2IC0xNFEyMjIgLTE0IDE2NS41IDE3LjVRMTA5IDQ5IDc3LjUgMTA2LjVRNDYgMTY0IDQ2IDI0MlYyNTRRNDYgMzMyIDc3LjAgMzg5LjVRMTA4IDQ0NyAxNjQuMCA0NzguNVEyMjAgNTEwIDI5NCA1MTBRMzY3IDUxMCA0MjEuMCA0NzcuNVE0NzUgNDQ1IDUwNS4wIDM4Ny41UTUzNSAzMzAgNTM1IDI1NFYyMTFIMTc0UTE3NiAxNjAgMjEyLjAgMTI4LjBRMjQ4IDk2IDMwMCA5NlEzNTMgOTYgMzc4LjAgMTE5LjBRNDAzIDE0MiA0MTYgMTcwTDUxOSAxMTZRNTA1IDkwIDQ3OC41IDU5LjVRNDUyIDI5IDQwOC4wIDcuNVEzNjQgLTE0IDI5NiAtMTRaTTE3NSAzMDVINDA3UTQwMyAzNDggMzcyLjUgMzc0LjBRMzQyIDQwMCAyOTMgNDAwUTI0MiA0MDAgMjEyLjAgMzc0LjBRMTgyIDM0OCAxNzUgMzA1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwMjAgMCkiIGQ9Ik0yNzYgLTE0UTE3OSAtMTQgMTE3LjAgMjguMFE1NSA3MCA0MiAxNDhMMTU4IDE3OFExNjUgMTQzIDE4MS41IDEyMy4wUTE5OCAxMDMgMjIyLjUgOTQuNVEyNDcgODYgMjc2IDg2UTMyMCA4NiAzNDEuMCAxMDEuNVEzNjIgMTE3IDM2MiAxNDBRMzYyIDE2MyAzNDIuMCAxNzUuNVEzMjIgMTg4IDI3OCAxOTZMMjUwIDIwMVExOTggMjExIDE1NS4wIDIyOC41UTExMiAyNDYgODYuMCAyNzcuMFE2MCAzMDggNjAgMzU3UTYwIDQzMSAxMTQuMCA0NzAuNVExNjggNTEwIDI1NiA1MTBRMzM5IDUxMCAzOTQuMCA0NzMuMFE0NDkgNDM2IDQ2NiAzNzZMMzQ5IDM0MFEzNDEgMzc4IDMxNi41IDM5NC4wUTI5MiA0MTAgMjU2IDQxMFEyMjAgNDEwIDIwMS4wIDM5Ny41UTE4MiAzODUgMTgyIDM2M1ExODIgMzM5IDIwMi4wIDMyNy41UTIyMiAzMTYgMjU2IDMxMEwyODQgMzA1UTM0MCAyOTUgMzg1LjUgMjc4LjVRNDMxIDI2MiA0NTcuNSAyMzEuNVE0ODQgMjAxIDQ4NCAxNDlRNDg0IDcxIDQyNy41IDI4LjVRMzcxIC0xNCAyNzYgLTE0WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1MTIgMCkiIGQ9Ik0yNzYgLTE0UTE3OSAtMTQgMTE3LjAgMjguMFE1NSA3MCA0MiAxNDhMMTU4IDE3OFExNjUgMTQzIDE4MS41IDEyMy4wUTE5OCAxMDMgMjIyLjUgOTQuNVEyNDcgODYgMjc2IDg2UTMyMCA4NiAzNDEuMCAxMDEuNVEzNjIgMTE3IDM2MiAxNDBRMzYyIDE2MyAzNDIuMCAxNzUuNVEzMjIgMTg4IDI3OCAxOTZMMjUwIDIwMVExOTggMjExIDE1NS4wIDIyOC41UTExMiAyNDYgODYuMCAyNzcuMFE2MCAzMDggNjAgMzU3UTYwIDQzMSAxMTQuMCA0NzAuNVExNjggNTEwIDI1NiA1MTBRMzM5IDUxMCAzOTQuMCA0NzMuMFE0NDkgNDM2IDQ2NiAzNzZMMzQ5IDM0MFEzNDEgMzc4IDMxNi41IDM5NC4wUTI5MiA0MTAgMjU2IDQxMFEyMjAgNDEwIDIwMS4wIDM5Ny41UTE4MiAzODUgMTgyIDM2M1ExODIgMzM5IDIwMi4wIDMyNy41UTIyMiAzMTYgMjU2IDMxMEwyODQgMzA1UTM0MCAyOTUgMzg1LjUgMjc4LjVRNDMxIDI2MiA0NTcuNSAyMzEuNVE0ODQgMjAxIDQ4NCAxNDlRNDg0IDcxIDQyNy41IDI4LjVRMzcxIC0xNCAyNzYgLTE0WiIvPjwvZz48L3N2Zz4=) no-repeat center/contain;filter:drop-shadow(0 4px 12px #04131a91)}
-.title04 em{font-weight:400;font-size:clamp(16px,2.65vh,30px);letter-spacing:.065em;text-shadow:0 2px 10px #031a22;color:#fff7dc}
-.start04{bottom:8.7vh;cursor:pointer;gap:12px;text-transform:uppercase;font-size:clamp(12px,1.85vh,21px);letter-spacing:.15em;animation:pulse04 2.7s infinite ease-in-out}
+.start04{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;white-space:nowrap;bottom:11vh;gap:16px;text-transform:uppercase;font-size:clamp(13px,2.05vh,24px);letter-spacing:.13em;text-shadow:0 2px 6px #031216;animation:pulse04 2.7s infinite ease-in-out}
 .start04:before,.start04:after{content:"";height:2px;background:var(--sun);width:clamp(12px,3vw,48px);transform:skew(-30deg)}
-.start04 kbd{height:auto;width:auto;line-height:1.18;display:inline-flex;align-items:center;text-transform:uppercase;background:var(--sun);color:#09282d;letter-spacing:.08em;border:0;border-radius:4px;font:inherit;padding:.3em .65em;box-shadow:0 3px #94621b}
 @keyframes pulse04{0%,100%{opacity:.75}45%{opacity:1}}
 @keyframes enter04{from{opacity:0;margin-bottom:-9px}to{opacity:1;margin-bottom:0}}
 .done04{display:flex;align-items:flex-start;flex-direction:column;max-width:90vw;width:min(570px,78vw);gap:1vh;animation:enter04 .45s ease-out both}
@@ -375,7 +371,7 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #desk03 .action04,#ui03 .action04{outline:3px solid #ffba39;outline-offset:2px}
 #desk03 .x03.action04{outline-offset:0}
 @media(max-height:580px),(max-width:700px){
- .title04{bottom:22vh}.start04{bottom:8vh;gap:7px}.title04 em{font-size:clamp(13px,3.1vh,19px)}
+ .start04{bottom:9vh;gap:8px}
  #desk03:is(.solo,.coop,.tutorial,.room) .content03 p,.coach04{font-size:14px}
  #point04{font-size:11px;padding:3px 6px}#beacon04 svg{width:28px;height:24px}
  #beacon04>div{bottom:11px;gap:2px}
@@ -383,15 +379,14 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
  #desk03.radio04 footer{gap:6px;bottom:1.5vh}
 }
 @media(max-width:620px) and (orientation:portrait){
- .title04{bottom:22vh}.title04 .brand04{width:76vw}.title04 em{font-size:4.4vw}
- .start04{bottom:10vh;letter-spacing:.08em;font-size:3.3vw}
+ .start04{bottom:12vh;gap:8px;letter-spacing:.08em;font-size:min(3.5vw,20px)}
  #ui03 #tip03{max-width:95vw}
  #desk03:is(.modes,.room,.coop,.solo,.tutorial){background:linear-gradient(90deg,#06171be6,#03131899)}
  #desk03.radio04 footer{left:3vw;right:3vw;bottom:6vh}
  #desk03.radio04 button{font-size:12px}
  #desk03:is(.solo,.coop,.tutorial,.room) .card03{width:84vw}
 }
-@media(prefers-reduced-motion:reduce){.title04,.start04,.wav04 i,#beacon04 svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.start04,.wav04 i,#beacon04 svg{animation:none}}
 #stamp04{position:fixed;top:15%;left:50%;transform:translateX(-50%) rotate(-2deg);background:#f6f6ec;color:#145752;box-shadow:0 5px 16px #021b2855;pointer-events:none;display:flex;gap:.6em;align-items:center;z-index:2;border:3px double;padding:8px 16px;animation:seal04 .29s ease-out both}
 #stamp04 strong{letter-spacing:.02em}#stamp04 span{border-left:1px dashed;padding-left:.65em}
 @keyframes seal04{from{opacity:.25;scale:1.25}70%{scale:.96}to{opacity:1;scale:1}}
@@ -658,6 +653,19 @@ body.mission:has(#carrying) #pocket06{bottom:96px}
  #desk03:is(.solo,.coop,.room,.tutorial){background:#071c25d9}
 }
 @media(prefers-reduced-motion:reduce){.team09,.go09,.option09:after{transition:none}}
+
+/* Acceso a la guía desde el selector de modos. */
+#desk03 .switch09 .settings09{color:#ffdc94;gap:.7em;min-height:40px;background:none;box-shadow:none;border-radius:0;font-size:clamp(14px,1.25vw,21px);padding:.5em 0 .5em .4em}
+#desk03 .settings09 svg{width:1.32em;height:1.32em;color:var(--sun);transition:transform .2s}
+#desk03 .settings09:is(:hover,:focus-visible){color:white}
+#desk03 .settings09:is(:hover,:focus-visible) svg{transform:rotate(-10deg) scale(1.09)}
+@media(max-width:540px){
+ #desk03 .switch09 .settings09{min-width:40px;justify-content:center;padding:0;font-size:18px}
+ .settings09 span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .switch09 header{gap:2.7vw}
+}
+@media(prefers-reduced-motion:reduce){#desk03 .settings09 svg{transition:none}}
+
 body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,104px) + 30px)}
 @media(max-height:610px),(max-width:750px){
  body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,80px) + 18px)}
@@ -1967,6 +1975,10 @@ body.startup22:not(.focusing22) #power22 b{font-size:23px}
 .qp-caption{border-bottom:1cqw double #183c42}
 #qpTitle{display:flex;align-items:center;gap:2cqw;font:700 11.2cqw/.95 Plex,Arial,sans-serif;letter-spacing:-.055em;color:#103940}
 #qpTitle::before{content:"";height:7.6cqw;width:2.4cqw;background:#f2a526;box-shadow:3.8cqw 0 #f2a526;margin-right:3.8cqw}
+.qp-settings #qpTitle{font-size:8.4cqw}
+.qp-settings #qpTitle::before{transform:skew(-16deg);margin-left:1cqw}
+.qp-settings .qp-caption>div{display:none}
+#pausa.qp-settings{background:#03181fc9}
 .qp-caption>div{text-align:right;text-transform:uppercase;font-size:3.75cqw;letter-spacing:.026em}
 .qp-caption span{display:block;margin-top:.7cqw;font:700 3cqw/1.1 'Courier New',monospace;color:#465e5e;letter-spacing:.045em}
 .qp-sheet{grid-row:3;grid-column:1;display:flex;flex-direction:column;min-height:0;padding-top:1.4cqw;font-size:3.93cqw}
@@ -2035,6 +2047,8 @@ body.startup22:not(.focusing22) #power22 b{font-size:23px}
  .qp-caption>div{text-align:center;font-size:3cqw}
  .qp-caption span{font-size:2.4cqw}
  #qpTitle{font-size:6.9cqw}
+ .qp-settings #qpTitle{font-size:3.65cqw}
+ .qp-settings #qpTitle::before{display:none}
  #qpTitle::before{height:4.5cqw;width:1.5cqw;box-shadow:2.5cqw 0 #f2a526;margin-right:2.1cqw}
  .qp-sheet{grid-row:1/-1;grid-column:2;padding:0;font-size:3.05cqw}
  .qp-sheet[data-page=main] button{font-size:3.55cqw;gap:2.3cqw;padding:0 1.2cqw}
@@ -2174,7 +2188,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    </svg>
   </div>
   <div class="calzada" aria-hidden="true"><div class="avance"></div></div>
-  <strong>Llegando a destino</strong>
+  <strong>Enviando su pedido.</strong>
  </div>
 </div>
 <div id="message" role="alert" hidden></div>
@@ -4861,12 +4875,24 @@ group('personal',()=>{
    g.fillStyle=borde;g.fillRect(0,0,corte,h);
    g.restore()
  };
+ const ancho=6.93,alto=ancho*192/1024,altura=3.51,plano=()=>-.484-QX.local.frente;
+ // La cámara sigue el mismo rótulo de acrílico que se ve al jugar. La bisectriz
+ // de sus extremos lo mantiene centrado incluso al mirar de lado.
+ QX.vistaLetrero=(t,aspecto)=>{
+   const fase=t*Math.PI/13,s=Math.sin(fase);
+   const x=2.05*s,d=6.45-.65*s*s,y=.58+.19*Math.sin(fase*2);
+   const a=Math.atan2(x-ancho/2,d),b=Math.atan2(x+ancho/2,d);
+   const centro=(a+b)/2,mitad=(b-a)/2;
+   const fraccion=Math.min(.88,.78+.06*s*s+Math.max(0,1.5-aspecto)*.12,1.53/aspecto);
+   const escala=fraccion*aspecto/(1.456*Math.tan(mitad)*Math.min(1,aspecto/1.13));
+   const ojo=[QX.planta.hall[1]/2+x,altura-y,plano()-.06-d];
+   return [ojo,Math.PI-centro,Math.atan2(y,Math.hypot(x,d)),escala]
+ };
  QX.partes.push(o=>{
    const {at,N,group,face,sign,A,WH}=o;
-   const ancho=6.93,alto=ancho*192/1024;
    // Misma proyección que el atlas con sus 3 px de margen para mipmaps.
    const X=u=>(u-512)*ancho/1018,Y=v=>(96-v)*alto/186,t=(corte-3)/1018;
-   group('acrílico',()=>at(o.p.hall[1]/2,3.51,-.484-QX.local.frente,N,()=>{
+   group('acrílico',()=>at(o.p.hall[1]/2,altura,plano(),N,()=>{
      sign('fachada',ancho*(t-1)/2,0,0,ancho*t,0,alto,'halo',[0,0,t*escala,1]);
      sign('fachada',ancho*t/2,0,0,ancho*(1-t),0,alto,'graphic',[t,0,1-t,1]);
      for(const {ambar,curvas} of partes){
@@ -20003,7 +20029,10 @@ QX.selector09=function(paths,selected,touch){
    const symbol=logos.map(([x,y,w,h,turn,skew,dark])=>'<span class="mark09 '+(dark?'paper09':'cloth09')+'" style="left:'+100*(x-left)/width+'%;top:'+100*y/H+'%;width:'+100*h/width+'%;aspect-ratio:1;transform:translate(-50%,-50%) rotate('+turn+'deg) skewX('+skew+'deg) scaleX('+w/h+')"></span>').join('');
    return '<span aria-hidden="true" class="team09" style="aspect-ratio:'+width+'/'+H+';background-size:'+W*100/width+'% 100%;background-position:'+100*left/(W-width)+'% 0">'+symbol+'</span>'
  }
- return '<main class="switch09"><header><span class="brand04" role="img" aria-label="Q-Express"></span><h1>Elige cómo jugar</h1><span class="postal09" aria-hidden="true"></span></header>'+
+ return '<main class="switch09"><header><span class="brand04" role="img" aria-label="Q-Express"></span><h1>Elige cómo jugar</h1>'+
+  '<button type="button" data-c="settings" aria-label="Configuración" aria-haspopup="dialog" class="settings09">'+
+  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 5h4m6 0h10M2 12h11m6 0h3M2 19h4m6 0h10"/><circle cx="9" cy="5" r="3"/><circle cx="16" cy="12" r="3"/><circle cx="9" cy="19" r="3"/></svg>'+
+  '<span>Configuración</span></button></header>'+
   '<nav class="route04" aria-label="Modos de juego">'+paths.map(([id,title,sub],j)=>
     '<button type="button" class="option09 option'+j+' '+(j===selected?'selected04':'')+'" data-c="'+id+'" aria-current="'+(j===selected)+'">'+
     '<span class="speed09" aria-hidden="true"></span><span class="top09"><strong>'+title+'</strong><span>'+sub+'</span></span>'+
@@ -22611,10 +22640,26 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  const beacon=$('beacon04'),quietMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  let cinema=0,selected=0,tip=null,elapsed=0,prevCaption='',lastStage='';
  const front=()=>!s&&['menu','modes','solo','coop','duo19','config19','turnos19','tutorial','story','map16','lab16'].includes(mode);
- function playIntro(){
-   if(trained()||getPref('trained')||soloSaved()){open('modes');return}
-   beep(2,640,.038,.13);beep(2,805,.019,.13);
-   story(['llamada'],()=>{beep(1,365,.035,.2);open('modes')})
+ let starting=false;
+ async function playIntro(){
+   if(starting||mode!=='menu')return;
+   fx('confirm');
+   const fade=$('curtain12');
+   if(!fade?.animate){open('modes');return}
+   // La tecla que abre el selector no debe confirmar también el primer modo.
+   starting=true;fade.textContent='';fade.style.pointerEvents='auto';
+   const cover=fade.animate([{opacity:0},{opacity:1}],
+     {duration:quietMotion?0:260,easing:'ease-in',fill:'forwards'});
+   let reveal;
+   try{
+     await cover.finished.catch(()=>{});
+     if(mode==='menu')open('modes');
+     reveal=fade.animate([{opacity:1},{opacity:0}],
+       {duration:quietMotion?0:300,delay:quietMotion?60:105,easing:'ease-out',fill:'both'});
+     await reveal.finished.catch(()=>{});
+   }finally{
+     cover.cancel();reveal?.cancel();fade.style.pointerEvents='';starting=false
+   }
  }
  const paths=[['solo','1 jugador','Campaña individual'],['duo19','Dúo','Online o pantalla dividida'],['tutorial','Tutorial','1 o 2 jugadores']];
  let trainingRoom=params?.get?.('tutorial')==='2';
@@ -22873,7 +22918,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    const v=pages[page];
    elapsed+=dt;
    revealed=Math.min(v.text.length,revealed+dt*(v.cold?26:u.caracteresPorSegundo));
-   paintInk('speech',v.text,revealed);$('next03').textContent=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Empezar  ›':u.avanzar+'  ›';
+   paintInk('speech',v.text,revealed);$('next03').textContent=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Volver al tutorial  ›':u.avanzar+'  ›';
    if(v.cold&&elapsed>1.68+v.text.length/20)next();
  }
  function next(){
@@ -22919,7 +22964,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function render(){
    let out='',cl=mode,sub='',heading='',body='',foot='',fixed=false;
    if(mode==='menu'){
-    out='<button data-c="begin" class="begin04"><span class="title04"><span class="brand04" role="img" aria-label="Q-Express"></span><em>'+esc(config.sucursal.lema)+'</em></span><span class="start04">'+(coarse?'Toca para comenzar':'Presiona <kbd>Enter</kbd> para comenzar')+'</span></button>';
+    out='<button type="button" data-c="begin" class="begin04" aria-label="Q-Express. Presiona una tecla para comenzar"><span class="start04">Presiona una tecla para comenzar</span></button>';
    }else if(mode==='modes'){
      out=options()
    }else if(mode==='map16'){
@@ -22953,7 +22998,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }else if(mode==='tutorial'){
      heading='Tutorial';sub='Con Vero · Sin reloj';
      body='<p>Practica sin reloj. En solitario, harás una ronda con Vero y visitarás OCHO y DOPAMINE MAXXING. También puedes pasar por la librería.'+(soloSaved()?' La partida guardada se conserva.':' Al terminar empieza el día 1.')+'</p><div class="choices">'+
-       btn('practice','1 jugador','gold')+btn('practice2','2 jugadores')+'</div>'
+       btn('practice','1 jugador','gold')+btn('practice2','2 jugadores')+btn('introVero','Ver mensaje de Vero')+'</div>'
    }else if(mode==='duo19'){
      heading=trainingRoom?'Tutorial en dúo':'Dúo';sub=trainingRoom?'2 jugadores · Sin reloj':'Campaña cooperativa';
      body=QX.dividida19.options(btn)
@@ -23155,7 +23200,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    return result
  }
  async function click(cmd){
-   if(!cmd)return;
+   if(!cmd||starting)return;
    if(cmd==='pause'){sim.pause?.();return}
    let [k,x,y]=cmd.split(':');
    if(k==='xp'){
@@ -23187,6 +23232,9 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(k==='solo'){open('map16');return}
    if(k==='config16'){open('solo');return}
    if(k==='toModes'){open('modes');return}
+   if(k==='settings'&&mode==='modes'){
+     sim.configurar();return
+   }
    if(k==='corte22'||k==='corteDuo22'){
      const id=Date.now().toString(36);
      link16(k==='corte22'?{visita:0,modo:'corte',sede:0}:{dividida:id,sede:0,corte:1});return
@@ -23213,6 +23261,10 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }
    if(['label16','fix16','rectify16','answer'].includes(k)){await send({op:k,k:win,code:x,x:y},k==='label16'?'close':null);return}
    if(k==='begin'){playIntro();return}
+   if(k==='introVero'&&mode==='tutorial'){
+     beep(2,640,.038,.13);beep(2,805,.019,.13);
+     story(['llamada'],()=>open('tutorial'));return
+   }
    if(k==='guideGo'||k==='restNext'){fx('select');close();return}
    if(k==='emit'&&mode==='win'){await send({op:'receipt',k:win,code:x},'close');if(me.receipt)faceClient(win);return}
    if(k==='shipment'){open('shipment',win,x);return}
@@ -23306,6 +23358,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function key(e){
    if(electricity?.active)return electricity.key(e);
    const k=e.code;
+   if(starting){e.preventDefault();return true}
+   if(mode==='menu'){
+     if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||['F5','F11','F12'].includes(k))return true;
+     e.preventDefault();if(!e.repeat)playIntro();return true
+   }
    if(desktop?.active==='intranet'&&!desktop.menu&&e.target.closest?.('input')&&k!=='Escape'&&k!=='F8')return portal?.key(e);
    if(e.repeat&&(mode||['Tab','KeyH','KeyT','F2','KeyE'].includes(k))){if(k!=='Tab')e.preventDefault();return true}
    if(k==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,select,textarea')){
@@ -23320,12 +23377,18 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
        e.preventDefault();e.target.click();return true
      }
      if(['map16','lab16'].includes(mode)&&k==='Escape'){e.preventDefault();open('modes');return true}
-     if(mode==='menu'&&['Enter','Space','KeyE','NumpadEnter'].includes(k)){e.preventDefault();playIntro();return true}
      if(mode==='modes'){
        if(k==='Escape'){e.preventDefault();open('menu')}
+       if(k==='Tab'&&!e.shiftKey&&!e.target.closest?.('button')){
+         e.preventDefault();desk.querySelector('[data-c="settings"]')?.focus();return true
+       }
        if(/^Digit[123]$/.test(k)){e.preventDefault();select(+k.slice(-1)-1);click(paths[selected][0]);return true}
        if(['ArrowLeft','KeyA','ArrowRight','KeyD','ArrowUp','KeyW','ArrowDown','KeyS'].includes(k)){e.preventDefault();select(selected+(['ArrowLeft','KeyA','ArrowUp','KeyW'].includes(k)?-1:1));desk.querySelectorAll('.route04 button')[selected]?.focus()}
-       if(['Enter','NumpadEnter','Space','KeyE'].includes(k)){e.preventDefault();click(e.target.closest?.('button')?.dataset.c==='bank'?'bank':paths[selected][0])}
+       if(['Enter','NumpadEnter','Space','KeyE'].includes(k)){
+         e.preventDefault();
+         const target=e.target.closest?.('button')?.dataset.c;
+         click(['settings','bank'].includes(target)?target:paths[selected][0])
+       }
        return true
      }
      if(mode==='shipment'&&['KeyE','Enter','NumpadEnter','Space'].includes(k)&&!e.target.closest?.('button')){
@@ -23428,6 +23491,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      return [[x,1.51,-10],Math.atan2(x-9,-10),.061]
    }
    if(talk)return conversationView();
+   if(mode==='menu')return QX.vistaLetrero(cinema,window.innerWidth/window.innerHeight);
    if(front())return (QX.arco15||QX.vitrina)(cinema,window.innerWidth/window.innerHeight);
    const eye=sim.camera();if(!camera||!zoom){const v=benchView(eye);showPoint(v);return v}
    // El mismo plano de imagen que usa el motor para WebGL y CPU.
@@ -23804,7 +23868,8 @@ QX.despedida17=async function({canvas,get,img,params}){
    const el=build(),sheet=el.querySelector('.qp-sheet'),note=el.querySelector('.qp-note'),legend=el.querySelector('.qp-legend');
    const stage=document.getElementById(split?'dividida19':'game');
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-   const available=()=>!document.getElementById('llegada')&&(bank||['prep','live','close'].includes(see()?.phase));
+   let configuring=false;
+   const available=()=>!document.getElementById('llegada')&&(configuring||bank||['prep','live','close'].includes(see()?.phase));
    let page,profile,part=0,selected,capture,hold=false,usePad=false,attempt,day,previousFocus;
    let temporary='',until=0;
    function help(){
@@ -23816,7 +23881,7 @@ QX.despedida17=async function({canvas,get,img,params}){
      else if(online())text=see()?.pausedTogether?'Ambos en pausa · Reloj detenido':'El reloj sigue hasta que ambos estén en pausa';
      else if(page==='controls'||page==='bindings')text=page==='bindings'&&profile==='pad'?'En menús, A acepta y B vuelve':'Los cambios se guardan automáticamente';
      else if(page==='sound')text='Ajusta con ← → o arrastra la marca';
-     else if(page==='main')text=split?'Dúo local · Ambos jugadores en pausa':bank?'Banco libre':see()?.practice?'Práctica guiada':see()?.one?'1 jugador':'Dúo por turnos';
+     else if(page==='main')text=configuring?'Los cambios se guardan en este dispositivo':split?'Dúo local · Ambos jugadores en pausa':bank?'Banco libre':see()?.practice?'Práctica guiada':see()?.one?'1 jugador':'Dúo por turnos';
      if(note.textContent!==text)note.textContent=text;
      const hint=usePad?'Cruceta · Elegir<br>A Aceptar &nbsp; B Volver':'↑ ↓ Elegir &nbsp; ↵ Aceptar<br>Esc Volver';
      if(legend.dataset.pad!==String(usePad)){legend.dataset.pad=usePad;legend.innerHTML=hint}
@@ -23853,11 +23918,15 @@ QX.despedida17=async function({canvas,get,img,params}){
      return '<div class="qp-question">'+title(heading)+'<p>'+detail+'</p></div>'+row('back','Cancelar','back')+row('accept',label,'check')
    }
    function content(){
+     if(configuring&&page==='main')return line('controls','Controles','controls')+line('sound','Sonido','audio')+
+       line('back','Volver a los modos','back');
      switch(page){
        case 'main':return line('play','Volver al juego','play')+line('controls','Controles','controls')+line('sound','Sonido','audio')+
          line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
        case 'controls':return title('Controles')+level('mouse','Sensibilidad del mouse')+level('stick','Sensibilidad del control')+
-         (split?row('left','Asignar teclas · J1','keys')+row('right','Asignar teclas · J2','keys'):row('solo','Asignar teclas','keys'))+
+         (split?'':row('solo',configuring?'Teclado · 1 jugador y online':'Asignar teclas','keys'))+
+         (split||configuring?row('left',configuring?'Pantalla dividida · J1':'Asignar teclas · J1','keys')+
+           row('right',configuring?'Pantalla dividida · J2':'Asignar teclas · J2','keys'):'')+
          row('pad','Asignar botones del control','controls')+backRow();
        case 'bindings':return bindingRows();
        case 'sound':return title('Sonido')+song()+level('master','General')+level('music','Música')+level('effects','Efectos')+level('alerts','Avisos')+
@@ -23866,7 +23935,7 @@ QX.despedida17=async function({canvas,get,img,params}){
          bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú inicial');
        case 'restart':return confirm(bank?'¿Reiniciar el banco?':'¿Reiniciar la jornada?',bank?'Se retirarán todos los objetos del ensayo.':
          'Se perderá lo hecho hoy. Conservarás los días anteriores.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),online()?'Confirmar reinicio':'Reiniciar');
-       case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':split?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
+       case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':profile!=='solo'?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
        case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir Reiniciar jornada en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
      }
    }
@@ -24017,23 +24086,27 @@ QX.despedida17=async function({canvas,get,img,params}){
      if(!capture)mark(item,false,false);
      choose(item.dataset.qp)
    };
-   function open(padMode=false){
-     if(!el.hidden||!available())return;
+   function open(padMode=false,fromModes=false){
+     if(!el.hidden||document.getElementById('llegada'))return;
+     configuring=fromModes;
+     if(!available())return;
      usePad=padMode===true;previousFocus=document.activeElement;
      hold=true;el.hidden=false;freeze(true);
      if(!available()){close();return}
      const s=see(),site=QX.local.i+1,lot=s?.lot||'000';
      day=s?.day;attempt=s?.attempt;
-     el.querySelector('#qpSite').textContent=QX.local.nombre;
-     el.querySelector('#qpDay').textContent=bank?'Banco libre':s.practice?'Inducción':'Día '+(s.camp?.dia||s.day+1)+' de 7';
+     el.classList.toggle('qp-settings',configuring);
+     el.querySelector('#qpTitle').textContent=configuring?'CONFIGURACIÓN':'PAUSA';
+     el.querySelector('#qpSite').textContent=configuring?'':QX.local.nombre;
+     el.querySelector('#qpDay').textContent=configuring?'':bank?'Banco libre':s.practice?'Inducción':'Día '+(s.camp?.dia||s.day+1)+' de 7';
      el.querySelector('#qpFolio').textContent='N° '+two(site)+'–'+lot;
      el.querySelector('.qp-code span').textContent='QX '+two(site)+' '+lot+' '+two(attempt||1);
-     stage.inert=true;document.body.classList.add('qp-paused');
+     stage.inert=true;document.body.classList.toggle('qp-paused',!configuring);
      page=null;go('main');audio.start();audio.fx('paper')
    }
    function close(){
      if(!hold)return;
-     hold=false;el.hidden=true;stage.inert=false;capture=null;
+     hold=false;configuring=false;el.hidden=true;stage.inert=false;capture=null;
      document.body.classList.remove('qp-paused');
      for(const old of el.querySelectorAll('.qp-old'))old.remove();
      if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
@@ -24045,7 +24118,7 @@ QX.despedida17=async function({canvas,get,img,params}){
      if(page==='sound'&&sheet.querySelector('.qp-song strong').textContent!==audio.title)go('sound',selected.dataset.qp,false);
      help()
    }
-   return {open,update,key,pad,get active(){return hold},get available(){return available()}}
+   return {open,configure:padMode=>open(padMode,true),update,key,pad,get active(){return hold},get available(){return available()}}
  }
 })();
 
@@ -24088,8 +24161,12 @@ QX.despedida17=async function({canvas,get,img,params}){
    function press(code){
      if(!seat.input.panel.active||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyE','Tab'].includes(code))return false;
      const buttons=list();
+     // Una sola pulsación de A abre el selector. El stick no salta la portada.
+     if(mode==='menu')return code!=='KeyE';
      if(mode==='story'&&code==='KeyE'&&!selected)return false;
-     let n=buttons.findIndex(b=>id(b)===selected),b=buttons[n];
+     let n=buttons.findIndex(b=>id(b)===selected);
+     if(mode==='modes'&&n<0)n=buttons.findIndex(b=>b.classList.contains('selected04'));
+     let b=buttons[n];
      if(!buttons.length)return false;
      if(code==='KeyE'){
        if(!b){
@@ -24114,7 +24191,9 @@ QX.despedida17=async function({canvas,get,img,params}){
        n=dir>0?buttons.findIndex(x=>x.tagName==='SELECT'||!['close','exit','skip'].includes(id(x))):buttons.length-1;
        if(n<0)n=0
      }else n=(n+dir+buttons.length)%buttons.length;
-     mark(buttons[n]);return true
+     mark(buttons[n]);
+     if(mode==='modes')buttons[n].focus({preventScroll:true});
+     return true
    }
    return {press,refresh,reset:()=>mark(null)}
  }
@@ -24699,15 +24778,15 @@ QX.despedida17=async function({canvas,get,img,params}){
      if(matchMedia('(prefers-reduced-motion: reduce)').matches||!llegada.animate)return;
      const partes=llegada.querySelectorAll('.viaje,.avance');
      const transcurrido=partes[0].getAnimations?.()[0]?.currentTime||0;
-     if(transcurrido<1250)await espera(1250-transcurrido);
+     if(transcurrido<950)await espera(950-transcurrido);
      // Un temporizador puede expirar durante la compilación de shaders.
      // Esperar el recorrido visible antes de fundir hacia el menú.
      const viajes=Array.from(partes,parte=>parte.animate(
        [{transform:getComputedStyle(parte).transform},{transform:'translateX(100%)'}],
-       {duration:520,easing:'cubic-bezier(.28,.52,.25,1)',fill:'forwards'}));
+       {duration:400,easing:'cubic-bezier(.28,.52,.25,1)',fill:'forwards'}));
      await Promise.allSettled(viajes.map(a=>a.finished));
      if(!llegada.isConnected)return;
-     await llegada.animate([{opacity:1},{opacity:0}],{duration:210,delay:60,fill:'forwards'}).finished?.catch(()=>{})
+     await llegada.animate([{opacity:1},{opacity:0}],{duration:170,delay:40,fill:'forwards'}).finished?.catch(()=>{})
    }finally{retirar()}
  }
  if(window.LIBRERIA18){params.set('banco','1');params.set('libreria','1')}
@@ -24719,17 +24798,22 @@ QX.despedida17=async function({canvas,get,img,params}){
  if(!seat&&params.has('dividida')){
    QX.dividida19.host(params,get,img,destino);return
  }
- [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=await Promise.all(['manga18','kiosco18','historias18'].map(k=>img('marca/'+k+'.webp')));
+ const libros=Promise.all(['manga18','kiosco18','historias18'].map(k=>img('marca/'+k+'.webp')));
  if(window.FINAL17||params.has('final')){
+    [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=await libros;
     if(QX.local.i){params.set('sede','0');location.replace('?'+params);return}
     await QX.despedida17({canvas,get,img,params});
     retirar();return
  }
  const lum='luz'+(QX.local.i||'');
- const [json,im,meta,luz]=await Promise.all([get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null),
-   document.fonts?.load('700 64px Plex').catch(()=>{})]);
  const mission=QX.mision=!params.has('banco');
- const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
+ // Las texturas y los datos de la sucursal no dependen unos de otros.
+ const [json,im,meta,luz,config,words,nota,portadas]=await Promise.all([
+   get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null),
+   mission?get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,
+   mission?get('datos/dialogos_es_CL.json'):null,mission&&QX.rotulosEnergia?img('marca/nota-luz.webp'):null,
+   libros,document.fonts?.load('700 64px Plex').catch(()=>{})]);
+ [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=portadas;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
  const soundscape=seat?.audio||QX.ambient10();
  const muted=()=>soundscape.muted;
@@ -24738,7 +24822,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  for(const event of ['pointerdown','pointerup','keydown','click'])document.addEventListener(event,soundscape.start,true);
  addEventListener('pagehide',soundscape.stop);
  let lastStep=0;
- if(mission&&QX.rotulosEnergia)QX.rotulosEnergia(await img('marca/nota-luz.webp'));
+ if(nota)QX.rotulosEnergia(nota);
  const scene=QX.construir(),sim=QX.simular(scene,!mission&&params.has('porche')),a=sim.player;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  sim.reducirMovimiento=motion.matches;
@@ -25100,13 +25184,14 @@ QX.despedida17=async function({canvas,get,img,params}){
  sim.resetTurn=()=>{clear();shop.resetTurn();aim=null;dirty=true;lastStep=0;acc=0};
  sim.paused=()=>!!(seat?seat.paused:menu?.active);
  sim.pause=()=>seat?seat.pause():menu.open();
+ sim.configurar=()=>{if(!seat&&!panel.turn&&panel.mode==='modes')menu.configure(sim.hints?.usingPad)};
  if(seat)await seat.ready(input);
  else{
    const single={i:0,sim,input,pad,frame:{contentWindow:window,contentDocument:document},get paused(){return sim.paused()}};
    menu=QX.pausa({audio:soundscape,see:()=>panel.turn,bank:!mission,online:()=>panel.onlineRoom,
      freeze(value){
        if(value)input.freeze();
-       if(mission)panel.pause(value);
+       if(mission&&panel.turn)panel.pause(value);
        inputs.clear();
        if(!value){inputs.refresh();input.resume()}
      },

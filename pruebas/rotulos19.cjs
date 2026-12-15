@@ -13,6 +13,25 @@ for(let i=0;i<6;i++){
  assert.deepEqual(q.empaquetar(escena,meta.density),meta,'Se alteró el atlas de luz de '+q.local.nombre);
  const panel=caras.filter(f=>f.key==='fachada');
  assert.deepEqual(panel.map(f=>f.m),['halo','graphic']);
+ // Proyectar el letrero durante una vuelta completa de la cámara de portada.
+ const vertices=panel.flatMap(f=>f.v);
+ assert.notDeepEqual(q.vistaLetrero(0,16/9)[0],q.vistaLetrero(6.5,16/9)[0]);
+ for(const aspect of [390/844,4/3,16/9,21/9,32/9])for(let t=0;t<=26;t+=.5){
+   const [[ox,oy,oz],yaw,pitch,zoom]=q.vistaLetrero(t,aspect);
+   const f=.728*zoom*Math.min(1,aspect/1.13),cos=Math.cos(yaw),sin=Math.sin(yaw);
+   const xs=[],ys=[];
+   for(const [x,y,z] of vertices){
+     const d=-sin*(x-ox)-cos*(z-oz),depth=Math.cos(pitch)*d+Math.sin(pitch)*(y-oy);
+     assert(depth>0);
+     xs.push(.5+f*(cos*(x-ox)-sin*(z-oz))/(aspect*depth));
+     ys.push(.5-f*(Math.cos(pitch)*(y-oy)-Math.sin(pitch)*d)/depth)
+   }
+   for(const coords of [xs,ys]){
+     const min=Math.min(...coords),max=Math.max(...coords);
+     assert(min>.04&&max<.96,'Se recortó el letrero');
+     assert(Math.abs((min+max)/2-.5)<.025,'Se descentró el letrero')
+   }
+ }
  const frentes=caras.filter(f=>f.m==='frenteLogo');
  assert.deepEqual(new Set(frentes.map(f=>f.c)),new Set(['#ffffff','#ffba39']));
  assert(frentes.every(f=>f.n[2]<-.99 && f.v.every(v=>v[2]<panel[0].v[0][2]-.11)));

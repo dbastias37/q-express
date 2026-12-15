@@ -53,12 +53,24 @@
    g.fillStyle=borde;g.fillRect(0,0,corte,h);
    g.restore()
  };
+ const ancho=6.93,alto=ancho*192/1024,altura=3.51,plano=()=>-.484-QX.local.frente;
+ // La cámara sigue el mismo rótulo de acrílico que se ve al jugar. La bisectriz
+ // de sus extremos lo mantiene centrado incluso al mirar de lado.
+ QX.vistaLetrero=(t,aspecto)=>{
+   const fase=t*Math.PI/13,s=Math.sin(fase);
+   const x=2.05*s,d=6.45-.65*s*s,y=.58+.19*Math.sin(fase*2);
+   const a=Math.atan2(x-ancho/2,d),b=Math.atan2(x+ancho/2,d);
+   const centro=(a+b)/2,mitad=(b-a)/2;
+   const fraccion=Math.min(.88,.78+.06*s*s+Math.max(0,1.5-aspecto)*.12,1.53/aspecto);
+   const escala=fraccion*aspecto/(1.456*Math.tan(mitad)*Math.min(1,aspecto/1.13));
+   const ojo=[QX.planta.hall[1]/2+x,altura-y,plano()-.06-d];
+   return [ojo,Math.PI-centro,Math.atan2(y,Math.hypot(x,d)),escala]
+ };
  QX.partes.push(o=>{
    const {at,N,group,face,sign,A,WH}=o;
-   const ancho=6.93,alto=ancho*192/1024;
    // Misma proyección que el atlas con sus 3 px de margen para mipmaps.
    const X=u=>(u-512)*ancho/1018,Y=v=>(96-v)*alto/186,t=(corte-3)/1018;
-   group('acrílico',()=>at(o.p.hall[1]/2,3.51,-.484-QX.local.frente,N,()=>{
+   group('acrílico',()=>at(o.p.hall[1]/2,altura,plano(),N,()=>{
      sign('fachada',ancho*(t-1)/2,0,0,ancho*t,0,alto,'halo',[0,0,t*escala,1]);
      sign('fachada',ancho*t/2,0,0,ancho*(1-t),0,alto,'graphic',[t,0,1-t,1]);
      for(const {ambar,curvas} of partes){

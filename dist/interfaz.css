@@ -41,7 +41,7 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #llegada .calzada{position:relative;overflow:hidden;border-radius:20px;background:#ffffff38;height:clamp(9px,1.45vw,13px)}
 #llegada .avance{position:relative;left:-100%;height:100%;background:var(--sun);border-radius:inherit}
 #llegada .calzada::after{content:"";position:absolute;inset:50% 0 auto;height:2px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,transparent 0 9px,#0b303c 9px 22px,transparent 22px 31px)}
-#llegada .viaje,#llegada .avance{animation:reparto 10s cubic-bezier(.12,.64,.18,1) both;will-change:transform}
+#llegada .viaje,#llegada .avance{animation:reparto 7.6s cubic-bezier(.12,.64,.18,1) both;will-change:transform}
 #llegada strong{display:block;margin-top:clamp(18px,3.4vh,32px);font-size:clamp(20px,3.7vw,32px);letter-spacing:-.03em;line-height:1.1}
 @keyframes reparto{from{transform:translateX(0)}to{transform:translateX(94%)}}
 @keyframes suspension{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
@@ -311,16 +311,12 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 
 /* Portada sobre el escaparate. La cámara vive en el escenario, sin imagen de fondo. */
 #desk03:is(.menu,.modes,.solo,.coop,.tutorial,.trained,.room){background:linear-gradient(90deg,#031218f5 0,#06181ce0 21%,#0923288a 47%,transparent 83%),linear-gradient(0deg,#07141be0,transparent 50%);color:white;justify-content:flex-start;padding:4vh 8.8vw}
-#desk03.menu{padding:0;background:radial-gradient(ellipse at 50% 39%,transparent 24%,#08141a38 72%,#020a0dba),linear-gradient(#07172249,transparent 24%,transparent 45%,#03161da1 70%,#031216f0)}
+#desk03.menu{padding:0;background:linear-gradient(#03141dbd,transparent 34% 63%,#02101aec 96%),radial-gradient(ellipse at center,transparent 42%,#05192966 92%)}
 #desk03:is(.menu,.modes,.solo,.coop,.tutorial,.room,.trained):after{content:"";position:absolute;inset:0;pointer-events:none;border-block:3.75vh solid #020709}
-#desk03 button.begin04{display:block;width:100%;height:100%;position:relative;color:white;background:none;border-radius:0;cursor:default;letter-spacing:0;box-shadow:none;filter:none}
-.title04,.start04{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:1vh}
-.title04{bottom:20vh;flex-direction:column;animation:enter04 1.4s ease both}
+#desk03 button.begin04{display:block;width:100%;height:100%;position:relative;color:white;background:none;border-radius:0;cursor:pointer;letter-spacing:0;box-shadow:none;filter:none}
 .brand04{width:min(54vh,62vw,530px);aspect-ratio:496/96;display:block;background:url(marca/logo_inverso.svg) no-repeat center/contain;filter:drop-shadow(0 4px 12px #04131a91)}
-.title04 em{font-weight:400;font-size:clamp(16px,2.65vh,30px);letter-spacing:.065em;text-shadow:0 2px 10px #031a22;color:#fff7dc}
-.start04{bottom:8.7vh;cursor:pointer;gap:12px;text-transform:uppercase;font-size:clamp(12px,1.85vh,21px);letter-spacing:.15em;animation:pulse04 2.7s infinite ease-in-out}
+.start04{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;white-space:nowrap;bottom:11vh;gap:16px;text-transform:uppercase;font-size:clamp(13px,2.05vh,24px);letter-spacing:.13em;text-shadow:0 2px 6px #031216;animation:pulse04 2.7s infinite ease-in-out}
 .start04:before,.start04:after{content:"";height:2px;background:var(--sun);width:clamp(12px,3vw,48px);transform:skew(-30deg)}
-.start04 kbd{height:auto;width:auto;line-height:1.18;display:inline-flex;align-items:center;text-transform:uppercase;background:var(--sun);color:#09282d;letter-spacing:.08em;border:0;border-radius:4px;font:inherit;padding:.3em .65em;box-shadow:0 3px #94621b}
 @keyframes pulse04{0%,100%{opacity:.75}45%{opacity:1}}
 @keyframes enter04{from{opacity:0;margin-bottom:-9px}to{opacity:1;margin-bottom:0}}
 .done04{display:flex;align-items:flex-start;flex-direction:column;max-width:90vw;width:min(570px,78vw);gap:1vh;animation:enter04 .45s ease-out both}
@@ -368,7 +364,7 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #desk03 .action04,#ui03 .action04{outline:3px solid #ffba39;outline-offset:2px}
 #desk03 .x03.action04{outline-offset:0}
 @media(max-height:580px),(max-width:700px){
- .title04{bottom:22vh}.start04{bottom:8vh;gap:7px}.title04 em{font-size:clamp(13px,3.1vh,19px)}
+ .start04{bottom:9vh;gap:8px}
  #desk03:is(.solo,.coop,.tutorial,.room) .content03 p,.coach04{font-size:14px}
  #point04{font-size:11px;padding:3px 6px}#beacon04 svg{width:28px;height:24px}
  #beacon04>div{bottom:11px;gap:2px}
@@ -376,15 +372,14 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
  #desk03.radio04 footer{gap:6px;bottom:1.5vh}
 }
 @media(max-width:620px) and (orientation:portrait){
- .title04{bottom:22vh}.title04 .brand04{width:76vw}.title04 em{font-size:4.4vw}
- .start04{bottom:10vh;letter-spacing:.08em;font-size:3.3vw}
+ .start04{bottom:12vh;gap:8px;letter-spacing:.08em;font-size:min(3.5vw,20px)}
  #ui03 #tip03{max-width:95vw}
  #desk03:is(.modes,.room,.coop,.solo,.tutorial){background:linear-gradient(90deg,#06171be6,#03131899)}
  #desk03.radio04 footer{left:3vw;right:3vw;bottom:6vh}
  #desk03.radio04 button{font-size:12px}
  #desk03:is(.solo,.coop,.tutorial,.room) .card03{width:84vw}
 }
-@media(prefers-reduced-motion:reduce){.title04,.start04,.wav04 i,#beacon04 svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.start04,.wav04 i,#beacon04 svg{animation:none}}
 #stamp04{position:fixed;top:15%;left:50%;transform:translateX(-50%) rotate(-2deg);background:#f6f6ec;color:#145752;box-shadow:0 5px 16px #021b2855;pointer-events:none;display:flex;gap:.6em;align-items:center;z-index:2;border:3px double;padding:8px 16px;animation:seal04 .29s ease-out both}
 #stamp04 strong{letter-spacing:.02em}#stamp04 span{border-left:1px dashed;padding-left:.65em}
 @keyframes seal04{from{opacity:.25;scale:1.25}70%{scale:.96}to{opacity:1;scale:1}}
@@ -651,6 +646,19 @@ body.mission:has(#carrying) #pocket06{bottom:96px}
  #desk03:is(.solo,.coop,.room,.tutorial){background:#071c25d9}
 }
 @media(prefers-reduced-motion:reduce){.team09,.go09,.option09:after{transition:none}}
+
+/* Acceso a la guía desde el selector de modos. */
+#desk03 .switch09 .settings09{color:#ffdc94;gap:.7em;min-height:40px;background:none;box-shadow:none;border-radius:0;font-size:clamp(14px,1.25vw,21px);padding:.5em 0 .5em .4em}
+#desk03 .settings09 svg{width:1.32em;height:1.32em;color:var(--sun);transition:transform .2s}
+#desk03 .settings09:is(:hover,:focus-visible){color:white}
+#desk03 .settings09:is(:hover,:focus-visible) svg{transform:rotate(-10deg) scale(1.09)}
+@media(max-width:540px){
+ #desk03 .switch09 .settings09{min-width:40px;justify-content:center;padding:0;font-size:18px}
+ .settings09 span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .switch09 header{gap:2.7vw}
+}
+@media(prefers-reduced-motion:reduce){#desk03 .settings09 svg{transition:none}}
+
 body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,104px) + 30px)}
 @media(max-height:610px),(max-width:750px){
  body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,80px) + 18px)}

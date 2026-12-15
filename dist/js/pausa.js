@@ -60,7 +60,8 @@
    const el=build(),sheet=el.querySelector('.qp-sheet'),note=el.querySelector('.qp-note'),legend=el.querySelector('.qp-legend');
    const stage=document.getElementById(split?'dividida19':'game');
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-   const available=()=>!document.getElementById('llegada')&&(bank||['prep','live','close'].includes(see()?.phase));
+   let configuring=false;
+   const available=()=>!document.getElementById('llegada')&&(configuring||bank||['prep','live','close'].includes(see()?.phase));
    let page,profile,part=0,selected,capture,hold=false,usePad=false,attempt,day,previousFocus;
    let temporary='',until=0;
    function help(){
@@ -72,7 +73,7 @@
      else if(online())text=see()?.pausedTogether?'Ambos en pausa · Reloj detenido':'El reloj sigue hasta que ambos estén en pausa';
      else if(page==='controls'||page==='bindings')text=page==='bindings'&&profile==='pad'?'En menús, A acepta y B vuelve':'Los cambios se guardan automáticamente';
      else if(page==='sound')text='Ajusta con ← → o arrastra la marca';
-     else if(page==='main')text=split?'Dúo local · Ambos jugadores en pausa':bank?'Banco libre':see()?.practice?'Práctica guiada':see()?.one?'1 jugador':'Dúo por turnos';
+     else if(page==='main')text=configuring?'Los cambios se guardan en este dispositivo':split?'Dúo local · Ambos jugadores en pausa':bank?'Banco libre':see()?.practice?'Práctica guiada':see()?.one?'1 jugador':'Dúo por turnos';
      if(note.textContent!==text)note.textContent=text;
      const hint=usePad?'Cruceta · Elegir<br>A Aceptar &nbsp; B Volver':'↑ ↓ Elegir &nbsp; ↵ Aceptar<br>Esc Volver';
      if(legend.dataset.pad!==String(usePad)){legend.dataset.pad=usePad;legend.innerHTML=hint}
@@ -109,11 +110,15 @@
      return '<div class="qp-question">'+title(heading)+'<p>'+detail+'</p></div>'+row('back','Cancelar','back')+row('accept',label,'check')
    }
    function content(){
+     if(configuring&&page==='main')return line('controls','Controles','controls')+line('sound','Sonido','audio')+
+       line('back','Volver a los modos','back');
      switch(page){
        case 'main':return line('play','Volver al juego','play')+line('controls','Controles','controls')+line('sound','Sonido','audio')+
          line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
        case 'controls':return title('Controles')+level('mouse','Sensibilidad del mouse')+level('stick','Sensibilidad del control')+
-         (split?row('left','Asignar teclas · J1','keys')+row('right','Asignar teclas · J2','keys'):row('solo','Asignar teclas','keys'))+
+         (split?'':row('solo',configuring?'Teclado · 1 jugador y online':'Asignar teclas','keys'))+
+         (split||configuring?row('left',configuring?'Pantalla dividida · J1':'Asignar teclas · J1','keys')+
+           row('right',configuring?'Pantalla dividida · J2':'Asignar teclas · J2','keys'):'')+
          row('pad','Asignar botones del control','controls')+backRow();
        case 'bindings':return bindingRows();
        case 'sound':return title('Sonido')+song()+level('master','General')+level('music','Música')+level('effects','Efectos')+level('alerts','Avisos')+
@@ -122,7 +127,7 @@
          bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú inicial');
        case 'restart':return confirm(bank?'¿Reiniciar el banco?':'¿Reiniciar la jornada?',bank?'Se retirarán todos los objetos del ensayo.':
          'Se perderá lo hecho hoy. Conservarás los días anteriores.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),online()?'Confirmar reinicio':'Reiniciar');
-       case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':split?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
+       case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':profile!=='solo'?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
        case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir Reiniciar jornada en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
      }
    }
@@ -273,23 +278,27 @@
      if(!capture)mark(item,false,false);
      choose(item.dataset.qp)
    };
-   function open(padMode=false){
-     if(!el.hidden||!available())return;
+   function open(padMode=false,fromModes=false){
+     if(!el.hidden||document.getElementById('llegada'))return;
+     configuring=fromModes;
+     if(!available())return;
      usePad=padMode===true;previousFocus=document.activeElement;
      hold=true;el.hidden=false;freeze(true);
      if(!available()){close();return}
      const s=see(),site=QX.local.i+1,lot=s?.lot||'000';
      day=s?.day;attempt=s?.attempt;
-     el.querySelector('#qpSite').textContent=QX.local.nombre;
-     el.querySelector('#qpDay').textContent=bank?'Banco libre':s.practice?'Inducción':'Día '+(s.camp?.dia||s.day+1)+' de 7';
+     el.classList.toggle('qp-settings',configuring);
+     el.querySelector('#qpTitle').textContent=configuring?'CONFIGURACIÓN':'PAUSA';
+     el.querySelector('#qpSite').textContent=configuring?'':QX.local.nombre;
+     el.querySelector('#qpDay').textContent=configuring?'':bank?'Banco libre':s.practice?'Inducción':'Día '+(s.camp?.dia||s.day+1)+' de 7';
      el.querySelector('#qpFolio').textContent='N° '+two(site)+'–'+lot;
      el.querySelector('.qp-code span').textContent='QX '+two(site)+' '+lot+' '+two(attempt||1);
-     stage.inert=true;document.body.classList.add('qp-paused');
+     stage.inert=true;document.body.classList.toggle('qp-paused',!configuring);
      page=null;go('main');audio.start();audio.fx('paper')
    }
    function close(){
      if(!hold)return;
-     hold=false;el.hidden=true;stage.inert=false;capture=null;
+     hold=false;configuring=false;el.hidden=true;stage.inert=false;capture=null;
      document.body.classList.remove('qp-paused');
      for(const old of el.querySelectorAll('.qp-old'))old.remove();
      if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
@@ -301,6 +310,6 @@
      if(page==='sound'&&sheet.querySelector('.qp-song strong').textContent!==audio.title)go('sound',selected.dataset.qp,false);
      help()
    }
-   return {open,update,key,pad,get active(){return hold},get available(){return available()}}
+   return {open,configure:padMode=>open(padMode,true),update,key,pad,get active(){return hold},get available(){return available()}}
  }
 })();
