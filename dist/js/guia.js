@@ -35,7 +35,11 @@ function suggest(s,solo=false,touch=false){
  const useList=touch?'Toca la tablilla arriba':'Pulsa T';
  const pause=(step,text)=>next(step,text);
  const down=(step,text)=>choose(step,text,'D1','D1 · Documentos');
- const desk=(step,text)=>choose(step,text,'pc','PC · Despacho');
+ const desk=(step,text)=>{
+   if(D||!s.camp)return choose(step,text,'pc','PC · Despacho');
+   const nearest=QX.puestos.reduce((best,m)=>Math.abs(me.x-m.x)<Math.abs(me.x-best.x)?m:best).i+1;
+   return choose(step,text,'pc'+nearest,'PC '+QX.numero(nearest)+' · Inventario')
+ };
  const window=(step,w,text)=>choose(step,text,'v'+w,'Ventanilla '+digits(w));
  const summon=(w,o)=>choose(QX.retiro(w)?'Llamar para retiro':'Llamar para envío',
    'Abre el PC '+QX.numero(w)+' con E y elige «Llamar siguiente» para atender a '+o.no+'.','pc'+w,'PC '+QX.numero(w)+' · Turnos');
@@ -92,7 +96,7 @@ function suggest(s,solo=false,touch=false){
    if(pending)return choose(s.descarga?.codigo===pending.codigo?'Descargar la segunda tanda':'Descargar el camión','Sube por la escalera y pide '+pending.codigo+' en '+pending.canal+' con E.','b'+(+pending.canal[1]-1),pending.canal);
    const loose=boxes.find(b=>b.floor?.y>2);
    if(loose)return grab('Recuperar caja',loose,'Sube y recoge '+loose.id+' para completar su traslado.');
-   return desk('Inventario','Sube al PC de Despacho. '+inventory);
+   return desk('Inventario','Abre Inicio → Inventario de Despacho en cualquier PC. '+inventory);
  }
  const leg=(b,up)=>{
    const largo=QX.local.i>=2&&(!up&&rows.findIndex(v=>v.codigo===b.id)%QX.local.filas>=3||up&&me.z>15);
@@ -290,15 +294,18 @@ QX.ayudaPanel=function(s,mode,w,dest){
    const wrong=diff.find(x=>x.includes('tablilla'))?.split(' ')[0];
    const next=rows.find(v=>(v.first||v.direct)&&v.mark!=='Conforme');
    if(next?.direct)return at('Entregaste '+next.codigo+' directo al cliente. Marca Conforme en la lista. En el PC figura como «Directo».','mark:'+next.codigo+':Conforme',next.codigo);
-   if(next)return at(next.codigo+' llegó a '+next.first+'. Marca Conforme. Anota esta misma repisa en el PC de arriba.','mark:'+next.codigo+':Conforme',next.codigo);
+   if(next)return at(next.codigo+' llegó a '+next.first+'. Marca Conforme. Anota la misma repisa en Inventario de Despacho desde cualquier PC.','mark:'+next.codigo+':Conforme',next.codigo);
    if(wrong&&rows.some(v=>v.codigo===wrong&&v.ack===v.mark))return at('El acuse de '+wrong+' no coincide. Comprueba lo que llegó, corrige la marca y vuelve a presentar en D1.','',wrong);
    if(!s.downloaded||!s.canAudit&&rows.some(v=>!v.first&&!v.direct&&!v.pass&&v.mark!=='Conforme')){
      if(s.one&&s.practice&&s.list.some(o=>o.type==='retiro'))return at('Vuelve a la '+QX.numero(1)+' para revisar la boleta y entregar la caja. Después podrás marcar Conforme.','close');
      return at(rows.some(v=>v.first||v.direct)?'Ya anotaste la llegada. Guarda y vuelve por la siguiente caja.':'Cierra la tablilla y sube a Despacho. Pide cada caja por B y envíala abajo por A.','close')
    }
    if(rows.some(v=>!v.mark||v.mark==='Revisar'))return at('Marca cada llegada. Usa Falta solo para un código ausente del camión.');
-   if(s.delivered&&rows.every(v=>v.ack===v.mark))return at(s.sent&&!diff.length?'La lista y el inventario ya cuadran.':'El chofer ya firmó. Sube al PC de Despacho, revisa los registros y envía el inventario.','close');
-   return mode==='D1'?at('Comprueba las marcas y entrega la lista. El acuse del chofer permite enviar el inventario de arriba.','present'):at('Lista marcada. Guarda y vuelve a D1. Ahí debes entregar la lista al chofer.','close')
+   if(s.delivered&&rows.every(v=>v.ack===v.mark))return at(s.sent&&!diff.length?'La lista y el inventario ya cuadran.':'El chofer ya firmó. En cualquier PC abre Inicio → Inventario de Despacho y envía la planilla.','close');
+   return mode==='D1'?at('Comprueba las marcas y entrega la lista. El acuse del chofer permite enviar el inventario desde cualquier PC.','present'):at('Lista marcada. Guarda y vuelve a D1. Ahí debes entregar la lista al chofer.','close')
+ }
+ if(mode==='win'&&s.delivered&&(!s.sent||diff.length)&&!s.list.length&&s.canAudit){
+   return at('Abre Inicio y elige Inventario de Despacho para completar la planilla.','xp:menu')
  }
  if(mode==='pc'){
    const bad=diff.find(x=>x.includes('casillero'))?.split(' ')[0],entry=rows.find(v=>v.codigo===bad);

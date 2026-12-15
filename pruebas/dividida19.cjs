@@ -40,6 +40,12 @@ g.pose(0,17.86,5.61);g.pose(1,12.125,11.933,2.88);
 g.command(1,'order',{},false);g.command(0,'order');
 const code=g.view(0).rows[0].codigo;
 g.command(1,'draft',{code,x:'L1'});
+// J1 edita abajo y J2 sigue desde arriba. Una edición obsoleta se rechaza.
+g.pose(0,QX.sitios.pc3.x,5.7);
+g.command(0,'draft',{k:3,code,x:'L2',previous:'L1'});
+assert.equal(g.view(1).rows[0].entry,'L2');
+g.command(1,'draft',{code,x:'Falta',previous:'L1'},false);
+g.command(1,'draft',{code,x:'L1',previous:'L2'});
 g.command(0,'mark',{code,x:'Conforme'});
 assert.equal(g.view(0).rows[0].mark,'Conforme');
 assert.equal(g.view(1).rows[0].entry,'L1');

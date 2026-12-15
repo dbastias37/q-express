@@ -51,11 +51,38 @@ QX.rotulos=function(O){
    b(0,0,w,h,'#fcfaf1');t('Q-express',23,52,33,P);t('CONTROL DE LOTE',23,103,26,P);b(21,122,275,3,P);
    for(let i=0;i<6;i++){let y=170+i*40;b(18,y-19,20,20,P);b(21,y-16,14,14,W);b(48,y-18,228,4,P);b(48,y-9,134,4,'#b4c0c0')}
  });
+ // El marco y la barra también se ven antes de acercarse al monitor.
+ function frame(t,b,w,h,c,title,status){
+   const blue=c.createLinearGradient(0,0,0,44);
+   for(const [y,color] of [[0,'#7acaff'],[.16,'#1670fa'],[.6,'#034ae1'],[1,'#096afe']])blue.addColorStop(y,color);
+   b(0,0,w,44,blue);b(0,43,3,h-43,'#074ada');b(w-3,43,3,h-43,'#074ada');
+   if(title==='Inventario de Despacho'){
+     b(10,8,28,28,'#0c774b');b(32,10,8,24,W);
+     for(const j of [15,21,27])b(32,j,7,2,'#3d9d75');
+     t('X',21,30,22,W,700,'center')
+   }else{
+     c.save();c.translate(21,22);c.rotate(-Math.PI/4);c.lineWidth=2.6;c.strokeStyle=W;
+     c.beginPath();c.moveTo(-10,12);c.lineTo(-10,-6);c.lineTo(-4,-12);c.lineTo(4,-12);c.lineTo(10,-6);c.lineTo(10,12);c.closePath();c.stroke();b(-2,-6,4,4,W);c.restore()
+   }
+   t(title,47,31,26,W,700,'left',w-160);
+   b(w-100,9,25,25,'#5197ff');b(w-69,9,25,25,'#5197ff');
+   b(w-64,15,15,13,W);b(w-62,19,11,7,'#3271e6');b(w-38,8,28,27,'#e65226');
+   t('−',w-87,32,24,W,700,'center');t('×',w-24,31,25,W,700,'center');
+   b(0,h-39,w,39,'#1b59d2');b(0,h-39,w,3,'#6aa9ff');
+   const green=c.createLinearGradient(0,h-37,0,h);
+   green.addColorStop(0,'#88d37a');green.addColorStop(.28,'#3d9e38');green.addColorStop(1,'#217420');
+   b(0,h-37,109,37,green);
+   c.save();c.translate(11,h-30);c.transform(1,0,-.16,1,0,0);
+   b(0,0,10,10,'#ff5423');b(12,1,10,10,'#91df3b');b(0,12,10,10,'#59b9ff');b(12,13,10,10,'#ffd436');c.restore();
+   t('Inicio',39,h-10,22,W,700,'left',62);
+   b(116,h-34,245,30,'#0c45ab');t(title,127,h-11,20,W,700,'left',221);
+   if(status)t(status,w-13,h-10,20,W,700,'right',108)
+ }
  function update(){
   // Las pantallas de reposo comparten la paleta y los datos de cada aplicación.
   const st=O.estado,rows=st?.rows||[],scale=st?.boxes.find(q=>q.loc==='peso');
-  paint('guia',(scale?.id||'')+'/'+(st?.list?.length||0),(t,b,w,h)=>{
-    b(0,0,w,h,'#edf3fa');b(0,0,w,50,'#105599');t('Atención y guías',17,35,31);
+  paint('guia',(scale?.id||'')+'/'+(st?.list?.length||0),(t,b,w,h,c)=>{
+    b(0,0,w,h,'#edf3fa');
     b(17,68,205,146,W);b(234,68,239,146,W);
     t('BALANZA  '+QX.numero(4),28,100,22,'#47739e');t(scale?.id||'En espera',28,153,30,P);
     t(scale?QX.kg(scale.g):'Plataforma libre',28,185,20,B);
@@ -64,10 +91,10 @@ QX.rotulos=function(O){
       t(QX.centros[scale.center],250,141,26,P,700,'left',211);
       for(let i=0;i<45;i++)b(250+i*4.2,157,1+i%3,34,P)
     }else t('Sin encomienda',250,152,25,B);
-    b(0,231,w,45,'#143c67');t('Q-Express',16,262,25);t('Turnos   '+(st?.list.length||0),471,262,23,W,700,'right')
+    frame(t,b,w,h,c,'Atención y guías','Fila  '+(st?.list.length||0))
   });
-  paint('inventario',JSON.stringify(rows.map(v=>[v.codigo,v.entry]))+st?.sent,(t,b,w,h)=>{
-    b(0,0,w,h,W);b(0,0,w,50,'#156343');t('Inventario de Despacho',17,35,31);if(rows.length>3)t(rows.length+' cajas',473,35,25,W,700,'right');
+  paint('inventario',JSON.stringify(rows.map(v=>[v.codigo,v.entry]))+st?.sent,(t,b,w,h,c)=>{
+    b(0,0,w,h,W);
     b(0,50,w,48,'#dcece5');
     ['#','Código','Canal','Repisa'].forEach((v,j)=>t(v,[11,65,211,347][j],83,23,P));
     for(let j=0;j<3;j++){
@@ -76,16 +103,16 @@ QX.rotulos=function(O){
       if(row){t(row.codigo,65,y+30,22,P);t(row.canal,211,y+30,22,P);t(row.entry||'—',347,y+30,22,P,700,'left',130)}
     }
     for(const x of [45,193,330])b(x,50,2,180,'#b4ccc2');
-    b(0,230,w,46,'#156343');t(st?.sent?'Enviado':'Plantilla de inventario',16,261,23);
+    frame(t,b,w,h,c,'Inventario de Despacho',st?.sent?'Enviado':rows.length+' cajas');
   });
   if(O.mission)QX.carteles(paint,st);
   const {turn}=O,peso=st?{g:scale?.g||0,stable:scale&&scale.scale.at<=st.clock}:O.peso;
   if(QX.local.i>=2){
     const v=st?.boxes.find(b=>b.loc==='peso6'),ok=v&&v.scale.at<=st.clock;
-    paint('guia6',[v?.id,ok,st?.list?.length].join('/'),(t,b,w,h)=>{
-      b(0,0,w,h,'#edf3fa');b(0,0,w,44,'#105599');t('Atención y guías   /   '+QX.numero(6),16,33,30);
-      t('BALANZA '+QX.numero(6),15,81,23,B);t(v?.id||'En espera',15,125,35,P);t(ok?QX.kg(v.g):'— kg',15,162,26,B);
-      t('DESTINO',270,81,23,B);t(v?QX.centros[v.center]:'—',270,125,29,P)
+    paint('guia6',[v?.id,ok,st?.list?.length].join('/'),(t,b,w,h,c)=>{
+      b(0,0,w,h,'#edf3fa');
+      t('BALANZA '+QX.numero(6),15,71,21,B);t(v?.id||'En espera',15,103,29,P);t(ok?QX.kg(v.g):'— kg',15,130,22,B);
+      t('DESTINO',270,71,21,B);t(v?QX.centros[v.center]:'—',270,109,27,P,700,'left',230);frame(t,b,w,h,c,'Atención y guías',QX.numero(6))
     });
     paint('peso6',[v?.id,ok].join('/'),(t,b,w,h)=>{b(0,0,w,h,'#092527');t(ok?QX.kg(v.g):QX.numero(6)+'  /  — kg',w/2,72,58,ok?M:W,700,'center')});
   }

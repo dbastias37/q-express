@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es-CL">
 <head>
-<meta charset="utf-8"><title>Q-Express · 20</title>
+<meta charset="utf-8"><title>Q-Express · 20.1</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#103b46">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByb2xlPSJpbWciPjx0aXRsZT5RLWV4cHJlc3Mg4oCiIHPDrW1ib2xvPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyIDQpIHNjYWxlKDEpIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiMxMDNCNDYiIGQ9Ik0yMyAzSDU5UTc5IDMgNzkgMjNWNTlRNzkgNzkgNTkgNzlIMjNRMyA3OSAzIDU5VjIzUTMgMyAyMyAzWk0yNyAyMFEyMCAyMCAyMCAyN1Y1NVEyMCA2MiAyNyA2Mkg1NVE2MiA2MiA2MiA1NVYyN1E2MiAyMCA1NSAyMEg0OFYzN0w0MSAzM0wzNCAzN1YyMFoiLz48cGF0aCBmaWxsPSIjRkZCQTM5IiBkPSJNMzkgNDhINjJMOTEgODJINjhaIi8+PC9nPjwvc3ZnPg==">
@@ -773,18 +773,13 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
 #desk03 .term10 .content03{display:block;flex:auto;min-height:0;padding:0;overflow:auto;overscroll-behavior:contain;line-height:inherit;scrollbar-width:thin;scrollbar-color:#94a6b4 #e0e8ef}
 #desk03 .term10 i{display:inline-flex;align-items:center;vertical-align:middle;flex:none}
 #desk03 .term10 i svg{width:1.2em;height:1.2em}
-#desk03 .term10 :is(.t10title,.t10foot,.t10tools,.t10fx,.t10pair,.t10caption,.t10destination,.t10courier,.t10parcel,.t10city){display:flex;align-items:center;justify-content:space-between;gap:.7em}
-#desk03 .term10 :is(.t10title,.t10foot,.t10tools,.t10fx)>span,#desk03 .term10 .t10pair small,#desk03 .term10 .t10courier>div{display:flex;align-items:center;gap:.5em}
-#desk03 .term10 button{gap:.45em;min-height:2.35em;padding:.47em .85em;border:1px solid #b2c4d5;background:#fff;color:#19344f;border-radius:4px;font-size:1em;line-height:1.2}
-#desk03 .term10 button:enabled:hover{background:#e2f1ff;color:#0d4679;border-color:#3b84c2;box-shadow:none;filter:none}
-#desk03 .term10 button:disabled{color:#627485;background:#e8edf2;border-color:#cbd5de;opacity:1;filter:none;box-shadow:none}
-#desk03 .term10 button.t10main:enabled{background:var(--accent10);color:#fff;border-color:var(--title10)}
-#desk03 .term10 button.t10main:enabled:hover{background:var(--title10)}
-#desk03 .term10 .t10title{background:var(--title10);color:#fff;padding-left:var(--pad10);flex:none;font-weight:700}
-#desk03 .term10 .t10station{font-size:.9em;font-weight:400;opacity:.95;margin-left:auto}
-#desk03 .term10 .t10exit{border:0;border-left:1px solid #fff4;border-radius:0;color:#fff;background:none;font-weight:400}
-#desk03 .term10 .t10exit:enabled:hover{background:#c93b36;color:white}
-#desk03 .term10 .t10exit:is(:focus-visible,.action04){outline-offset:-3px}
+#desk03 .term10 :is(.t10foot,.t10tools,.t10fx,.t10pair,.t10caption,.t10destination,.t10courier,.t10parcel,.t10city){display:flex;align-items:center;justify-content:space-between;gap:.7em}
+#desk03 .term10 :is(.t10foot,.t10tools,.t10fx)>span,#desk03 .term10 .t10pair small,#desk03 .term10 .t10courier>div{display:flex;align-items:center;gap:.5em}
+#desk03 .term10 :where(.t10app) button{gap:.45em;min-height:2.35em;padding:.47em .85em;border:1px solid #b2c4d5;background:#fff;color:#19344f;border-radius:4px;font-size:1em;line-height:1.2}
+#desk03 .term10 :where(.t10app) button:enabled:hover{background:#e2f1ff;color:#0d4679;border-color:#3b84c2;box-shadow:none;filter:none}
+#desk03 .term10 :where(.t10app) button:disabled{color:#627485;background:#e8edf2;border-color:#cbd5de;opacity:1;filter:none;box-shadow:none}
+#desk03 .term10 :where(.t10app) button.t10main:enabled{background:var(--accent10);color:#fff;border-color:var(--title10)}
+#desk03 .term10 :where(.t10app) button.t10main:enabled:hover{background:var(--title10)}
 #desk03 .term10 .t10foot{flex:none;padding:.53em var(--pad10);border-top:1px solid var(--rule10);background:#fff}
 #desk03 .term10 .t10foot>span{font-size:.94em;color:#45566a}
 #desk03 .term10 .t10foot>span>b{color:var(--title10);border-right:1px solid var(--rule10);padding-right:.7em;white-space:nowrap}
@@ -868,7 +863,6 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
 @container (max-width:610px){
  #desk03 .term10 .t10columns{grid-template-columns:100%}
  #desk03 .term10 .t10preview{border-left:0;border-top:1px solid var(--rule10)}
- #desk03 .term10 .t10station{font-size:.8em}
  #desk03 .term10 .t10foot>span{display:block;font-size:.87em}
  #desk03 .term10 .t10foot>span>i{display:none}
  #desk03 .term10 .t10foot>span>b{border:0;display:block}
@@ -889,8 +883,6 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
  #desk03 .term10 .t10edit select{min-height:2.9em}
 }
 @container (max-width:470px){
- #desk03 .term10 .t10title>.t10station{display:none}
- #desk03 .term10 .t10title{font-size:.95em}
  #desk03 .term10 .t10tools .t10state{font-size:.92em}
  #desk03 .term10 .t10foot button{padding-inline:.6em}
  #desk03 .term10 .t10fx output:first-child{width:2.8em}
@@ -898,7 +890,6 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
 @container (max-width:360px){
  #desk03 .term10 thead tr+tr th:not(:first-child){padding:.4em .32em}
  #desk03 .term10 .t10table{font-size:.93em}
- #desk03 .term10 .t10title{font-size:.92em}
  #desk03 .term10 .t10targets button{font-size:.86em}
 }
 @container (max-height:480px){
@@ -1671,6 +1662,135 @@ body.reading18 #critical{pointer-events:none;top:auto;bottom:4px;left:0;max-widt
  .split19 #ui03 #tip03{bottom:86px;width:94vw;font-size:15px;padding:.45em .65em}
  body.split19.mission:not(.inShop05) #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,90px) + 95px)}
  .split19 #ui03 #tip03 .foto{width:2.35em}
+}
+
+/* Escritorio de los monitores. Las medidas dependen del monitor, también en Dúo. */
+#window>.term10{container-type:size;flex:1;width:100%;min-height:0}
+.xpShell{
+ --bar:clamp(30px,6.9cqh,54px);--edgeXP:clamp(2px,.3cqw,4px);
+ --gloss:linear-gradient(#6aacff 0%,#2d89ff 6%,#0a63fb 18%,#034ee7 52%,#0054e9 74%,#126aff 93%,#0647cf);
+ position:relative;display:flex;flex-direction:column;height:100%;isolation:isolate;
+ font:clamp(14px,min(1.95cqw,3.4cqh),23px)/1.25 Tahoma,Plex,sans-serif;color:white;background:#1350af
+}
+.xpArea{position:relative;flex:auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ background:radial-gradient(ellipse 105% 77% at 19% 140%,#043984 87%,#5fbaff 87.3%,#2972d4 87.6%,transparent 88%),
+ radial-gradient(ellipse 98% 89% at 104% 134%,#1552a0 87%,#54baff 87.3%,#65d6f5 87.6%,transparent 88%),
+ linear-gradient(147deg,#062f7d,#0c67cd 52%,#58bcfa)}
+.xpArea:before{content:'';position:absolute;inset:0 8% 0 auto;width:43%;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTYgOTYiIHdpZHRoPSI0OTYiIGhlaWdodD0iOTYiIHJvbGU9ImltZyI+PHRpdGxlPlEtZXhwcmVzczwvdGl0bGU+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjRkZGRkZGIiBkPSJNMjMgM0g1OVE3OSAzIDc5IDIzVjU5UTc5IDc5IDU5IDc5SDIzUTMgNzkgMyA1OVYyM1EzIDMgMjMgM1pNMjcgMjBRMjAgMjAgMjAgMjdWNTVRMjAgNjIgMjcgNjJINTVRNjIgNjIgNjIgNTVWMjdRNjIgMjAgNTUgMjBINDhWMzdMNDEgMzNMMzQgMzdWMjBaIi8+PHBhdGggZmlsbD0iI0ZGQkEzOSIgZD0iTTM5IDQ4SDYyTDkxIDgySDY4WiIvPjxnIGZpbGw9IiNGRkZGRkYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg3IDcxKSBzY2FsZSgwLjA5OTYwMzYgLTAuMDk5NjAzNikiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGQ9Ik02OCAxOThWMzEySDM2NFYxOThaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAwIDApIiBkPSJNMjk2IC0xNFEyMjIgLTE0IDE2NS41IDE3LjVRMTA5IDQ5IDc3LjUgMTA2LjVRNDYgMTY0IDQ2IDI0MlYyNTRRNDYgMzMyIDc3LjAgMzg5LjVRMTA4IDQ0NyAxNjQuMCA0NzguNVEyMjAgNTEwIDI5NCA1MTBRMzY3IDUxMCA0MjEuMCA0NzcuNVE0NzUgNDQ1IDUwNS4wIDM4Ny41UTUzNSAzMzAgNTM1IDI1NFYyMTFIMTc0UTE3NiAxNjAgMjEyLjAgMTI4LjBRMjQ4IDk2IDMwMCA5NlEzNTMgOTYgMzc4LjAgMTE5LjBRNDAzIDE0MiA0MTYgMTcwTDUxOSAxMTZRNTA1IDkwIDQ3OC41IDU5LjVRNDUyIDI5IDQwOC4wIDcuNVEzNjQgLTE0IDI5NiAtMTRaTTE3NSAzMDVINDA3UTQwMyAzNDggMzcyLjUgMzc0LjBRMzQyIDQwMCAyOTMgNDAwUTI0MiA0MDAgMjEyLjAgMzc0LjBRMTgyIDM0OCAxNzUgMzA1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk0NSAwKSIgZD0iTTI2IDAgMjA2IDI1MCAyOCA0OTZIMTc0TDI4NyAzMzFIMzA1TDQxOCA0OTZINTY0TDM4NiAyNTBMNTY2IDBINDE4TDMwNSAxNjdIMjg3TDE3NCAwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MDUgMCkiIGQ9Ik03MCAtMjAwVjQ5NkgxOTRWNDM2SDIxMlEyMjkgNDY1IDI2NS4wIDQ4Ny41UTMwMSA1MTAgMzY4IDUxMFE0MjggNTEwIDQ3OS4wIDQ4MC41UTUzMCA0NTEgNTYxLjAgMzk0LjBRNTkyIDMzNyA1OTIgMjU2VjI0MFE1OTIgMTU5IDU2MS4wIDEwMi4wUTUzMCA0NSA0NzkuMCAxNS41UTQyOCAtMTQgMzY4IC0xNFEzMjMgLTE0IDI5Mi41IC0zLjVRMjYyIDcgMjQzLjUgMjMuNVEyMjUgNDAgMjE0IDU3SDE5NlYtMjAwWk0zMzAgOTZRMzg5IDk2IDQyNy41IDEzMy41UTQ2NiAxNzEgNDY2IDI0M1YyNTNRNDY2IDMyNSA0MjcuMCAzNjIuNVEzODggNDAwIDMzMCA0MDBRMjcyIDQwMCAyMzMuMCAzNjIuNVExOTQgMzI1IDE5NCAyNTNWMjQzUTE5NCAxNzEgMjMzLjAgMTMzLjVRMjcyIDk2IDMzMCA5NloiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTExIDApIiBkPSJNNzAgMFY0OTZIMTk0VjQ0MEgyMTJRMjIzIDQ3MCAyNDguNSA0ODQuMFEyNzQgNDk4IDMwOCA0OThIMzY4VjM4NkgzMDZRMjU4IDM4NiAyMjcuMCAzNjAuNVExOTYgMzM1IDE5NiAyODJWMFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDc1IDApIiBkPSJNMjk2IC0xNFEyMjIgLTE0IDE2NS41IDE3LjVRMTA5IDQ5IDc3LjUgMTA2LjVRNDYgMTY0IDQ2IDI0MlYyNTRRNDYgMzMyIDc3LjAgMzg5LjVRMTA4IDQ0NyAxNjQuMCA0NzguNVEyMjAgNTEwIDI5NCA1MTBRMzY3IDUxMCA0MjEuMCA0NzcuNVE0NzUgNDQ1IDUwNS4wIDM4Ny41UTUzNSAzMzAgNTM1IDI1NFYyMTFIMTc0UTE3NiAxNjAgMjEyLjAgMTI4LjBRMjQ4IDk2IDMwMCA5NlEzNTMgOTYgMzc4LjAgMTE5LjBRNDAzIDE0MiA0MTYgMTcwTDUxOSAxMTZRNTA1IDkwIDQ3OC41IDU5LjVRNDUyIDI5IDQwOC4wIDcuNVEzNjQgLTE0IDI5NiAtMTRaTTE3NSAzMDVINDA3UTQwMyAzNDggMzcyLjUgMzc0LjBRMzQyIDQwMCAyOTMgNDAwUTI0MiA0MDAgMjEyLjAgMzc0LjBRMTgyIDM0OCAxNzUgMzA1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwMjAgMCkiIGQ9Ik0yNzYgLTE0UTE3OSAtMTQgMTE3LjAgMjguMFE1NSA3MCA0MiAxNDhMMTU4IDE3OFExNjUgMTQzIDE4MS41IDEyMy4wUTE5OCAxMDMgMjIyLjUgOTQuNVEyNDcgODYgMjc2IDg2UTMyMCA4NiAzNDEuMCAxMDEuNVEzNjIgMTE3IDM2MiAxNDBRMzYyIDE2MyAzNDIuMCAxNzUuNVEzMjIgMTg4IDI3OCAxOTZMMjUwIDIwMVExOTggMjExIDE1NS4wIDIyOC41UTExMiAyNDYgODYuMCAyNzcuMFE2MCAzMDggNjAgMzU3UTYwIDQzMSAxMTQuMCA0NzAuNVExNjggNTEwIDI1NiA1MTBRMzM5IDUxMCAzOTQuMCA0NzMuMFE0NDkgNDM2IDQ2NiAzNzZMMzQ5IDM0MFEzNDEgMzc4IDMxNi41IDM5NC4wUTI5MiA0MTAgMjU2IDQxMFEyMjAgNDEwIDIwMS4wIDM5Ny41UTE4MiAzODUgMTgyIDM2M1ExODIgMzM5IDIwMi4wIDMyNy41UTIyMiAzMTYgMjU2IDMxMEwyODQgMzA1UTM0MCAyOTUgMzg1LjUgMjc4LjVRNDMxIDI2MiA0NTcuNSAyMzEuNVE0ODQgMjAxIDQ4NCAxNDlRNDg0IDcxIDQyNy41IDI4LjVRMzcxIC0xNCAyNzYgLTE0WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1MTIgMCkiIGQ9Ik0yNzYgLTE0UTE3OSAtMTQgMTE3LjAgMjguMFE1NSA3MCA0MiAxNDhMMTU4IDE3OFExNjUgMTQzIDE4MS41IDEyMy4wUTE5OCAxMDMgMjIyLjUgOTQuNVEyNDcgODYgMjc2IDg2UTMyMCA4NiAzNDEuMCAxMDEuNVEzNjIgMTE3IDM2MiAxNDBRMzYyIDE2MyAzNDIuMCAxNzUuNVEzMjIgMTg4IDI3OCAxOTZMMjUwIDIwMVExOTggMjExIDE1NS4wIDIyOC41UTExMiAyNDYgODYuMCAyNzcuMFE2MCAzMDggNjAgMzU3UTYwIDQzMSAxMTQuMCA0NzAuNVExNjggNTEwIDI1NiA1MTBRMzM5IDUxMCAzOTQuMCA0NzMuMFE0NDkgNDM2IDQ2NiAzNzZMMzQ5IDM0MFEzNDEgMzc4IDMxNi41IDM5NC4wUTI5MiA0MTAgMjU2IDQxMFEyMjAgNDEwIDIwMS4wIDM5Ny41UTE4MiAzODUgMTgyIDM2M1ExODIgMzM5IDIwMi4wIDMyNy41UTIyMiAzMTYgMjU2IDMxMEwyODQgMzA1UTM0MCAyOTUgMzg1LjUgMjc4LjVRNDMxIDI2MiA0NTcuNSAyMzEuNVE0ODQgMjAxIDQ4NCAxNDlRNDg0IDcxIDQyNy41IDI4LjVRMzcxIC0xNCAyNzYgLTE0WiIvPjwvZz48L3N2Zz4=) center/contain no-repeat;filter:drop-shadow(0 3px 2px #002b7844)}
+.xpFrame{position:relative;display:flex;flex-direction:column;min-width:0;width:100%;height:100%;overflow:hidden;border-radius:.53em .53em 0 0;
+ background:#0955eb;box-shadow:inset 1px 0 0 #5b9aff,inset -1px 0 0 #0036a8,inset 0 -1px #022dab}
+.xpFrame.xpSmall{width:88%;height:89%;border-radius:.53em .53em .18em .18em;box-shadow:0 6px 19px #0014388a}
+#game .term10 .xpFrame>:is(.t10app,.b10,.xpNet){flex:1;min-height:0;height:auto;width:auto;margin:0 var(--edgeXP) var(--edgeXP);color:#1b2d42;background:#edf2f7}
+#game .t10sheet .xpFrame>:is(.t10app,.b10){background:#f2f5f4}
+.xpTitle,.xpTitle>b,.xpTitle>div,.xpBar,.xpTasks,.xpTray,.xpUser{display:flex;align-items:center}
+.xpTitle{flex:none;min-height:clamp(32px,7cqh,55px);gap:.75em;color:white;padding:.22em .4em .22em 1em;
+ background:var(--gloss);box-shadow:inset 0 1px 1px #c1e2ff,inset 0 -1px #003390;text-shadow:1px 1px 2px #00306c}
+.xpTitle>b{gap:.44em;min-width:0;line-height:1.05}
+.xpTitle>span{font-size:.93em;white-space:nowrap;margin-left:auto}
+.xpTitle>div{gap:.14em;flex:none}
+#game .xpShell :is(.xpTitle,.xpBar,.xpMenu,.xpShortcuts) button{
+ padding:0;border:0;min-height:0;line-height:1.14;border-radius:0;color:inherit;gap:.45em;font:inherit;transition:none;filter:none;box-shadow:none;background:none
+}
+#game .xpShell :is(.xpTitle,.xpBar,.xpMenu,.xpShortcuts) button:focus-visible{outline:2px dotted currentColor;outline-offset:-4px}
+#game .xpShell :is(.xpTitle,.xpBar,.xpMenu,.xpShortcuts) :is(svg,i){display:block;width:1.28em;height:1.28em;flex:none}
+#game .xpShell :is(.xpTitle,.xpBar,.xpMenu,.xpShortcuts) i svg{width:100%;height:100%}
+#game .xpShell .xpTitle button{width:clamp(25px,5.45cqh,40px);aspect-ratio:1;background:linear-gradient(135deg,#83b8ff 0%,#387ffc 42%,#1254df 75%);
+ border:1.5px solid #fff;border-radius:.25em;box-shadow:inset 1px 1px 2px #fff8,inset -2px -2px 3px #0039aa88,1px 1px 1px #002785}
+#game .xpShell .xpTitle button:last-child{background:linear-gradient(135deg,#ffb095,#eb522a 45%,#d1370a 80%);box-shadow:inset 1px 1px 2px #fffa,inset -2px -2px 3px #a32913,1px 1px 1px #002785}
+#game .xpShell .xpTitle button:hover{filter:brightness(1.18)}
+#game .xpShell .xpTitle button:active{filter:brightness(.86)}
+#game .xpShell .xpTitle button svg{width:83%;height:83%}
+#game .term10 .t10work>.t10pair small,#game .term10 .t10weigh .t10pair>div:first-child small,#game .b10 .b10heading{
+ font-size:1.36em;line-height:1.2;font-weight:700;color:#10233b;letter-spacing:-.025em}
+#game .term10 .t10weigh .t10pair>div:first-child small i{font-size:.77em;color:#435b75}
+#game .term10 .t10foot button{white-space:nowrap}
+#game .term10 .t10caption{font-weight:700}
+#game .xpShell .xpShortcuts{position:absolute;inset:0;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:.4em;padding:.9em}
+#game .xpShell .xpShortcuts button{width:7.2em;flex-direction:column;gap:.28em;padding:.45em .14em;font-size:.91em;color:white;text-shadow:1px 1px 2px #032261}
+#game .xpShell .xpShortcuts button :is(svg,i){width:2.65em;height:2.65em;filter:drop-shadow(1px 2px 2px #00387986)}
+#game .xpShell .xpShortcuts button:hover{background:#8dc4ff30;outline:1px solid #87caef}
+/* Barra de tareas e Inicio */
+.xpBar{flex:none;height:var(--bar);gap:.5em;background:linear-gradient(#428bff,#488fff 4%,#235fea 13%,#1c56dc 57%,#1c61ea 88%,#1141a8);
+ box-shadow:inset 0 2px 2px #9dd7ff88,inset 0 -1px #072e86;font-size:.93em}
+#game .xpShell .xpBar .xpStart{align-self:stretch;flex:none;gap:.35em;padding:0 .94em 0 .64em;border-radius:0 .6em .7em 0;
+ background:linear-gradient(#9cdb85,#57b74d 11%,#3b9c32 29%,#319624 58%,#3ba737 80%,#24771e);
+ box-shadow:inset 0 2px 3px #eefff282,inset -4px -2px 5px #115b14,2px 1px 2px #0132a2;
+ font:bold italic 1.26em/1 Tahoma,Arial,sans-serif;color:white;text-shadow:1px 2px 2px #124b15}
+#game .xpShell .xpBar .xpStart svg{filter:drop-shadow(1px 2px 1px #03461a)}
+#game .xpShell .xpBar .xpStart:hover{filter:brightness(1.1)}
+#game .xpShell .xpBar .xpStart[aria-expanded="true"]{filter:brightness(.89);box-shadow:inset 1px 2px 5px #0e481a}
+.xpTasks{height:100%;min-width:0;flex:1;gap:.23em}
+#game .xpShell .xpTasks button{flex:1 1 0;min-width:0;max-width:12em;height:84%;justify-content:start;gap:.45em;overflow:hidden;padding:0 .68em;
+ color:white;border-radius:.24em;border:1px solid #1552ca;background:linear-gradient(#5098fe,#397af6 22%,#3374ef 81%,#3070df);box-shadow:inset 1px 1px 1px #a9cfff99,1px 1px 1px #0b3c9888}
+#game .xpShell .xpTasks button[aria-pressed=true]{background:linear-gradient(#0e45bb,#1351d1 78%,#1453c6);box-shadow:inset 1px 2px 3px #042d8e,1px 1px 1px #6cadff}
+#game .xpShell .xpTasks button:hover{filter:brightness(1.14)}
+.xpTasks span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpTray{height:100%;padding:0 .85em;gap:.44em;white-space:nowrap;background:linear-gradient(#83eaff,#0db1f9 14%,#1497ee 56%,#0e9cf2 83%,#1072ce);
+ border-left:1px solid #0756be;box-shadow:inset 2px 1px 2px #93ebfd88;font-variant-numeric:tabular-nums;text-shadow:1px 1px #0259b2}
+.xpShield{position:absolute;inset:0 0 var(--bar)}
+.xpMenu{position:absolute;bottom:var(--bar);left:0;display:flex;flex-direction:column;width:min(20em,95%);overflow:hidden;max-height:calc(100% - var(--bar));background:#fff;
+ color:#192e43;border:2px solid #1353b7;border-radius:.48em .48em 0 0;box-shadow:4px -1px 10px #19385544,1px 1px 1px #023c8f;isolation:isolate}
+.xpUser{flex:none;padding:.55em .75em;gap:.65em;line-height:1.22;color:#fff;background:linear-gradient(#51a6ff,#1468d8 16%,#3688ef 73%,#68b0ff);
+ border-bottom:2px solid #ffb84d;text-shadow:1px 1px 2px #002b87}
+#game .xpShell .xpUser i{width:2.48em;height:2.48em;border-radius:.26em;border:2px solid white;box-shadow:1px 1px 3px #00459a;background:#f8faff url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByb2xlPSJpbWciPjx0aXRsZT5RLWV4cHJlc3Mg4oCiIHPDrW1ib2xvPC90aXRsZT48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyIDQpIHNjYWxlKDEpIj48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiMxMDNCNDYiIGQ9Ik0yMyAzSDU5UTc5IDMgNzkgMjNWNTlRNzkgNzkgNTkgNzlIMjNRMyA3OSAzIDU5VjIzUTMgMyAyMyAzWk0yNyAyMFEyMCAyMCAyMCAyN1Y1NVEyMCA2MiAyNyA2Mkg1NVE2MiA2MiA2MiA1NVYyN1E2MiAyMCA1NSAyMEg0OFYzN0w0MSAzM0wzNCAzN1YyMFoiLz48cGF0aCBmaWxsPSIjRkZCQTM5IiBkPSJNMzkgNDhINjJMOTEgODJINjhaIi8+PC9nPjwvc3ZnPg==) center/83% no-repeat}
+.xpUser b{font-size:1.09em}
+.xpUser small{display:block;color:#f4f8ff;font-size:.86em}
+.xpPrograms{padding:.33em;background:linear-gradient(90deg,#eef5ff,#fff 12%);overflow:auto}
+#game .xpShell .xpPrograms button{display:flex;width:100%;text-align:left;justify-content:start;gap:.78em;padding:.62em .69em;font-weight:700}
+#game .xpShell .xpPrograms button :is(i,svg){height:1.74em;width:1.74em}
+#game .xpShell .xpPrograms button i{color:#1552c6}
+#game .xpShell .xpPrograms button:is(:hover,:focus-visible,.focused19){background:#2766c9;color:#fff}
+#game .xpShell .xpPrograms button:is(:hover,:focus-visible,.focused19) i{color:#fff}
+#game .xpShell .xpMenu .xpLeave{flex:none;justify-content:end;color:white;gap:.5em;padding:.52em .9em;background:linear-gradient(#458feb,#1662cd);font-size:.95em}
+#game .xpShell .xpMenu .xpLeave:hover{background:#0f50ab}
+#game .xpShell .xpLeave svg{height:1.47em;width:1.47em}
+/* Portal interno. No depende del estilo de la planilla. */
+#game .term10 .xpFrame .xpNet{color:#153945;background:white;overflow:auto;font-family:Plex,Arial,sans-serif}
+.xpNet>header,.netHeading{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+.xpNet>header{padding:.84em 4%;color:white;background:#103b46;border-bottom:.2em solid #ffba39}
+.xpLogo{width:8.6em;height:1.68em;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTYgOTYiIHdpZHRoPSI0OTYiIGhlaWdodD0iOTYiIHJvbGU9ImltZyI+PHRpdGxlPlEtZXhwcmVzczwvdGl0bGU+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjRkZGRkZGIiBkPSJNMjMgM0g1OVE3OSAzIDc5IDIzVjU5UTc5IDc5IDU5IDc5SDIzUTMgNzkgMyA1OVYyM1EzIDMgMjMgM1pNMjcgMjBRMjAgMjAgMjAgMjdWNTVRMjAgNjIgMjcgNjJINTVRNjIgNjIgNjIgNTVWMjdRNjIgMjAgNTUgMjBINDhWMzdMNDEgMzNMMzQgMzdWMjBaIi8+PHBhdGggZmlsbD0iI0ZGQkEzOSIgZD0iTTM5IDQ4SDYyTDkxIDgySDY4WiIvPjxnIGZpbGw9IiNGRkZGRkYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg3IDcxKSBzY2FsZSgwLjA5OTYwMzYgLTAuMDk5NjAzNikiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGQ9Ik02OCAxOThWMzEySDM2NFYxOThaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAwIDApIiBkPSJNMjk2IC0xNFEyMjIgLTE0IDE2NS41IDE3LjVRMTA5IDQ5IDc3LjUgMTA2LjVRNDYgMTY0IDQ2IDI0MlYyNTRRNDYgMzMyIDc3LjAgMzg5LjVRMTA4IDQ0NyAxNjQuMCA0NzguNVEyMjAgNTEwIDI5NCA1MTBRMzY3IDUxMCA0MjEuMCA0NzcuNVE0NzUgNDQ1IDUwNS4wIDM4Ny41UTUzNSAzMzAgNTM1IDI1NFYyMTFIMTc0UTE3NiAxNjAgMjEyLjAgMTI4LjBRMjQ4IDk2IDMwMCA5NlEzNTMgOTYgMzc4LjAgMTE5LjBRNDAzIDE0MiA0MTYgMTcwTDUxOSAxMTZRNTA1IDkwIDQ3OC41IDU5LjVRNDUyIDI5IDQwOC4wIDcuNVEzNjQgLTE0IDI5NiAtMTRaTTE3NSAzMDVINDA3UTQwMyAzNDggMzcyLjUgMzc0LjBRMzQyIDQwMCAyOTMgNDAwUTI0MiA0MDAgMjEyLjAgMzc0LjBRMTgyIDM0OCAxNzUgMzA1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk0NSAwKSIgZD0iTTI2IDAgMjA2IDI1MCAyOCA0OTZIMTc0TDI4NyAzMzFIMzA1TDQxOCA0OTZINTY0TDM4NiAyNTBMNTY2IDBINDE4TDMwNSAxNjdIMjg3TDE3NCAwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MDUgMCkiIGQ9Ik03MCAtMjAwVjQ5NkgxOTRWNDM2SDIxMlEyMjkgNDY1IDI2NS4wIDQ4Ny41UTMwMSA1MTAgMzY4IDUxMFE0MjggNTEwIDQ3OS4wIDQ4MC41UTUzMCA0NTEgNTYxLjAgMzk0LjBRNTkyIDMzNyA1OTIgMjU2VjI0MFE1OTIgMTU5IDU2MS4wIDEwMi4wUTUzMCA0NSA0NzkuMCAxNS41UTQyOCAtMTQgMzY4IC0xNFEzMjMgLTE0IDI5Mi41IC0zLjVRMjYyIDcgMjQzLjUgMjMuNVEyMjUgNDAgMjE0IDU3SDE5NlYtMjAwWk0zMzAgOTZRMzg5IDk2IDQyNy41IDEzMy41UTQ2NiAxNzEgNDY2IDI0M1YyNTNRNDY2IDMyNSA0MjcuMCAzNjIuNVEzODggNDAwIDMzMCA0MDBRMjcyIDQwMCAyMzMuMCAzNjIuNVExOTQgMzI1IDE5NCAyNTNWMjQzUTE5NCAxNzEgMjMzLjAgMTMzLjVRMjcyIDk2IDMzMCA5NloiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTExIDApIiBkPSJNNzAgMFY0OTZIMTk0VjQ0MEgyMTJRMjIzIDQ3MCAyNDguNSA0ODQuMFEyNzQgNDk4IDMwOCA0OThIMzY4VjM4NkgzMDZRMjU4IDM4NiAyMjcuMCAzNjAuNVExOTYgMzM1IDE5NiAyODJWMFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDc1IDApIiBkPSJNMjk2IC0xNFEyMjIgLTE0IDE2NS41IDE3LjVRMTA5IDQ5IDc3LjUgMTA2LjVRNDYgMTY0IDQ2IDI0MlYyNTRRNDYgMzMyIDc3LjAgMzg5LjVRMTA4IDQ0NyAxNjQuMCA0NzguNVEyMjAgNTEwIDI5NCA1MTBRMzY3IDUxMCA0MjEuMCA0NzcuNVE0NzUgNDQ1IDUwNS4wIDM4Ny41UTUzNSAzMzAgNTM1IDI1NFYyMTFIMTc0UTE3NiAxNjAgMjEyLjAgMTI4LjBRMjQ4IDk2IDMwMCA5NlEzNTMgOTYgMzc4LjAgMTE5LjBRNDAzIDE0MiA0MTYgMTcwTDUxOSAxMTZRNTA1IDkwIDQ3OC41IDU5LjVRNDUyIDI5IDQwOC4wIDcuNVEzNjQgLTE0IDI5NiAtMTRaTTE3NSAzMDVINDA3UTQwMyAzNDggMzcyLjUgMzc0LjBRMzQyIDQwMCAyOTMgNDAwUTI0MiA0MDAgMjEyLjAgMzc0LjBRMTgyIDM0OCAxNzUgMzA1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwMjAgMCkiIGQ9Ik0yNzYgLTE0UTE3OSAtMTQgMTE3LjAgMjguMFE1NSA3MCA0MiAxNDhMMTU4IDE3OFExNjUgMTQzIDE4MS41IDEyMy4wUTE5OCAxMDMgMjIyLjUgOTQuNVEyNDcgODYgMjc2IDg2UTMyMCA4NiAzNDEuMCAxMDEuNVEzNjIgMTE3IDM2MiAxNDBRMzYyIDE2MyAzNDIuMCAxNzUuNVEzMjIgMTg4IDI3OCAxOTZMMjUwIDIwMVExOTggMjExIDE1NS4wIDIyOC41UTExMiAyNDYgODYuMCAyNzcuMFE2MCAzMDggNjAgMzU3UTYwIDQzMSAxMTQuMCA0NzAuNVExNjggNTEwIDI1NiA1MTBRMzM5IDUxMCAzOTQuMCA0NzMuMFE0NDkgNDM2IDQ2NiAzNzZMMzQ5IDM0MFEzNDEgMzc4IDMxNi41IDM5NC4wUTI5MiA0MTAgMjU2IDQxMFEyMjAgNDEwIDIwMS4wIDM5Ny41UTE4MiAzODUgMTgyIDM2M1ExODIgMzM5IDIwMi4wIDMyNy41UTIyMiAzMTYgMjU2IDMxMEwyODQgMzA1UTM0MCAyOTUgMzg1LjUgMjc4LjVRNDMxIDI2MiA0NTcuNSAyMzEuNVE0ODQgMjAxIDQ4NCAxNDlRNDg0IDcxIDQyNy41IDI4LjVRMzcxIC0xNCAyNzYgLTE0WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1MTIgMCkiIGQ9Ik0yNzYgLTE0UTE3OSAtMTQgMTE3LjAgMjguMFE1NSA3MCA0MiAxNDhMMTU4IDE3OFExNjUgMTQzIDE4MS41IDEyMy4wUTE5OCAxMDMgMjIyLjUgOTQuNVEyNDcgODYgMjc2IDg2UTMyMCA4NiAzNDEuMCAxMDEuNVEzNjIgMTE3IDM2MiAxNDBRMzYyIDE2MyAzNDIuMCAxNzUuNVEzMjIgMTg4IDI3OCAxOTZMMjUwIDIwMVExOTggMjExIDE1NS4wIDIyOC41UTExMiAyNDYgODYuMCAyNzcuMFE2MCAzMDggNjAgMzU3UTYwIDQzMSAxMTQuMCA0NzAuNVExNjggNTEwIDI1NiA1MTBRMzM5IDUxMCAzOTQuMCA0NzMuMFE0NDkgNDM2IDQ2NiAzNzZMMzQ5IDM0MFEzNDEgMzc4IDMxNi41IDM5NC4wUTI5MiA0MTAgMjU2IDQxMFEyMjAgNDEwIDIwMS4wIDM5Ny41UTE4MiAzODUgMTgyIDM2M1ExODIgMzM5IDIwMi4wIDMyNy41UTIyMiAzMTYgMjU2IDMxMEwyODQgMzA1UTM0MCAyOTUgMzg1LjUgMjc4LjVRNDMxIDI2MiA0NTcuNSAyMzEuNVE0ODQgMjAxIDQ4NCAxNDlRNDg0IDcxIDQyNy41IDI4LjVRMzcxIC0xNCAyNzYgLTE0WiIvPjwvZz48L3N2Zz4=) left center/contain no-repeat}
+.netPlace{padding:.54em 4%;background:#eff4f6;font-size:.88em;color:#31576b;border-bottom:1px solid #c8d4dc}
+.netBody{padding:1.2em 4%}
+.netHeading h2,.netBody h2{font-size:1.3em;letter-spacing:-.025em}
+.netHeading strong{margin-left:.32em;font-size:1.26em}
+#game .term10 .xpNet table{display:table;width:100%;min-width:0;margin:1em 0;border:0;border-spacing:0;border-collapse:collapse;font-size:.96em}
+#game .term10 .xpNet thead{display:table-header-group}
+#game .term10 .xpNet tbody{display:table-row-group}
+#game .term10 .xpNet tr{display:table-row;background:white}
+#game .term10 .xpNet :is(th,td){display:table-cell;border:0;border-bottom:1px solid #d7e3e8;padding:.62em .42em;text-align:left;overflow-wrap:anywhere}
+#game .term10 .xpNet th{background:#e4eff4;color:#254864;font-weight:bold}
+#game .term10 .xpNet :is(th,td):first-child{width:48%}
+#game .term10 .xpNet td b{color:#15704b}
+.netBody p{font-size:.92em;line-height:1.45;color:#456071}
+@container (max-width:760px){
+ .xpTitle{font-size:.98em;padding-left:.65em;gap:.4em}
+ #game .term10 .t10work>.t10pair small,#game .term10 .t10weigh .t10pair>div:first-child small{font-size:1.21em}
+ #game .xpShell .xpTasks button{padding:0 .42em}
+ #game .xpShell .xpBar:has(.xpTasks button:nth-child(3)) .xpTasks button{justify-content:center}
+ #game .xpShell .xpBar:has(.xpTasks button:nth-child(3)) .xpTasks button span{display:none}
+}
+@container (max-width:580px){
+ .xpTitle>span{display:none}
+ .xpTitle>div{margin-left:auto}
+ .xpBar{gap:.25em}
+ #game .xpShell .xpBar .xpStart{padding:0 .56em 0 .34em;font-size:1.15em}
+ .xpTray{padding:0 .55em}
+ #game .xpShell .xpTasks button{justify-content:center}
+ #game .xpShell .xpTasks:has(button:nth-child(2)) button span,#game .xpShell .xpTray svg{display:none}
+ .xpFrame.xpSmall{width:95%;height:94%}
+ .netBody{padding:1em 3%}
+ #game .term10 .xpNet table{font-size:.87em}
+ #game .term10 .xpNet :is(th,td):first-child{width:41%}
+}
+@container (max-height:370px){
+ .xpShell{font-size:13px}
+ .xpTitle{min-height:26px;padding-block:2px}
+ #game .xpShell .xpTitle button{width:22px}
+ .xpUser{padding:.32em .55em}
+ #game .xpShell .xpUser i{height:2em;width:2em}
+ #game .xpShell .xpPrograms button{padding:.37em .64em}
+ #game .xpShell .xpMenu .xpLeave{padding-block:.3em}
+ #game .xpShell .xpShortcuts{padding:.35em}
 }
 </style>
 <!-- IBM Plex
@@ -8438,7 +8558,7 @@ QX.accion=function(sim,O,open){
    for(let m of O.pc){
      if(!u&&!t){
        const d=aim(m.x,m.y,m.z,.29,2.50);
-       if(d!=null)offer(d,'Usar PC '+QX.numero((m.i+1)),'Guías de envío',()=>open('pc',m),'pc')
+       if(d!=null)offer(d,'Usar PC '+QX.numero((m.i+1)),'Atención y guías · Inventario · Intranet',()=>open('pc',m),'pc')
      }
      const e=aim(m.printer,1.095,4.72,.245,2.53);
      if(e!=null&&t&&t.printer===m.i)offer(e,'Devolver etiqueta','Bandeja '+QX.numero((m.i+1)),()=>O.releasePaper(),'guide');
@@ -8479,7 +8599,7 @@ QX.accion=function(sim,O,open){
   if(!u&&!t&&a.y>2.85){
    let m=QX.escritorio;
    let d=aim(m.x,m.y,m.z,.465,2.58);
-   if(d!=null)offer(d,'Usar computador','Inventario de despacho',()=>open('sheet',m),'pc')
+   if(d!=null)offer(d,'Usar computador','Inventario · Intranet',()=>open('sheet',m),'pc')
   }
   if(!t)for(let ch of O.canales){
    if(ch.box&&!u)continue;
@@ -8569,7 +8689,7 @@ QX.accion03=function(sim,s,send,open){
    else if(QX.salidaDisponible(s)&&!s.closed[i])offer('ficha','Firmar salida','Lector de huella · J'+(i+1),{op:'close'},-.38);
    return best
  }
- if(D)offer('pc','Auditar inventario','PC de Despacho',()=>open('pc'));
+ if(D)offer('pc','Usar PC de Despacho','Inventario · Intranet',()=>open('pc'));
  if(!D){
    offer('D1',!s.order?'Recibir orden':s.phase==='close'&&!s.tasks.length?'Liberar camión':'Documentos · D1','Lote '+s.lot,()=>!s.order?send({op:'order'},'list'):open('D1'));
    for(let w=1;w<=QX.local.ventanas;w++){
@@ -8603,7 +8723,7 @@ QX.accion03=function(sim,s,send,open){
        offer('v'+w,title,detail,act,.03)
      }
      const pending=!o&&s.list.some(t=>!t.win&&(t.type==='retiro')===(QX.retiro(w)));
-     offer('pc'+w,printing?'Recibo en manos de J'+(other.id+1):labeled?'Emitir recibo · '+o.code:'Usar PC '+QX.numero(w),labeled?'PC '+QX.numero(w)+' · La caja se queda aquí':pending?'Llamar siguiente':'Turnos · Guías · Recibos',show,-.078);
+     offer('pc'+w,printing?'Recibo en manos de J'+(other.id+1):labeled?'Emitir recibo · '+o.code:'Usar PC '+QX.numero(w),labeled?'PC '+QX.numero(w)+' · La caja se queda aquí':pending?'Llamar siguiente':'Atención y guías · Inventario · Intranet',show,-.078);
      const b=s.boxes.find(b=>b.guide?.loc==='imp'+w);
      if(b&&!h&&!t)offer('imp'+w,'Retirar guía '+b.id,'Bandeja '+QX.numero(w),{op:'peel',k:w,code:b.id},-.32);
      if(t?.guide.printer===w)offer('imp'+w,'Devolver guía','Bandeja '+QX.numero(w),{op:'returnPaper',k:w,code:t.id},-.25)
@@ -8708,11 +8828,38 @@ QX.rotulos=function(O){
    b(0,0,w,h,'#fcfaf1');t('Q-express',23,52,33,P);t('CONTROL DE LOTE',23,103,26,P);b(21,122,275,3,P);
    for(let i=0;i<6;i++){let y=170+i*40;b(18,y-19,20,20,P);b(21,y-16,14,14,W);b(48,y-18,228,4,P);b(48,y-9,134,4,'#b4c0c0')}
  });
+ // El marco y la barra también se ven antes de acercarse al monitor.
+ function frame(t,b,w,h,c,title,status){
+   const blue=c.createLinearGradient(0,0,0,44);
+   for(const [y,color] of [[0,'#7acaff'],[.16,'#1670fa'],[.6,'#034ae1'],[1,'#096afe']])blue.addColorStop(y,color);
+   b(0,0,w,44,blue);b(0,43,3,h-43,'#074ada');b(w-3,43,3,h-43,'#074ada');
+   if(title==='Inventario de Despacho'){
+     b(10,8,28,28,'#0c774b');b(32,10,8,24,W);
+     for(const j of [15,21,27])b(32,j,7,2,'#3d9d75');
+     t('X',21,30,22,W,700,'center')
+   }else{
+     c.save();c.translate(21,22);c.rotate(-Math.PI/4);c.lineWidth=2.6;c.strokeStyle=W;
+     c.beginPath();c.moveTo(-10,12);c.lineTo(-10,-6);c.lineTo(-4,-12);c.lineTo(4,-12);c.lineTo(10,-6);c.lineTo(10,12);c.closePath();c.stroke();b(-2,-6,4,4,W);c.restore()
+   }
+   t(title,47,31,26,W,700,'left',w-160);
+   b(w-100,9,25,25,'#5197ff');b(w-69,9,25,25,'#5197ff');
+   b(w-64,15,15,13,W);b(w-62,19,11,7,'#3271e6');b(w-38,8,28,27,'#e65226');
+   t('−',w-87,32,24,W,700,'center');t('×',w-24,31,25,W,700,'center');
+   b(0,h-39,w,39,'#1b59d2');b(0,h-39,w,3,'#6aa9ff');
+   const green=c.createLinearGradient(0,h-37,0,h);
+   green.addColorStop(0,'#88d37a');green.addColorStop(.28,'#3d9e38');green.addColorStop(1,'#217420');
+   b(0,h-37,109,37,green);
+   c.save();c.translate(11,h-30);c.transform(1,0,-.16,1,0,0);
+   b(0,0,10,10,'#ff5423');b(12,1,10,10,'#91df3b');b(0,12,10,10,'#59b9ff');b(12,13,10,10,'#ffd436');c.restore();
+   t('Inicio',39,h-10,22,W,700,'left',62);
+   b(116,h-34,245,30,'#0c45ab');t(title,127,h-11,20,W,700,'left',221);
+   if(status)t(status,w-13,h-10,20,W,700,'right',108)
+ }
  function update(){
   // Las pantallas de reposo comparten la paleta y los datos de cada aplicación.
   const st=O.estado,rows=st?.rows||[],scale=st?.boxes.find(q=>q.loc==='peso');
-  paint('guia',(scale?.id||'')+'/'+(st?.list?.length||0),(t,b,w,h)=>{
-    b(0,0,w,h,'#edf3fa');b(0,0,w,50,'#105599');t('Atención y guías',17,35,31);
+  paint('guia',(scale?.id||'')+'/'+(st?.list?.length||0),(t,b,w,h,c)=>{
+    b(0,0,w,h,'#edf3fa');
     b(17,68,205,146,W);b(234,68,239,146,W);
     t('BALANZA  '+QX.numero(4),28,100,22,'#47739e');t(scale?.id||'En espera',28,153,30,P);
     t(scale?QX.kg(scale.g):'Plataforma libre',28,185,20,B);
@@ -8721,10 +8868,10 @@ QX.rotulos=function(O){
       t(QX.centros[scale.center],250,141,26,P,700,'left',211);
       for(let i=0;i<45;i++)b(250+i*4.2,157,1+i%3,34,P)
     }else t('Sin encomienda',250,152,25,B);
-    b(0,231,w,45,'#143c67');t('Q-Express',16,262,25);t('Turnos   '+(st?.list.length||0),471,262,23,W,700,'right')
+    frame(t,b,w,h,c,'Atención y guías','Fila  '+(st?.list.length||0))
   });
-  paint('inventario',JSON.stringify(rows.map(v=>[v.codigo,v.entry]))+st?.sent,(t,b,w,h)=>{
-    b(0,0,w,h,W);b(0,0,w,50,'#156343');t('Inventario de Despacho',17,35,31);if(rows.length>3)t(rows.length+' cajas',473,35,25,W,700,'right');
+  paint('inventario',JSON.stringify(rows.map(v=>[v.codigo,v.entry]))+st?.sent,(t,b,w,h,c)=>{
+    b(0,0,w,h,W);
     b(0,50,w,48,'#dcece5');
     ['#','Código','Canal','Repisa'].forEach((v,j)=>t(v,[11,65,211,347][j],83,23,P));
     for(let j=0;j<3;j++){
@@ -8733,16 +8880,16 @@ QX.rotulos=function(O){
       if(row){t(row.codigo,65,y+30,22,P);t(row.canal,211,y+30,22,P);t(row.entry||'—',347,y+30,22,P,700,'left',130)}
     }
     for(const x of [45,193,330])b(x,50,2,180,'#b4ccc2');
-    b(0,230,w,46,'#156343');t(st?.sent?'Enviado':'Plantilla de inventario',16,261,23);
+    frame(t,b,w,h,c,'Inventario de Despacho',st?.sent?'Enviado':rows.length+' cajas');
   });
   if(O.mission)QX.carteles(paint,st);
   const {turn}=O,peso=st?{g:scale?.g||0,stable:scale&&scale.scale.at<=st.clock}:O.peso;
   if(QX.local.i>=2){
     const v=st?.boxes.find(b=>b.loc==='peso6'),ok=v&&v.scale.at<=st.clock;
-    paint('guia6',[v?.id,ok,st?.list?.length].join('/'),(t,b,w,h)=>{
-      b(0,0,w,h,'#edf3fa');b(0,0,w,44,'#105599');t('Atención y guías   /   '+QX.numero(6),16,33,30);
-      t('BALANZA '+QX.numero(6),15,81,23,B);t(v?.id||'En espera',15,125,35,P);t(ok?QX.kg(v.g):'— kg',15,162,26,B);
-      t('DESTINO',270,81,23,B);t(v?QX.centros[v.center]:'—',270,125,29,P)
+    paint('guia6',[v?.id,ok,st?.list?.length].join('/'),(t,b,w,h,c)=>{
+      b(0,0,w,h,'#edf3fa');
+      t('BALANZA '+QX.numero(6),15,71,21,B);t(v?.id||'En espera',15,103,29,P);t(ok?QX.kg(v.g):'— kg',15,130,22,B);
+      t('DESTINO',270,71,21,B);t(v?QX.centros[v.center]:'—',270,109,27,P,700,'left',230);frame(t,b,w,h,c,'Atención y guías',QX.numero(6))
     });
     paint('peso6',[v?.id,ok].join('/'),(t,b,w,h)=>{b(0,0,w,h,'#092527');t(ok?QX.kg(v.g):QX.numero(6)+'  /  — kg',w/2,72,58,ok?M:W,700,'center')});
   }
@@ -8804,18 +8951,20 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const lot=()=>L.name+'  /  '+String(L.id).padStart(3,'0');
  const tabs=['Mostrador','Camión','Registro'];
+ let session=null;
  let mode='',m=null,zoom=0,shown=false,idx=0,tab=0,select=0,prior='',testSize=1,grams=2350,center=0,history=0;
  const app={open,close,key,update,view,icon,get active(){return !!mode},get mode(){return mode}};
  function open(kind,pc){
    sim.liberarRaton?.();
    clear();mode=kind;m=pc||null;shown=false;prior='';modal.hidden=true;$('hud').hidden=true;
    if(mode==='list'){L.taken=true;O.dirty()}
+   session=m?QX.sesionPC(kind==='pc'?m.i+1:0):null;
    if(mode==='pc')select=O.peso.items[0]?.center??0;
    if(!m)render();
    draw()
  }
  function close(){
-   mode='';shown=false;modal.hidden=true;win.replaceChildren();clear();draw();sim.centrarRaton?.();
+   mode='';session=null;shown=false;modal.hidden=true;win.replaceChildren();clear();draw();sim.centrarRaton?.();
    if(!zoom)$('hud').hidden=false
  }
  function view(){
@@ -8837,7 +8986,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
     if(!zoom&&!mode){m=null;$('hud').hidden=false}
     draw()
    }
-   if(shown&&mode==='pc'){
+   if(shown&&session?.active==='win'){
     const stamp=guideState();
     if(prior!==stamp){if(!prior.startsWith(O.peso.g+'-'))select=O.peso.items[0]?.center??0;render()}
    }
@@ -8850,19 +8999,19 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    const w=O.peso,q=w.items[0];
    return [w.g,w.stable,w.items.length,q?.code,q?.ticket?.id,q?.label?.id,m.job?.place,O.paper?.printer].join('-')
  }
- function desktop(k,title,detail,body){
-   return `<div class="b10"><header>${icon(k)}<b>Q-Express · ${title}</b><span>${detail}</span>${closeBtn}</header>${body}</div>`
+ function desktop(body){
+   return '<div class="b10">'+body+'</div>'
  }
  function guide(){
-   const w=O.peso,q=w.items.length===1?w.items[0]:null,n='0'+(m.i+1);
+   const w=O.peso,q=w.items.length===1?w.items[0]:null,n=QX.numero(m.i+1);
    const busy=m.job||O.paper?.printer===m.i,ready=q&&w.stable&&!q.label&&!q.ticket&&!busy;
    const mismatch=ready&&q.center!==select;
    const status=m.job?(m.job.place==='imprimiendo'?'Imprimiendo '+m.job.code+'…':'Retira la guía '+m.job.code+' de la bandeja.'):
-     busy?'Pega o devuelve la guía.':q?.label?'Esta caja ya tiene etiqueta.':q?.ticket?'Guía emitida en el mesón 0'+(q.ticket.printer+1)+'.':
+     busy?'Pega o devuelve la guía.':q?.label?'Esta caja ya tiene etiqueta.':q?.ticket?'Guía emitida en el mesón '+QX.numero(q.ticket.printer+1)+'.':
      !w.items.length?'Pon una caja en la balanza 01.':!q?'Deja una sola caja en la balanza.':
      !w.stable?'Espera a que se estabilice el peso.':mismatch?'Elige '+QX.centros[q.center]+' para imprimir.':'Impresora '+n+' lista';
    prior=guideState();
-   return desktop('tag','Guías de envío','Mesón '+n,`<section class="b10work">
+   return desktop(`<section class="b10work">
      <div class="b10card">
        <div class="b10heading">${icon('box')} Balanza 01 <small>${w.stable?'Estable':w.g?'Midiendo':'Libre'}</small></div>
        <div class="b10read"><span>${q?'Caja '+q.code:'Sin caja'}</span><strong>${QX.kg(w.g)}</strong></div>
@@ -8912,7 +9061,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  }
  function comparison(){
   let s=O.compare();
-  return s?'Declaradas '+L.rows.length+' · Recibidas '+L.sent.received+' · Faltantes al presentar '+s.original+' · Conformes '+s.observed+' · Digitadas '+s.count+' · Diferencias de registro '+s.different+' · Coincidencia entre tablilla y PC '+s.precision+' %':(L.sent?'Recepción al presentar · '+L.sent.received+' de '+L.sent.declared+' cajas. Envía el inventario del PC de arriba para cotejar los registros.':'Presenta la tablilla y envía el inventario del PC de arriba para cotejar los registros.')
+  return s?'Declaradas '+L.rows.length+' · Recibidas '+L.sent.received+' · Faltantes al presentar '+s.original+' · Conformes '+s.observed+' · Digitadas '+s.count+' · Diferencias de registro '+s.different+' · Coincidencia entre tablilla y PC '+s.precision+' %':(L.sent?'Recepción al presentar · '+L.sent.received+' de '+L.sent.declared+' cajas. Envía el inventario desde cualquier PC para cotejar los registros.':'Presenta la tablilla y envía el inventario desde cualquier PC para cotejar los registros.')
  }
  function list(){
    let complete=L.rows.every(r=>r.mark);
@@ -8936,7 +9085,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
      const field=j<2?`<input ${props} readonly value="${esc(r[k])}">`:j===2?`<select ${props}>${opt(['0','1'],+r.qty)}</select>`:`<label><input ${props} type="checkbox" ${r.check?'checked':''}></label>`;
      return '<td>'+field+'</td>'
    }).join('')}</tr>`;
-   return desktop('sheet','Inventario','Lote '+lot(),`
+   return desktop(`
      <div class="b10tools">${btn('draft','Guardar','save','')}${btn('csv','CSV','down','')}<span>${icon('lock')}<span>Códigos y pesos fijos · </span>Lote ${String(L.id).padStart(3,'0')}</span></div>
      <div class="b10fx"><b id="cell">A2</b><em>fx</em><output id="formula">${esc(V.rows[0]?.code||'')}</output></div>
      <div class="b10grid"><table aria-label="Plantilla del lote"><colgroup><col style="width:7%"><col style="width:26%"><col style="width:24%"><col style="width:20%"><col style="width:23%"></colgroup>
@@ -8953,7 +9102,10 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  }
  function render(){
    const y=win.querySelector('.body,.paper,.grid')?.scrollTop||0;
-   win.innerHTML=mode==='sheet'?spreadsheet():mode==='pc'?guide():mode==='list'?list():bank();
+   if(session){
+     const body=session.active==='pc'?spreadsheet():session.active==='win'?guide():session.active==='intranet'?QX.vistaIntranetPC({esc}):'';
+     win.innerHTML=session.html({body,icon,esc,lab:true})
+   }else win.innerHTML=mode==='list'?list():bank();
    modal.className=mode;modal.hidden=false;shown=true;
    let scroll=win.querySelector('.body,.paper,.grid');if(scroll)scroll.scrollTop=y
  }
@@ -8967,6 +9119,16 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    a.download='Q-express_Lote_'+L.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
  }
  function execute(cmd){
+   if(cmd.startsWith('xp:')&&session){
+     if(session.command(cmd)==='exit'){close();return}
+     mode=session.active==='pc'?'sheet':'pc';
+     render();
+     if(session.menu)win.querySelector('.xpPrograms button')?.focus({preventScroll:true});
+     return
+   }
+   if(session?.menu)return;
+   if((cmd==='call'||cmd==='print')&&session?.active!=='win')return;
+   if(['draft','csv','record'].includes(cmd)&&session?.active!=='pc')return;
    if(cmd==='visitar'){const url=new URL(location.href);url.search='?laboratorio=1';location.href=url.href;return}
    if(cmd==='close')close();
    else if(cmd==='call'&&mode==='pc'){O.call(m.i);close()}
@@ -8986,7 +9148,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    else if(cmd.startsWith('pen'))mark(+cmd.at(-1));
    draw()
  }
- win.onclick=e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)execute(b.dataset.do)};
+ win.onclick=e=>{const b=e.target.closest('[data-do],[data-c]');if(b&&!b.disabled)execute(b.dataset.do||b.dataset.c)};
  win.oninput=e=>{
    const el=e.target;
    if(el.id==='grams')grams=+el.value;if(el.id==='size')testSize=+el.value;if(el.id==='center')center=+el.value;
@@ -9005,6 +9167,8 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  }
  win.onfocusin=e=>formula(e.target);
  function key(e){
+   if(session&&e.code==='F8'){e.preventDefault();execute('xp:abrir:intranet');return}
+   if(session?.key(e,win))return;
    if(e.code==='Escape'){e.preventDefault();close();return}
    if(!shown)return;
    const el=e.target;
@@ -10031,7 +10195,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(!s.order)tasks.push('Recibir orden en D1');
    for(const b of boxes()){
      if(done(b))continue;
-     if(b.pack&&!b.accepted){tasks.push(b.id+' · '+(!b.pack.done?'Terminar embalaje':!b.guide?'Pesar e imprimir guía':'Entregar recibo')+' · '+location(b));continue}
+     if(b.pack&&!b.accepted){tasks.push(b.id+' · '+(!b.pack.done?'Terminar embalaje':!b.guide?'Pesar e imprimir etiqueta':'Entregar recibo')+' · '+location(b));continue}
      const lower=b.loc.startsWith('peso')||/^(?:a[0123]|[SLM]|base|apoyo)/.test(b.loc)||
        b.floor?.y<2||b.loc.startsWith('mano')&&s.players[+b.loc.at(-1)].y<2;
      const action=b.loc==='camion'?'Descargar por '+b.channel:b.loc==='transito'?'Esperar llegada':
@@ -10258,7 +10422,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    if(op==='present'){near('D1');check(s.order,'Recibe la orden');return present()}
    if(['draft','save','record','loss'].includes(op)){
-     near('pc');check(s.order,'Falta recibir la orden en D1');
+     // Antes la planilla ignoraba k. En Despacho se conserva ese contrato.
+     // Abajo solo se acepta el PC de la ventanilla al alcance del jugador.
+     if(p.y>2.1)near('pc');
+     else{
+       check(Number.isInteger(k)&&k>=1&&k<=sede().ventanas,'PC inválido');
+       near('pc'+k)
+     }
+     check(s.order,'Falta recibir la orden en D1');
      if(op==='save'){s.saved=true;return 'Borrador guardado'}
      if(op==='record')return record();
      if(op==='loss'){
@@ -12403,7 +12574,11 @@ function suggest(s,solo=false,touch=false){
  const useList=touch?'Toca la tablilla arriba':'Pulsa T';
  const pause=(step,text)=>next(step,text);
  const down=(step,text)=>choose(step,text,'D1','D1 · Documentos');
- const desk=(step,text)=>choose(step,text,'pc','PC · Despacho');
+ const desk=(step,text)=>{
+   if(D||!s.camp)return choose(step,text,'pc','PC · Despacho');
+   const nearest=QX.puestos.reduce((best,m)=>Math.abs(me.x-m.x)<Math.abs(me.x-best.x)?m:best).i+1;
+   return choose(step,text,'pc'+nearest,'PC '+QX.numero(nearest)+' · Inventario')
+ };
  const window=(step,w,text)=>choose(step,text,'v'+w,'Ventanilla '+digits(w));
  const summon=(w,o)=>choose(QX.retiro(w)?'Llamar para retiro':'Llamar para envío',
    'Abre el PC '+QX.numero(w)+' con E y elige «Llamar siguiente» para atender a '+o.no+'.','pc'+w,'PC '+QX.numero(w)+' · Turnos');
@@ -12460,7 +12635,7 @@ function suggest(s,solo=false,touch=false){
    if(pending)return choose(s.descarga?.codigo===pending.codigo?'Descargar la segunda tanda':'Descargar el camión','Sube por la escalera y pide '+pending.codigo+' en '+pending.canal+' con E.','b'+(+pending.canal[1]-1),pending.canal);
    const loose=boxes.find(b=>b.floor?.y>2);
    if(loose)return grab('Recuperar caja',loose,'Sube y recoge '+loose.id+' para completar su traslado.');
-   return desk('Inventario','Sube al PC de Despacho. '+inventory);
+   return desk('Inventario','Abre Inicio → Inventario de Despacho en cualquier PC. '+inventory);
  }
  const leg=(b,up)=>{
    const largo=QX.local.i>=2&&(!up&&rows.findIndex(v=>v.codigo===b.id)%QX.local.filas>=3||up&&me.z>15);
@@ -12658,15 +12833,18 @@ QX.ayudaPanel=function(s,mode,w,dest){
    const wrong=diff.find(x=>x.includes('tablilla'))?.split(' ')[0];
    const next=rows.find(v=>(v.first||v.direct)&&v.mark!=='Conforme');
    if(next?.direct)return at('Entregaste '+next.codigo+' directo al cliente. Marca Conforme en la lista. En el PC figura como «Directo».','mark:'+next.codigo+':Conforme',next.codigo);
-   if(next)return at(next.codigo+' llegó a '+next.first+'. Marca Conforme. Anota esta misma repisa en el PC de arriba.','mark:'+next.codigo+':Conforme',next.codigo);
+   if(next)return at(next.codigo+' llegó a '+next.first+'. Marca Conforme. Anota la misma repisa en Inventario de Despacho desde cualquier PC.','mark:'+next.codigo+':Conforme',next.codigo);
    if(wrong&&rows.some(v=>v.codigo===wrong&&v.ack===v.mark))return at('El acuse de '+wrong+' no coincide. Comprueba lo que llegó, corrige la marca y vuelve a presentar en D1.','',wrong);
    if(!s.downloaded||!s.canAudit&&rows.some(v=>!v.first&&!v.direct&&!v.pass&&v.mark!=='Conforme')){
      if(s.one&&s.practice&&s.list.some(o=>o.type==='retiro'))return at('Vuelve a la '+QX.numero(1)+' para revisar la boleta y entregar la caja. Después podrás marcar Conforme.','close');
      return at(rows.some(v=>v.first||v.direct)?'Ya anotaste la llegada. Guarda y vuelve por la siguiente caja.':'Cierra la tablilla y sube a Despacho. Pide cada caja por B y envíala abajo por A.','close')
    }
    if(rows.some(v=>!v.mark||v.mark==='Revisar'))return at('Marca cada llegada. Usa Falta solo para un código ausente del camión.');
-   if(s.delivered&&rows.every(v=>v.ack===v.mark))return at(s.sent&&!diff.length?'La lista y el inventario ya cuadran.':'El chofer ya firmó. Sube al PC de Despacho, revisa los registros y envía el inventario.','close');
-   return mode==='D1'?at('Comprueba las marcas y entrega la lista. El acuse del chofer permite enviar el inventario de arriba.','present'):at('Lista marcada. Guarda y vuelve a D1. Ahí debes entregar la lista al chofer.','close')
+   if(s.delivered&&rows.every(v=>v.ack===v.mark))return at(s.sent&&!diff.length?'La lista y el inventario ya cuadran.':'El chofer ya firmó. En cualquier PC abre Inicio → Inventario de Despacho y envía la planilla.','close');
+   return mode==='D1'?at('Comprueba las marcas y entrega la lista. El acuse del chofer permite enviar el inventario desde cualquier PC.','present'):at('Lista marcada. Guarda y vuelve a D1. Ahí debes entregar la lista al chofer.','close')
+ }
+ if(mode==='win'&&s.delivered&&(!s.sent||diff.length)&&!s.list.length&&s.canAudit){
+   return at('Abre Inicio y elige Inventario de Despacho para completar la planilla.','xp:menu')
  }
  if(mode==='pc'){
    const bad=diff.find(x=>x.includes('casillero'))?.split(' ')[0],entry=rows.find(v=>v.codigo===bad);
@@ -13178,6 +13356,122 @@ QX.ambient10=function(){
 
 </script>
 <script>
+// Cada jugador usa su propio escritorio. Los datos de las ventanas pertenecen
+// a la partida y el número de ventanilla al monitor físico, nunca a la app.
+(()=>{
+ 'use strict';
+ const titles={win:'Atención y guías',pc:'Inventario de Despacho',intranet:'Intranet'};
+ const short={...titles,pc:'Inventario'};
+ const svg=body=>'<svg viewBox="0 0 32 32" aria-hidden="true">'+body+'</svg>';
+ const sheet=svg('<rect x="8" y="3" width="23" height="26" rx="2" fill="#0a633c"/>'+
+   '<rect x="15" y="5" width="14" height="22" fill="#f5fffa"/>'+
+   '<path d="M18 9h9m-9 5h9m-9 5h9m-9 5h9M23 8v17" fill="none" stroke="#269862" stroke-width="2"/>'+
+   '<path d="M1 5 19 1v30L1 27Z" fill="#168551" stroke="#075b3c"/>'+
+   '<path d="M5 9h3.5l2.3 4.5L13 9h3.4l-4 7 4 7H13l-2.4-4.7L8 23H4.8l4-7Z" fill="#fff"/>');
+ const web=svg('<circle cx="16" cy="16" r="14" fill="#1476c8" stroke="#103f95"/>'+
+   '<g fill="none" stroke="#b9f8ff" stroke-width="1.55"><ellipse cx="16" cy="16" rx="6" ry="13"/>'+
+   '<path d="M3 16h26M6 8Q16 12 26 8M6 24Q16 20 26 24"/></g>'+
+   '<path d="M4 18C-6 38 37 11 29 7l-4 .4" fill="none" stroke="#ffc638" stroke-width="2.8" stroke-linecap="round"/>');
+ const flag=svg('<g transform="translate(4 3) skewX(-10)"><path fill="#ff532a" d="M1 3q7-4 13-1v11q-6-3-13 1z"/>'+
+   '<path fill="#92db38" d="M16 3q6 3 13-1v11q-7 4-13 1z"/><path fill="#54acff" d="M1 16q7-4 13-1v11q-6-3-13 1z"/>'+
+   '<path fill="#ffcf29" d="M16 16q6 3 13-1v11q-7 4-13 1z"/></g>');
+ const tray=svg('<rect x="3" y="3" width="26" height="20" rx="2.5" fill="#ebf9ff" stroke="#024b8e" stroke-width="2"/>'+
+   '<path d="M6 6h20v14H6Z" fill="#1572af"/><path d="M7 7h18L7 18Z" fill="#55c9fb"/>'+
+   '<path d="M13 23v3H8v3h16v-3h-5v-3" fill="#ebf9ff" stroke="#024b8e" stroke-width="1.5"/>');
+ const exit=svg('<rect x="2" y="2" width="28" height="28" rx="6" stroke="#fff" stroke-width="2" fill="#df4b26"/>'+
+   '<path d="M11 10a8 8 0 1 0 10 0M16 6v9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/>');
+ const glyph={restaurar:'M10 5H27V21H23V27H5V10H10ZM8 16V24H20V16ZM23 11V18H24V11Z',min:'M5 22H18V25H5Z',tam:'M5 6H27V26H5ZM8 12V23H24V12Z',cerrar:'M6 9 9 6 16 13 23 6 26 9 19 16 26 23 23 26 16 19 9 26 6 23 13 16Z'};
+ const control=(k,title)=>'<button type="button" data-c="xp:'+k+'" aria-label="'+title+'" title="'+title+'">'+svg('<path fill="currentColor" fill-rule="evenodd" d="'+glyph[k==='tam'&&title==='Restaurar'?'restaurar':k]+'"/>')+'</button>';
+ const time=()=>new Date().toTimeString().slice(0,5);
+
+ QX.sesionPC=function(win){
+   const apps=Number.isInteger(win)&&win>0&&win<=QX.local.ventanas?['win','pc','intranet']:['pc','intranet'];
+   const tabs=[apps[0]],restored=new Set(),minimized=new Set(),positions=new Map();
+   let active=tabs[0],menu=false;
+   // La lista de permisos también se valida al activar un acceso o una tarea.
+   function command(cmd){
+     const [,op,id]=cmd.split(':');
+     if(op==='menu'){menu=!menu;return}
+     menu=false;
+     if(op==='salir')return 'exit';
+     if(op==='tam'&&active){if(restored.has(active))restored.delete(active);else restored.add(active);return}
+     if(op==='abrir'||(op==='barra'&&active!==id)){
+       if(!apps.includes(id)||(op==='barra'&&!tabs.includes(id)))return;
+       if(!tabs.includes(id))tabs.push(id);
+       active=id;minimized.delete(id);return
+     }
+     if(!active)return;
+     if(op==='cerrar'){
+       tabs.splice(tabs.indexOf(active),1);restored.delete(active);positions.delete(active);
+       if(!tabs.length)return 'exit'
+     }else if(op==='min'||(op==='barra'&&active===id))minimized.add(active);
+     else return;
+     active=tabs.findLast(k=>!minimized.has(k))||''
+   }
+   function html({body,icon,esc,player,lab=false}){
+     const at=apps.includes('win')?'Ventanilla '+QX.numero(win):'Planta superior';
+     const branch=esc(QX.local.nombre);
+     const ico=k=>k==='win'?icon('tag'):k==='pc'?sheet:web;
+     const button=(k,op,label)=>'<button type="button" data-c="xp:'+op+':'+k+'" title="'+titles[k]+'"'+
+       (op==='barra'?' aria-pressed="'+(active===k)+'"':'')+'>'+ico(k)+'<span>'+label+'</span></button>';
+     const small=restored.has(active);
+     const frame=active?'<div class="xpFrame '+(small?'xpSmall':'')+'">'+
+       '<header class="xpTitle"><b>'+ico(active)+titles[active]+'</b><span>'+at+'</span><div>'+
+       control('min','Minimizar')+control('tam',small?'Maximizar':'Restaurar')+control('cerrar',tabs.length===1?'Cerrar y salir del PC':'Cerrar ventana')+
+       '</div></header>'+body+'</div>':
+       '<div class="xpShortcuts">'+apps.map(k=>button(k,'abrir',short[k])).join('')+'</div>';
+     const launch=menu?'<div class="xpShield" data-c="xp:menu"></div><nav class="xpMenu" aria-label="Inicio">'+
+       '<div class="xpUser"><i></i><div><b>Q-Express</b><small>'+branch+(player?' · J'+player:'')+'</small></div></div>'+
+       '<div class="xpPrograms">'+apps.map(k=>button(k,'abrir',titles[k])).join('')+'</div>'+
+       '<button type="button" class="xpLeave" data-c="xp:salir">'+exit+'Salir del PC</button></nav>':'';
+     return '<section class="term10 '+(active==='pc'?'t10sheet':'t10win')+'" role="dialog" aria-label="'+(titles[active]||'Escritorio')+'">'+
+       '<div class="xpShell"><div class="xpArea" '+(menu?'inert':'')+'>'+frame+'</div>'+launch+
+       '<div class="xpBar"><button type="button" class="xpStart" data-c="xp:menu" aria-expanded="'+menu+'" title="Inicio">'+flag+'Inicio</button>'+
+       '<div class="xpTasks">'+tabs.map(k=>button(k,'barra',short[k])).join('')+'</div>'+
+       '<div class="xpTray" title="'+(lab?'Banco de pruebas':at)+'">'+tray+'<time>'+time()+'</time></div></div></div></section>'
+   }
+   // El menú no envía acciones al programa que tiene detrás.
+   function key(e,root){
+     const k=e.code;
+     if((k==='Home'&&!e.target.closest?.('select,input'))||(menu&&k==='Escape')){
+       e.preventDefault();root.querySelector('.xpStart')?.click();return true
+     }
+     if(!menu)return false;
+     const choices=[...root.querySelectorAll('.xpMenu button')],p=choices.indexOf(e.target);
+     if(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){
+       const dir=e.shiftKey||k==='ArrowUp'||k==='ArrowLeft'?-1:1;
+       e.preventDefault();choices[p<0?(dir>0?0:choices.length-1):(p+dir+choices.length)%choices.length]?.focus()
+     }else if(['KeyE','Enter','NumpadEnter','Space'].includes(k)){
+       e.preventDefault();choices[Math.max(0,p)]?.click()
+     }
+     return true
+   }
+   return {command,html,key,positions,get active(){return active},get menu(){return menu}}
+ }
+})();
+
+// Vista de consulta. Las decisiones y los cobros siguen en el cierre de jornada.
+// La sucursal, el saldo y las mejoras provienen de la misma partida que la boleta.
+QX.vistaIntranetPC=function({s,config,esc}){
+ const branch=esc(QX.local.nombre);
+ const head='<header><div class="xpLogo" role="img" aria-label="Q-Express"></div><b>Intranet</b></header>';
+ const intro='<div class="netPlace">Sucursal '+branch+(s?' &nbsp; / &nbsp; Día '+(s.camp?.dia||s.day+1):'')+'</div>';
+ if(!s)return '<section class="xpNet">'+head+intro+'<div class="netBody"><h2>Banco de pruebas</h2><p>Las mejoras y el Prestigio se consultan durante la campaña.</p></div></section>';
+ const rows=config.mejoras.map(m=>{
+   const active=m.id==='numeracion'?s.numbers:s.upgrade===m.id;
+   const cost=m.automaticaTras?'Automática':m.precio+' pts';
+   return '<tr><td>'+esc(m.nombre)+'</td><td>'+cost+'</td><td>'+(active?'<b>En uso</b>':'—')+'</td></tr>'
+ }).join('');
+ const info=s.practice||s.test?'Esta práctica no modifica el Prestigio de la campaña.':
+   (s.one?'Puedes elegir una mejora al cerrar la jornada.':'Al cerrar la jornada, ambos deben elegir la misma mejora.')+' También puedes guardar los puntos.';
+ return '<section class="xpNet">'+head+intro+'<div class="netBody">'+
+    '<div class="netHeading"><h2>Mejoras de la sucursal</h2><span>Prestigio <strong>'+s.prestige+' pts</strong></span></div>'+
+    '<table aria-label="Mejoras de la sucursal"><thead><tr><th>Mejora</th><th>Prestigio</th><th>Estado</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<p>'+info+'</p></div></section>'
+};
+
+</script>
+<script>
 // Programas de misión de Q-Express. Usan la vista compartida y los comandos
 // de la jornada. El monitor no modifica inventarios, pedidos ni guías por su cuenta.
 (()=>{
@@ -13309,7 +13603,7 @@ QX.ambient10=function(){
    const requested=q?QX.centros[q.center]:'',chosen=guide?guide.center:q&&Number.isInteger(dest)&&QX.centros[dest]?dest:-1;
    const wrong=q&&chosen>=0&&chosen!==q.center;
    const id=q?(guide?.id||'G-'+q.uid):'';
-   const issue=guide?'Guía emitida':busy?'Impresora ocupada':'Imprimir guía';
+   const issue=guide?'Guía emitida':busy?'Impresora ocupada':'Imprimir etiqueta';
    const line=busy?busy.guide.loc==='imprimiendo'?'Imprimiendo '+busy.id:busy.guide.loc==='papel'+s.i?'Pega la guía de '+busy.id:busy.guide.loc.startsWith('papel')?'Guía en manos de J'+(2-s.i):'Retira la guía de '+busy.id:guide?'Emitida en el PC '+pad(guide.printer):'Disponible';
    const route='<div class="t10targets" role="group" aria-label="Centro de destino">'+
      QX.centros.map((n,j)=>btn('dest:'+j,'<b>B'+(j+1)+'</b>'+esc(n),chosen===j?wrong?'t10wrong':'t10pick':'',!q||!!guide)).join('')+'</div>';
@@ -13372,14 +13666,15 @@ QX.ambient10=function(){
    return {html,footer}
  }
  QX.terminal10=function(o){
-   const {mode,win,btn,icon,coachHTML}=o,pc=mode==='pc';
-   const title=pc?'Inventario de Despacho':'Atención y guías';
-   const {html,footer}=pc?inventory(o):counter(o);
-   return '<section class="term10 '+(pc?'t10sheet':'t10win')+'" role="dialog" aria-label="'+title+'"><div class="t10app">'+
-     '<header class="t10title"><span>'+icon(pc?'sheet':'tag')+title+'</span>'+
-     '<span class="t10station">'+(pc?'Q-Express · Planta superior':'Ventanilla '+pad(win))+'</span>'+
-     btn('close','Salir '+icon('close'),'t10exit')+'</header>'+
-     '<div class="content03">'+html+'</div>'+(coachHTML||'')+'<footer class="t10foot">'+footer+'</footer></div></section>'
+   const {desktop,icon,esc,coachHTML,s}=o;
+   let body='';
+   if(desktop.active==='intranet')body=QX.vistaIntranetPC(o);
+   else if(desktop.active){
+     const {html,footer}=desktop.active==='pc'?inventory(o):counter(o);
+     body='<div class="t10app"><div class="content03">'+html+'</div>'+(coachHTML||'')+
+       '<footer class="t10foot">'+footer+'</footer></div>'
+   }
+   return desktop.html({body,icon,esc,player:s.one?0:s.i+1})
  };
  // Las celdas usan un select nativo también en pantalla táctil. Cada cambio
  // sigue exactamente la ruta de los botones de misión y se valida en la sala.
@@ -13515,6 +13810,8 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  let s,me,D=false,i=0,mode='',win=0,zoom=0,camera=null,prev='',pages=[],page=0,revealed=0,after,skip=false;
  let muted=getPref('mute'),instant=getPref('fast'),audio,events=new Set(),acted=false,server=false,netError=false,help=true;
  let lastSound=0,prevHelp='',helper='',prevTilt=0,dest=-1,busy=false,lobbyCode='',warning='',tv='';
+ // mode y win indican dónde está el jugador. Cambiar de aplicación no mueve su cámara.
+ let desktop=null;
  let weight='',soloSpeed=.5,replay=false,changingDay=false,receiptCode='',restShown=false;
  const trained=()=>getPref('soloRound11');
  const soloSaved=()=>connection.saved&&connection.saved!=='end';
@@ -13861,13 +14158,15 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(k==='receipt'||k==='shipment'){receiptCode=code;fx('paper')}
    sim.liberarRaton?.();
    if(['guide11','rest11','receipt','shipment','trained','result','list','win','pc','D1','story','room'].includes(k))$('toast').hidden=true;
-   clear();beacon.hidden=true;mode=k;win=w;prev='';desk.hidden=false;hud.hidden=true;
+   clear();beacon.hidden=true;mode=k;win=k==='pc'?0:w;
+   desktop=k==='win'||k==='pc'?QX.sesionPC(win):null;
+   prev='';desk.hidden=false;hud.hidden=true;
    if(k==='win'||k==='pc'){camera=k==='pc'?QX.escritorio:QX.puestos[w-1];readScale();desk.style.setProperty('--progress',quietMotion?'1':'0');zoom=quietMotion?1:0;fx('open')}
    else camera=null;
    if(!camera)zoom=0;
    render();if(s)status();draw()
  }
- function close(focus=true){talk=null;if(quietMotion){zoom=0;camera=null}mode='';desk.hidden=true;desk.replaceChildren();hud.hidden=false;clear();draw();if(s)status();if(focus)sim.centrarRaton?.()}
+ function close(focus=true){desktop=null;talk=null;if(quietMotion){zoom=0;camera=null}mode='';desk.hidden=true;desk.replaceChildren();hud.hidden=false;clear();draw();if(s)status();if(focus)sim.centrarRaton?.()}
  function exitMenu(){
    if(seat)return seat.exit();
    connection.stop();if(params?.has('visita')||params?.has('sede')||params?.has('mapa')||params?.has('laboratorio'))return link16({inicio:1});
@@ -13941,12 +14240,13 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      heading='Bitácora · '+floor(me);sub=s.name+' · '+(seat?'Pantalla dividida':connection.code?'Sala '+connection.code:s.one?'1 jugador':'Dúo por turnos');
      body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 muestra los controles y pausa a los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla desde cualquier piso. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
       '<p>La 01 está junto a la entrada. Personal queda antes de la última ventanilla, al lado de la salida. La escalera está al centro. D1 al extremo derecho del mesón. A comunica ambos pisos. B comunica con el camión.</p>'+
+      '<p>En cualquier PC abre <b>Inicio</b> para consultar Intranet o completar el Inventario de Despacho. Atención y guías está en los PC de las ventanillas. Pulsa Esc para volver al turno.</p>'+
       (s.shift?'<p>El camión llega a las 07:00. Pide cada caja por B, bájala por A y guárdala en L. Entrega la lista en D1 y envía el inventario de Despacho. Cruza por Personal y gira el cartel con E junto a la entrada. Ahí comienza el tiempo de atención.</p>'+
       '<p>Llama al siguiente turno con «Llamar siguiente» en el PC. '+QX.distribucion+' Pesa en la '+QX.numero(4)+' y pega la guía. '+(s.scene>=2?'La '+QX.numero(6)+' tiene su propia balanza. ':'')+'Emite el recibo en el PC donde llamaste y entrégalo con E. Sube la caja por A y cárgala por B.</p>'+
       '<p>Puedes cerrar el cartel después del último cliente, incluso con el camión en el andén. Carga todos los envíos, libera el camión en D1 y firma la salida en el lector de huella de Personal. Al conseguir cinco estrellas puedes seguir jugando.</p>'+
       (s.one?'':'<p>Ambos pueden terminar cualquier pedido. La tablilla, el inventario y la guía en el PC se guardan en común. Si tu compañero tiene algo en la mano, acércate y apunta hacia él para recibirlo. Cada uno firma en el lector al terminar.</p>'):
       '<p>Para un retiro, llama desde el PC '+QX.numero(1)+' y lee la boleta. Puedes entregar la caja desde A o dejarla en una repisa hasta que la pidan. Si entregas directo, revisa la fila <b>Directo</b> en el PC.</p>'+
-      '<p>Sube para usar los canales B y el PC. Baja para atender y entregar la lista en D1. Cierra el local en Personal y firma en el lector.</p>'+
+      '<p>Sube para usar los canales B. Baja para atender y entregar la lista en D1. Cierra el local en Personal y firma en el lector.</p>'+
       (s.practice?'<p>En este tutorial puedes practicar sin límite de tiempo. Tus puntos y tu saldo de campaña se mantienen intactos.</p>':'<p>La meta es cerrar con cinco estrellas en las últimas ocho opiniones del celular desde el día 2. La medalla de oro del día requiere 90 % de rendimiento. En '+level().nombre+' cada atención vale 100 puntos antes de '+level().naranja+' s, 70 desde '+level().naranja+' s y 40 desde '+level().rojo+' s. Un abandono vale cero. Los reclamos pueden romper la ventana. La jornada termina en derrota si queda gente al cierre.</p>'))+
       (touring()?'<p>En OCHO elige una bebida o un helado y en DOPAMINE MAXXING un juguete. Cada tienda te regala una muestra. Usa E para probarlos y Q para guardar el juguete. En Para el que lee hay una lectura gratis opcional. Las muestras solo duran esta ronda.</p>':'<p>Cruza la calle para encontrar OCHO y DOPAMINE MAXXING. '+(s.one?'Recibes ':'Se reparten el sueldo y los bonos por igual. Cada uno recibe ')+QX.clp(QX.tienda.salary/s.players.length)+' por turno y '+QX.clp(QX.tienda.bonus/s.players.length)+' por trámite pagado. Cada retiro entregado y cada envío cargado suman 20 puntos de prestigio. Con esos puntos la empresa aprueba mejoras para la sucursal. Usa E para comprar, abrir o usar. Con I inspeccionas y con Q eliges o guardas juguetes. Déjalos en un mesón con E para compartirlos. Cada uso los desgasta. El beneficio se activa cada 90 s. El estrés alto y la energía baja reducen tu velocidad.</p>')+(seat||s.one?'':connection.solo?'<p>Tab cambia de trabajador al salir del panel. Cada uno conserva lo que lleva en la mano.</p>':btn('share','Copiar enlace de sala'))+
       (s.phase==='close'?closeReport():'')+'<div class="row">'+btn('hints',help?'Ocultar ayuda':'Mostrar ayuda')+btn('instant',instant?'Texto instantáneo ✓':'Texto progresivo')+'</div>';
@@ -13967,25 +14267,32 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      else foot=btn('close','Guardar y volver','gold')
    }else if(mode!=='pc'&&mode!=='win')return;
    let coach;
-   if(showCoach()&&['list','D1','pc','win'].includes(mode)){
-     coach=QX.ayudaPanel(s,mode,win,dest);
+   const program=desktop?desktop.active:mode;
+   if(showCoach()&&['list','D1','pc','win'].includes(program)){
+     coach=QX.ayudaPanel(s,program,win,dest);
      body='<aside class="coach04">'+portrait('atenta')+'<span><b>Vero</b> '+ink('coachText09',coach.text)+'</span></aside>'+body
    }
-   if(mode==='win'||mode==='pc')out=QX.terminal10({s,mode,win,dest,weight,btn,esc,icon,coachHTML:body,closeReport,sim});
+   if(desktop)out=QX.terminal10({s,desktop,config,win,dest,weight,btn,esc,icon,coachHTML:body,closeReport,sim});
    if(!out)out='<div class="card03"><header><div><small>'+sub+'</small><h2>'+heading+'</h2></div>'+(!fixed?btn('close',icon('close')+'<span class="sr03">Cerrar</span>','x03'):'')+'</header><div class="content03">'+body+'</div>'+(foot?'<footer>'+foot+'</footer>':'')+'</div>';
    const customer=['shipment','receipt'].includes(mode)&&s?.list.find(o=>o.code===receiptCode)?.person;
    if(customer)out=out.replace('«'+esc(customer.text)+'»',ink('client13','«'+customer.text+'»'));
    if(seat?.keys)out=seat.keys(out);
    if(prev!==out){
-     prev=out;let scroll=desk.querySelector('.t10table,.content03,.r10list')?.scrollTop||0,focus=document.activeElement?.dataset?.c;
+     prev=out;let scroll=desk.querySelector('.t10table,.content03,.r10list,.xpNet')?.scrollTop||0,focus=document.activeElement?.dataset?.c;
+     const cell=document.activeElement?.dataset?.cell,side=desk.querySelector('.t10table')?.scrollLeft;
      desk.className=cl;desk.innerHTML=out;
      if(coach){
        guideInk('coachText09',coach.text);
        if(coach.row)desk.querySelector('[data-row="'+coach.row+'"]')?.classList.add('focus04');
-       if(coach.code)desk.querySelector('[data-c="'+coach.code+'"]')?.classList.add('action04')
+       if(coach.code&&!desktop?.menu){
+         const code=desktop&&coach.code==='close'?'xp:cerrar':coach.code;
+         desk.querySelector('[data-c="'+code+'"]')?.classList.add('action04')
+       }
      }
      if(customer&&$('client13'))guideInk('client13','«'+customer.text+'»');
-     let el=desk.querySelector('.t10table,.content03,.r10list');if(el)el.scrollTop=scroll;
+     let el=desk.querySelector('.t10table,.content03,.r10list,.xpNet');if(el)el.scrollTop=scroll;
+     if(side&&desktop?.active==='pc')desk.querySelector('.t10table').scrollLeft=side;
+     if(cell&&desktop?.active==='pc'&&!desktop.menu)desk.querySelector('select[data-cell="'+cell+'"]')?.focus({preventScroll:true});
      if(focus)Array.from(desk.querySelectorAll('button')).find(b=>b.dataset.c===focus)?.focus({preventScroll:true});
    }
  }
@@ -14031,7 +14338,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    const extra=s.list.length-visible.length;
    const h=hand()||paper(),notice=QX.salidaDisponible(s),message=s.test?.tour?'Sin reloj':s.shift?.morning?'07:00 · Cerrado':prep?(s.one&&!s.practice?'Día '+(s.camp?s.camp.dia+'/7':s.day+1):'Preparación'):s.practice?(s.phase==='close'?'Cierre':'En curso'):run?clock((s.shift?.end||lvl.duracionAtencionS*1000)-s.t):s.locked?'Cerrado':'Cierre libre';
    const audit=s.order&&s.audit?'<div class="count03 status12 '+(s.differences.length?'bad':s.audit.ok===s.audit.total?'ok':'')+'">'+
-     'Auditoría <b>'+s.audit.ok+' / '+s.audit.total+'</b> · '+(s.differences.length?'Revisar '+esc(s.differences[0].split(' ')[0]):!s.delivered?'Lista D1':!s.sent?'PC de Despacho':'Conciliada')+'</div>':'';
+     'Auditoría <b>'+s.audit.ok+' / '+s.audit.total+'</b> · '+(s.differences.length?'Revisar '+esc(s.differences[0].split(' ')[0]):!s.delivered?'Lista D1':!s.sent?'Enviar inventario':'Conciliada')+'</div>':'';
    const closingHint=s.shift&&!s.locked?'Girar cartel de entrada':s.truck==='salio'?'Cerrar en Personal':s.truck==='saliendo'?'Camión saliendo…':s.tasks.length?'Revisar cierre · '+s.tasks.length:'Liberar camión en D1';
    const out='<section id="staff"><div class="inlineLogo"></div><div><small>'+(s.camp?badge16():s.name)+(s.mejorando?' · Solo medalla':'')+' · '+(s.one?'1 jugador':'J'+(i+1)+(connection.code?' · '+connection.code:''))+'</small><strong>'+floor(me)+'</strong></div><div><small>'+(s.practice?'Sin reloj':lvl.nombre)+'</small><strong>'+message+'</strong></div>'+'</section>'+
      '<section id="quick">'+(s.test?btn('exit','Prueba · Sin progreso &nbsp; ✕','test16'):'')+(connection.solo&&!s.one?btn('swap','Cambiar jugador <kbd>Tab</kbd>'):'')+(s.order?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
@@ -14100,6 +14407,24 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  async function click(cmd){
    if(!cmd)return;
    let [k,x,y]=cmd.split(':');
+   if(k==='xp'){
+     if(!desktop)return;
+     const scroller=desk.querySelector('.xpFrame .content03,.xpFrame .xpNet');
+     if(scroller&&desktop.active)desktop.positions.set(desktop.active,[scroller.scrollTop,desk.querySelector('.t10table')?.scrollLeft||0]);
+     fx('select');
+     if(desktop.command(cmd)==='exit'){close();return}
+     if(desktop.active==='win')readScale();
+     render();
+     const [top,left]=desktop.positions.get(desktop.active)||[0,0];
+     const next=desk.querySelector('.xpFrame .content03,.xpFrame .xpNet'),table=desk.querySelector('.t10table');
+     if(next)next.scrollTop=top;
+     if(table)table.scrollLeft=left;
+     if(desktop.menu&&!seat)desk.querySelector('.xpPrograms button')?.focus({preventScroll:true});
+     return
+   }
+   if(desktop?.menu)return;
+   if(['draft','save','record','loss','pend16'].includes(k)&&desktop?.active!=='pc')return;
+   if(['call','emit','weight','dest','print','fix16','shipment','receipt'].includes(k)&&desktop?.active!=='win')return;
    if(k==='exit'||seat&&k==='mapExit'){exitMenu();return}
    if(k==='solo'){open('map16');return}
    if(k==='config16'){open('solo');return}
@@ -14127,7 +14452,6 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(['label16','fix16','rectify16','answer'].includes(k)){await send({op:k,k:win,code:x,x:y},k==='label16'?'close':null);return}
    if(k==='begin'){playIntro();return}
    if(k==='guideGo'||k==='restNext'){fx('select');close();return}
-   if(k==='call'&&mode!=='win')return;
    if(k==='emit'&&mode==='win'){await send({op:'receipt',k:win,code:x},'close');if(me.receipt)faceClient(win);return}
    if(k==='shipment'){open('shipment',win,x);return}
    if(k==='receive'&&(mode!=='shipment'||x!==receiptCode||!arrived(s.list.find(o=>o.code===x))))return;
@@ -14226,6 +14550,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(k==='KeyR'&&(mode==='reviews'||(!mode&&s&&!s.practice))){e.preventDefault();if(!e.repeat)click(mode==='reviews'?'close':'reviews');return true}
    if(k==='F2'){e.preventDefault();return true}
    if(mode){
+     if(desktop&&k==='F8'){e.preventDefault();click('xp:abrir:intranet');return true}
+     if(desktop?.key(e,desk))return true;
+     if(desktop&&k==='KeyE'&&e.target.closest?.('button[data-c^="xp:"]')){
+       e.preventDefault();e.target.click();return true
+     }
      if(['map16','lab16'].includes(mode)&&k==='Escape'){e.preventDefault();open('modes');return true}
      if(mode==='menu'&&['Enter','Space','KeyE','NumpadEnter'].includes(k)){e.preventDefault();playIntro();return true}
      if(mode==='modes'){
@@ -14250,7 +14579,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      if(mode==='story'&&(k==='KeyE'||k==='Enter'&&!e.target.closest?.('button'))){e.preventDefault();next()}
      else if(k==='Escape'&&['list','D1','pc','win','info','seal16','solo','coop','duo19','config19','turnos19','tutorial','reviews','receipt','shipment'].includes(mode)){e.preventDefault();click('close')}
      else if(mode==='list'&&k==='KeyT')close();
-     else if(mode==='win'&&k==='KeyE'){
+     else if(desktop?.active==='win'&&k==='KeyE'){
        e.preventDefault();
        if(!pc()&&desk.querySelector('[data-c="call"]:not(:disabled)'))click('call');
        else click('print')
@@ -14669,7 +14998,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    return '<section><small>Q-EXPRESS &nbsp; / &nbsp; DÚO LOCAL</small><h2>Partida en pausa</h2>'+
      '<table><thead><tr><th>Acción</th><th>J1</th><th>J2</th><th>J2 · Control</th></tr></thead><tbody>'+
      bindings.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+
-     '</tbody></table><p>En los paneles, usa las teclas de movimiento o la cruceta. En el inventario, sube o baja para elegir fila y usa izquierda o derecha para asignar la repisa.</p>'+
+     '</tbody></table><p>En los paneles, usa las teclas de movimiento o la cruceta. Al abrir un PC, pulsa arriba para elegir Inicio. En el inventario, sube o baja para elegir fila y usa izquierda o derecha para asignar la repisa.</p>'+
      '<p>J1 puede mirar también con Z, X, G y V. F6 invierte los lados. F1 o Start pausa a los dos.</p>'+
      '<footer><button id="exit19">Volver al menú</button><button id="continue19">Seguir jugando</button></footer></section>'
  }
@@ -14680,7 +15009,12 @@ QX.despedida17=async function({canvas,get,img,params}){
    function list(){
      root=seat.frame.contentDocument.getElementById('desk03');
      if(mode!==seat.input.panel.mode){mode=seat.input.panel.mode;selected=''}
-     return [...root.querySelectorAll('button:not([disabled]),select[data-cell]')].filter(b=>b.getClientRects().length)
+     const menu=root.querySelector('.xpMenu');
+     const items=[...(menu||root).querySelectorAll('button:not([disabled]),select[data-cell]')].filter(b=>b.getClientRects().length);
+     // Acceso inmediato con la cruceta hacia arriba, incluso en un lote de 48 filas.
+     const start=items.findIndex(b=>b.classList.contains('xpStart'));
+     if(start>=0)items.push(...items.splice(start,1));
+     return items
    }
    const id=b=>b?.dataset.c||b?.dataset.cell;
    function mark(b){
@@ -14704,9 +15038,10 @@ QX.despedida17=async function({canvas,get,img,params}){
      if(code==='KeyE'){
        if(!b){
          b=buttons.find(x=>/^read:|^receive:|^call$|^next$|^retry$/.test(id(x)))||
-           buttons.find(x=>x.tagName==='SELECT')||buttons.find(x=>!['close','exit','loss','share'].includes(id(x)))||buttons[0];
+           buttons.find(x=>x.tagName==='SELECT')||buttons.find(x=>!id(x)?.startsWith('xp:')&&!['close','exit','loss','share'].includes(id(x)))||
+           buttons.find(x=>id(x)==='xp:menu')||buttons[0];
          if(['story','receipt','shipment'].includes(mode)&&id(b)==='close')return false;
-         if(!['read','receive','call','next'].includes(id(b)?.split(':')[0])){mark(b);return true}
+         if(!b.closest('.xpMenu')&&!['read','receive','call','next'].includes(id(b)?.split(':')[0])){mark(b);return true}
        }
        if(b.tagName!=='SELECT'){b.click();return true}
        code='ArrowRight'

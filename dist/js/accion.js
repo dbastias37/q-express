@@ -46,7 +46,7 @@ QX.accion=function(sim,O,open){
    for(let m of O.pc){
      if(!u&&!t){
        const d=aim(m.x,m.y,m.z,.29,2.50);
-       if(d!=null)offer(d,'Usar PC '+QX.numero((m.i+1)),'Guías de envío',()=>open('pc',m),'pc')
+       if(d!=null)offer(d,'Usar PC '+QX.numero((m.i+1)),'Atención y guías · Inventario · Intranet',()=>open('pc',m),'pc')
      }
      const e=aim(m.printer,1.095,4.72,.245,2.53);
      if(e!=null&&t&&t.printer===m.i)offer(e,'Devolver etiqueta','Bandeja '+QX.numero((m.i+1)),()=>O.releasePaper(),'guide');
@@ -87,7 +87,7 @@ QX.accion=function(sim,O,open){
   if(!u&&!t&&a.y>2.85){
    let m=QX.escritorio;
    let d=aim(m.x,m.y,m.z,.465,2.58);
-   if(d!=null)offer(d,'Usar computador','Inventario de despacho',()=>open('sheet',m),'pc')
+   if(d!=null)offer(d,'Usar computador','Inventario · Intranet',()=>open('sheet',m),'pc')
   }
   if(!t)for(let ch of O.canales){
    if(ch.box&&!u)continue;
@@ -177,7 +177,7 @@ QX.accion03=function(sim,s,send,open){
    else if(QX.salidaDisponible(s)&&!s.closed[i])offer('ficha','Firmar salida','Lector de huella · J'+(i+1),{op:'close'},-.38);
    return best
  }
- if(D)offer('pc','Auditar inventario','PC de Despacho',()=>open('pc'));
+ if(D)offer('pc','Usar PC de Despacho','Inventario · Intranet',()=>open('pc'));
  if(!D){
    offer('D1',!s.order?'Recibir orden':s.phase==='close'&&!s.tasks.length?'Liberar camión':'Documentos · D1','Lote '+s.lot,()=>!s.order?send({op:'order'},'list'):open('D1'));
    for(let w=1;w<=QX.local.ventanas;w++){
@@ -211,7 +211,7 @@ QX.accion03=function(sim,s,send,open){
        offer('v'+w,title,detail,act,.03)
      }
      const pending=!o&&s.list.some(t=>!t.win&&(t.type==='retiro')===(QX.retiro(w)));
-     offer('pc'+w,printing?'Recibo en manos de J'+(other.id+1):labeled?'Emitir recibo · '+o.code:'Usar PC '+QX.numero(w),labeled?'PC '+QX.numero(w)+' · La caja se queda aquí':pending?'Llamar siguiente':'Turnos · Guías · Recibos',show,-.078);
+     offer('pc'+w,printing?'Recibo en manos de J'+(other.id+1):labeled?'Emitir recibo · '+o.code:'Usar PC '+QX.numero(w),labeled?'PC '+QX.numero(w)+' · La caja se queda aquí':pending?'Llamar siguiente':'Atención y guías · Inventario · Intranet',show,-.078);
      const b=s.boxes.find(b=>b.guide?.loc==='imp'+w);
      if(b&&!h&&!t)offer('imp'+w,'Retirar guía '+b.id,'Bandeja '+QX.numero(w),{op:'peel',k:w,code:b.id},-.32);
      if(t?.guide.printer===w)offer('imp'+w,'Devolver guía','Bandeja '+QX.numero(w),{op:'returnPaper',k:w,code:t.id},-.25)

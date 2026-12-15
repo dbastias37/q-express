@@ -516,7 +516,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(!s.order)tasks.push('Recibir orden en D1');
    for(const b of boxes()){
      if(done(b))continue;
-     if(b.pack&&!b.accepted){tasks.push(b.id+' · '+(!b.pack.done?'Terminar embalaje':!b.guide?'Pesar e imprimir guía':'Entregar recibo')+' · '+location(b));continue}
+     if(b.pack&&!b.accepted){tasks.push(b.id+' · '+(!b.pack.done?'Terminar embalaje':!b.guide?'Pesar e imprimir etiqueta':'Entregar recibo')+' · '+location(b));continue}
      const lower=b.loc.startsWith('peso')||/^(?:a[0123]|[SLM]|base|apoyo)/.test(b.loc)||
        b.floor?.y<2||b.loc.startsWith('mano')&&s.players[+b.loc.at(-1)].y<2;
      const action=b.loc==='camion'?'Descargar por '+b.channel:b.loc==='transito'?'Esperar llegada':
@@ -743,7 +743,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    if(op==='present'){near('D1');check(s.order,'Recibe la orden');return present()}
    if(['draft','save','record','loss'].includes(op)){
-     near('pc');check(s.order,'Falta recibir la orden en D1');
+     // Antes la planilla ignoraba k. En Despacho se conserva ese contrato.
+     // Abajo solo se acepta el PC de la ventanilla al alcance del jugador.
+     if(p.y>2.1)near('pc');
+     else{
+       check(Number.isInteger(k)&&k>=1&&k<=sede().ventanas,'PC inválido');
+       near('pc'+k)
+     }
+     check(s.order,'Falta recibir la orden en D1');
      if(op==='save'){s.saved=true;return 'Borrador guardado'}
      if(op==='record')return record();
      if(op==='loss'){

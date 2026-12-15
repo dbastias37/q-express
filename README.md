@@ -1,4 +1,20 @@
-# Q-Express 20 · Dúo cooperativo y Prestigio
+# Q-Express 20.1 · Escritorio de sucursal
+
+## Los PC de la sucursal
+
+Pulsa **E** frente a un monitor. Los PC de las ventanillas abren **Atención y guías**. Usa **Inicio** en la barra azul para abrir **Inventario de Despacho** (el ícono verde con una X) o **Intranet**. El PC de arriba abre el inventario y solo ofrece esas dos aplicaciones.
+
+- La planilla es la misma en los dos pisos. Ambos jugadores ven los cambios en la columna D. Para enviarla, primero hay que presentar la lista en D1.
+- En **Atención y guías** puedes llamar al siguiente cliente e **Imprimir etiqueta** en el puesto donde estás.
+- **Intranet** también se abre con **F8** desde el PC. Muestra el Prestigio y las mejoras de la sucursal. Las decisiones se toman al cerrar la jornada.
+
+Usa la barra para cambiar de ventana o minimizarla. La X cierra la ventana activa y, si es la última, sales del PC. **Esc** cierra Inicio o te devuelve al juego. En pantalla dividida, cada jugador tiene su propio escritorio. Desde un panel recién abierto, pulsa arriba y confirma para abrir Inicio.
+
+### Integración de Intranet
+
+El menú y F8 usan la misma acción `xp:abrir:intranet`. La ventana de campaña se dibuja en `QX.terminal10` con `QX.vistaIntranetPC` de `dist/js/escritorio.js`. Recibe la vista de la partida, la configuración y la ventanilla física. El banco de pruebas la abre sin una partida. Para incorporar el portal completo se puede sustituir el contenido de esa ventana y conservar el menú, la cámara y los permisos de `QX.sesionPC`.
+
+## Dúo cooperativo y Prestigio
 
 En **Dúo**, los dos jugadores pueden subir a Despacho, atender clientes, recibir y entregar cajas, embalar, imprimir y completar el inventario. Funciona online y en pantalla dividida. Cada persona marca la entrada una vez en el lector de huella junto a la puerta de Personal. El camión llega cuando entran ambos. Al terminar, cierren el local, liberen al camión y firmen la salida en el lector.
 
@@ -179,6 +195,8 @@ npm run portable
 python3 tools/portable.py ../Q-Express_20_Libreria.html --libreria
 python3 tools/empaquetar.py ../Q-Express_20_GitHub_Render.zip
 ```
+
+La prueba `pruebas/escritorio.cjs` recorre los PC de las seis sucursales, comprueba los accesos de cada piso y valida la planilla y los datos de Intranet.
 
 La prueba `pruebas/rotulos19.cjs` revisa la señalética y los estados del lector en las seis sucursales. La prueba `pruebas/duo20.cjs` comprueba la continuidad de las guías y el embalaje, las acciones simultáneas, los sueldos y el Prestigio compartido. La prueba `pruebas/dividida19.cjs` verifica los dos fichajes, la orden compartida, el paso de una caja entre pisos, el reloj compartido, la pausa, la reanudación, los reintentos y los votos de traslado. El módulo `dist/js/dividida19.js` mantiene una sola partida y `dist/js/controles19.js` asigna las entradas a cada cámara. Para generar la versión compacta del repositorio usa `python3 tools/portable.py Q-Express.html --compacto` con FFmpeg.
 

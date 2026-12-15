@@ -29,7 +29,7 @@
    return '<section><small>Q-EXPRESS &nbsp; / &nbsp; DÚO LOCAL</small><h2>Partida en pausa</h2>'+
      '<table><thead><tr><th>Acción</th><th>J1</th><th>J2</th><th>J2 · Control</th></tr></thead><tbody>'+
      bindings.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+
-     '</tbody></table><p>En los paneles, usa las teclas de movimiento o la cruceta. En el inventario, sube o baja para elegir fila y usa izquierda o derecha para asignar la repisa.</p>'+
+     '</tbody></table><p>En los paneles, usa las teclas de movimiento o la cruceta. Al abrir un PC, pulsa arriba para elegir Inicio. En el inventario, sube o baja para elegir fila y usa izquierda o derecha para asignar la repisa.</p>'+
      '<p>J1 puede mirar también con Z, X, G y V. F6 invierte los lados. F1 o Start pausa a los dos.</p>'+
      '<footer><button id="exit19">Volver al menú</button><button id="continue19">Seguir jugando</button></footer></section>'
  }
@@ -40,7 +40,12 @@
    function list(){
      root=seat.frame.contentDocument.getElementById('desk03');
      if(mode!==seat.input.panel.mode){mode=seat.input.panel.mode;selected=''}
-     return [...root.querySelectorAll('button:not([disabled]),select[data-cell]')].filter(b=>b.getClientRects().length)
+     const menu=root.querySelector('.xpMenu');
+     const items=[...(menu||root).querySelectorAll('button:not([disabled]),select[data-cell]')].filter(b=>b.getClientRects().length);
+     // Acceso inmediato con la cruceta hacia arriba, incluso en un lote de 48 filas.
+     const start=items.findIndex(b=>b.classList.contains('xpStart'));
+     if(start>=0)items.push(...items.splice(start,1));
+     return items
    }
    const id=b=>b?.dataset.c||b?.dataset.cell;
    function mark(b){
@@ -64,9 +69,10 @@
      if(code==='KeyE'){
        if(!b){
          b=buttons.find(x=>/^read:|^receive:|^call$|^next$|^retry$/.test(id(x)))||
-           buttons.find(x=>x.tagName==='SELECT')||buttons.find(x=>!['close','exit','loss','share'].includes(id(x)))||buttons[0];
+           buttons.find(x=>x.tagName==='SELECT')||buttons.find(x=>!id(x)?.startsWith('xp:')&&!['close','exit','loss','share'].includes(id(x)))||
+           buttons.find(x=>id(x)==='xp:menu')||buttons[0];
          if(['story','receipt','shipment'].includes(mode)&&id(b)==='close')return false;
-         if(!['read','receive','call','next'].includes(id(b)?.split(':')[0])){mark(b);return true}
+         if(!b.closest('.xpMenu')&&!['read','receive','call','next'].includes(id(b)?.split(':')[0])){mark(b);return true}
        }
        if(b.tagName!=='SELECT'){b.click();return true}
        code='ArrowRight'

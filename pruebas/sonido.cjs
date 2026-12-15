@@ -2,7 +2,7 @@
 'use strict';
 const make=require('./inicio.cjs'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const {QX:q,config}=require('../tools/base.cjs');
-require('../dist/js/pantallas10.js');
+require('../dist/js/escritorio.js');require('../dist/js/pantallas10.js');
 const words=require('../dist/datos/dialogos_es_CL.json'),noop=()=>{};
 function client(f,i){
  const played=[],nodes={};

@@ -26,18 +26,20 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const lot=()=>L.name+'  /  '+String(L.id).padStart(3,'0');
  const tabs=['Mostrador','Camión','Registro'];
+ let session=null;
  let mode='',m=null,zoom=0,shown=false,idx=0,tab=0,select=0,prior='',testSize=1,grams=2350,center=0,history=0;
  const app={open,close,key,update,view,icon,get active(){return !!mode},get mode(){return mode}};
  function open(kind,pc){
    sim.liberarRaton?.();
    clear();mode=kind;m=pc||null;shown=false;prior='';modal.hidden=true;$('hud').hidden=true;
    if(mode==='list'){L.taken=true;O.dirty()}
+   session=m?QX.sesionPC(kind==='pc'?m.i+1:0):null;
    if(mode==='pc')select=O.peso.items[0]?.center??0;
    if(!m)render();
    draw()
  }
  function close(){
-   mode='';shown=false;modal.hidden=true;win.replaceChildren();clear();draw();sim.centrarRaton?.();
+   mode='';session=null;shown=false;modal.hidden=true;win.replaceChildren();clear();draw();sim.centrarRaton?.();
    if(!zoom)$('hud').hidden=false
  }
  function view(){
@@ -59,7 +61,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
     if(!zoom&&!mode){m=null;$('hud').hidden=false}
     draw()
    }
-   if(shown&&mode==='pc'){
+   if(shown&&session?.active==='win'){
     const stamp=guideState();
     if(prior!==stamp){if(!prior.startsWith(O.peso.g+'-'))select=O.peso.items[0]?.center??0;render()}
    }
@@ -72,19 +74,19 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    const w=O.peso,q=w.items[0];
    return [w.g,w.stable,w.items.length,q?.code,q?.ticket?.id,q?.label?.id,m.job?.place,O.paper?.printer].join('-')
  }
- function desktop(k,title,detail,body){
-   return `<div class="b10"><header>${icon(k)}<b>Q-Express · ${title}</b><span>${detail}</span>${closeBtn}</header>${body}</div>`
+ function desktop(body){
+   return '<div class="b10">'+body+'</div>'
  }
  function guide(){
-   const w=O.peso,q=w.items.length===1?w.items[0]:null,n='0'+(m.i+1);
+   const w=O.peso,q=w.items.length===1?w.items[0]:null,n=QX.numero(m.i+1);
    const busy=m.job||O.paper?.printer===m.i,ready=q&&w.stable&&!q.label&&!q.ticket&&!busy;
    const mismatch=ready&&q.center!==select;
    const status=m.job?(m.job.place==='imprimiendo'?'Imprimiendo '+m.job.code+'…':'Retira la guía '+m.job.code+' de la bandeja.'):
-     busy?'Pega o devuelve la guía.':q?.label?'Esta caja ya tiene etiqueta.':q?.ticket?'Guía emitida en el mesón 0'+(q.ticket.printer+1)+'.':
+     busy?'Pega o devuelve la guía.':q?.label?'Esta caja ya tiene etiqueta.':q?.ticket?'Guía emitida en el mesón '+QX.numero(q.ticket.printer+1)+'.':
      !w.items.length?'Pon una caja en la balanza 01.':!q?'Deja una sola caja en la balanza.':
      !w.stable?'Espera a que se estabilice el peso.':mismatch?'Elige '+QX.centros[q.center]+' para imprimir.':'Impresora '+n+' lista';
    prior=guideState();
-   return desktop('tag','Guías de envío','Mesón '+n,`<section class="b10work">
+   return desktop(`<section class="b10work">
      <div class="b10card">
        <div class="b10heading">${icon('box')} Balanza 01 <small>${w.stable?'Estable':w.g?'Midiendo':'Libre'}</small></div>
        <div class="b10read"><span>${q?'Caja '+q.code:'Sin caja'}</span><strong>${QX.kg(w.g)}</strong></div>
@@ -134,7 +136,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  }
  function comparison(){
   let s=O.compare();
-  return s?'Declaradas '+L.rows.length+' · Recibidas '+L.sent.received+' · Faltantes al presentar '+s.original+' · Conformes '+s.observed+' · Digitadas '+s.count+' · Diferencias de registro '+s.different+' · Coincidencia entre tablilla y PC '+s.precision+' %':(L.sent?'Recepción al presentar · '+L.sent.received+' de '+L.sent.declared+' cajas. Envía el inventario del PC de arriba para cotejar los registros.':'Presenta la tablilla y envía el inventario del PC de arriba para cotejar los registros.')
+  return s?'Declaradas '+L.rows.length+' · Recibidas '+L.sent.received+' · Faltantes al presentar '+s.original+' · Conformes '+s.observed+' · Digitadas '+s.count+' · Diferencias de registro '+s.different+' · Coincidencia entre tablilla y PC '+s.precision+' %':(L.sent?'Recepción al presentar · '+L.sent.received+' de '+L.sent.declared+' cajas. Envía el inventario desde cualquier PC para cotejar los registros.':'Presenta la tablilla y envía el inventario desde cualquier PC para cotejar los registros.')
  }
  function list(){
    let complete=L.rows.every(r=>r.mark);
@@ -158,7 +160,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
      const field=j<2?`<input ${props} readonly value="${esc(r[k])}">`:j===2?`<select ${props}>${opt(['0','1'],+r.qty)}</select>`:`<label><input ${props} type="checkbox" ${r.check?'checked':''}></label>`;
      return '<td>'+field+'</td>'
    }).join('')}</tr>`;
-   return desktop('sheet','Inventario','Lote '+lot(),`
+   return desktop(`
      <div class="b10tools">${btn('draft','Guardar','save','')}${btn('csv','CSV','down','')}<span>${icon('lock')}<span>Códigos y pesos fijos · </span>Lote ${String(L.id).padStart(3,'0')}</span></div>
      <div class="b10fx"><b id="cell">A2</b><em>fx</em><output id="formula">${esc(V.rows[0]?.code||'')}</output></div>
      <div class="b10grid"><table aria-label="Plantilla del lote"><colgroup><col style="width:7%"><col style="width:26%"><col style="width:24%"><col style="width:20%"><col style="width:23%"></colgroup>
@@ -175,7 +177,10 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  }
  function render(){
    const y=win.querySelector('.body,.paper,.grid')?.scrollTop||0;
-   win.innerHTML=mode==='sheet'?spreadsheet():mode==='pc'?guide():mode==='list'?list():bank();
+   if(session){
+     const body=session.active==='pc'?spreadsheet():session.active==='win'?guide():session.active==='intranet'?QX.vistaIntranetPC({esc}):'';
+     win.innerHTML=session.html({body,icon,esc,lab:true})
+   }else win.innerHTML=mode==='list'?list():bank();
    modal.className=mode;modal.hidden=false;shown=true;
    let scroll=win.querySelector('.body,.paper,.grid');if(scroll)scroll.scrollTop=y
  }
@@ -189,6 +194,16 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    a.download='Q-express_Lote_'+L.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
  }
  function execute(cmd){
+   if(cmd.startsWith('xp:')&&session){
+     if(session.command(cmd)==='exit'){close();return}
+     mode=session.active==='pc'?'sheet':'pc';
+     render();
+     if(session.menu)win.querySelector('.xpPrograms button')?.focus({preventScroll:true});
+     return
+   }
+   if(session?.menu)return;
+   if((cmd==='call'||cmd==='print')&&session?.active!=='win')return;
+   if(['draft','csv','record'].includes(cmd)&&session?.active!=='pc')return;
    if(cmd==='visitar'){const url=new URL(location.href);url.search='?laboratorio=1';location.href=url.href;return}
    if(cmd==='close')close();
    else if(cmd==='call'&&mode==='pc'){O.call(m.i);close()}
@@ -208,7 +223,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    else if(cmd.startsWith('pen'))mark(+cmd.at(-1));
    draw()
  }
- win.onclick=e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)execute(b.dataset.do)};
+ win.onclick=e=>{const b=e.target.closest('[data-do],[data-c]');if(b&&!b.disabled)execute(b.dataset.do||b.dataset.c)};
  win.oninput=e=>{
    const el=e.target;
    if(el.id==='grams')grams=+el.value;if(el.id==='size')testSize=+el.value;if(el.id==='center')center=+el.value;
@@ -227,6 +242,8 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  }
  win.onfocusin=e=>formula(e.target);
  function key(e){
+   if(session&&e.code==='F8'){e.preventDefault();execute('xp:abrir:intranet');return}
+   if(session?.key(e,win))return;
    if(e.code==='Escape'){e.preventDefault();close();return}
    if(!shown)return;
    const el=e.target;

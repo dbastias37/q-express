@@ -25,6 +25,37 @@ function load(k){
 }
 const click=code=>nodes.desk03.onclick({target:{closest:()=>({dataset:{c:code}})}});
 async function play(){
+ load('sheet');ui.open('pc');click('xp:menu');
+ const panel=()=>nodes.desk03.innerHTML;
+ assert.doesNotMatch(panel(),/Atención y guías|xp:abrir:win/);
+ click('xp:abrir:win');assert.match(panel(),/Registro de /);
+ ui.key({code:'F8',target:{},preventDefault:noop});assert.match(panel(),/Mejoras de la sucursal/);
+ click('xp:cerrar');assert.match(panel(),/Registro de /);
+ ui.close();
+ const station=q.flujo(game,sim);
+ station.go(0,q.sitios.pc3.x,5.7).aim(0,'pc3');
+ Object.assign(sim.player,game.state.players[0]);onView(game.view(0));
+ ui.action().run();ui.update(.5);
+ assert.equal(ui.mode,'win');assert.match(panel(),/Imprimir etiqueta/);
+ const camera=ui.view(),row=game.view(0).rows[0],key='draft:'+row.codigo+':';
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const change=row.entry==='L2'?'L1':'L2';
+ click('xp:menu');assert.match(panel(),/xp:abrir:pc/);
+ click('xp:abrir:pc');assert.match(panel(),/Registro de /);
+ click(key+change);await tick();
+ assert.equal(game.view(0).rows[0].entry,change);
+ click('xp:menu');click('xp:abrir:intranet');
+ assert.match(panel(),/Mejoras de la sucursal/);assert.deepEqual(ui.view(),camera);
+ click(key+row.entry);click('call');click('print');
+ ui.key({code:'KeyE',target:{},preventDefault:noop});await tick();
+ assert.equal(game.view(0).rows[0].entry,change);
+ click('xp:barra:win');assert.match(panel(),/Ventanilla 02/);
+ click('xp:barra:pc');click(key+row.entry);await tick();
+ click('save');await tick();assert(game.view(0).saved);
+ click('record');await tick();assert(game.view(0).shift.ready);
+ assert.deepEqual(ui.view(),camera);
+ click('xp:salir');assert.equal(ui.mode,'');
+ console.log('OK · Inicio y barra de tareas, cámara fija, edición, guardado y envío de la planilla desde el mesón');
  load('sign');assert.match(nodes.ui03.innerHTML,/07:00/);
  await ui.action().run();assert.equal(game.state.openAt,game.state.clock);
  load('queue');assert.match(nodes.ui03.innerHTML,/●/);

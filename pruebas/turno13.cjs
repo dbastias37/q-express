@@ -1,7 +1,7 @@
 'use strict';
 // Campaña actual. Usar el controlador 3D, las estaciones y el reloj del juego.
 const assert=require('node:assert/strict'),{QX:q,config,sim}=require('../tools/base.cjs');
-require('./flujo.js');require('../dist/js/accion.js');require('../dist/js/pantallas10.js');
+require('./flujo.js');require('../dist/js/accion.js');require('../dist/js/escritorio.js');require('../dist/js/pantallas10.js');
 function checkPeople(people){
  assert.equal(new Set(people.map(p=>p.style)).size,people.length);
  const seats=people.filter(p=>p.seat!=null).map(p=>p.seat);

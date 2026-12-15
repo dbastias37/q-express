@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {config,QX:q,sim}=require('../tools/base.cjs');
 const {motor}=require('../tools/autoridad.cjs');
 require('../dist/js/escena03.js');
-require('../dist/js/pantallas10.js');
+require('../dist/js/escritorio.js');require('../dist/js/pantallas10.js');
 require('./flujo.js');
 const easy=q.nivel10(config.reglas,'facil');
 for(let i=0;i<50;i++){

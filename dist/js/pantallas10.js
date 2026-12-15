@@ -129,7 +129,7 @@
    const requested=q?QX.centros[q.center]:'',chosen=guide?guide.center:q&&Number.isInteger(dest)&&QX.centros[dest]?dest:-1;
    const wrong=q&&chosen>=0&&chosen!==q.center;
    const id=q?(guide?.id||'G-'+q.uid):'';
-   const issue=guide?'Guía emitida':busy?'Impresora ocupada':'Imprimir guía';
+   const issue=guide?'Guía emitida':busy?'Impresora ocupada':'Imprimir etiqueta';
    const line=busy?busy.guide.loc==='imprimiendo'?'Imprimiendo '+busy.id:busy.guide.loc==='papel'+s.i?'Pega la guía de '+busy.id:busy.guide.loc.startsWith('papel')?'Guía en manos de J'+(2-s.i):'Retira la guía de '+busy.id:guide?'Emitida en el PC '+pad(guide.printer):'Disponible';
    const route='<div class="t10targets" role="group" aria-label="Centro de destino">'+
      QX.centros.map((n,j)=>btn('dest:'+j,'<b>B'+(j+1)+'</b>'+esc(n),chosen===j?wrong?'t10wrong':'t10pick':'',!q||!!guide)).join('')+'</div>';
@@ -192,14 +192,15 @@
    return {html,footer}
  }
  QX.terminal10=function(o){
-   const {mode,win,btn,icon,coachHTML}=o,pc=mode==='pc';
-   const title=pc?'Inventario de Despacho':'Atención y guías';
-   const {html,footer}=pc?inventory(o):counter(o);
-   return '<section class="term10 '+(pc?'t10sheet':'t10win')+'" role="dialog" aria-label="'+title+'"><div class="t10app">'+
-     '<header class="t10title"><span>'+icon(pc?'sheet':'tag')+title+'</span>'+
-     '<span class="t10station">'+(pc?'Q-Express · Planta superior':'Ventanilla '+pad(win))+'</span>'+
-     btn('close','Salir '+icon('close'),'t10exit')+'</header>'+
-     '<div class="content03">'+html+'</div>'+(coachHTML||'')+'<footer class="t10foot">'+footer+'</footer></div></section>'
+   const {desktop,icon,esc,coachHTML,s}=o;
+   let body='';
+   if(desktop.active==='intranet')body=QX.vistaIntranetPC(o);
+   else if(desktop.active){
+     const {html,footer}=desktop.active==='pc'?inventory(o):counter(o);
+     body='<div class="t10app"><div class="content03">'+html+'</div>'+(coachHTML||'')+
+       '<footer class="t10foot">'+footer+'</footer></div>'
+   }
+   return desktop.html({body,icon,esc,player:s.one?0:s.i+1})
  };
  // Las celdas usan un select nativo también en pantalla táctil. Cada cambio
  // sigue exactamente la ruta de los botones de misión y se valida en la sala.

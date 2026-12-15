@@ -766,18 +766,13 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
 #desk03 .term10 .content03{display:block;flex:auto;min-height:0;padding:0;overflow:auto;overscroll-behavior:contain;line-height:inherit;scrollbar-width:thin;scrollbar-color:#94a6b4 #e0e8ef}
 #desk03 .term10 i{display:inline-flex;align-items:center;vertical-align:middle;flex:none}
 #desk03 .term10 i svg{width:1.2em;height:1.2em}
-#desk03 .term10 :is(.t10title,.t10foot,.t10tools,.t10fx,.t10pair,.t10caption,.t10destination,.t10courier,.t10parcel,.t10city){display:flex;align-items:center;justify-content:space-between;gap:.7em}
-#desk03 .term10 :is(.t10title,.t10foot,.t10tools,.t10fx)>span,#desk03 .term10 .t10pair small,#desk03 .term10 .t10courier>div{display:flex;align-items:center;gap:.5em}
-#desk03 .term10 button{gap:.45em;min-height:2.35em;padding:.47em .85em;border:1px solid #b2c4d5;background:#fff;color:#19344f;border-radius:4px;font-size:1em;line-height:1.2}
-#desk03 .term10 button:enabled:hover{background:#e2f1ff;color:#0d4679;border-color:#3b84c2;box-shadow:none;filter:none}
-#desk03 .term10 button:disabled{color:#627485;background:#e8edf2;border-color:#cbd5de;opacity:1;filter:none;box-shadow:none}
-#desk03 .term10 button.t10main:enabled{background:var(--accent10);color:#fff;border-color:var(--title10)}
-#desk03 .term10 button.t10main:enabled:hover{background:var(--title10)}
-#desk03 .term10 .t10title{background:var(--title10);color:#fff;padding-left:var(--pad10);flex:none;font-weight:700}
-#desk03 .term10 .t10station{font-size:.9em;font-weight:400;opacity:.95;margin-left:auto}
-#desk03 .term10 .t10exit{border:0;border-left:1px solid #fff4;border-radius:0;color:#fff;background:none;font-weight:400}
-#desk03 .term10 .t10exit:enabled:hover{background:#c93b36;color:white}
-#desk03 .term10 .t10exit:is(:focus-visible,.action04){outline-offset:-3px}
+#desk03 .term10 :is(.t10foot,.t10tools,.t10fx,.t10pair,.t10caption,.t10destination,.t10courier,.t10parcel,.t10city){display:flex;align-items:center;justify-content:space-between;gap:.7em}
+#desk03 .term10 :is(.t10foot,.t10tools,.t10fx)>span,#desk03 .term10 .t10pair small,#desk03 .term10 .t10courier>div{display:flex;align-items:center;gap:.5em}
+#desk03 .term10 :where(.t10app) button{gap:.45em;min-height:2.35em;padding:.47em .85em;border:1px solid #b2c4d5;background:#fff;color:#19344f;border-radius:4px;font-size:1em;line-height:1.2}
+#desk03 .term10 :where(.t10app) button:enabled:hover{background:#e2f1ff;color:#0d4679;border-color:#3b84c2;box-shadow:none;filter:none}
+#desk03 .term10 :where(.t10app) button:disabled{color:#627485;background:#e8edf2;border-color:#cbd5de;opacity:1;filter:none;box-shadow:none}
+#desk03 .term10 :where(.t10app) button.t10main:enabled{background:var(--accent10);color:#fff;border-color:var(--title10)}
+#desk03 .term10 :where(.t10app) button.t10main:enabled:hover{background:var(--title10)}
 #desk03 .term10 .t10foot{flex:none;padding:.53em var(--pad10);border-top:1px solid var(--rule10);background:#fff}
 #desk03 .term10 .t10foot>span{font-size:.94em;color:#45566a}
 #desk03 .term10 .t10foot>span>b{color:var(--title10);border-right:1px solid var(--rule10);padding-right:.7em;white-space:nowrap}
@@ -861,7 +856,6 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
 @container (max-width:610px){
  #desk03 .term10 .t10columns{grid-template-columns:100%}
  #desk03 .term10 .t10preview{border-left:0;border-top:1px solid var(--rule10)}
- #desk03 .term10 .t10station{font-size:.8em}
  #desk03 .term10 .t10foot>span{display:block;font-size:.87em}
  #desk03 .term10 .t10foot>span>i{display:none}
  #desk03 .term10 .t10foot>span>b{border:0;display:block}
@@ -882,8 +876,6 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
  #desk03 .term10 .t10edit select{min-height:2.9em}
 }
 @container (max-width:470px){
- #desk03 .term10 .t10title>.t10station{display:none}
- #desk03 .term10 .t10title{font-size:.95em}
  #desk03 .term10 .t10tools .t10state{font-size:.92em}
  #desk03 .term10 .t10foot button{padding-inline:.6em}
  #desk03 .term10 .t10fx output:first-child{width:2.8em}
@@ -891,7 +883,6 @@ body.mission:is(:not(.inShop05),.touring11) #game:has(#tip03) #hud #use{bottom:c
 @container (max-width:360px){
  #desk03 .term10 thead tr+tr th:not(:first-child){padding:.4em .32em}
  #desk03 .term10 .t10table{font-size:.93em}
- #desk03 .term10 .t10title{font-size:.92em}
  #desk03 .term10 .t10targets button{font-size:.86em}
 }
 @container (max-height:480px){
@@ -1664,4 +1655,133 @@ body.reading18 #critical{pointer-events:none;top:auto;bottom:4px;left:0;max-widt
  .split19 #ui03 #tip03{bottom:86px;width:94vw;font-size:15px;padding:.45em .65em}
  body.split19.mission:not(.inShop05) #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,90px) + 95px)}
  .split19 #ui03 #tip03 .foto{width:2.35em}
+}
+
+/* Escritorio de los monitores. Las medidas dependen del monitor, también en Dúo. */
+#window>.term10{container-type:size;flex:1;width:100%;min-height:0}
+.xpShell{
+ --bar:clamp(30px,6.9cqh,54px);--edgeXP:clamp(2px,.3cqw,4px);
+ --gloss:linear-gradient(#6aacff 0%,#2d89ff 6%,#0a63fb 18%,#034ee7 52%,#0054e9 74%,#126aff 93%,#0647cf);
+ position:relative;display:flex;flex-direction:column;height:100%;isolation:isolate;
+ font:clamp(14px,min(1.95cqw,3.4cqh),23px)/1.25 Tahoma,Plex,sans-serif;color:white;background:#1350af
+}
+.xpArea{position:relative;flex:auto;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ background:radial-gradient(ellipse 105% 77% at 19% 140%,#043984 87%,#5fbaff 87.3%,#2972d4 87.6%,transparent 88%),
+ radial-gradient(ellipse 98% 89% at 104% 134%,#1552a0 87%,#54baff 87.3%,#65d6f5 87.6%,transparent 88%),
+ linear-gradient(147deg,#062f7d,#0c67cd 52%,#58bcfa)}
+.xpArea:before{content:'';position:absolute;inset:0 8% 0 auto;width:43%;background:url(marca/logo_inverso.svg) center/contain no-repeat;filter:drop-shadow(0 3px 2px #002b7844)}
+.xpFrame{position:relative;display:flex;flex-direction:column;min-width:0;width:100%;height:100%;overflow:hidden;border-radius:.53em .53em 0 0;
+ background:#0955eb;box-shadow:inset 1px 0 0 #5b9aff,inset -1px 0 0 #0036a8,inset 0 -1px #022dab}
+.xpFrame.xpSmall{width:88%;height:89%;border-radius:.53em .53em .18em .18em;box-shadow:0 6px 19px #0014388a}
+#game .term10 .xpFrame>:is(.t10app,.b10,.xpNet){flex:1;min-height:0;height:auto;width:auto;margin:0 var(--edgeXP) var(--edgeXP);color:#1b2d42;background:#edf2f7}
+#game .t10sheet .xpFrame>:is(.t10app,.b10){background:#f2f5f4}
+.xpTitle,.xpTitle>b,.xpTitle>div,.xpBar,.xpTasks,.xpTray,.xpUser{display:flex;align-items:center}
+.xpTitle{flex:none;min-height:clamp(32px,7cqh,55px);gap:.75em;color:white;padding:.22em .4em .22em 1em;
+ background:var(--gloss);box-shadow:inset 0 1px 1px #c1e2ff,inset 0 -1px #003390;text-shadow:1px 1px 2px #00306c}
+.xpTitle>b{gap:.44em;min-width:0;line-height:1.05}
+.xpTitle>span{font-size:.93em;white-space:nowrap;margin-left:auto}
+.xpTitle>div{gap:.14em;flex:none}
+#game .xpShell :is(.xpTitle,.xpBar,.xpMenu,.xpShortcuts) button{
+ padding:0;border:0;min-height:0;line-height:1.14;border-radius:0;color:inherit;gap:.45em;font:inherit;transition:none;filter:none;box-shadow:none;background:none
+}
+#game .xpShell :is(.xpTitle,.xpBar,.xpMenu,.xpShortcuts) button:focus-visible{outline:2px dotted currentColor;outline-offset:-4px}
+#game .xpShell :is(.xpTitle,.xpBar,.xpMenu,.xpShortcuts) :is(svg,i){display:block;width:1.28em;height:1.28em;flex:none}
+#game .xpShell :is(.xpTitle,.xpBar,.xpMenu,.xpShortcuts) i svg{width:100%;height:100%}
+#game .xpShell .xpTitle button{width:clamp(25px,5.45cqh,40px);aspect-ratio:1;background:linear-gradient(135deg,#83b8ff 0%,#387ffc 42%,#1254df 75%);
+ border:1.5px solid #fff;border-radius:.25em;box-shadow:inset 1px 1px 2px #fff8,inset -2px -2px 3px #0039aa88,1px 1px 1px #002785}
+#game .xpShell .xpTitle button:last-child{background:linear-gradient(135deg,#ffb095,#eb522a 45%,#d1370a 80%);box-shadow:inset 1px 1px 2px #fffa,inset -2px -2px 3px #a32913,1px 1px 1px #002785}
+#game .xpShell .xpTitle button:hover{filter:brightness(1.18)}
+#game .xpShell .xpTitle button:active{filter:brightness(.86)}
+#game .xpShell .xpTitle button svg{width:83%;height:83%}
+#game .term10 .t10work>.t10pair small,#game .term10 .t10weigh .t10pair>div:first-child small,#game .b10 .b10heading{
+ font-size:1.36em;line-height:1.2;font-weight:700;color:#10233b;letter-spacing:-.025em}
+#game .term10 .t10weigh .t10pair>div:first-child small i{font-size:.77em;color:#435b75}
+#game .term10 .t10foot button{white-space:nowrap}
+#game .term10 .t10caption{font-weight:700}
+#game .xpShell .xpShortcuts{position:absolute;inset:0;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:.4em;padding:.9em}
+#game .xpShell .xpShortcuts button{width:7.2em;flex-direction:column;gap:.28em;padding:.45em .14em;font-size:.91em;color:white;text-shadow:1px 1px 2px #032261}
+#game .xpShell .xpShortcuts button :is(svg,i){width:2.65em;height:2.65em;filter:drop-shadow(1px 2px 2px #00387986)}
+#game .xpShell .xpShortcuts button:hover{background:#8dc4ff30;outline:1px solid #87caef}
+/* Barra de tareas e Inicio */
+.xpBar{flex:none;height:var(--bar);gap:.5em;background:linear-gradient(#428bff,#488fff 4%,#235fea 13%,#1c56dc 57%,#1c61ea 88%,#1141a8);
+ box-shadow:inset 0 2px 2px #9dd7ff88,inset 0 -1px #072e86;font-size:.93em}
+#game .xpShell .xpBar .xpStart{align-self:stretch;flex:none;gap:.35em;padding:0 .94em 0 .64em;border-radius:0 .6em .7em 0;
+ background:linear-gradient(#9cdb85,#57b74d 11%,#3b9c32 29%,#319624 58%,#3ba737 80%,#24771e);
+ box-shadow:inset 0 2px 3px #eefff282,inset -4px -2px 5px #115b14,2px 1px 2px #0132a2;
+ font:bold italic 1.26em/1 Tahoma,Arial,sans-serif;color:white;text-shadow:1px 2px 2px #124b15}
+#game .xpShell .xpBar .xpStart svg{filter:drop-shadow(1px 2px 1px #03461a)}
+#game .xpShell .xpBar .xpStart:hover{filter:brightness(1.1)}
+#game .xpShell .xpBar .xpStart[aria-expanded="true"]{filter:brightness(.89);box-shadow:inset 1px 2px 5px #0e481a}
+.xpTasks{height:100%;min-width:0;flex:1;gap:.23em}
+#game .xpShell .xpTasks button{flex:1 1 0;min-width:0;max-width:12em;height:84%;justify-content:start;gap:.45em;overflow:hidden;padding:0 .68em;
+ color:white;border-radius:.24em;border:1px solid #1552ca;background:linear-gradient(#5098fe,#397af6 22%,#3374ef 81%,#3070df);box-shadow:inset 1px 1px 1px #a9cfff99,1px 1px 1px #0b3c9888}
+#game .xpShell .xpTasks button[aria-pressed=true]{background:linear-gradient(#0e45bb,#1351d1 78%,#1453c6);box-shadow:inset 1px 2px 3px #042d8e,1px 1px 1px #6cadff}
+#game .xpShell .xpTasks button:hover{filter:brightness(1.14)}
+.xpTasks span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpTray{height:100%;padding:0 .85em;gap:.44em;white-space:nowrap;background:linear-gradient(#83eaff,#0db1f9 14%,#1497ee 56%,#0e9cf2 83%,#1072ce);
+ border-left:1px solid #0756be;box-shadow:inset 2px 1px 2px #93ebfd88;font-variant-numeric:tabular-nums;text-shadow:1px 1px #0259b2}
+.xpShield{position:absolute;inset:0 0 var(--bar)}
+.xpMenu{position:absolute;bottom:var(--bar);left:0;display:flex;flex-direction:column;width:min(20em,95%);overflow:hidden;max-height:calc(100% - var(--bar));background:#fff;
+ color:#192e43;border:2px solid #1353b7;border-radius:.48em .48em 0 0;box-shadow:4px -1px 10px #19385544,1px 1px 1px #023c8f;isolation:isolate}
+.xpUser{flex:none;padding:.55em .75em;gap:.65em;line-height:1.22;color:#fff;background:linear-gradient(#51a6ff,#1468d8 16%,#3688ef 73%,#68b0ff);
+ border-bottom:2px solid #ffb84d;text-shadow:1px 1px 2px #002b87}
+#game .xpShell .xpUser i{width:2.48em;height:2.48em;border-radius:.26em;border:2px solid white;box-shadow:1px 1px 3px #00459a;background:#f8faff url(marca/simbolo.svg) center/83% no-repeat}
+.xpUser b{font-size:1.09em}
+.xpUser small{display:block;color:#f4f8ff;font-size:.86em}
+.xpPrograms{padding:.33em;background:linear-gradient(90deg,#eef5ff,#fff 12%);overflow:auto}
+#game .xpShell .xpPrograms button{display:flex;width:100%;text-align:left;justify-content:start;gap:.78em;padding:.62em .69em;font-weight:700}
+#game .xpShell .xpPrograms button :is(i,svg){height:1.74em;width:1.74em}
+#game .xpShell .xpPrograms button i{color:#1552c6}
+#game .xpShell .xpPrograms button:is(:hover,:focus-visible,.focused19){background:#2766c9;color:#fff}
+#game .xpShell .xpPrograms button:is(:hover,:focus-visible,.focused19) i{color:#fff}
+#game .xpShell .xpMenu .xpLeave{flex:none;justify-content:end;color:white;gap:.5em;padding:.52em .9em;background:linear-gradient(#458feb,#1662cd);font-size:.95em}
+#game .xpShell .xpMenu .xpLeave:hover{background:#0f50ab}
+#game .xpShell .xpLeave svg{height:1.47em;width:1.47em}
+/* Portal interno. No depende del estilo de la planilla. */
+#game .term10 .xpFrame .xpNet{color:#153945;background:white;overflow:auto;font-family:Plex,Arial,sans-serif}
+.xpNet>header,.netHeading{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+.xpNet>header{padding:.84em 4%;color:white;background:#103b46;border-bottom:.2em solid #ffba39}
+.xpLogo{width:8.6em;height:1.68em;background:url(marca/logo_inverso.svg) left center/contain no-repeat}
+.netPlace{padding:.54em 4%;background:#eff4f6;font-size:.88em;color:#31576b;border-bottom:1px solid #c8d4dc}
+.netBody{padding:1.2em 4%}
+.netHeading h2,.netBody h2{font-size:1.3em;letter-spacing:-.025em}
+.netHeading strong{margin-left:.32em;font-size:1.26em}
+#game .term10 .xpNet table{display:table;width:100%;min-width:0;margin:1em 0;border:0;border-spacing:0;border-collapse:collapse;font-size:.96em}
+#game .term10 .xpNet thead{display:table-header-group}
+#game .term10 .xpNet tbody{display:table-row-group}
+#game .term10 .xpNet tr{display:table-row;background:white}
+#game .term10 .xpNet :is(th,td){display:table-cell;border:0;border-bottom:1px solid #d7e3e8;padding:.62em .42em;text-align:left;overflow-wrap:anywhere}
+#game .term10 .xpNet th{background:#e4eff4;color:#254864;font-weight:bold}
+#game .term10 .xpNet :is(th,td):first-child{width:48%}
+#game .term10 .xpNet td b{color:#15704b}
+.netBody p{font-size:.92em;line-height:1.45;color:#456071}
+@container (max-width:760px){
+ .xpTitle{font-size:.98em;padding-left:.65em;gap:.4em}
+ #game .term10 .t10work>.t10pair small,#game .term10 .t10weigh .t10pair>div:first-child small{font-size:1.21em}
+ #game .xpShell .xpTasks button{padding:0 .42em}
+ #game .xpShell .xpBar:has(.xpTasks button:nth-child(3)) .xpTasks button{justify-content:center}
+ #game .xpShell .xpBar:has(.xpTasks button:nth-child(3)) .xpTasks button span{display:none}
+}
+@container (max-width:580px){
+ .xpTitle>span{display:none}
+ .xpTitle>div{margin-left:auto}
+ .xpBar{gap:.25em}
+ #game .xpShell .xpBar .xpStart{padding:0 .56em 0 .34em;font-size:1.15em}
+ .xpTray{padding:0 .55em}
+ #game .xpShell .xpTasks button{justify-content:center}
+ #game .xpShell .xpTasks:has(button:nth-child(2)) button span,#game .xpShell .xpTray svg{display:none}
+ .xpFrame.xpSmall{width:95%;height:94%}
+ .netBody{padding:1em 3%}
+ #game .term10 .xpNet table{font-size:.87em}
+ #game .term10 .xpNet :is(th,td):first-child{width:41%}
+}
+@container (max-height:370px){
+ .xpShell{font-size:13px}
+ .xpTitle{min-height:26px;padding-block:2px}
+ #game .xpShell .xpTitle button{width:22px}
+ .xpUser{padding:.32em .55em}
+ #game .xpShell .xpUser i{height:2em;width:2em}
+ #game .xpShell .xpPrograms button{padding:.37em .64em}
+ #game .xpShell .xpMenu .xpLeave{padding-block:.3em}
+ #game .xpShell .xpShortcuts{padding:.35em}
 }
