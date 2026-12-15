@@ -46,7 +46,6 @@ QX.rotulos=function(O){
     t(flavor,x,155,15,'#593324',900,'center');b(0,164,w,5,ink);
  });
  paint('llamar',1,(t,b,w,h)=>t('LLAMAR',w/2,74,66,W,800,'center'));
- paint('termica',1,(t,b,w,h)=>{b(0,0,w,h,'#e7ebe8');t('Q-express',12,59,50,P);b(8,70,61,7,A)});
  if(!QX.local.i)paint('banco',1,(t,b,w,h)=>{t(O.mission?'Q-express':'BANCO DE PRUEBAS',w/2,89,48,W,800,'center');t(O.mission?'ENCOMIENDAS    /    '+QX.numero(4):'GENERADOR    /    '+QX.numero(4),w/2,141,29,A,700,'center')});
  paint('papel',1,(t,b,w,h)=>{
    b(0,0,w,h,'#fcfaf1');t('Q-express',23,52,33,P);t('CONTROL DE LOTE',23,103,26,P);b(21,122,275,3,P);

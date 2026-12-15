@@ -35,7 +35,7 @@ function suggest(s,solo=false,touch=false){
  const pause=(step,text)=>next(step,text);
  const down=(step,text)=>choose(step,text,'D1','D1 · Documentos');
  const foot=(step,text)=>choose(step,text,'pie','Punto de relevo');
- const scan=(step,text)=>choose(step,text,'lector','Lector de tarjeta');
+ const scan=(step,text)=>choose(step,text,'lector','Lector de Despacho');
  const desk=(step,text)=>choose(step,text,'pc','PC · Despacho');
  const window=(step,w,text)=>choose(step,text,'v'+w,'Ventanilla '+digits(w));
  const summon=(w,o)=>choose(QX.retiro(w)?'Llamar para retiro':'Llamar para envío',
@@ -79,7 +79,7 @@ function suggest(s,solo=false,touch=false){
    return choose('Un juguete para relajarte',inToyShop?'Apunta al juguete que quieras. Pulsa E para elegirlo gratis.':where+'DOPAMINE MAXXING queda a la izquierda de OCHO. Elige un juguete gratis con E.',local,'DOPAMINE MAXXING')
  }
  function cross(step){
-   if(step==='Abrir')return scan(step,'Sube por la escalera y valida tu tarjeta en el lector junto a la puerta de Despacho.');
+   if(step==='Abrir')return scan(step,'Sube por la escalera y valida tu acceso en el lector junto a la puerta de Despacho.');
    if(D){
      if(tray)return grab('Recoger en Llegadas',tray,'Baja por la escalera y retira '+tray.id+' de '+codeOf(tray.loc)+'.');
      if(trans)return choose('Recoger en Llegadas','Baja y recoge '+trans.code+' en la salida de A.',trans.to,codeOf(trans.to));
@@ -111,12 +111,12 @@ function suggest(s,solo=false,touch=false){
    (me.y>2?'Baja a Atención. ':'')+'Pasa por Personal y gira con E el cartel junto a la entrada. '+(start?'ABIERTO debe mirar a la calle.':'CERRADO debe mirar a la calle.'),
    'cartel',start?'Abrir · Entrada':'Cerrar · Entrada');
  if(phase==='prep'){
-   if(!me.punched)return choose('Fichar',(touch?'Desliza para mirar.':'Mira con el ratón.')+' Apunta al reloj bajo la flecha y pulsa E para pasar tu tarjeta.','ficha','Reloj de Personal');
-   if(!me.ready)return choose('Confirmar','Tarjeta registrada. Pulsa E otra vez en el reloj para confirmar que estás listo.','ficha','Confirmar');
-   if(s.shift)return swap('Fichar en Personal','Confirma también la otra tarjeta.','Espera que tu compañero fiche en Personal.');
+   if(!me.punched)return choose('Fichar',(touch?'Desliza para mirar.':'Mira con el ratón.')+' Apunta al lector de huella de Personal y pulsa E para marcar tu entrada.','ficha','Lector de huella');
+   if(!me.ready)return choose('Confirmar','Huella reconocida. Pulsa E otra vez en el lector para confirmar tu entrada.','ficha','Confirmar');
+   if(s.shift)return swap('Fichar en Personal','Marca y confirma la entrada del otro trabajador.','Espera que tu compañero fiche en Personal.');
    if(one)return cross('Abrir');
-   if(!s.players.every(p=>p.ready))return swap('Segunda tarjeta','Ahora ficha al otro trabajador.','Tu tarjeta está lista. Falta que tu compañero fiche y confirme.');
-   if(!D)return solo?swap('Abrir','A Despacho le toca subir y validar su tarjeta.'):down('Esperar la apertura','Acércate a Documentos. Despacho abre arriba y el camión tocará la bocina.');
+   if(!s.players.every(p=>p.ready))return swap('Segunda huella','Ahora ficha al otro trabajador.','Ya marcaste tu entrada. Falta que tu compañero fiche y confirme.');
+   if(!D)return solo?swap('Abrir','A Despacho le toca subir y validar su acceso.'):down('Esperar la apertura','Acércate a Documentos. Despacho abre arriba y el camión tocará la bocina.');
    return scan('Abrir la sucursal',(touch?'Camina con la palanca. ':'Avanza con WASD. ')+'Sube y pulsa E en el lector que está junto a la puerta.')
  }
  const duda=boxes.find(b=>b.rotulo&&b.inStore&&QX.sitioCaja(b));
@@ -142,11 +142,14 @@ function suggest(s,solo=false,touch=false){
  }
  if(s.reboot)return pause('Recuperar acceso','El sistema reinicia. Quedan '+Math.ceil((s.reboot-s.clock)/1000)+' s.');
  if(s.expired&&closing)return scan('Recuperar acceso','Activa el lector de arriba. En el cierre no hace falta otro relevo.');
- if(closing&&s.truck==='salio'&&(one||!practice)&&!s.locked)return choose('Cerrar el local','El camión se fue. Vuelve a Personal y pulsa E sobre el interruptor que está encima del reloj.','cierre','Cerrar el local');
- if(closing&&s.truck==='salio')return s.closed[i]?swap('Cerrar','Confirma con el segundo trabajador.','Ya firmaste. Falta la segunda firma.'):next('Cerrar','Pulsa Firmar salida para terminar la jornada.','confirm');
- if(s.shift&&closing&&s.truck==='saliendo')return pause('Salida','El camión está saliendo. Cuando cruce el portón, firma la salida.');
- if(closing&&s.truck==='saliendo')return pause('Salida',one||!practice?'Cuando salga el camión, cierra el local en Personal y firma la salida.':'Mira el portón. Cuando salga el camión, ambos deberán firmar.');
- if(s.met.every(Boolean))return D?swap('Validar relevo','Sube con Atención hasta el lector.','Espera a que Atención valide arriba. Después intercambian puestos.'):scan('Validar relevo','Sube tú y pasa la tarjeta arriba. Al validar pasarás a Despacho.');
+ if(closing&&s.truck==='salio'&&(one||!practice)&&!s.locked)return choose('Cerrar el local','El camión se fue. Vuelve a Personal y pulsa E sobre el interruptor que está encima del lector de huella.','cierre','Cerrar el local');
+ if(QX.salidaDisponible(s)){
+   if(s.closed[i])return swap('Salida registrada','Marca la salida del otro trabajador.','Falta que tu compañero marque su salida.');
+   return choose('Marcar salida',(me.y>2?'Baja a Personal. ':'Vuelve a Personal. ')+'Apunta al lector de huella y pulsa E para terminar tu jornada.','ficha','Marcar salida')
+ }
+ if(s.shift&&closing&&s.truck==='saliendo')return pause('Salida','El camión está saliendo. Cuando cruce el portón, marca tu salida con la huella en Personal.');
+ if(closing&&s.truck==='saliendo')return pause('Salida',one||!practice?'Cuando salga el camión, cierra el local y marca tu huella en Personal.':'Mira el portón. Cuando salga el camión, ambos deberán marcar su salida en Personal.');
+ if(s.met.every(Boolean))return D?swap('Validar relevo','Sube con Atención hasta el lector.','Espera a que Atención valide arriba. Después intercambian puestos.'):scan('Validar relevo','Sube tú y activa el lector de arriba. Al validar pasarás a Despacho.');
  const rescue=!D&&list.some(o=>o.red&&o.win&&(h?.id===o.code&&(h.kind==='R'&&h.inStore||h.guide?.loc==='pegada')||
    !s.met.some(Boolean)&&s.deadline-s.t>13000&&(o.type==='envio'||boxes.some(b=>b.id===o.code&&QX.sitioCaja(b)))));
  if(!one&&!closing&&!s.shift?.morning&&(s.expired||s.met.some(Boolean)||(practice?!s.admission:s.deadline-s.t<=30000&&!rescue))){
@@ -315,8 +318,8 @@ QX.ayudaPanel=function(s,mode,w,dest){
  if(!s?.order)return at('Primero retira la orden en D1. Ahí están los códigos declarados por el chofer.');
  const diff=s.differences,rows=s.rows;
  if(mode==='list'||mode==='D1'){
-   if(s.shift&&mode==='D1'&&s.phase==='close'&&!s.tasks.length)return at('Libera el camión. '+(s.locked?'Después firma tu salida.':'Gira el cartel de entrada y firma.'),'release');
-   if(mode==='D1'&&s.phase==='close'&&!s.tasks.length)return at('Ya cuadró todo. Libera el camión.'+(s.one||!s.practice?' Cuando salga, cierra el local en Personal y firma la salida.':' Esperen a que salga antes de firmar.'),'release');
+   if(s.shift&&mode==='D1'&&s.phase==='close'&&!s.tasks.length)return at('Libera el camión. '+(s.locked?'Después marca tu huella en Personal.':'Gira el cartel de entrada y marca tu huella en Personal.'),'release');
+   if(mode==='D1'&&s.phase==='close'&&!s.tasks.length)return at('Ya cuadró todo. Libera el camión.'+(s.one||!s.practice?' Cuando salga, cierra el local y marca tu huella en Personal.':' Cuando salga, marquen su huella en Personal.'),'release');
    if(s.stats?.delivered&&pendingVisit(s,s.players[s.i]))return at('Cierra la tablilla y completa las visitas a las tiendas. Hay una muestra gratis en cada una.','close');
    const wrong=diff.find(x=>x.includes('tablilla'))?.split(' ')[0];
    const next=rows.find(v=>(v.first||v.direct)&&v.mark!=='Conforme');

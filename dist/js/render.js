@@ -188,6 +188,18 @@ QX.pintor=function(canvas,scene,assets){
      gl_FragColor=vec4(base*lux+highlight,1.);return;
    }
    if(id>19.5){gl_FragColor=texture2D(info,uv);return;}
+   // Acrílico opalino. La luz sigue el anochecer del turno y se mantiene
+   // al cerrar la tienda. El resto de la señalética queda fuera del circuito.
+   if(id>6.5&&id<8.5){
+     float on=smoothstep(.18,.88,turno.y);
+     float rim=pow(1.-clamp(dot(V,N),0.,1.),3.);
+     float sheen=pow(max(0.,dot(R,normalize(vec3(-.52,.39,-.76)))),32.);
+     float edge=step(id,7.5);
+     float shade=mix(.94+.04*R.y,.56+.23*N.y-.09*N.x,edge);
+     vec3 matte=base*shade+vec3(.09*rim+.085*sheen);
+     vec3 lit=base*mix(1.,.8+.11*N.y,edge)+.08*rim;
+     gl_FragColor=vec4(mix(matte,lit,on),1.);return;
+   }
    if(id>8.5){
      if(id<9.5){
        float t=clamp(R.y*1.9+.42,0.,1.);
@@ -209,6 +221,12 @@ QX.pintor=function(canvas,scene,assets){
      if(id<12.5){gl_FragColor=vec4(base*(.83+.18*R.y)+.045*f,1.);return;}
      if(id<13.5){gl_FragColor=vec4(base,1.);return;}
      vec4 art=sheetColor(atlas,uv,8.);
+     if(id>18.5){
+       float on=smoothstep(.18,.88,turno.y);
+       vec3 panel=vec3(16.,59.,70.)/255.;
+       vec3 halo=art.g*vec3(1.)+art.b*vec3(1.,.7294,.2235);
+       gl_FragColor=vec4(panel*(1.-.68*art.r*(1.-on))+.74*halo*on,1.);return;
+     }
      if(art.a<.47)discard;
      base=art.rgb;
      float sheen=step(15.5,id)*(.031*f+.04*pow(max(0.,R.y),8.));
@@ -263,7 +281,7 @@ QX.pintor=function(canvas,scene,assets){
    if(turno.x+turno.y+turno.z<.001)return;
    float id=tone.w;
    bool techo=id>10.5&&id<11.5&&p.y>5.81;
-   if(!techo&&((id>10.5&&id<11.5)||id>12.5))return;
+   if((id>6.5&&id<8.5)||(!techo&&((id>10.5&&id<11.5)||id>12.5)))return;
    float calle=1.-smoothstep(-.3,1.4,p.z);
    float galeria=step(p.z,-15.35)*step(-.25,p.x)*step(p.x,26.6)*step(p.y,4.);
    float exterior=techo?1.:calle*(1.-.86*galeria);
@@ -478,7 +496,7 @@ QX.carasVisibles=function(caras){
 };
 
 QX.lotes=function(scene,assets,map){
- const types={paint:0,wood:1,crete:2,metal:3,kraft:4,satin:5,mat:6,glass:9,film:10,light:11,mirror:12,brand:13,sign:14,graphic:15,screen:16,label:17,tape:18,skyroof:11,retail:21,print:22,wrapper:23,alloy:24,water:25,pet:26,rib:27,lacquer:28,frost:29,stock:30,pulp:30,cream:32,studio:31,vinyl:33,gel:34,blister:35,abs:36,sponge:37,led:38,cheese:39,sombra:40,crepusculo:42};
+ const types={paint:0,wood:1,crete:2,metal:3,kraft:4,satin:5,mat:6,canto:7,frenteLogo:8,glass:9,film:10,light:11,mirror:12,brand:13,sign:14,graphic:15,screen:16,label:17,tape:18,halo:19,skyroof:11,retail:21,print:22,wrapper:23,alloy:24,water:25,pet:26,rib:27,lacquer:28,frost:29,stock:30,pulp:30,cream:32,studio:31,vinyl:33,gel:34,blister:35,abs:36,sponge:37,led:38,cheese:39,sombra:40,crepusculo:42};
  const chunks=new Map(),rgba={};
  const extents=(v,k)=>Math.floor(v[k]/4);
  for(let c of QX.carasVisibles(scene.caras)){

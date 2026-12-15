@@ -16,7 +16,7 @@ for(const i of QX.local.A){
 }
 // Agrupar las superficies que cambian en un solo atlas de información.
 QX.regiones={tv:[4,1012,563,310],guia:[573,1012,490,276],inventario:[1070,1012,490,276],peso:[1566,1012,474,178],
- banco:[4,1332,520,178],llamar:[530,1332,320,106],termica:[858,1332,275,86],papel:[1140,1332,320,422],
+ banco:[4,1332,520,178],llamar:[530,1332,320,106],estadoHuella:[858,1332,275,86],papel:[1140,1332,320,422],
  entrada:[1470,1332,540,138],salida:[1470,1480,540,138],comun:[1470,1627,540,138],serie:[4,1534,503,100]};
 for(let j=0;j<QX.cupos;j++)for(let i=0;i<2;i++)QX.regiones[(i?'e':'g')+j]=QX.cupos>40?[146*(j%14)+3,Math.floor(j/14)*84+3+i*504,140,78]:[204*(j%10)+3,Math.floor(j/10)*126+3+i*504,198,120];
 for(let j=0;j<9;j++)QX.regiones['l'+j]=[4+222*j,1792,214,74];
@@ -31,7 +31,8 @@ QX.partes.push(o=>{
     box(0,.178,-.02,.349,.152,.278,'#e7ebe8','metal',.024);
     box(0,.13,.124,.32,.048,.043,G,'metal',.007);
     box(0,.127,.147,.257,.023,.016,'#101920');
-    sign('@termica',0,.199,.121,.244,0,.07);
+    // Serigrafía del atlas original, dentro de la cara plana de la tapa.
+    sign('logo',0,.2105,.1205,.148,0,.148*91/470,'graphic');
     box(.136,.196,.122,.014,.014,.004,'#63ddb9','light');
     box(0,.071,.238,.283,.015,.245,ST,'satin',.004);
     box(0,.082,.355,.286,.028,.012,G,'metal');

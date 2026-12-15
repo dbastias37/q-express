@@ -146,7 +146,7 @@ function individual(practice,{guardar=false,tarde=false,difficulty='normal'}={})
    go(4.49,5.83);f.aim(0,'cierre');Object.assign(sim.player,s.players[0]);
    const action=q.accion03(sim,g.view(0),c=>cmd(c.op));
    assert.equal(action?.kind,'cierre');action.run();assert.equal(g.view(0).locked,true);
-   hint('confirm');cmd('close');
+   hint('ficha');f.aim(0,'ficha');cmd('close');
    if(!practice){
      const h=s.history.at(-1);assert.equal(h.wages.length,1);assert.equal(h.stats.loaded,difficulty==='facil'?4:2);assert.equal(h.audit.adjusted.length,difficulty==='facil'?2:1);assert.equal(h.stats.delivered,3);assert.equal(h.claims,0);
      if(!day){assert.equal(s.phase,'balance');cmd('buy',null,'mesa');assert.equal(s.day,1);assert.equal(s.upgrade,'mesa')}

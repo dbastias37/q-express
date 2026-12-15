@@ -1,8 +1,9 @@
 // Todo lo que cambia en la misión se dibuja como pieza móvil. Ninguna
 // sombra de estos actores se graba en el atlas precalculado.
 (()=>{
- const signs=['TARJETA','RELEVO','APOYO','D1','M1','M2','!  RECLAMO',...[1,2,3,4].map(QX.numero),'ENTRADA','L1','L2','L3','S1','S2','S3'];
- for(let i=0;i<signs.length;i++)QX.regiones['astro'+i]=[3+i%9*226,1876+Math.floor(i/9)*84,222,79];
+ const signs=[null,'RELEVO','APOYO','D1','M1','M2','!  RECLAMO',...[1,2,3,4].map(QX.numero),'ENTRADA','L1','L2','L3','S1','S2','S3'];
+ QX.regiones.huella=[3,1876,79,79];
+ for(let i=1;i<signs.length;i++)QX.regiones['astro'+i]=[3+i%9*226,1876+Math.floor(i/9)*84,222,79];
  QX.regiones.vigilancia=[532,1456,QX.local.i>=2?307:590,153];
  QX.regiones.cierre=[1566,1200,230,108];
  QX.regiones.cerrado=[1805,1200,230,108];
@@ -27,24 +28,67 @@
      b(0,0,w,h,k==='cerrado'?'#af2540':'#103b46');
      t(k.toUpperCase(),w/2,71,45,'#ffffff',800,'center',w-18)
    });
-   signs.forEach((v,j)=>paint('astro'+j,v,(t,b,w,h)=>{
+   signs.forEach((v,j)=>v&&paint('astro'+j,v,(t,b,w,h,c)=>{
      b(0,0,w,h,j===6?'#ce3522':j===1||j>=7?'#ffba39':'#103b46');
-     t(v,w/2,59,v.length>4?40:56,j===1||j>=7?'#103b46':'#ffffff',700,'center',w-8)
-   }))
+     if(j>=7&&j<=10){
+       c.font='700 58px Plex, sans-serif';c.fillStyle='#103b46';c.textAlign='center';c.fillText(v,w/2,59)
+     }else t(v,w/2,59,v.length>4?40:56,j===1||j>=7?'#103b46':'#ffffff',700,'center',w-8)
+   }));
+   const yo=s?.players[s.i],salida=QX.salidaDisponible(s);
+   const estado=!yo?'PERSONAL':s.closed[s.i]?'REGISTRADA':salida?'SALIDA':
+     s.phase!=='prep'||yo.ready?'EN TURNO':yo.punched?'CONFIRMAR':'ENTRADA';
+   const listo=estado==='REGISTRADA'||estado==='EN TURNO',color=salida&&!listo?'#ffba39':'#6ff5c5';
+   paint('estadoHuella',estado,(_,b,w,h,c)=>{
+     b(0,0,w,h,'#071e26');
+     c.fillStyle=color;c.textAlign='center';c.font='700 40px Plex, sans-serif';
+     c.fillText(estado,w/2,57,w-16);
+     b(12,h-7,w-24,3,color)
+   });
+   // Icono del cristal óptico. Solo cambia al pasar de un estado a otro.
+   paint('huella',estado,(_,b,w,h,c)=>{
+     b(0,0,w,h,'#061e23');c.scale(w/80,h/80);
+     const glow=c.createRadialGradient(40,40,4,40,40,39);
+     glow.addColorStop(0,color+'60');glow.addColorStop(1,color+'00');
+     c.fillStyle=glow;c.fillRect(0,0,80,80);
+     c.lineWidth=3.1;c.lineCap='round';c.strokeStyle=color;
+     c.stroke(new Path2D('M13 33C17 6 58 0 67 32 M14 46C17 39 17 33 21 28 C32 11 58 17 60 37 Q60 45 66 49 M17 55C26 44 19 28 38 26 C47 25 53 30 53 40 Q54 55 64 58 M23 61Q32 51 32 41C32 31 45 30 46 40 Q47 55 57 64 M30 66 Q41 54 39 40 M39 65L42 60 Q44 66 49 69'));
+   })
  };
  QX.partes.push(o=>{
  if(!QX.mision)return;
  const {actor,box,sign,beam,pole,at,tilt,PI,P,A,I,K,G,AL,ST}=o;
  const piece=(id,build,r=2)=>{const a=actor(id,build);a.radius=r;return a};
  const flat=(k,x,y,z,w,h)=>tilt(x,y,z,-PI/2,()=>sign('@astro'+k,0,0,0,w,0,h));
+ // Terminal de asistencia anclado al mesón junto a la puerta de Personal.
  piece('fichador',()=>{
-   box(0,0,-.12,.49,.58,.25,G,'metal',.026);box(0,0,.014,.459,.554,.046,I,'satin',.014);
-   sign('@astro0',0,.16,.039,.417,0,.149,'screen');
-   box(0,-.056,.05,.306,.186,.036,P,'metal',.012);
-   box(0,-.05,.072,.12,.079,.01,A,'light');box(0,-.028,.08,.115,.014,.01,P);
-   box(0,-.185,.045,.285,.019,.019,'#50e8c6','light');
+   box(0,-.474,-.062,.254,.032,.196,K,'metal',.014);
+   box(0,-.454,-.062,.206,.016,.146,ST,'satin',.007);
+   box(0,-.288,-.071,.082,.332,.066,G,'metal',.012);
+   box(0,-.327,-.036,.044,.218,.005,ST,'satin');
+   tilt(0,0,0,-.105,()=>{
+     box(0,0,-.026,.307,.408,.104,'#192b34','mat',.033);
+     box(0,0,.015,.300,.401,.045,AL,'satin',.018);
+     box(0,0,.033,.288,.389,.026,P,'metal',.012);
+     box(0,.067,.046,.265,.226,.009,'#0a252d','satin',.004);
+     sign('logo_inverso',0,.142,.051,.153,0,.153*91/470,'graphic');
+     box(0,.068,.05,.243,.084,.009,'#081b22','mat',.004);
+     sign('@estadoHuella',0,.068,.055,.227,0,.071,'screen');
+     // Escáner inclinado hacia la mano, reborde de protección y guías laterales.
+     tilt(0,-.073,.066,-.24,()=>{
+       box(0,0,-.004,.164,.165,.071,K,'metal',.019);
+       box(0,0,.026,.143,.143,.023,ST,'satin',.01);
+       box(0,0,.036,.129,.129,.013,'#061e23','satin',.006);
+       sign('@huella',0,0,.043,.115,0,.115,'screen');
+       for(const d of [-1,1])box(.073*d,0,.04,.012,.122,.03,G,'satin',.005)
+     });
+     for(const d of [-1,1]){
+       for(let j=0;j<4;j++)box(.109*d,-.068-j*.01,.047,.022,.004,.003,'#071d23');
+       o.tube([.12*d,-.17,.046],[.12*d,-.17,.048],.004,ST,'metal',8)
+     }
+     box(0,-.173,.047,.066,.005,.003,A,'brand')
+   })
  });
- // Interruptor de los accesos de calle sobre el reloj de personal.
+ // Interruptor de los accesos de calle sobre el lector de Personal.
  piece('cierre',()=>{
    box(0,0,-.27,.48,.292,.57,G,'metal',.022);
    box(0,0,.019,.45,.261,.018,I,'satin',.008);
@@ -902,7 +946,7 @@
      const s=O.estado;lamp(O,s);
      if(!s){if(seconds!=null)opening?.draw(seconds);else opening?.stop();return}
      pose(a.camara,7.60,.01,10.19,PI);
-     pose(a.fichador,4.49,1.44,4.64);pose(a.encuentro,8.85,0,9.09,Math.PI);a.encuentro.visible=!s.one;
+     pose(a.fichador,station.ficha.x,station.ficha.y,station.ficha.z);pose(a.encuentro,8.85,0,9.09,Math.PI);a.encuentro.visible=!s.one;
      const sw=QX.sitios.cierre;
      for(const key of ['cierre','llavecierre','llavecerrado','luzCierre']){
        const v=a[key];pose(v,sw.x,sw.y,sw.z);

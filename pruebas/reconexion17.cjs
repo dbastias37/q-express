@@ -23,6 +23,7 @@ async function run(dir){
     const s=JSON.parse(fs.readFileSync(path.join(dir,day+'-'+stage+'.json')));
     s.solo=false;s.one=false;s.seen={};s.closed=[false,false];s.met=[false,false];s.votes=[null,null];s.deadline=s.t+150000;
     s.players[0].role='A';s.players.push({...structuredClone(s.players[0]),id:1,role:'D',x:11.9,z:12,y:2.88,label16:null,bundle:null});
+    if(stage==='firma')Object.assign(s.players[1],{x:4.96,y:0,z:5.87});
     const data={code,tokens:auth.map(a=>a.token),epoch:t-s.clock/s.speed,state:s};
     fs.writeFileSync(path.join(tmp,code+'.json'),JSON.stringify(data));rooms.clear();
     await resume(0);await resume(1);return s

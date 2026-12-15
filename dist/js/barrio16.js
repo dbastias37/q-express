@@ -3,10 +3,22 @@ QX.imprenta16=(atlas,im)=>{
  const panel=document.createElement('canvas');panel.width=panel.height=2048;
  const g=panel.getContext('2d'),P='#103b46',A='#ffba39',W='#fffdf0';
  g.drawImage(im,0,0);
+ QX.fondoLogo(g,atlas.regiones.fachada);
+ // Igualar el peso de Entrada, Salida y Carga. Medir la tinta real evita
+ // deformar nombres largos y deja aire sobre la tilde de ENVÍOS y VICUÑA.
+ function texto(text,x,y,px,max,ink,tracking=0){
+   g.save();
+   g.fillStyle=ink;g.textAlign='center';g.textBaseline='alphabetic';
+   g.font='700 '+px+'px Plex, sans-serif';
+   if('letterSpacing' in g)g.letterSpacing=tracking+'px';
+   const m=g.measureText(text),scale=Math.min(1,max/m.width);
+   g.translate(x,y);g.scale(scale,scale);
+   g.fillText(text,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+   g.restore()
+ }
  function rotulo(id,text,x,y,w,h,bg=P,ink=W,r=0){
    atlas.regiones[id]=[x,y,w,h];g.fillStyle=bg;g.fillRect(x,y,w,h);g.fillStyle=ink;
-   g.font='bold '+Math.round(h*.61)+'px Arial';g.textAlign='center';g.textBaseline='middle';
-   g.fillText(text,x+w/2,y+h*.54,w-16);
+   texto(text,x+w/2,y+h/2,h*.61,w-16,ink);
    if(r){g.fillStyle=A;g.fillRect(x,y+h-8,w,8)}
  }
  ['L4','L5','S4','S5','A4','05','06'].forEach((id,i)=>rotulo(id,id,12+i*141,1754,131,90,i===4?'#334651':P,i===4?A:W));
@@ -14,7 +26,9 @@ QX.imprenta16=(atlas,im)=>{
  rotulo('ventanilla_06','06   ENVÍOS',495,1859,470,107,P,W,1);
  rotulo('norte','▲  NORTE',981,1859,371,107,'#116761',W);
  rotulo('sur','●  SUR',1364,1859,333,107,'#ab502d',W);
- rotulo('sede',QX.local.nombre.toUpperCase(),1543,1716,487,120,P,A);
+ const [sx,sy,sw,sh]=atlas.regiones.sede=[1543,1716,487,120];
+ g.fillStyle=P;g.fillRect(sx,sy,sw,sh);
+ texto(QX.local.nombre.toUpperCase(),sx+sw/2,sy+sh/2,sh*.53,sw*.845,A,2);
  rotulo('futuro','PRÓXIMAMENTE',12,1978,466,63,'#ece6d3',P);
  rotulo('rio','FERIA MAPOCHO',505,1978,468,63,'#a04432',W);
  rotulo('metro','VICUÑA   /   SUR',1002,1978,420,63,'#206360',W);
@@ -30,10 +44,9 @@ QX.imprenta16=(atlas,im)=>{
    const key='ventanilla_0'+k,num=QX.numero(k),[x,y,w,h]=atlas.regiones[key];
    g.fillStyle=P;g.fillRect(x,y,w,h);
    g.fillStyle=A;g.fillRect(x,y+h*.945,w,h*.055);
-   g.textBaseline='middle';g.textAlign='center';g.font='800 '+Math.round(h*.61)+'px Arial';
-   g.fillText(num,x+w*.168,y+h*.505,w*.263);
-   g.fillStyle=W;g.font='bold '+Math.round(h*.433)+'px Arial';
-   g.fillText(QX.retiro(k)?'RETIROS':'ENVÍOS',x+w*.648,y+h*.505,w*.613);
+   texto(num,x+w*.163,y+h*.471,h*.63,w*.255,A);
+   g.fillStyle='#487079';g.fillRect(x+w*.314,y+h*.21,w*.004,h*.52);
+   texto(QX.retiro(k)?'RETIROS':'ENVÍOS',x+w*.66,y+h*.47,h*.444,w*.596,W,h*.011);
    if(k>4){const [u,v,a,b]=atlas.regiones['0'+k];rotulo('0'+k,num,u,v,a,b,P,A)}
  }
  return panel

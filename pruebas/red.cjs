@@ -113,6 +113,8 @@ async function close(){await new Promise(ok=>svc.server.close(ok))}
  assert(locked.locked&&!locked.doors.entrada&&!locked.doors.salida);
  assert((await sync(f.D())).view.locked);
  assert(!(await sync(f.A(),{op:'lock'})).result.ok);
+ assert(!(await sync(f.D(),{op:'close'})).result.ok);
+ for(const [x,z] of [[12.32,13.21],[11.12,14.27],[8.85,14.26],[8.85,5.83],[4.96,5.83]])await walk(f.D(),x,z);
  await Promise.all([cmd(1,'close'),cmd(0,'close')]);
  assert.equal(saved.game.state.history.length,1);assert.equal(saved.game.state.money,100);
  await cmd(0,'buy',null,'mesa');await cmd(1,'buy',null,'luz');assert.equal(saved.game.state.money,100);await cmd(1,'buy',null,'mesa');

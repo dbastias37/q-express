@@ -17,6 +17,8 @@ function weigh(g,size){
 // Las hojas de entrada y salida también se abren al paso del público.
 // Tanto las salas como el cliente consultan esta misma ventana de tiempo.
 QX.paseos10=Object.freeze([75000,190000]);
+// Las vistas de Personal, la ayuda y la acción de salida comparten el mismo estado.
+QX.salidaDisponible=s=>s?.phase==='close'&&s.truck==='salio'&&(s.locked||!s.shift&&s.practice&&!s.one);
 QX.puertaPublica=id=>id==='entrada'||id==='salida';
 QX.pasoAbierto=(s,id)=>!(s.locked&&QX.puertaPublica(id))&&(!!s.doors[id]||(s.visitas?.[id]||0)>s.clock);
 // Solo se admite un identificador de la tabla común. Las partidas previas a la
@@ -87,7 +89,7 @@ QX.planTurnos=(config,i,level,actual=true)=>{
  return {...base,solicitudes:[...base.solicitudes,...extra].sort((a,b)=>a.enS-b.enS)}
 };
 function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null}={}){
- // Una tarjeta local sirve en las dos plantas. Una sala siempre tiene dos personas.
+ // En individual se trabaja en las dos plantas. Una sala siempre tiene dos personas.
  one=state?!!state.one:!!(solo&&one);
  let s=state||{day:0,history:[],money:0,upgrade:'',speed,solo,one,seq:0,rev:0,seen:{},doors:{},players:(one?[0]:[0,1]).map(id=>({id,role:null}))};
  // Solo la creación decide el tipo de sala. El tutorial no entrega premios.
@@ -342,11 +344,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  function validate(i){
    const p=s.players[i];
    if(s.phase==='prep'){
-     check(!modern(),'Ficha y confirma tu tarjeta en Personal para recibir al camión');
-     check(p.role==='D'&&s.players.every(a=>a.ready&&a.punched),one?'Ficha y confirma tu tarjeta en Personal antes de abrir.':'Ambos deben fichar y confirmar. Despacho abre arriba.');
+     check(!modern(),'Registra tu huella y confirma en Personal para recibir al camión');
+     check(p.role==='D'&&s.players.every(a=>a.ready&&a.punched),one?'Registra tu huella y confirma en Personal antes de abrir.':'Ambos deben fichar y confirmar. Despacho abre arriba.');
      s.phase='live';s.truck='entrando';s.truckAt=0;s.deadline=one?0:ms(r.permisoS);s.doors.despacho=true;log('apertura');return config.sucursal.nombre+' abierta · Camión en maniobra'
    }
-   check(!one,'Tu tarjeta ya está habilitada en los dos pisos');
+   check(!one,'Ya tienes acceso a los dos pisos');
    if(s.phase==='close'&&s.expired){check(!s.reboot,'Reinicio en curso');s.reboot=s.clock+ms(r.reinicioS);s.doors.despacho=true;return 'Reiniciando'}
    check(s.phase==='live'&&p.role==='A'&&s.met.every(Boolean),'Confirmen los dos al pie de la escalera y sube el sucesor');
    check(!s.reboot,'Reinicio en curso');
@@ -684,13 +686,13 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(op==='validate'){near('lector');return validate(i)}
    if(s.phase==='prep'){
      near('ficha');check(p.role,'Escoge tu puesto');
-     if(op==='punch'){p.punched=true;return 'Tarjeta registrada · Confirma disponibilidad'}
-     check(op==='ready'&&p.punched,'Ficha junto a Personal');p.ready=true;
+     if(op==='punch'){p.punched=true;return 'Huella reconocida · Confirma tu entrada'}
+     check(op==='ready'&&p.punched,'Marca tu entrada en el lector de Personal');p.ready=true;
      if(modern()&&s.players.every(a=>a.punched&&a.ready)){
        s.phase='live';s.truck='entrando';s.doors.despacho=true;
        log('inicio');return '07:00 · Camión en maniobra. Retira la orden en D1.'
      }
-     return modern()?'Tarjeta lista · Espera a tu compañero':'Listo para abrir'
+     return modern()?'Entrada registrada · Espera a tu compañero':'Listo para abrir'
    }
    if(op==='camera'){
      check(h&&Math.abs(p.x-8.85)<1.2&&Math.min(Math.abs(p.z-QX.planta.escalera.pie),Math.abs(p.z-QX.planta.escalera.fin))<1.1,'Fuera de la escalera');
@@ -700,7 +702,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      return ''
    }
    if(op==='meet'){
-     check(!one,'Tu tarjeta permite trabajar en ambos pisos');
+     check(!one,'Tienes acceso a ambos pisos');
      check(!morning(),'El permiso empieza al abrir el local');
      check(!s.players.some(a=>a.bundle),'Terminen de colocar el material que tienen en las manos');
      check(!s.players.some(a=>a.receipt),'Entrega el recibo antes de hacer el relevo');
@@ -732,12 +734,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      check(s.players.every(clear),'Para cerrar, entren a la sucursal y aléjense de las puertas de calle');
      s.locked=true;s.doors.entrada=s.doors.salida=false;s.visitas={};
      if(modern())s.flip={at:s.clock,i,open:false};
-     log('locked');return 'Local cerrado · '+(s.truck==='salio'?'Ya puedes firmar la salida':'Completa el despacho en D1')
+     log('locked');return 'Local cerrado · '+(s.truck==='salio'?'Marca tu salida en el lector de Personal':'Completa el despacho en D1')
    }
    if(op==='close'){
      check(s.phase==='close'&&s.truck==='salio'&&!tasks().length,'Faltan operaciones o la salida del camión');
      check((!modern()&&training&&!one)||s.locked,modern()?'Gira el cartel de la entrada':'Cierra el local con el interruptor sobre el fichador de Personal');
-     s.closed[i]=true;if(s.closed.every(Boolean))victory();return 'Cierre confirmado'
+     check(!s.closed[i],'Ya marcaste tu salida');
+     near('ficha');
+     s.closed[i]=true;if(s.closed.every(Boolean))victory();return 'Salida registrada'
    }
    if(op==='release'){
      A();near('D1');check(s.phase==='close'&&s.truck==='listo','Aún no se puede liberar');

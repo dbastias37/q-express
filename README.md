@@ -1,8 +1,12 @@
-# Q-Express 19 · Dúo en pantalla dividida
+# Q-Express 19.1 · Sucursales y control de jornada
+
+Las seis sucursales usan IBM Plex en los letreros y llevan la marca original en las impresoras. Solo las letras y el símbolo de Q-Express en la fachada tienen relieve de acrílico. Al anochecer se iluminan en blanco y ámbar. El texto «Envíos y retiros» se mantiene plano.
+
+## Dúo en pantalla dividida
 
 En **Dúo → Pantalla dividida**, elijan la dificultad y pulsen **Empezar en dúo**. Los dos juegan a la vez en el mismo computador, con una división vertical. El botón **Cambiar puestos** permite elegir quién empieza en Atención y quién en Despacho. **Invertir lados** cambia la posición de las cámaras. Durante la partida también pueden intercambiarlas con **F6**. Para practicar, usen **Tutorial → 2 jugadores → Pantalla dividida**.
 
-Ambos empiezan mirando el lector de Personal. Cada persona ficha y confirma con dos pulsaciones de su botón de acción. En la campaña, el camión llega cuando están listas las dos tarjetas. Si una persona abre la tablilla o el PC, la otra puede seguir trabajando. Los relevos, ambas firmas y el acuerdo sobre las mejoras funcionan igual que en una sala online.
+Ambos empiezan mirando el lector de huella de Personal. Cada persona pulsa su botón de acción una vez para marcar la entrada y otra para confirmarla. En la campaña, el camión llega cuando ambas personas han confirmado. Si una persona abre la tablilla o el PC, la otra puede seguir trabajando. Al terminar, cada persona vuelve al lector para marcar su salida. Los relevos y las mejoras funcionan igual que en una sala online.
 
 | Acción | J1 · Izquierda | J2 · Derecha | J2 · Control estándar |
 | --- | --- | --- | --- |
@@ -56,7 +60,7 @@ Con Node.js 20 o posterior, desde la raíz del repositorio, ejecuta `npm start`.
 - [Jugar](http://localhost:8080/) permite iniciar la campaña, hacer la inducción o entrar en Dúo.
 - [Ver el final](http://localhost:8080/?final=prueba) abre la página de prueba sin crear sala ni escribir en la partida. El botón **Ver el final** inicia la música. También puedes saltar a la carta, el homenaje, la fachada de Cordillera o los créditos.
 - [Banco libre](http://localhost:8080/?laboratorio=1) permite visitar cualquiera de las seis sucursales, probar un día específico y volver a ver el final. **Recorrer sin reloj** empieza en la vereda. **Probar jornada completa** habilita el turno con o sin incidencias.
-- [Pudahuel, día 7](http://localhost:8080/?sede=5&visita=41&modo=full&casos=1&nivel=normal) abre una prueba independiente. La firma de una prueba conduce a su boleta. El cierre narrativo se dispara al aprobar la última jornada de campaña.
+- [Pudahuel, día 7](http://localhost:8080/?sede=5&visita=41&modo=full&casos=1&nivel=normal) abre una prueba independiente. Al marcar la salida verás la boleta de la prueba. El cierre narrativo se dispara al aprobar la última jornada de campaña.
 - Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. La copia del repositorio comprime los mapas de luz de las seis sucursales a su resolución original. Puedes regenerarla con Python 3 y FFmpeg mediante `npm run portable -- --compacto`. Para crear la copia con los mapas sin pérdida, basta con Python 3 y `npm run portable`. El servidor y Render utilizan directamente los archivos originales de `dist/`.
 
 ## La ruta y los puestos
@@ -72,7 +76,7 @@ La numeración sigue el mesón desde la puerta de entrada hasta la salida, de iz
 | Puerto | 34,40 m | 7 | 168 | 01 y 06 | 02–05 | 02 y 03 |
 | Pudahuel | 47,80 m | 9 | 216 | 01, 02 y 07 | 03–06 | 03 y 04 |
 
-El barrio se genera por módulos. La distribución de cada edificio se mantiene durante sus siete días y coincide en ambas tarjetas de una sala. Cambian los clientes, las cargas y sus tandas. Mapocho lleva el circuito hasta la feria y el puente. Vicuña separa Norte y Sur. Alameda distribuye la espera entre tres andenes y suma un tercer punto de retiro. Puerto agrupa por muelle. Pudahuel usa tres pabellones, un pasillo central con flechas y un enlace A4 al fondo del galpón. Los basureros carecen de texto en las seis sedes.
+El barrio se genera por módulos. La distribución de cada edificio se mantiene durante sus siete días y es la misma para ambos jugadores de una sala. Cambian los clientes, las cargas y sus tandas. Mapocho lleva el circuito hasta la feria y el puente. Vicuña separa Norte y Sur. Alameda distribuye la espera entre tres andenes y suma un tercer punto de retiro. Puerto agrupa por muelle. Pudahuel usa tres pabellones, un pasillo central con flechas y un enlace A4 al fondo del galpón. Los basureros carecen de texto en las seis sedes.
 
 | Dificultad Normal | Retiros | Envíos | De ellos, con embalaje | Clientes |
 | --- | ---: | ---: | ---: | ---: |
@@ -86,12 +90,12 @@ El barrio se genera por módulos. La distribución de cada edificio se mantiene 
 
 ## De las siete de la mañana al cierre
 
-1. Ficha en Personal y recibe el camión. Retira la orden en D1, descarga, ubica las cajas en Llegadas y revisa la tablilla. Concilia los códigos, pesos y ubicaciones en el PC. Usa el contador y la acción para ir a las pendientes en listas largas.
+1. Apunta al lector de huella de **Personal**, pulsa **E** para marcar tu entrada y vuelve a pulsar **E** para confirmarla. Recibe el camión. Retira la orden en D1, descarga, ubica las cajas en Llegadas y revisa la tablilla. Concilia los códigos, pesos y ubicaciones en el PC. Usa el contador y la acción para ir a las pendientes en listas largas.
 2. Si aparece un rótulo dudoso, marca **Revisar** en la tablilla, deja la caja en Llegadas y examina el sello del bulto con E. Compara la orden y el sello en D1, elige el código correcto e imprime. Vuelve al mismo bulto y pega el rótulo antes de presentar el inventario.
 3. Gira el cartel hacia **Abierto**. Ahí empieza el reloj de atención. Llama al siguiente turno compatible en el mesón. Para un retiro, coteja el folio y entrega la caja correspondiente. Para un envío, embala cuando corresponda, pesa, genera la guía, entrega el recibo y despacha por A y luego B.
 4. Si la referencia descriptiva de la guía difiere del comprobante, elige **Corregir referencia** antes de imprimir. Si ya se cargó, entra a D1 y pulsa **Rectificar** antes de liberar al camión. Una referencia pendiente genera una reseña identificable en el celular y la boleta. Contesta en la preparación siguiente o en el resumen semanal si ocurrió el séptimo día.
-5. Termina la atención, cierra el local, despacha al camión y completa las tareas de salida. Firma en Personal. En Dúo firman las dos personas. Revisa la boleta y acuerda la mejora o el ahorro de PA. **Reintentar este día** repite el mismo lote y los mismos casos. Mejorar una medalla conserva el premio ya cobrado.
-6. Cada sucursal se aprueba después de siete días. El último turno de Pudahuel termina tras la firma en Personal. En Dúo deben firmar ambos operadores. La partida queda guardada antes de la despedida.
+5. Termina la atención, cierra el local, despacha al camión y completa las tareas de salida. Cuando el lector de **Personal** muestre **SALIDA** en ámbar, acércate y pulsa **E**. En Dúo, cada persona registra su propia salida. Revisa la boleta y acuerda la mejora o el ahorro de PA. **Reintentar este día** repite el mismo lote y los mismos casos. Mejorar una medalla conserva el premio ya cobrado.
+6. Cada sucursal se aprueba después de siete días. El último turno de Pudahuel termina al marcar la salida en Personal. La partida queda guardada antes de la despedida.
 
 ## Mañana, aunque llueva
 
@@ -114,8 +118,8 @@ El ZIP incluye el servidor Node y `render.yaml` para un solo servicio web. El HT
    ```
 
 2. Deja abierta esa terminal. En ambos equipos abre la misma URL que aparece junto a **Red local**. Si los dos navegadores están en el mismo computador, usa [localhost](http://localhost:8080/). La dirección localhost solo lleva al propio equipo.
-3. Para la campaña elige **Dúo → Jugar online → Crear sala**. Para la práctica elige **Tutorial → 2 jugadores → Jugar online → Crear sala de tutorial**. Comparte el código de seis caracteres de la pantalla de puestos. La segunda persona abre la misma modalidad, escribe el código y pulsa **Unirme**. También pueden usar el enlace de invitación. Usa otra ventana independiente o un perfil diferente en vez de duplicar una pestaña con su tarjeta.
-4. Elijan puestos distintos. Cada uno apunta al lector de **Personal**, pulsa E para fichar y vuelve a pulsar E para confirmar. Pueden leer la introducción por separado. Con las dos tarjetas listas llega el camión. El permiso empieza cuando abren con el cartel.
+3. Para la campaña elige **Dúo → Jugar online → Crear sala**. Para la práctica elige **Tutorial → 2 jugadores → Jugar online → Crear sala de tutorial**. Comparte el código de seis caracteres de la pantalla de puestos. La segunda persona abre la misma modalidad, escribe el código y pulsa **Unirme**. También pueden usar el enlace de invitación. Usa otra ventana independiente o un perfil diferente en vez de duplicar la pestaña del primer jugador.
+4. Elijan puestos distintos. Cada uno apunta al lector de huella de **Personal**, pulsa E para marcar su entrada y vuelve a pulsar E para confirmar. Pueden leer la introducción por separado. Cuando ambos confirman, llega el camión. El permiso empieza cuando abren con el cartel.
 5. Pueden coordinarse por voz con Discord. El juego no transmite el micrófono. Al terminar, detén el servidor con Ctrl+C.
 
 Si el puerto está ocupado, usa `node servidor.cjs --port 8090`. Si juegas por red local, usa una red de confianza. Para escuchar solo en el equipo anfitrión usa `node servidor.cjs --host 127.0.0.1`. Para jugar por Internet usa el servicio web descrito más abajo. Mantén privada la carpeta de partidas.
@@ -147,7 +151,7 @@ Dentro de un PC, Tab navega por los controles. Para soltar el ratón puedes usar
 - Se guarda la campaña individual en `qx17:individual`, con una copia de cierre en `qx17:cierre`. El juego puede recuperar el turno individual de la v16 en el mismo navegador, perfil y dirección. La primera escritura de la nueva versión deja intacto el guardado anterior. Si aprobaste Vicuña en la v16, continúa desde su balance, elige una mejora o guarda los PA para llegar al primer día de Alameda.
 - Los navegadores pueden separar el almacenamiento de archivos locales con nombres o rutas distintas. Conserva tu archivo y tu progreso anteriores. Un cambio de dominio o de computador también separa las partidas.
 - La migración puede recuperar el turno anterior de `qx9:individual` si sigue disponible en la pestaña. Conserva una copia en `qx16:original`. Si solo queda el historial local válido de la edición anterior, permite recuperar el avance a partir de sus cierres individuales. Las prácticas quedan fuera. Con cero a seis cierres se sigue en el día siguiente de Cordillera. Con siete o más se conserva el historial y se entra a Mapocho 1/7. El turno antiguo en curso mantiene su plan hasta cerrarse.
-- El Banco libre, el tutorial y los intentos de mejorar medalla se aíslan del guardado ordinario. Dúo por turnos usa la sesión de esa pestaña. En red la sala resuelve los movimientos, el reloj, las órdenes, los votos y las firmas. Para reconectar conserva el código, la pestaña y su tarjeta. El reloj de atención puede seguir corriendo durante una desconexión.
+- El Banco libre, el tutorial y los intentos de mejorar medalla se aíslan del guardado ordinario. Dúo por turnos usa la sesión de esa pestaña. En red la sala resuelve los movimientos, el reloj, las órdenes, los votos y las marcaciones. Para reconectar conserva el código y tu pestaña original. El reloj de atención puede seguir corriendo durante una desconexión.
 - El servidor escribe sus salas en `partidas/` o en la carpeta de `QX_DATA`. Mantenla privada y fuera del repositorio. Una instancia con disco efímero puede perder sus salas al reiniciarse, suspenderse o desplegar una actualización. Si necesitas conservarlas, monta un volumen persistente y apunta `QX_DATA` a él.
 
 ## Fuentes y comprobación
@@ -169,11 +173,11 @@ python3 tools/portable.py ../Q-Express_19_Libreria.html --libreria
 python3 tools/empaquetar.py ../Q-Express_19_GitHub_Render.zip
 ```
 
-La prueba `pruebas/dividida19.cjs` verifica los dos fichajes, las vistas privadas de la orden, el paso de una caja entre pisos, el reloj compartido, la pausa, la reanudación, los reintentos y los votos de traslado. El módulo `dist/js/dividida19.js` mantiene una sola partida y `dist/js/controles19.js` asigna las entradas a cada cámara. Para generar la versión compacta del repositorio usa `python3 tools/portable.py Q-Express.html --compacto` con FFmpeg.
+La prueba `pruebas/dividida19.cjs` verifica los dos fichajes, las vistas privadas de la orden, el paso de una caja entre pisos, el reloj compartido, la pausa, la reanudación, los reintentos y los votos de traslado. La prueba `pruebas/rotulos19.cjs` revisa el relieve, la compatibilidad con los mapas de luz, la posición del logo de la impresora y los estados del lector en las seis sucursales. El módulo `dist/js/dividida19.js` mantiene una sola partida y `dist/js/controles19.js` asigna las entradas a cada cámara. Para generar la versión compacta del repositorio usa `python3 tools/portable.py Q-Express.html --compacto` con FFmpeg.
 
 La prueba `pruebas/libreria18.cjs` recorre las seis entradas, apunta a los estantes, comprueba el cobro, los intercambios entre jugadores y los doce juegos de lápiz. La prueba `pruebas/npc181.cjs` comprueba la geometría compartida, el saludo, el seguimiento de la mirada y la independencia entre Lía y la clienta de estilo 22 en las seis sucursales. El modelo y la postura de la librera se definen en `escena03.js`. La tienda se define en `local18.js`, `arte18.js` y `libreria18.js`. Las páginas y los ejercicios se encuentran en `lector18.js` y `retos18.js`. La copia generada con `--libreria` abre solo la visita de prueba a Cordillera. Su botón Reiniciar repone el dinero y las lecturas de prueba.
 
-El informe `pruebas/resultados17.json` recoge el recorrido automático de un jugador a velocidad normal y los relevos por separado. Los tiempos son del simulador y suponen tiempos fijos para leer y actuar. Para obtener partidas de prueba y mediciones, ejecuta `QX_EVIDENCIA=../evidencia npm run test:17`. Los ensayos HTTP verifican las firmas, compras, traslados y reconexión con dos clientes. Las pruebas no estiman la dificultad subjetiva de una partida humana.
+El informe `pruebas/resultados17.json` recoge el recorrido automático de un jugador a velocidad normal y los relevos por separado. Los tiempos son del simulador y suponen tiempos fijos para leer y actuar. Para obtener partidas de prueba y mediciones, ejecuta `QX_EVIDENCIA=../evidencia npm run test:17`. Los ensayos HTTP verifican las marcaciones, compras, traslados y reconexión con dos clientes. Las pruebas no estiman la dificultad subjetiva de una partida humana.
 
 Los seis atlas de iluminación ya se incluyen. Si cambias la geometría estática, regenera el atlas correspondiente con Pillow, Node y g++ con OpenMP. La música se puede reconstruir con `python3 tools/invierno.py`, NumPy, SciPy, FFmpeg y Node.
 

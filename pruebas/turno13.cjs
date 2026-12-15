@@ -127,7 +127,23 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
      assert.equal(s.truck,'listo');cmd(A(),'close',null,null,null,false);
      back();go(A(),[17.86,5.61]);cmd(A(),'release');f.next(6.1)
    }
-   for(const p of s.players)cmd(p.id,'close');
+   // Ni el cartel ni D1 sirven para marcar la salida.
+   assert.equal(q.consejo(g.view(A()),one).target,'ficha');
+   cmd(A(),'close',null,null,null,false);
+   if(day%2)back();
+   go(A(),[4.04,5.78]);
+   if(!one){down();go(D(),[4.96,5.78])}
+   stage('huella');
+   for(const p of s.players){
+     f.aim(p.id,'ficha');Object.assign(sim.player,p);
+     const action=q.accion03(sim,g.view(p.id),c=>cmd(p.id,c.op));
+     assert.equal(action?.kind,'ficha');assert.equal(action.label,'Marcar salida');
+     action.run();
+     if(s.phase==='close'){
+       assert.notEqual(q.accion03(sim,g.view(p.id),()=>{})?.kind,'ficha');
+       cmd(p.id,'close',null,null,null,false)
+     }
+   }
    if(practice){assert.equal(s.phase,'end');assert.equal(s.t,0);assert.equal(s.money,0);continue}
    assert.equal(s.phase,'balance');assert.equal(s.history[day].bill.length,plan.solicitudes.length);stage('balance');
    assert.equal(s.history[day].stats.loaded,q.volumen13(day).envios);assert.equal(s.history[day].claims,0);

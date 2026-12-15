@@ -122,7 +122,7 @@ group('fachada',()=>{
  box(R/2,3.51,-.359,R+.13,1.39,.245,band,'brand');
  for(let y of [2.83,4.2])box(R/2,y,-.38,R+.18,.053,.305,P,'metal');
  box(R/2,2.805,-.337,R,.014,.074,'#fff4d7','light');
- sign('fachada',R/2,3.51,-.484,6.93,N,6.93*192/1024,'graphic');
+ // El rótulo luminoso se monta sobre esta banda en letrero.js.
  box(T/2,H-.045,-.19,T+.64,.2,.44,G,'metal');
  for(let x of [-.065,R+.11,T+.11])box(x,H/2,-.252,.3,H,.25,'#c8d1d0','metal');
  for(let [a,b,key] of [[s1,s2,'salida'],[e1,e2,'entrada']]){

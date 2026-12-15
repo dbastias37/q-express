@@ -160,6 +160,10 @@ function correr(d){
  for(let i=0;s.people.length&&i<300;i++)next(.1);
  assert(!s.people.length);sign();cmd('lock');
  if(!s.truck.startsWith('sal')){back();D1();cmd('release');next(6.1)}
+ assert(!g.command(0,{op:'close'}).ok);
+ if(d.i%2)back();
+ front(4.49);f.aim(0,'ficha');Object.assign(sim.player,s.players[0]);
+ assert.equal(m.accion03(sim,g.view(0),()=>{})?.kind,'ficha');
  if(!d.i||d.dia===7)stage('firma');
  cmd('close');assert.equal(s.phase,'balance');assert.equal(s.history.length,d.i+1);
  assert(!g.command(0,{op:'close'}).ok);assert.deepEqual(restore().view(0),g.view(0));stage('balance');

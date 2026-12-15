@@ -48,7 +48,8 @@
     retirar();return
  }
  const lum='luz'+(QX.local.i||'');
- const [json,im,meta,luz]=await Promise.all([get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null)]);
+ const [json,im,meta,luz]=await Promise.all([get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null),
+   document.fonts?.load('700 64px Plex').catch(()=>{})]);
  const mission=QX.mision=!params.has('banco');
  const config=mission?await get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,words=mission?await get('datos/dialogos_es_CL.json'):null;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);

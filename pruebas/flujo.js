@@ -99,7 +99,10 @@ QX.flujo=function(g,sim,{caminar=false,onTime=()=>{},step=()=>{},before=()=>{},t
  function finish(){
    go(A(),17.86,5.61);aim(A(),'D1');doIt(A(),'release');next(6.1);
    if(!s.practice){go(A(),4.49,5.83);aim(A(),'cierre');doIt(A(),'lock')}
-   doIt(0,'close');doIt(1,'close');return f
+   go(A(),4.04,5.83);
+   go(D(),12.32,13.21);go(D(),11.12,14.27);go(D(),8.85,14.26);go(D(),8.85,5.83);go(D(),4.96,5.83);
+   for(let i of [0,1]){aim(i,'ficha');doIt(i,'close')}
+   return f
  }
  function buy(v){doIt(0,'buy',null,v);doIt(1,'buy',null,v);return f}
  const f={go,aim,doIt,at,next,open,relay,B,U,L,out,D,A,R,intake,desk,docs,call,pickup,deliver,retire,ship,cargo,finish,buy,s,stats:()=>({moves,calls})};return f

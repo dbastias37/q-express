@@ -142,8 +142,8 @@ QX.accion03=function(sim,s,send,open){
      {op:start?'open':'lock'},-.22)
  }
  if(s.phase==='prep'){
-   if(!me.ready)offer('ficha',me.punched?'Confirmar disponibilidad':'Fichar tarjeta','Personal · Operario '+(i+1),{op:me.punched?'ready':'punch'},-.38);
-   if(D&&!s.shift)offer('lector','Validar y abrir la sucursal',s.one?'Tu tarjeta habilita ambos pisos':'Requiere a los dos listos',{op:'validate'},-.25);return best
+   if(!me.ready)offer('ficha',me.punched?'Confirmar entrada':'Fichar entrada','Lector de huella · Personal',{op:me.punched?'ready':'punch'},-.38);
+   if(D&&!s.shift)offer('lector','Validar y abrir la sucursal',s.one?'Tienes acceso a ambos pisos':'Requiere a los dos listos',{op:'validate'},-.25);return best
  }
  if(!D&&s.drawers&&s.phase==='live'&&!me.receipt&&!h&&!t&&!me.life.held){
    for(const k of QX.local.envios){
@@ -170,7 +170,7 @@ QX.accion03=function(sim,s,send,open){
  if(s.phase==='close'&&s.truck==='salio'){
    if(s.shift&&!s.locked)return best;
    if(!s.shift&&(s.one||!s.practice)&&!s.locked)offer('cierre','Cerrar el local','Bloquear la entrada y la salida',{op:'lock'},-.25);
-   else if(!s.closed[i])return {kind:'confirm',label:'Firmar salida',detail:s.practice&&!s.one?'Confirmación personal':'Local cerrado',run:()=>send({op:'close'})};
+   else if(QX.salidaDisponible(s)&&!s.closed[i])offer('ficha','Marcar salida','Lector de huella · Personal',{op:'close'},-.38);
    return best
  }
  if(D&&!s.expired)offer('pc','Auditar inventario','PC de Despacho',()=>open('pc'));

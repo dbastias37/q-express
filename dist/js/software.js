@@ -12,7 +12,8 @@ QX.raster=function(canvas,scene,assets,batches,baked){
  const booksTexture=read(QX.arteLibreria());let bookSheet=false;
  const toyTexture=read(QX.arteDopamine()),retail=read(QX.arteOcho(1)),art=read(assets.im),illum=baked?read(assets.luz):null;
  const live=assets.live,info=live?read(live.sheet):art;
- let revision=live?.version,foreground=false;
+ let revision=live?.version,foreground=false,neon=0;
+ let luz=1,rojo=0,verde=0,azul=0;
  const textures=[null,...['madera','hormigon','metal','kraft'].map(k=>read(QExpressMateriales.crear(k)))];
  function bilinear(buf,offset,stride,x,y){
    const next=offset+stride;
@@ -43,7 +44,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    const ma=(by-cy)/det,na=(cx-bx)/det,mb=(cy-ay)/det,nb=(ax-cx)/det;
    const id=arr[j+9]|0,tx=id===33?(bookSheet?booksTexture:toyTexture):id>23?null:id>=21?retail:id===20?info:id>=14?art:textures[id],base=id<9,alpha=id===34?.23:id===35?.185:id===25?.52:id===26?.22:id===27?.33:id===9?.141:id===10?.79:1;
    const red=arr[j+6]*255,green=arr[j+7]*255,blue=arr[j+8]*255;
-   const lit=baked&&base&&a[5]>=0,ambient=base?.815+.15*arr[j+4]-.061*arr[j+5]+.04*arr[j+3]:1;
+   const lit=baked&&base&&a[5]>=0,ambient=id===7?.56+.23*arr[j+4]+.24*neon:id===8?.94+.06*neon:base?.815+.15*arr[j+4]-.061*arr[j+5]+.04*arr[j+3]:1;
    for(let y=y0;y<=y1;y++){
     let ba=(x0+.5-cx)*ma+(y+.5-cy)*na,bb=(x0+.5-cx)*mb+(y+.5-cy)*nb;
     for(let x=x0,idx=y*W+x;x<=x1;x++,idx++,ba+=ma,bb+=mb){
@@ -69,11 +70,16 @@ QX.raster=function(canvas,scene,assets,batches,baked){
          b0*=bilinear(tx.buf,it+2,stride,du,dv)/255;
        }
      }
+     if(id===19){
+       const shadow=luz*(1-.68*r/255*(1-neon)),white=.74*g*neon,amber=.74*b0*neon;
+       r=16*shadow+rojo+white+amber;g=59*shadow+verde+white+.7294*amber;b0=70*shadow+azul+white+.2235*amber
+     }
      if(lit){
        let u=(a[5]*aa+b[5]*ab+c[5]*ac)/depth,v=(a[6]*aa+b[6]*ab+c[6]*ac)/depth;
        let it=(((v*illum.h)|0)*illum.w+((u*illum.w)|0))<<2;
        r*=illum.buf[it]/175;g*=illum.buf[it+1]/175;b0*=illum.buf[it+2]/175
      }else{r*=ambient;g*=ambient;b0*=ambient}
+     if(luz<1&&id!==7&&id!==8&&id!==19){r=r*luz+rojo;g=g*luz+verde;b0=b0*luz+azul}
      const o=idx<<2;
      if(alpha<1){r=r*alpha+out[o]*(1-alpha);g=g*alpha+out[o+1]*(1-alpha);b0=b0*alpha+out[o+2]*(1-alpha)}
      out[o]=r;out[o+1]=g;out[o+2]=b0;Z[idx]=compared
@@ -109,7 +115,13 @@ QX.raster=function(canvas,scene,assets,batches,baked){
      Z=new Float64Array(W*H);image=ctx.createImageData(W,H);out=image.data
    }
    const [dusk,night,locked]=scene.turno||[0,0,0];
-   Z.fill(0);new Uint32Array(out.buffer).fill(0xff000000|((232-105*dusk-187*night)<<16)|((205-54*dusk-185*night)<<8)|(163+84*dusk-151*night));focus=H*.5*f;
+   neon=Math.max(0,Math.min(1,(night-.18)/.70));neon*=neon*(3-2*neon);
+   // Aplicar los dos filtros ambientales antes de componer el neón para
+   // conservar los blancos y el ámbar también en equipos sin WebGL.
+   const frio=dusk||night?(cam[2]<0?.6:.24)*night+.22*locked:0,calido=.13*dusk*(1-frio);
+   luz=1-frio-calido;rojo=242*calido+10*frio;verde=113*calido+23*frio;azul=41*calido+58*frio;
+   const skyR=(163+84*dusk-151*night)*luz+rojo,skyG=(205-54*dusk-185*night)*luz+verde,skyB=(232-105*dusk-187*night)*luz+azul;
+   Z.fill(0);new Uint32Array(out.buffer).fill(0xff000000|(skyB<<16)|(skyG<<8)|skyR);focus=H*.5*f;
    fr.set(cam,yaw,pitch,asp,f);
    const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
    stats.calls=stats.vertices=0;
@@ -150,10 +162,6 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    }
    }
    ctx.putImageData(image,0,0);
-   if(dusk||night){
-     ctx.fillStyle='rgba(242,113,41,'+(.13*dusk)+')';ctx.fillRect(0,0,W,H);
-     ctx.fillStyle='rgba(10,23,58,'+((cam[2]<0?.6:.24)*night+.22*locked)+')';ctx.fillRect(0,0,W,H)
-   }
    output.drawImage(screen,0,0,canvas.width,canvas.height);
    stats.resolution=[W,H]
  }
