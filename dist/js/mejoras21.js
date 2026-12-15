@@ -106,6 +106,11 @@ function plan(s,p,sku){
  return {target:target||slots[0],spot,ghost:spot||ghost,valid:!!spot&&inStore(p)}
 }
 function collision(f,x,z,y){
+ if(f&&QX.energia){
+   const [lo,hi]=QX.energia.sites;
+   if(y<.5&&x>lo.x-.28&&x<8&&Math.abs(z-lo.z)<.62||
+      y>2.3&&z>hi.z-.23&&z<15.2&&Math.abs(x-hi.x)<.62)return true
+ }
  return y<1.91&&!!(f?.locker&&Math.abs(x-cabinet.x)<.515&&Math.abs(z-cabinet.z)<.807||
    f?.bot&&Math.abs(x-dock.x)<.74&&Math.abs(z-(dock.z+.382))<.36)
 }
@@ -214,7 +219,7 @@ function displayed(f){
  })});
  return list
 }
-QX.mejoras={catalog,cabinet,dock,door,slots,dist,available,reset,ensure,command,atScale,reading,plan,collision,scaleNear,inStore,displayed};
+QX.mejoras={freshBot,catalog,cabinet,dock,door,slots,dist,available,reset,ensure,command,atScale,reading,plan,collision,scaleNear,inStore,displayed};
 })();
 // Puntos interactivos en el mundo. El servidor vuelve a validar cada operación.
 QX.mejoras.focus=function({p,s,h,t,send,offer,shift}){

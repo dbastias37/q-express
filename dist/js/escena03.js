@@ -884,7 +884,7 @@
    function sync(s,network=false){
      opening?.stop();
      sim.scene.turno=QX.luzTurno(s,rules);
-     O.estado=s;equipment?.sync(s);const sig=s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
+     O.estado=s;equipment?.sync(s);const sig=(s.power?.phase||'')+(QX.energia?.boot(s)?Math.floor(s.clock/98):'')+s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
      const first=!prev,same=prev===sig;prev=sig;
      for(const c of O.canales){c.busy=null;c.box=null}
      const channel=id=>O.canales.find(c=>c.id===id);

@@ -140,7 +140,7 @@
      const {panel,shop}=seat.input;
      if(down&&(shop.active||panel.active)){
        const alt=moves[code]||code;
-       if(!shop.active&&cursors[i].press(alt))return;
+       if(!shop.active&&!panel.powerActive&&cursors[i].press(alt))return;
        code=alt
      }
      const w=seat.frame.contentWindow;

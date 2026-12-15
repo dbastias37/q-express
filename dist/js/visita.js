@@ -29,7 +29,7 @@
        {duration:520,easing:'cubic-bezier(.28,.52,.25,1)',fill:'forwards'}));
      await Promise.allSettled(viajes.map(a=>a.finished));
      if(!llegada.isConnected)return;
-     await llegada.animate([{opacity:1},{opacity:0}],{duration:210,delay:60,fill:'forwards'}).finished.catch(()=>{})
+     await llegada.animate([{opacity:1},{opacity:0}],{duration:210,delay:60,fill:'forwards'}).finished?.catch(()=>{})
    }finally{retirar()}
  }
  if(window.LIBRERIA18){params.set('banco','1');params.set('libreria','1')}
@@ -60,6 +60,7 @@
  for(const event of ['pointerdown','pointerup','keydown','click'])document.addEventListener(event,soundscape.start,true);
  addEventListener('pagehide',soundscape.stop);
  let lastStep=0;
+ if(mission&&QX.rotulosEnergia)QX.rotulosEnergia(await img('marca/nota-luz.webp'));
  const scene=QX.construir(),sim=QX.simular(scene,!mission&&params.has('porche')),a=sim.player;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  sim.reducirMovimiento=motion.matches;
@@ -194,7 +195,7 @@
  const basic=QX.paneles(O,sim,avisar,clear,()=>dirty=true);
  const panel=mission?QX.misionUI({O,sim,avisar,clear,draw:()=>dirty=true,basic,config,words,coarse,params,foley,soundscape}):basic;
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
- const focused=(shift=key.has('ShiftLeft')||key.has('ShiftRight')||!!pad?.run)=>shop.select(mission?panel.action(shift):QX.accion(sim,O,panel.open));
+ const focused=(shift=key.has('ShiftLeft')||key.has('ShiftRight')||!!pad?.run)=>mission&&QX.energia.off(O.estado)?panel.action(shift):shop.select(mission?panel.action(shift):QX.accion(sim,O,panel.open));
  if(!mission){const home=document.createElement('button');home.id='home03';home.innerText=window.LIBRERIA18?'Reiniciar':'Menú';home.onclick=()=>{if(window.LIBRERIA18)location.reload();else location.search='?inicio=1'};hud.appendChild(home)}
  const toggle=()=>{
    const off=hud.classList.toggle('minimal'),el=$('toggle');clear();
@@ -315,6 +316,7 @@
  }
  document.addEventListener('keydown',e=>{
    if(e.metaKey||e.ctrlKey||e.altKey)return;
+   if(panel.powerActive){panel.key(e);return}
    if(shop.key(e))return;
    if(!mission&&e.code==='KeyM'&&!e.repeat&&!e.target.closest('input,select,textarea')){
      let allowed=true;
@@ -350,7 +352,7 @@
      const f=down('KeyW')-down('KeyS')-joy.y-(analog?.y||0),s=down('KeyD')-down('KeyA')+joy.x+(analog?.x||0);
      let h=down('ArrowRight')-down('ArrowLeft'),v=down('ArrowDown')-down('ArrowUp');
      if(h||v||analog?.h||analog?.v)look(h*16+(analog?.h||0)*22,v*14+(analog?.v||0)*17);
-     let moved=sim.tick(f,s,!!analog?.run||down('ShiftRight')||down('ShiftLeft')||Math.hypot(joy.x,joy.y)>.87);
+     let moved=sim.tick(panel.powerActive?0:f,panel.powerActive?0:s,!!analog?.run||down('ShiftRight')||down('ShiftLeft')||Math.hypot(joy.x,joy.y)>.87);
      if(a.distance<lastStep)lastStep=a.distance;
      if(!panel.active&&!shop.active&&a.distance-lastStep>=.67){lastStep=a.distance;soundscape.fx('step')}
      if(mission)panel.step();

@@ -153,7 +153,7 @@ QX.partes.push(o=>{
  },1.1);
  make('shutter',()=>{box(0,0,0,.638,.068,.019,white,'metal',.005);box(0,-.027,.008,.574,.006,.009,edge,'metal')});
  for(const [name,color] of [['ok','#19ff81'],['alert','#ff291d'],['low','#ffbd00'],['dim','#6d5218']])
-   make(name,()=>{pole(-.308,.805,-.226,.085,.043,color,name==='dim'?'mat':'light',12)},1.1);
+   make(name,()=>{pole(-.308,.805,-.226,.085,.043,color,name==='dim'?'mat':'light',12)},1.1).emergencyLight=true;
  for(const [sku,w,h,d] of [['scale',.66,.15,.51],['locker',1.04,1.87,.45],['bot',.96,.57,.85]]){
    for(const valid of [0,1])make(sku+valid+'plan',()=>{
      const c=valid?'#25aaff':'#ff3543',t=.014;
@@ -220,7 +220,8 @@ QX.equipo21=function(O,sim){
    }
    for(let j=0;j<10;j++)put('mast'+j,x,.098+floor+j*Math.max(0,(y-.218-floor)/9),z,yaw);
    put('cab',x,y,z,yaw);
-   put(b.blocked?'alert':b.low?Math.floor(s.clock/135)%2?'low':'dim':'ok',x,y,z,yaw);
+   const pulse=((s.clock-s.power?.cut)/s.speed)%1500;
+   put(b.emergency?(pulse<132||pulse>=265&&pulse<397?'alert':'dim'):b.blocked?'alert':b.low?Math.floor(s.clock/135)%2?'low':'dim':'ok',x,y,z,yaw);
    const j=b.job,opening=j&&['lift','load','unload'].includes(b.phase);
    shutter=Math.min(1,Math.max(0,shutter+(opening?1:-1)*dt*5.8));
    if(shutter<1)for(let n=0;n<6;n++){

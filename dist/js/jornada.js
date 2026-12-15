@@ -88,7 +88,7 @@ QX.planTurnos=(config,i,level,actual=true)=>{
  const extra=level.enviosExtra.map((d,j)=>({...d,tipo:'envio',codigo:'Q'+(i+2)+'0'+(3+j)}));
  return {...base,solicitudes:[...base.solicitudes,...extra].sort((a,b)=>a.enS-b.enS)}
 };
-function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null}={}){
+function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null,apagones=false}={}){
  // Ambos jugadores operan sobre la misma jornada. Solo las manos y el bolsillo son personales.
  one=state?!!state.one:!!(solo&&one);
  let s=state||{day:0,history:[],money:0,upgrade:'',speed,solo,one,seq:0,rev:0,seen:{},doors:{},players:(one?[0]:[0,1]).map(id=>({id}))};
@@ -104,9 +104,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    for(const p of s.players)p.trabajador22??=equipo[p.id];
    for(const p of s.inicio16?.players||[])p.trabajador22??=s.players[p.id].trabajador22
  }
+ const power=QX.energia;
+ if(!state&&apagones&&!training)s.apagones=true;
  if(!state&&!training){
    s.incidencias=incidencias;
-   if(solo&&one&&test&&QX.planes[test.day]){s.day=test.day;s.test={tour:!!test.tour}}
+   if((solo&&one||test?.power)&&test&&QX.planes[test.day]){s.day=test.day;s.test={tour:!!test.tour,power:!!test.power}}
    if(arranque&&!test){
      s.day=arranque.day;s.history=arranque.history;s.money=arranque.money;s.upgrade=arranque.upgrade;
      s.players[0].life=arranque.life;s.reviews=arranque.reviews;s.migrated=true
@@ -245,7 +247,27 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      Object.assign(s.players[0],{x:16.85,z:-3.41,y:0,yaw:Math.PI,pitch:.085,punched:true});
      Object.assign(s,{phase:'live',truck:'listo',doors:{despacho:true,personal:true}});
    }
+   if(campaña()&&s.apagones){
+     s.power=power.fresh(s,end,true);
+     if(s.test?.power)drill()
+   }
    if(campaña())s.inicio16=copy(saldo())
+ }
+ // El banco usa la misma jornada y la misma cola. No escribe en el progreso.
+ function drill(){
+   Object.assign(s,{phase:'live',truck:'listo',order:true,doors:{despacho:true,personal:true},
+     list:{},sent:{},openAt:0,clock:0,power:{...s.power,next:1800,limit:1}});
+   let n=0;
+   for(const d of declared()){
+     const b=s.box[d.codigo];
+     if(!b){s.list[d.codigo]=s.sent[d.codigo]='Falta';continue}
+     const key='L'+(1+n%3);place(b,key+'.'+Math.floor(n++/3));b.received=true;b.inStore=true;
+     s.list[b.id]=s.docs[b.id]='Conforme';s.sent[b.id]=s.draft[b.id]=key
+   }
+   s.facility.locker=Array.from({length:4},()=>({owner:null,guest:null,open:false,at:-1000,items:[null,null,null]}));
+   s.facility.bot={...QX.mejoras.freshBot(),x:6.7,z:7.6,enabled:true};
+   for(const p of s.players)Object.assign(p,{punched:true},power.spawn(p.id));
+   admit()
  }
  // Conversión única para salas y ensayos guardados antes de la edición 07.
  if(state&&s.moneda!=='CLP'){
@@ -274,6 +296,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  for(const player of s.players)player.life.pocket??=[];
  s.cameraStops??=[];
  if(campaña())QX.mejoras.ensure(s,item);
+ if(campaña()&&state&&apagones&&!s.power){
+   s.apagones=true;s.power=power.fresh(s,end,true);s.power.next+=s.t
+ }
  function issue(d){
    if(d.tipo==='retiro'&&!s.box[d.codigo])return;
    const index=s.orders.filter(o=>o.type===d.tipo).length;
@@ -373,7 +398,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.phase!=='live')return;
    s.phase='lost';s.reason=reason;s.events=[];log(reason);
  }
- function pre(){
+ function pre(delta){
+   if(s.power){
+     power.tick(s,delta,end,log,lose);
+     if(s.phase==='lost')return
+   }
    if(s.facility?.bot)QX.robot21.tick(s,sim,place,log);
    if(s.drawers)for(const b of boxes())if(b.loc==='turno'&&b.pack?.tapeAt!=null&&s.clock>=b.pack.tapeAt+QX.embalaje.seal){
      b.pack.done=s.clock;place(b,'pack'+b.pack.win);log('sellada14',b.id,b.pack.win)
@@ -386,7 +415,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.truck==='saliendo'&&s.clock>=s.truckAt+ms(r.maniobraS)){s.truck='salio';log('salio')}
    if(modern())QX.fila13.tick(s);
    if(s.phase!=='live'||training||morning())return;
-   if(modern()){admit();return}
+   if(modern()){if(!power.off(s))admit();return}
    // La segunda tanda llega con el tercer turno. Las dos primeras filas
    // conservan sus marcas y borrador, pero el acuse solo cubría esas cajas.
    const late=day().descarga;
@@ -453,23 +482,24 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
        if(s.damage.length>=r.resistenciaVentana){lose('ventana');return}
      }
    }
-   if(!s.admission&&!active().length){s.phase='close';log('cierre');return}
+   if(!power.off(s)&&!s.admission&&!active().length){s.phase='close';log('cierre');return}
    if(!s.test?.tour&&s.t>=end){lose('publico');return}
  }
  // Avanzar por fronteras también cuando el navegador recupera una pestaña suspendida.
  function nextTime(goal){
    let next=goal;
    const visit=v=>{if(v>s.clock&&v<next)next=v};
-   for(let j of s.trip)visit(j.until);
+   power.boundary(s,visit);
+   if(!power.off(s))for(let j of s.trip)visit(j.until);
    for(let b of boxes()){
-     visit(b.guide?.until);
+     if(!power.off(s)||b.guide?.loc!=='imprimiendo')visit(b.guide?.until);
      if(b.loc==='turno'&&b.pack?.tapeAt!=null)visit(b.pack.tapeAt+QX.embalaje.seal)
    }
    if(s.truck==='entrando'||s.truck==='saliendo')visit(s.truckAt+ms(r.maniobraS));
    if(s.phase==='live'&&!training&&!morning()){
      if(modern()){
        const at=t=>visit(s.openAt+t);
-       if(s.admission)at(s.nextArrival>s.t?s.nextArrival:s.t+250);
+       if(!power.off(s)&&s.admission)at(s.nextArrival>s.t?s.nextArrival:s.t+250);
        QX.paseos10.forEach(at);at(end);
        return next
      }
@@ -488,11 +518,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    while(['live','close'].includes(s.phase)&&s.clock<goal){
      const until=nextTime(goal);
      for(const p of s.players)QX.tienda.tick(p.life,(until-s.clock)/1000,s.phase==='live'&&!training&&!morning());
-     s.clock=until;
+     const delta=until-s.clock;s.clock=until;
      if(s.phase==='live'&&!training&&!morning()){
        s.t=s.clock-(s.openAt||0);
      }
-     pre();
+     pre(delta);
      if(s.clock<goal||!command)post()
    }
    if(command){try{return command()}finally{post()}}
@@ -612,6 +642,8 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      return 'Mismo lote · Sin cobros duplicados'
    }
    check(!['lost','end'].includes(s.phase),'Partida terminada');
+   if(op==='power')return power.action(s,i,c,check,near,log);
+   if(s.power)power.block(s,i,c,check);
    // Traspaso físico: una única operación, junto al compañero y con la mano libre.
    if(op==='handoff'){
      check(other&&['live','close'].includes(s.phase),'No hay compañero disponible');
@@ -1003,7 +1035,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const shift=modern()?{morning:morning(),openAt:s.openAt,ready:morning()&&ready(),end,
      total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
      left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
-   return copy({i,one,...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
+   return copy({i,one,...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
     facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,closed,votes,admission,trip,reason,numbers,rev,

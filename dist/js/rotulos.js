@@ -5,6 +5,8 @@ QX.rotulos=function(O){
  const P='#103b46',A='#ffba39',W='#ffffff',M='#78dfba',B='#1b4651';
  const r={sheet,version:0,pull(){const a=Array.from(changes.values());changes.clear();return a},update};
  function paint(key,sig,cb){
+  const emergency=QX.pantallaEnergia?.(key,O.estado);
+  if(emergency)[sig,cb]=emergency;
   const [x,y,w,h]=QX.regiones[key];
   const old=cache.get(key);if(old&&old.sig===sig)return;
   const surface=old?.surface||document.createElement('canvas');

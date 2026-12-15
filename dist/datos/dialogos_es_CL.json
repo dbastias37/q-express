@@ -239,6 +239,13 @@
     }
   ],
   "derrotas": {
+    "apagon": {
+      "titulo": "GAME OVER",
+      "causa": "Los clientes abandonaron la sucursal",
+      "texto": "El barrio se quedó sin luz y la fila se quedó sin paciencia.",
+      "remate": "La única cosa que llegó a tiempo fue el reclamo.",
+      "acciones": ["volver_al_menu"]
+    },
     "ventana": {
       "titulo": "GAME OVER",
       "causa": "Se rompió la ventana",

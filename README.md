@@ -1,4 +1,38 @@
-# Q-Express 21 · Intranet y mejoras de sucursal
+# Q-Express 22 · Corte de luz
+
+Los ensayos rápidos de Cordillera no guardan resultados ni reemplazan partidas. La sucursal ya está abierta y hay un operador frente a cada gabinete en el ensayo de dos jugadores.
+
+## Entrar a la prueba
+
+- En el menú, pulsa **Enter → Banco libre → Probar corte de luz** para ensayar solo. Si juegan en el mismo equipo, elijan **Corte en pantalla dividida**. Esperen la entrada del primer cliente y la caída de la red.
+- Para jugar desde dos equipos con Node.js 20 o posterior, ejecuta **Iniciar_cooperativo.cmd** en Windows o `npm start` en la carpeta del servidor. Abre la dirección que imprime el servidor. El segundo jugador usa la dirección de red local desde el otro equipo. Entren en **Dúo → Jugar online** y compartan el código de sala. En una sala normal, el corte llega durante la atención al público con las incidencias activadas.
+- Para volver a generar la versión autónoma desde el código, ejecuta `npm run portable` con Python 3. El archivo resultante es `Q-Express.html`.
+
+## Recuperar la luz
+
+Busca el gabinete con el triángulo amarillo. En Bodega está junto al lugar del locker y en Despacho, junto a B3. En ambas plantas se ve el mismo desafío. Cada tablero tiene su propia bandeja con ocho cartuchos.
+
+| Acción | Solo o en red | J1 en pantalla dividida | J2 en pantalla dividida |
+| --- | --- | --- | --- |
+| Abrir, tomar, colocar, retirar o bajar la palanca | E | E | Enter |
+| Elegir color o ranura | ← → | A y D | ← → |
+| Pasar de la bandeja a las ranuras | ↑ | W | ↑ |
+| Volver a la bandeja | ↓ | S | ↓ |
+| Devolver lo que tienes en la mano o salir | Esc | Esc | Retroceso |
+
+Parte de **10** y avanza de izquierda a derecha. Cada fusible aplica su operación al valor acumulado usando la cifra verde de su estación. Los rojos suman, los negros restan, los celestes dividen y los naranjos multiplican. Hay dos de cada color. Puedes retirar una pieza y volver a colocarla. Las divisiones conservan la precisión interna aunque la pantalla acorte los decimales.
+
+Al llenar las cuatro ranuras se selecciona la palanca. Si quieres probarla antes, sube a las ranuras y avanza hasta el extremo derecho. Si falta una pieza, su ranura parpadea. El resultado se pone verde cuando coincide con la meta del recuadro invertido. El testigo **Otro piso** muestra si tu compañero lo logró.
+
+Con dos jugadores en simultáneo, cada uno debe seguir en su tablero. Bajen las palancas con un máximo de **1,5 segundos** de diferencia. Si se pasan, los fusibles quedan puestos y pueden repetir el intento. En individual se retiene la primera palanca mientras vas al otro piso. En el modo por turnos, cambia de operador con **Tab**.
+
+## Durante la jornada
+
+Con las incidencias activas puede producirse un corte por jornada de atención, o dos en una jornada larga si todavía quedan clientes y tiempo. El tutorial y el recorrido libre quedan fuera del sorteo. El aturdimiento inicial dura 0,78 segundos. La cuenta de abandono dura 130 segundos en fácil, 100 en normal y 75 en difícil. La fila sigue acumulando tiempo de espera. Al llegar a cero, los clientes se van y se pierde la jornada.
+
+Una vez recuperada la luz, vuelven las máquinas y los turnos. Q-01 vuelve al servicio al minuto. Los computadores tardan entre 60 y 70 segundos. La primera recuperación de la jornada incluye un plano breve del inicio de Windows XD. Con **Esc** puedes retomar el trabajo mientras termina el arranque. Pulsa **E** frente a un monitor para ver el progreso. La opción de reducir movimiento omite el plano y suaviza el encendido.
+
+Usa `npm run test:energia` para comprobar los desafíos, la recuperación de la sala y la sincronización.
 
 ## Los PC de la sucursal
 

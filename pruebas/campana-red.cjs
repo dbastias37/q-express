@@ -67,7 +67,8 @@ try{
    }
    console.log('OK · Dificultad del anfitrión compartida e inmutable al entrar, sincronizar y reanudar · '+(bridge?'Worker y SQLite':'HTTP local'))
  }
- const one=await call({type:'create',practice,difficulty:practice?'dificil':'normal'}),two=await call({type:'join',code:one.code,practice:!practice,difficulty:'facil'});
+ // La grabación original no incluye la resolución de cortes aleatorios.
+ const one=await call({type:'create',incidencias:false,practice,difficulty:practice?'dificil':'normal'}),two=await call({type:'join',code:one.code,practice:!practice,difficulty:'facil'});
  assert.equal(one.view.difficulty,'normal');assert.equal(two.view.difficulty,'normal');
  assert.equal(one.view.practice,practice);assert.equal(two.view.practice,practice);assert.equal(two.view.players.length,2);
  const players=[one,two].map(({code,session,token})=>({type:'sync',code,session,token}));let old='prep';
