@@ -159,6 +159,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    return '<article class="rec04"><header><span class="pulse04"></span> MENSAJE DE VERO <small>06:58</small></header><h2 class="caller07">'+portrait(page===1?'alerta':page===4?'complice':'atenta')+'Verónica Soto</h2><div class="wav04" aria-hidden="true">'+Array.from({length:47},(_,n)=>'<i style="--h:'+Math.round(20+68*Math.abs(Math.sin(n*.39)*Math.cos(n*.16)))+'%;--i:'+n+'"></i>').join('')+'</div>'+paragraph()+'<div class="track04">'+pages.map((v,j)=>'<i class="'+(j<=page?'read':'')+'"></i>').join('')+'</div></article><footer>'+btn('skip','Omitir mensaje')+btn('mute',muted?'Activar sonido':'Silenciar')+'<button id="next03" data-c="next">Siguiente</button></footer>'
  }
  function showPoint(view){
+   if(QX.ajustes?.ui.hideHints){beacon.hidden=true;return}
    const box=!mode&&s?.players[s.i]?.plan&&s.boxes.find(b=>b.id===s.players[s.i].plan);
    const zone=box&&QX.mejoras.plan(s,a,box.sku).target;
    const t=QX.energia?.off(s)&&!mode?QX.rumbo(tip,a):zone?{...zone,y:zone.y+.15,label:QX.mejoras.catalog[box.sku].zone}:(!mode&&!netError&&help&&s&&['prep','live','close'].includes(s.phase))?QX.rumbo(tip,a):null;

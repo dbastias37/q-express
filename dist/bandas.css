@@ -89,6 +89,7 @@ body.qxFrente.qxQuieto #room{transition:none}
 #desk03.qxBandas .bands .command{gap:.52em;transition:transform .19s cubic-bezier(.25,.9,.3,1);text-shadow:.02em .05em .16em #00131d72}
 #desk03.qxBandas .bands .command>.ic{width:.82em;filter:drop-shadow(0 3px 4px #00131d4a);stroke-width:2}
 #desk03.qxBandas .bands .word{text-transform:uppercase;letter-spacing:.004em}
+#desk03.qxBandas .bands .word small{display:block;text-transform:none;font:700 .62em/1.2 Plex,sans-serif;letter-spacing:0;margin-top:.15em}
 #desk03.qxBandas .bands .line::before{position:absolute;content:"";pointer-events:none;z-index:-1;inset:1% 2% 1% calc(-1 * var(--left) - 8vw);background:linear-gradient(118deg,#ee9421 0%,#ffb531 34%,#ffcc4f 88%,#ffe080 100%);transform:skewX(-16deg) scaleX(.28);transform-origin:left center;opacity:0;transition:opacity .16s,transform .21s cubic-bezier(.18,.82,.2,1);box-shadow:1px 1px 0 #fff19699 inset,0 4px #b87225,0 7px 18px #00161f60,calc(var(--u)*1) 0 #07343f,calc(var(--u)*2) 0 #ffbd3c,calc(var(--u)*2.7) 0 #073340,calc(var(--u)*3.15) 0 #ffbf43}
 #desk03.qxBandas .bands .line.on::before{opacity:1;transform:skewX(-16deg) scaleX(1)}
 #desk03.qxBandas .bands .line.on{color:#082f3b}
@@ -174,6 +175,7 @@ body.qxFrente.qxQuieto #room{transition:none}
 #desk03.qxBandas.still *,#desk03.qxBandas.still *::before,#desk03.qxBandas.still *::after{animation:none!important;transition:none!important}
 #desk03.qxBandas.still #flecks{visibility:hidden}
 #desk03.qxBandas .bands .adjust{min-width:42%;justify-content:space-between}
+#desk03.qxBandas .bands [data-page=interface] .adjust{min-width:30%}
 #desk03.qxBandas .bands .line:not(.on) .adjust,#desk03.qxBandas .bands .line:not(.on) .val{text-shadow:0 .1em .2em #001b22,0 .12em .5em #002532}
 #desk03.qxBandas .bands .line:not(.on) .adjust .ic{filter:drop-shadow(0 1px 4px #00111a)}
 #desk03.qxBandas .bands:has(.valued,.copy,.code)::before{position:fixed;content:"";inset:-50% -16% -50% -50%;background:linear-gradient(90deg,#031f27bb 69%,transparent);z-index:-1;pointer-events:none;mask-image:linear-gradient(180deg,transparent 8%,black 46% 67%,transparent 95%)}

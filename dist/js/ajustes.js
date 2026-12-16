@@ -28,6 +28,7 @@
  const levels={};
  let data;
  try{data=JSON.parse(localStorage.getItem(storage))}catch{}
+ const ui={hideHints:data?.ui?.hideHints===true};
  for(const [k,[min,max]] of Object.entries(limits)){
    const v=data?.levels?.[k];
    levels[k]=Number.isInteger(v)&&v>=min&&v<=max?v:100
@@ -47,7 +48,7 @@
  }
  if(Object.keys(inverse.left).some(k=>Object.hasOwn(inverse.right,k))){reset('left');reset('right')}
  function save(){
-   try{localStorage.setItem(storage,JSON.stringify({profiles,levels}));return true}catch{return false}
+   try{localStorage.setItem(storage,JSON.stringify({profiles,levels,ui}));return true}catch{return false}
  }
  function assign(name,action,value){
    const layout=profiles[name];
@@ -64,5 +65,5 @@
    if(name==='left'||name==='right'){reset('left');reset('right')}else reset(name)
  }
  const code=(name,value)=>inverse[name][value];
- QX.ajustes={levels,limits,profiles,code,labels,display,assign,restore,save}
+ QX.ajustes={levels,limits,profiles,ui,code,labels,display,assign,restore,save}
 })();

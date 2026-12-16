@@ -5,6 +5,7 @@
    play:'M6 3l14 9-14 9z',
    controls:'M7 6h10q3 0 4 6l1 5q0 4-3 3l-4-4H9l-4 4q-3 1-3-3l1-5q1-6 4-6ZM6 11h4m-2-2v4m7-1h.1m2.5-2h.1',
    audio:'M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-10q6 7 0 14',
+   eye:'M2 12q10-16 20 0-10 16-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
    restart:'M3 5v6h6m-6 0a9 9 0 1 1 2 7',
    exit:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
    back:'M20 12H4m7-7-7 7 7 7',
@@ -71,7 +72,7 @@
      else if(temporary&&performance.now()<until)text=temporary;
      else if(online()&&see()?.restartRequested)text='Tu compañero solicita reiniciar la jornada';
      else if(online())text=see()?.pausedTogether?'Ambos en pausa · Reloj detenido':'El reloj sigue hasta que ambos estén en pausa';
-     else if(page==='controls'||page==='bindings')text=page==='bindings'&&profile==='pad'?'En menús, A acepta y B vuelve':'Los cambios se guardan automáticamente';
+     else if(page==='controls'||page==='bindings'||page==='interface')text=page==='bindings'&&profile==='pad'?'En menús, A acepta y B vuelve':'Los cambios se guardan automáticamente';
      else if(page==='sound')text='Ajusta con ← → o arrastra la marca';
      else if(page==='main')text=configuring?'Los cambios se guardan en este dispositivo':split?'Dúo local · Ambos jugadores en pausa':bank?'Banco libre':see()?.practice?'Práctica guiada':see()?.one?'1 jugador':'Dúo por turnos';
      if(note.textContent!==text)note.textContent=text;
@@ -111,10 +112,12 @@
    }
    function content(){
      if(configuring&&page==='main')return line('controls','Controles','controls')+line('sound','Sonido','audio')+
-       line('back','Volver a los modos','back');
+       line('interface','Interfaz','eye')+line('back','Volver a los modos','back');
      switch(page){
        case 'main':return line('play','Volver al juego','play')+line('controls','Controles','controls')+line('sound','Sonido','audio')+
-         line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
+         line('interface','Interfaz','eye')+line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
+       case 'interface':return '<div class="qp-question">'+title('Interfaz')+'<p>Oculta la flecha, el nombre del objetivo y la distancia.</p></div>'+
+         row('hideHints','Esconder ayudas <small>(para jugadores avanzados)</small>','eye','<b>'+(settings.ui.hideHints?'Sí':'No')+'</b>')+backRow();
        case 'controls':return title('Controles')+level('mouse','Sensibilidad del mouse')+level('stick','Sensibilidad del control')+
          (split?'':row('solo',configuring?'Teclado · 1 jugador y online':'Asignar teclas','keys'))+
          (split||configuring?row('left',configuring?'Pantalla dividida · J1':'Asignar teclas · J1','keys')+
@@ -159,6 +162,7 @@
      for(const [cmd,name] of Object.entries({prev:'Página anterior',next:'Página siguiente',prevSong:'Pista anterior',nextSong:'Pista siguiente'}))
        get(cmd)?.setAttribute('aria-label',name);
      if(page==='sound')sheet.querySelector('.qp-song strong').textContent=audio.title;
+     if(page==='interface')get('hideHints').setAttribute('aria-pressed',settings.ui.hideHints);
      for(const input of sheet.querySelectorAll('input'))paint(input);
      mark(get(target)||items()[0],true,false);help()
    }
@@ -201,6 +205,9 @@
        case 'solo':case 'left':case 'right':case 'pad':profile=cmd;part=0;go('bindings','bind-'+actions()[0]);break;
        case 'prev':case 'next':part=(part+(cmd==='next'?1:-1)+pages())%pages();go('bindings',cmd);break;
        case 'prevSong':case 'nextSong':track(cmd==='nextSong'?1:-1);break;
+       case 'hideHints':
+         settings.ui.hideHints=!settings.ui.hideHints;
+         go('interface',cmd,false);save();break;
        case 'mute':case 'musicOn':{
          if(cmd==='mute')audio.mute(!audio.muted);else audio.music(!audio.enabled);
          try{localStorage.setItem('qx3:mute',audio.muted?'1':'0');localStorage.setItem('qx3:noMusic',audio.enabled?'0':'1')}catch{}
@@ -218,7 +225,7 @@
        case 'restart':
          if(!bank&&!see()?.canRestart){flash('Esta partida antigua no tiene inicio guardado');return}
          go(cmd);break;
-       case 'sound':case 'controls':case 'exit':case 'reset':go(cmd);break;
+       case 'sound':case 'controls':case 'interface':case 'exit':case 'reset':go(cmd);break;
        default:
          if(cmd.startsWith('bind-')){
            capture=cmd.slice(5);selected.querySelector('b').textContent='…';help()

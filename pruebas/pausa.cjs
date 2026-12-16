@@ -9,6 +9,8 @@ function ajustes(){
 }
 {
  const a=ajustes();
+ assert.equal(a.ui.hideHints,false);
+ a.ui.hideHints=true;
  a.levels.mouse=175;a.levels.stick=65;a.levels.music=0;
  assert.equal(a.assign('solo','KeyE','KeyT').swapped,'KeyT');
  assert.equal(a.code('solo','KeyE'),'KeyT');
@@ -17,10 +19,13 @@ function ajustes(){
  assert(a.assign('solo','KeyE','Escape').error);
  a.assign('pad','KeyQ',2);assert(a.save());
  const b=ajustes();
+ assert.equal(b.ui.hideHints,true);
  assert.equal(b.code('pad',2),'KeyQ');assert.equal(b.code('pad',4),'KeyT');
  assert.equal(b.code('solo','KeyT'),'KeyE');
  assert.equal(b.levels.music,0);assert.equal(b.levels.mouse,175);assert.equal(b.levels.stick,65);
  b.restore('solo');assert.equal(b.code('solo','KeyE'),'KeyE');
+ assert.equal(b.ui.hideHints,true);
+ b.ui.hideHints=false;assert(b.save());assert.equal(ajustes().ui.hideHints,false);
  console.log('OK · Teclas y botones persistentes, intercambio, conflictos de dúo y controles reservados')
 }
 {

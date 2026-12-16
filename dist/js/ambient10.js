@@ -659,8 +659,16 @@ function connect(ctx){
        hit(0,.027,3230,.19,.15);hit(.002,.041,736,.136,.54,-.42);hit(.033,.038,2180,.085,.12);break;
      case 'key':
        hit(0,.038,2310,.18,.24);hit(.002,.074,478,.15,.55,-.24);hit(.067,.045,1510,.104,.25);break;
-     case 'step':
-       hit(0,.16,172,.18,.22,-.63);hit(.009,.105,640,.10);hit(.072,.157,1020,.054);break;
+     case 'step': {
+       // Amortiguar el golpe y el roce de la suela una vez al generar la muestra.
+       hit(0,.16,145,.09,.14,-.63);hit(.009,.105,465,.048);hit(.072,.157,650,.026);
+       const alpha=1-Math.exp(-2*Math.PI*950/sr);
+       for(let i=0,low=0;i<wave.length;i++){
+         low+=alpha*(wave[i]-low);
+         wave[i]=low
+       }
+       break;
+     }
      case 'door':
        hit(0,.085,960,.17,.28);hit(.032,.16,224,.15,.39,-.18);
        hit(.084,.41,520,.081,.094,-.48);hit(.317,.19,108,.162,.36,-.37);break;

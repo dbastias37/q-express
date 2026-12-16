@@ -111,7 +111,7 @@ function menu(){
    row('duo19','Dúo','duo','Pantalla dividida, online o por turnos.'),
    row('tutorial','Tutorial','book','Practica con Vero sin reloj, solo o en dúo.'),
    row('bank','Banco libre','box','Visita cualquier sucursal sin guardar progreso.'),
-   row('settings','Configuración','gear','Ajusta los controles, la música y los efectos.')
+   row('settings','Configuración','gear','Ajusta los controles, el sonido y la interfaz.')
  ]);
  case 'map16':{
    const {index:next,cuenta,terminado}=QX.ruta16.posiciones(save);
@@ -190,7 +190,14 @@ function menu(){
  case 'settings':return page('Configuración',4,[
    row('controls','Controles','pad','Ajusta la sensibilidad y personaliza las teclas.'),
    row('audio','Sonido','sound','Elige una canción y ajusta los volúmenes.'),
+   row('interface','Interfaz','eye','Muestra u oculta el marcador del objetivo.'),
    row('motion','Movimiento','motion','Cambia la intensidad de las animaciones del menú.',quiet()?'Reducido':'Normal',()=>animar(!quiet())),backRow
+ ]);
+ case 'interface':return page('Interfaz',4,[
+   {...row('hideHints','Esconder ayudas','eye','Oculta la flecha, el nombre del objetivo y la distancia.',settings.ui.hideHints?'Sí':'No',()=>{
+     settings.ui.hideHints=!settings.ui.hideHints;
+     if(!settings.save())say('Sin almacenamiento · Solo esta sesión')
+   }),detail:'(para jugadores avanzados)'},backRow
  ]);
  case 'controls':return page('Controles',4,[
    slider('mouse','Mouse','mouse'),slider('stick','Control','pad'),
@@ -258,16 +265,17 @@ function select(i,focus=false,force=false){
  const help=desk.querySelector('.hint');help.textContent=selected().hint;
  if(!quiet()&&help.animate)help.animate([{opacity:.22,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:155});
  revealHero(id()==='modes'?i:model.hero);
- $('spokenBandas').textContent=[model.title,selected().label,selected().value,selected().hint].filter(Boolean).join('. ')
+ $('spokenBandas').textContent=[model.title,selected().label,selected().detail,selected().value,selected().hint].filter(Boolean).join('. ')
 }
 function markup(r,i){
  const label=esc(r.label),cmd=esc(r.cmd),value=r.value?'<span class="val">'+esc(r.value)+'</span>':'';
+ const detail=r.detail?'<small>'+esc(r.detail)+'</small>':'';
  const change=(n,k,name)=>'<button type="button" data-delta="'+n+'" tabindex="-1" aria-label="'+name+' '+label+'">'+icon(k)+'</button>';
  const buttons=r.change?'<span class="adjust">'+change(-1,'minus','Disminuir')+value+change(1,'plus','Aumentar')+'</span>':'';
  const long=r.label.length>=15&&id()!=='modes'?' long':'';
  return '<div class="line'+(r.change?' changeable':'')+(r.value?' valued':'')+'" data-item="'+i+'">'+
-  '<button type="button" class="command" aria-label="'+label+(value?' · '+esc(r.value):'')+'" data-c="'+cmd+'">'+
-  icon(r.icon)+'<span class="word'+long+'">'+label+'</span>'+(r.change?'':value)+'</button>'+buttons+'</div>'
+  '<button type="button" class="command" aria-label="'+label+(r.detail?' '+esc(r.detail):'')+(value?' · '+esc(r.value):'')+'" data-c="'+cmd+'">'+
+  icon(r.icon)+'<span class="word'+long+'">'+label+detail+'</span>'+(r.change?'':value)+'</button>'+buttons+'</div>'
 }
 function paint(fade=true){
  if(!mode||mode==='menu')return;
@@ -360,7 +368,7 @@ function back(){
  if(binding){binding='';say('');paint(false);return}
  efecto('key');
  if(sub){
-   const prev={bindings:'profiles',reset:'bindings',profiles:'controls',controls:'settings',audio:'settings',songs:'audio'};
+   const prev={bindings:'profiles',reset:'bindings',profiles:'controls',controls:'settings',audio:'settings',interface:'settings',songs:'audio'};
    return open(prev[sub]||'')
  }
  ejecutar(({modes:'portada',map16:'toModes',lab16:'toModes',solo:'solo',room:'exit'})[mode]||'close')
@@ -401,7 +409,7 @@ function choose(i,dir=0){
  efecto(r.change?'key':'select');
  if(r.change){r.change(dir||1);positions.set(id(),index);paint(false);return}
  if(cmd==='close')return back();
- if(['settings','controls','profiles','reset','songs','audio','extras','blackout'].includes(cmd))return open(cmd);
+ if(['settings','controls','profiles','reset','songs','audio','interface','extras','blackout'].includes(cmd))return open(cmd);
  if(action==='perfil'){part=0;profile=value;positions.delete('bindings');return open('bindings')}
  if(action==='bind'){
    binding=value;paint(false);
