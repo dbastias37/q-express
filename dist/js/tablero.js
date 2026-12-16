@@ -306,7 +306,13 @@ const mix=(a,b,u)=>a+(b-a)*u;
 const vector=(a,b,u)=>a.map((x,j)=>mix(x,b[j],u));
 const shelf=i=>[rx(i),-.363,-.010],slot=j=>[xs[j],.111,-.008];
 const raised=p=>[p[0],p[1],.10];
-const rest=[.51,-.62,.28],aperturaMax=.033;
+const aperturaMax=.033;
+// Se llega primero a la perpendicular del objeto. La apertura de la
+// pinza y el movimiento de la muñeca tienen fases independientes.
+function retirar(p,f){
+ const u=smooth(f),v=smooth((f-.22)/.78);
+ return [p[0]+(.327-p[0])*.78*v,p[1]-(p[1]+.685)*v,p[2]+.081*smooth(f/.36)+.14*u]
+}
 function gesture(ui,now,lever){
  const a=ui.motion;
  let aim=[xs[Math.min(ui.cursor,3)],-.091,.135];
@@ -318,28 +324,28 @@ function gesture(ui,now,lever){
    // El centro del asa recorre el mismo arco que la palanca, también en Z.
    const c=Math.cos(lever),h=Math.sin(lever);
    const asa=[.222,-.158+.069*c-.046*h,-.034+.069*h+.046*c];
-   const reach=smooth(t/.19)*smooth((1-t)/.26);
-   return {hand:vector(rest,asa,reach),palanca:true,gap:aperturaMax*(1-reach)}
+   const open=1-smooth((t-.106)/.082)+smooth((t-.68)/.089);
+   return {hand:retirar(asa,Math.max(1-t/.13,(t-.73)/.27)),palanca:true,gap:aperturaMax*open}
  }
  const pick=kind==='pick',put=kind==='place',cancel=kind==='return',start=pick?v:p;
  const end=put?p:cancel||kind==='remove'?v:aim;
  const from=put||cancel?a.from:raised(start),to=pick?aim:raised(end);
  let pos=start,hand,gap=0;
  if(pick||kind==='remove'){
-   const close=smooth(t/.25);gap=aperturaMax*(1-close);
-   pos=vector(start,from,smooth((t-.22)/.2));
-   hand=vector(rest,pos,close);
+   gap=aperturaMax*(1-smooth((t-.151)/.10));
+   pos=vector(start,from,smooth((t-.253)/.167));
+   hand=retirar(pos,1-t/.171);
    if(t<.42)return {hand,id,pos,gap}
  }
  const u=pick||kind==='remove'?(t-.42)/.58:t;
  if(pick){
-   pos=vector(from,to,smooth(u));pos[2]+=.044*Math.sin(PI*u);
+   pos=vector(from,to,smooth(u));pos[2]+=.044*Math.sin(PI*smooth(u));
    return {hand:pos,id,pos,gap:0}
  }
- pos=vector(from,to,smooth(u/.32));pos[2]+=.034*Math.sin(PI*clamp(u/.32));
- if(u>.32)pos=vector(to,end,smooth((u-.32)/.27));
- const release=smooth((u-.6)/.4);gap=.029*smooth((u-.56)/.18);
- hand=vector(pos,rest,release);
+ pos=vector(from,to,smooth(u/.34));pos[2]+=.034*Math.sin(PI*smooth(u/.34));
+ if(u>.34)pos=vector(to,end,smooth((u-.34)/.23));
+ const release=(u-.66)/.34;gap=aperturaMax*smooth((u-.578)/.103);
+ hand=retirar(pos,release);
  return {hand,id,pos,gap}
 }
 function powerLight(s,time,reduced){
@@ -441,7 +447,7 @@ QX.cajaElectrica=(O,sim)=>{
        const {hand,id,pos,gap}=gestureNow;
        if(id!=null)put('fuse'+(id>>1),...pos);
        const glove=put('glove',...hand);
-       if(models.glove.articulado)glove.agarreTablero={palanca:!!gestureNow.palanca,apertura:gap/aperturaMax};
+       if(models.glove.articulado)glove.agarreTablero={palanca:!!gestureNow.palanca,apertura:gap/aperturaMax,angle,reach:hand.map(x=>x*100)};
        else for(const side of [-1,1])put(side>0?'index':'thumb',hand[0],hand[1]+(gestureNow.palanca?-.04:gap)*side,hand[2])
      }
    })

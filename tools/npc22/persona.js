@@ -179,11 +179,12 @@ export function cliente(base=0,op={}){
       if(!one)personal.x+=d*.09*(1-item.scale.x);
       const target=natural.clone().multiplyScalar(free).addScaledVector(carton,gripBox).addScaledVector(personal,use);
       const manual=manos?.[-d];
+      if(op.oficio==='operador')wrist.visible=!manual?.util21;
       if(manual){
         const h=manual.pos;
         target.set(-h[0]/root.scale.x,h[1]/root.scale.y,-h[2]/root.scale.z);
         // La palma queda un poco detrás del punto entregado por la simulación.
-        target.z-=.044;
+        if(!manual.util21)target.z-=.044;
         // El contacto de los artículos va bajo su base. El cartón mantiene
         // las muñecas del juego, a ambos lados de la caja.
         if(apoyo){

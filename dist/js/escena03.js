@@ -774,14 +774,23 @@
      pose(arm,...pos,yaw);arm.hand=true;arm.pitch=pitch
    };
    function print(pos,yaw,pitch,held){
-     const v=a.recibo13;pose(v,...pos,yaw);v.pitch=pitch;v.hand=held
+     const v=a.recibo13;pose(v,...pos,yaw);v.pitch=pitch;v.roll=0;v.hand=held
    }
-   let lastLot;
-   return (s,dt)=>{
-     if(s.lot!==lastLot){tracked.clear();lastLot=s.lot}
+   // La pinza 2.0 y la hoja comparten el origen del papel, la base YXZ y
+   // la capa de profundidad. Ningún desplazamiento depende del norte del mapa.
+   function sujetarPapel(pos,yaw,pitch,held,soltar=null){
+     const arm=a.primera1;
+     pose(arm,...pos,yaw);arm.pitch=pitch;arm.roll=0;arm.hand=held;
+     arm.papel20=true;arm.soltarPapel20=soltar??0;
+     if(soltar==null)print(pos,yaw,pitch,held)
+   }
+   let lastLot,desde;
+   return (s,dt,view)=>{
+     if(s.lot!==lastLot){tracked.clear();lastLot=s.lot;desde=null}
      const now=O.visualMs;
-     const {flip,people,handOff}=s.shift,me=s.players[s.i],cam=sim.camera();
-     const yaw=sim.player.yaw,pitch=sim.player.pitch,cy=cos(yaw),sy=sin(yaw);
+     const {flip,people,handOff}=s.shift,me=s.players[s.i];
+     const [cam,yaw,pitch]=view||[sim.camera(),sim.player.yaw,sim.player.pitch];
+     const cy=cos(yaw),sy=sin(yaw);
      const relative=(x,y,z)=>[cam[0]+x*cy+(y*sin(pitch)+z*cos(pitch))*sy,
        cam[1]+y*cos(pitch)-z*sin(pitch),cam[2]-x*sy+(y*sin(pitch)+z*cos(pitch))*cy];
      const {x,y,z}=cartel;
@@ -797,6 +806,7 @@
      }
      street(dt);
      const handTime=handOff?(now-handOff.at)/1000:2;
+     let receptor;
      for(const p of people){
        const held=handOff?.no===p.no;
        const phase=held?handTime:2;
@@ -823,28 +833,54 @@
        }
        const key='publico'+p.style;
        human(key,p.x,p.z,p.yaw,p.sit,state,dt,p.style);
-       if(p.receipt&&phase>=.53){
+       if(p.receipt){
          const v=a[key+'mano-1'];
          if(v.visible){
+           // El cliente sujeta el otro borde. Las dos poses coinciden al
+           // transferir la hoja, incluso si el cliente aún se está girando.
+           const pos=[v.tx-.061*v.cos-.045*v.sin,v.door.y+.054,v.tz+.061*v.sin-.045*v.cos];
+           const r=atan2(-v.sin,-v.cos);
            const paper=a[key+'ticket'];
-           pose(paper,v.tx,v.door.y+.071,v.tz,atan2(v.sin,v.cos));paper.pitch=-.25
+           if(held)receptor={pos,yaw:r,paper};
+           if(phase>=.53){
+             pose(paper,...pos,r);paper.pitch=-.11;paper.roll=0;paper.size=1.75
+           }
          }
        }
      }
      a.recibo13.visible=false;
-     if(me.label16)print(relative(.22,-.20,-.5),yaw,pitch-.24,true);
-     if(me.receipt||handOff?.i===s.i&&handTime<1){
-       const giving=!me.receipt,u=giving?clamp(handTime):0;
-       const v=QX.sitios['v'+(me.receipt?.win||handOff.win)];
-       const home=relative(.159,-.103,-.47),end=[v.x+.18,1.153,3.885];
-       const point=mix(home,end,smooth(u/.53));
-       point[1]+=.056*sin(PI*clamp(u/.53));
-       const angle=yaw+giro(yaw,0)*smooth(u/.53);
-       if(u<.53)print(point,angle,(pitch+.165)*(1-smooth(u/.53)),u<.31);
-       const wrist=[point[0]+.073*cos(angle),point[1]-.071,point[2]+.062-.073*sin(angle)];
-       prehension(mix(wrist,relative(.29,-.42,-.41),smooth((u-.54)/.43)),angle,pitch*.32)
-     }else if(s.players[1-s.i]?.receipt&&a.colegamano1.visible){
-       const v=a.colegamano1;print([v.tx,v.door.y+.081,v.tz],atan2(v.sin,v.cos),.12,false)
+     const giving=handOff?.i===s.i&&handTime<1&&!me.receipt&&!me.label16;
+     if(!giving)desde=null;
+     if(me.label16)sujetarPapel(relative(.22,-.20,-.5),yaw,pitch-.24,true);
+     else if(me.receipt)sujetarPapel(relative(.159,-.103,-.47),yaw,pitch+.165,true);
+     else if(giving&&!O.hand&&!O.paper&&!O.releasing&&!me.bundle&&!me.life?.held){
+       a.primera1.entrega22=true;
+       // Una vez confirmada la entrega, partir de una sola pose evita que
+       // un giro que cruza ±π invierta el recorrido a mitad de la animación.
+       if(!desde||desde.at!==handOff.at||desde.i!==s.i)
+         desde={at:handOff.at,i:s.i,pos:relative(.159,-.103,-.47),yaw,pitch:pitch+.165};
+       const u=clamp(handTime),reach=smooth(u/.53),back=smooth((u-.54)/.43);
+       const v=QX.sitios['v'+handOff.win];
+       const end=receptor||{pos:[v.x+.241,1.191,3.868],yaw:0};
+       if(u>=.53)desde.contacto??=end;
+       const target=desde.contacto||end;
+       const point=mix(desde.pos,target.pos,reach);
+       point[1]+=.056*sin(PI*reach);
+       desde.rumbo??=desde.yaw;
+       desde.rumbo+=giro(desde.rumbo,target.yaw);
+       const angle=desde.yaw+(desde.rumbo-desde.yaw)*reach;
+       const tilt=desde.pitch*(1-reach)-.11*reach;
+       sujetarPapel(mix(point,relative(.29,-.42,-.41),back),angle,
+         tilt+(pitch-tilt)*back,u<.31||u>.8,u<.53?null:smooth((u-.53)/.105))
+     }else if((s.players[1-s.i]?.receipt||s.players[1-s.i]?.label16)&&a.colegamano1.visible){
+       const v=a.colegamano1;
+       print([v.tx-.061*v.cos-.03*v.sin,v.door.y+.054,v.tz+.061*v.sin-.03*v.cos],atan2(v.sin,v.cos),.12,false)
+     }
+     // Mantener el mismo modelo, tamaño y folio al cambiar de dueño.
+     // El ticket sencillo queda de respaldo si se emite otra hoja.
+     if(receptor&&handTime>=.53&&!a.recibo13.visible){
+       receptor.paper.visible=false;
+       print(receptor.pos,receptor.yaw,-.11,false)
      }
      for(const door of sim.scene.puertas)if(QX.puertaPublica(door.id)){
        const near=people.some(p=>Math.abs(p.x-door.x)<.79&&p.z<1.85&&p.z>-1.99);
@@ -1035,6 +1071,8 @@
    }
    function draw(view,seconds){
      const s=O.estado;lamp(O,s);
+     a.primera1.papel20=false;a.primera1.entrega22=false;a.primera1.soltarPapel20=0;
+     for(const d of [-1,1]){a['primera'+d].agarre21=null;a['primera'+d].roll=0}
      sim.scene.emote=null;
      if(!s){if(seconds!=null)opening?.draw(seconds);else opening?.stop();return}
      pose(a.camara,7.60,.01,10.19,PI);
@@ -1097,7 +1135,7 @@
        persona(O,'colega',other,{
          hands:board&&!emote?d=>d<0?{pos:left,pitch:-.52,roll:1.12}:null:null,
          center:board&&cargo?[.17,1.135,-.38]:null,
-         ...w.trabajador22,hablando,box:cargo,held:w.life?.held||remoteLabel||w.receipt||w.bundle,
+         ...w.trabajador22,hablando,box:cargo,held:w.life?.held||remoteLabel||w.receipt||w.label16||w.bundle,
          emote
        },dt)
      }
@@ -1111,7 +1149,7 @@
        }
      }
      }
-     if(s.shift)street(s,dt);else crowd(s,dt);
+     if(s.shift)street(s,dt,view);else crowd(s,dt);
      const u=O.hand||O.releasing;
      if(u&&!s.players[s.i].plan&&!O.paper){
        const v=a['c'+u.j],c=v.cos,h=v.sin,cv=cos(v.pitch),sv=sin(v.pitch);

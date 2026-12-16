@@ -7,7 +7,8 @@ import {cliente} from './persona.js';
 import {probador} from './probador.js';
 import {firstPerson} from './gestos.js';
 import {guante} from './guantes.js';
-import {agregarManos} from './manosEstudio.js';
+import {papel20} from './poses20.js';
+import {agregarManos,mano20,apoyar21} from './manosEstudio.js';
 import {trimArticle} from './acabadoArticulos.js';
 import {superficie,preparar,estudio} from './superficies.js';
 import {articulo} from './articulos.js';
@@ -100,7 +101,22 @@ function prepare(scene,cam,fr,software=false){
     });
     actor.root.position.set(p.x,p.y,p.z);
     actor.root.rotation.y=p.r+Math.PI;
-    if(e)actuar(actor,p,a);else actor.pose({...p,identidad:a});
+    if(e)actuar(actor,p,a);
+    else if(!p.emote&&p.embalaje21&&p.oficio==='operador'){
+      // El operario a la vista y el compañero conservan sus mangas y
+      // sus codos. Se sustituye únicamente el guante que toma el útil.
+      const manos={...p.manos},c=Math.cos(p.r),s=Math.sin(p.r);
+      for(const d of [-1,1]){
+        const hit=p.embalaje21[d];if(!hit)continue;
+        const grip=remember('tallerOtros/'+d,()=>mano20({mirror:d<0,detalle:1}));
+        apoyar21(grip,hit,d);
+        const w=grip.cuff.position.clone().applyQuaternion(grip.root.quaternion).add(grip.root.position);
+        const dx=w.x-p.x,dz=w.z-p.z;
+        manos[d]={pos:[c*dx-s*dz,w.y-p.y,s*dx+c*dz],util21:true};
+        add(grip.root)
+      }
+      actor.pose({...p,manos,identidad:a})
+    }else actor.pose({...p,identidad:a});
     add(actor.root)
   }
   for(const group of goods)for(const a of group.copies||[]){
@@ -125,7 +141,21 @@ function prepare(scene,cam,fr,software=false){
   }
   // La simulación original mueve las manos del jugador junto con el paquete.
   for(const a of gloves)if(a.visible){
-    const glove=remember(a.key,()=>guante(a.key==='primera1'?1:-1));
+    let glove;
+    if(a.agarre21){
+      const d=a.key==='primera1'?1:-1;
+      const grip=remember('taller/'+d,()=>mano20({mirror:d<0}));
+      const x=cam[0]-a.tx,z=cam[2]-a.tz,len=Math.max(.08,Math.hypot(x,z));
+      const arm=[cam[0]+d*.26*z/len,cam[1]-.27,cam[2]-d*.26*x/len];
+      apoyar21(grip,a.agarre21,d,arm);
+      hidden.add(a);add(grip.root,!!a.hand);continue
+    }
+    if(a.papel20){
+      const paper=remember('recibo20',()=>mano20());
+      paper.cuff.corto(!!a.entrega22);
+      paper.update(papel20(a.soltarPapel20||0));
+      glove=paper.root
+    }else glove=remember(a.key,()=>guante(a.key==='primera1'?1:-1));
     glove.position.set(a.tx,a.door.y,a.tz);
     glove.rotation.set(a.pitch||0,Math.atan2(a.sin,a.cos),a.roll||0,'YXZ');
     hidden.add(a);

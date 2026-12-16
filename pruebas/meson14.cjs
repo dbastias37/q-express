@@ -69,15 +69,19 @@ for(const start of [0,28]){
  };
  const rest=sampleScoop(9.95);
  for(let j=0;j<=228;j++){
-   const work=10.30+j/60,scoop=sampleScoop(work),hand=O.actors.colegamano1;
-   assert(hand.visible&&gap(hand,scoopPoint(scoop,.046,.14))<1e-6,'Mango separado del guante en '+work);
-   assert(Math.abs(hand.pitch-scoop.pitch)<1e-6&&Math.abs(hand.sin-scoop.sin)<1e-6);
+   const work=10.30+3.799*j/228,scoop=sampleScoop(work),hand=O.actors.colega.npc22.embalaje21?.[1];
+   assert.equal(hand?.tipo,'pala');
+   const grip=scoopPoint(scoop,.046,.16);
+   assert(Math.hypot(...hand.pos.map((v,i)=>v-grip[i]))<1e-6,'Mango separado del guante en '+work);
+   assert(Math.abs(hand.pitch-scoop.pitch)<1e-6&&Math.abs(Math.sin(hand.yaw)-scoop.sin)<1e-6);
  }
+ sampleScoop(14.11);
+ assert.notEqual(O.actors.colega.npc22.embalaje21?.[1]?.tipo,'pala');
  // Justo después de cada emisión, la nueva pieza debe tocar la boca.
  for(let i=0;i<90;i++){
-   const ms=10850+Math.floor(i/9)*E.interval+i%9*22;
+   const ms=10850+Math.floor(i/9)*E.interval+124+i%9*16;
    const scoop=sampleScoop(ms/1000+1e-7),nut=O.actors['m14nut'+i%4].copies.at(-1);
-   assert(nut&&gap(nut,scoopPoint(scoop,.062,-.092))<1e-5,'Plumavit separado de la pala en '+ms)
+   assert(nut&&gap(nut,scoopPoint(scoop,.024,-.092))<1e-5,'Plumavit separado de la pala en '+ms)
  }
  assert.deepEqual(sampleScoop(14.55),rest)
 }

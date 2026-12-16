@@ -165,7 +165,7 @@ function command({s,b,p,w,x,near,check,free,log,active}){
    case 'drop':
      p.bundle=null;pack.inside++;pack.dropAt=s.clock;log('objeto14',b.id,pack.items[pack.inside-1]);break;
    case 'pour':
-     pack.pours.push(s.clock);log('espuma14',b.id,pack.pours.length);
+     pack.pourBy=p.id;pack.pours.push(s.clock);log('espuma14',b.id,pack.pours.length);
      if(pack.pours.length===portions)p.bundle=null;
      break;
    case 'fold':pack.foldBy=p.id;pack.foldAt=s.clock;log('doblar14',b.id);break;

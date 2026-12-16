@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {agregarManos} from './manosEstudio.js';
 import {guante} from './guantes.js';
-import {T} from './forma.js';
+import {papel20,pinza20,palanca20} from './poses20.js';
 
 const nombres=['Índice','Medio','Anular','Meñique','Pulgar'];
 const cache=new Map();
@@ -19,50 +19,43 @@ function mano(copia){
  });
  return dibujados
 }
-function verificar(copia,distancia,contactos){
+function verificar(copia,pose,distancia,contactos){
  const manos=mano(copia);
  assert.equal(manos.length,1);
  const [root]=manos;
  assert(root.getObjectByName('Rayo'));
  assert(root.getObjectByName('Insignia'));
- const palma=root.getObjectByName('Palma reforzada');
- root.updateMatrixWorld(true);
- // El centro de la base de cada dedo debe estar dentro de la palma.
- const m=palma.material,side=m.side;
- try{
-  m.side=T.DoubleSide;
-  for(const nombre of nombres){
-   const dedo=root.getObjectByName(nombre);
-   assert.equal(dedo.userData.kind,'rubber');
-   const pos=dedo.geometry.attributes.position;
-   const centro=new T.Vector3(),v=new T.Vector3();
-   let d=Infinity;
-   for(let j=0;j<pos.count;j++){
-    v.fromBufferAttribute(pos,j);
-    if(j<24)centro.add(v);
-    d=Math.min(d,distancia(v.x,v.y,v.z))
-   }
-   const ray=new T.Raycaster(centro.divideScalar(24),new T.Vector3(0,.7,1).normalize());
-   assert.equal(ray.intersectObject(palma).length%2,1,nombre+' fuera de la palma');
-   assert(d>-.0006,nombre+' atraviesa el objeto');
-   if(contactos.includes(nombre))assert(d<.0006,nombre+' sin contacto');
-   else assert(d>.002,nombre+' sin separación al abrir')
+ const guante=root.getObjectByName('Guante continuo');
+ assert.equal(guante.userData.kind,'rubber');
+ const pos=guante.geometry.attributes.position;
+ // Una sola malla conecta la palma y los cinco dedos. Medir cada
+ // yema por separado evita atribuirle el contacto de la vecina.
+ for(const [i,nombre] of nombres.entries()){
+  const [a,b,c]=pose.digits[i][3].map(cm=>cm*.01);
+  let d=Infinity;
+  for(let j=0;j<pos.count;j++){
+   const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j);
+   if((x-a)**2+(y-b)**2+(z-c)**2<.014**2)d=Math.min(d,distancia(x,y,z))
   }
- }finally{m.side=side}
+  assert(Number.isFinite(d),nombre+' sin yema');
+  assert(d>-.0006,nombre+' atraviesa el objeto '+d);
+  if(contactos.includes(nombre))assert(d<.0006,nombre+' sin contacto '+d);
+  else assert(d>.002,nombre+' sin separación al abrir '+d)
+ }
 }
 for(const [group,deep,open] of [[0,.018,false],[0,.018,true],[1,.026,true],[2,.007,true]]){
  const p={readable:true,group,deep};
  const copia={hand:true,pitch:0,sin:0,cos:1,manoEstudio:{p,open,handPos:[0,0,0]}};
  const z=deep/2+(open?0:.001),x=open?0:.0015;
- verificar(copia,(a,b,c)=>Math.max(a+x,Math.abs(c)-z),nombres);
+ verificar(copia,papel20(0,0,z*100,0),(a,b,c)=>Math.max(a+x,Math.abs(c)-z),nombres);
  assert.equal(mano({...copia,hand:false}).length,0,'Otro jugador no proyecta una segunda mano');
 }
 for(const palanca of [false,true]){
  const distancia=palanca?(x,y,z)=>Math.hypot(y,z)-.0195:
-   (x,y,z)=>Math.max(Math.hypot(x,z)-.022,Math.abs(y)-.062);
+   (x,y,z)=>Math.max(Math.hypot(x,z)-.019,Math.abs(y)-.062);
  for(const apertura of [0,1,0]){
   const copia={tx:0,tz:0,door:{y:0},sin:0,cos:1,agarreTablero:{palanca,apertura}};
-  verificar(copia,distancia,apertura?[]:palanca?nombres:['Índice','Pulgar'])
+  verificar(copia,palanca?palanca20(apertura):pinza20(apertura),distancia,apertura?[]:palanca?nombres:['Índice','Pulgar'])
  }
 }
 for(const d of [-1,1])assert(!guante(d).getObjectByName('Rayo'));

@@ -100,27 +100,12 @@ QX.escaparate15=function(O,sim,m,persona,rig){
  // La pala descansa junto a la caja. Primero se levanta para salvar la
  // solapa y recién entonces se inclina sobre el punto de caída del plumavit.
  function dosificador(t,worker,state){
-   const grip=pulse(t,9.98,10.30,14.10,14.54);
-   if(!grip){put('scoop',rest);return}
-   const lift=pulse(t,10.30,10.85,13.55,14.10),over=lift*lift;
-   const yaw=.85*over,pitch=-.80*over;
-   // Borde de salida y centro del mango en la malla scoop de meson14.
-   // Ambos están sobre el eje central y giran con la misma pala.
-   const offset=(h,d)=>{
-     const z=h*sin(pitch)+d*cos(pitch);
-     return [z*sin(yaw),h*cos(pitch)-d*sin(pitch),z*cos(yaw)]
-   };
-   const lip=offset(.062,-.092),from=spout(X,Y,Z,t*1000);
-   const pos=rest.map((v,i)=>mix(v,from[i]-lip[i],i===1?lift*(2-lift):over));
-   put('scoop',pos,yaw,pitch);
-   // persona() resuelve el codo a partir de la mano en ejes del operario.
-   const handle=offset(.046,.14),dx=pos[0]+handle[0]-worker.x,dz=pos[2]+handle[2]-worker.z;
-   const c=cos(worker.yaw),s=sin(worker.yaw);
-   const local=[dx*c-dz*s,pos[1]+handle[1]-(worker.y||0),dx*s+dz*c];
-   const hand=state.reach.map((v,i)=>mix(v,local[i],grip));
-   hand[1]+=.56*grip*(1-grip);
-   state.hands=d=>d===1&&{pos:hand,yaw:(yaw-worker.yaw)*grip,
-     pitch:mix(.265-PI/2,pitch,grip),roll:PI/2*grip}
+   const lift=pulse(t,10.30,10.85,13.72,14.10);
+   const target=m.pouringAt(X,Y,Z,t*1000),over=lift*lift;
+   const pos=rest.map((v,i)=>mix(v,target.pos[i],i===1?lift*(2-lift):over));
+   const a=m.frame(pos,target.yaw*over,target.pitch*over);
+   const grip=m.scoop(a,1-ramp(t,10.95,13.70),false);
+   if(t>=10.28&&t<14.10)(state.embalaje21??={})[1]=grip
  }
  function draw(time){
    active=true;clear();
@@ -191,13 +176,13 @@ QX.escaparate15=function(O,sim,m,persona,rig){
    const rightState={empty:true,...equipo[0],hablando:work>3&&work<4.25||work>22.52&&work<24.6};
    if(work>=3.07&&work<16.25){
      const lift=1-ramp(work,3.07,3.66);
-     cardboard([X,Y+.18*lift,Z+.29*lift],pack,now);
+     cardboard([X,Y+.18*lift,Z+.29*lift],pack,now,0,false,rightState);
      if(work>=9.71&&work<10.28){
        const q=ramp(work,9.71,10.28);
        piece(pack.items[0],[mix(12.68,X,q),1.123+.328*q,mix(3.798,Z,q)])
      }
      if(work>=10.28&&work<15){goods(pack,X,Y,Z,now);foam(pack,X,Y,Z,now)}
-     if(work>=15.15)seal(X,Y,Z,now-15150);
+     if(work>=15.15)seal(X,Y,Z,now-15150,rightState);
      // Al soltar la pala, apoyar la mano sobre la solapa cercana antes
      // de alcanzar el extremo opuesto para encintar.
      const fold=ramp(work,14.54,15.15);
@@ -217,6 +202,7 @@ QX.escaparate15=function(O,sim,m,persona,rig){
    }
    dosificador(work,right,rightState);
    person('colega',right,rightState);
+   if(a.colega.npc22&&rightState.embalaje21)a.colega.npc22.embalaje21=rightState.embalaje21;
    if(work>=22.81&&work<24.22){
      const wrist=a.colegamano1,q=ramp(work,23.78,24.22);
      pose(a.recibo13,mix(wrist.tx,12.86,q),mix(wrist.door.y+.07,1.1,q),mix(wrist.tz,3.8,q),PI);

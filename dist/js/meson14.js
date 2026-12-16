@@ -225,14 +225,39 @@ QX.partes.push(o=>{
  }
  const whites=['#fffef5','#e3eceb','#fff9e9','#f7f9fe'];
  whites.forEach((color,i)=>part('nut'+i,()=>peanut(color)));
+ // Los mangos tienen el mismo radio de 19,5 mm que el agarre de fuerza.
  part('scoop',()=>{
-   const mint='#59b9ae';
+   const mint='#59b9ae',deep='#13505a';
    box(0,.01,0,.148,.014,.182,mint,'satin',.005);
    for(const d of sides)box(d*.071,.045,0,.009,.079,.184,mint,'satin',.004);
    box(0,.045,.088,.144,.08,.011,mint,'satin',.004);
-   box(0,.046,.14,.033,.029,.105,P,'satin',.013);
-   box(0,.045,0,.132,.054,.164,edge,'mat',.006);
-   for(let i=0;i<15;i++)at((i%3-1)*.044,.077+.009*hash(i),(Math.floor(i/3)-2)*.032,hash(i+35)*1.4,()=>peanut(whites[i%4]))
+   box(0,.017,-.09,.141,.005,.008,'#85d7c6','satin',.002);
+   const grip=(z,b,r,c)=>tube([0,.046,z],[0,.046,b],r,c,'satin',24);
+   grip(.084,.102,.023,deep);grip(.102,.108,.022,A);
+   grip(.108,.212,.0195,P);grip(.212,.218,.022,A);grip(.218,.223,.022,deep)
+ });
+ // Los cacahuetes están dibujados en el mismo eje que la pala.
+ for(let j=0;j<3;j++)part('carga'+j,()=>{
+   const y=.023+.021*j;
+   box(0,y,0,.132,.019,.164,edge,'mat',.006);
+   for(let i=0;i<15;i++)at((i%3-1)*.044,y+.014+.007*hash(i+j),(Math.floor(i/3)-2)*.032,hash(i+35+j)*1.4,()=>peanut(whites[(i+j)%4]))
+ });
+ // Bastidor fijo, rodillo de presión y empuñadura del dispensador.
+ // Sólo gira el carrete, que apoya su cara inferior sobre la junta.
+ part('aplicador',()=>{
+   const eje=(x,y,r,z1,z2,c)=>tube([x,y,z1],[x,y,z2],r,c,'satin',28);
+   eje(0,0,.0379,-.034,.029,'#183c47');
+   eje(0,0,.028,.029,.031,P);eje(0,0,.016,.031,.033,A);eje(0,0,.008,.033,.035,AL);
+   for(const d of sides){
+    beam([0,0,-.035],[.066*d,.092,-.035],.021,.013,P,'satin');
+    box(.066*d,.106,-.019,.013,.061,.055,P,'satin',.004);
+    eje(.066*d,.126,.012,-.041,.011,P);eje(.066*d,.126,.005,.011,.013,A);
+    beam([-.007,-.003,d*.031],[-.086,-.062,d*.031],.012,.009,P,'satin');
+    eje(-.086,-.062,.006,-.037,.037,AL)
+   }
+   tube([-.063,.126,0],[.063,.126,0],.0195,'#154753','satin',24);
+   for(const d of sides)tube([d*.053,.126,0],[d*.059,.126,0],.0205,A,'satin',24);
+   eje(-.086,-.062,.014,-.027,.027,'#274650')
  });
  // El eje del carrete es Z. La cara que toca el cartón avanza en X.
  // Un giro completo consume exactamente el largo de una vuelta de impresión.
@@ -332,10 +357,35 @@ QX.meson14=function(O,sim){
    const v={visible:true,tx:pos[0],tz:pos[2],door:{y:pos[1]},sin:sin(yaw),cos:cos(yaw),pitch,roll,hand,size,radius:.66};
    O.actors['m14'+key].copies.push(v);return v
  };
- const glove=(d,pos,yaw,pitch,held=false)=>{
-   const a=O.actors['primera'+d];
-   O.pose(a,...pos,yaw);a.pitch=pitch;a.hand=held
+ // A diferencia de los artículos sueltos, cada útil entrega su marco
+ // de contacto al guante. El mismo marco sirve para la portada y el dúo.
+ const rot=(p,yaw,pitch,roll)=>{
+   const a=p[0]*cos(roll)-p[1]*sin(roll),b=p[1]*cos(roll)+p[0]*sin(roll);
+   const z=b*sin(pitch)+p[2]*cos(pitch);
+   return [a*cos(yaw)+z*sin(yaw),b*cos(pitch)-p[2]*sin(pitch),z*cos(yaw)-a*sin(yaw)]
  };
+ const sum=(a,b)=>a.map((x,j)=>x+b[j]);
+ const frame=(pos,yaw=0,pitch=0,roll=0)=>({pos,yaw,pitch,roll});
+ const heldAt=(a,q)=>sum(a.pos,rot(q,a.yaw,a.pitch,a.roll));
+ const tilted=(key,a,hand=false)=>put(key,a.pos,a.yaw,a.pitch,a.roll,hand);
+ const contact=(tipo,a,offset=[0,0,0],normal=null)=>({...a,pos:heldAt(a,offset),tipo,normal});
+ const glove=(d,pos,yaw,pitch,held=false,agarre=null)=>{
+   const a=O.actors['primera'+d];
+   O.pose(a,...pos,yaw);a.pitch=pitch;a.hand=held;a.roll=agarre?.roll||0;a.agarre21=agarre
+ };
+ const attach=(d,a,held=false,other=null)=>{
+   if(other){(other.embalaje21??={})[d]=a;return}
+   glove(d,a.pos,a.yaw,a.pitch,held,a)
+ };
+ function scoop(a,full,held){
+   tilted('scoop',a,held);
+   for(let j=0;j<3*full-.001;j++)tilted('carga'+j,a,held);
+   return contact('pala',a,[0,.046,.16])
+ }
+ function tape(a,angle,held){
+   tilted('aplicador',a,held);tilted('roll',{...a,roll:a.roll+angle},held);
+   return contact('cinta',a,[0,.126,0])
+ }
  // El actor heredado conserva su trayectoria, escala física y prioridad en mano.
  function modelo(actor,p,i){
    if(p.especial22)actor.especial22=p.especial22;
@@ -356,20 +406,44 @@ QX.meson14=function(O,sim){
    put('drawer',[x,.63,4.978+shift]);
    if(shift>.002){
      put('shelf',[x,.573,4.798+shift]);
-     put('scoop',[x+.076,.597,4.779+shift],0,0,0,false,.9);
+     scoop(frame([x+.076,.597,4.741+shift]),1,false);
      put('roll',[x+.29,.635,4.8+shift],0,PI/2,0,false,1.15)
    }
  }
- function cardboard(pos,p,t,yaw=0,hand=false){
+ function cardboard(pos,p,t,yaw=0,hand=false,operator=null){
    const [x,y,z]=pos;
    put('open',pos,yaw,0,0,hand);
    const u=p?.foldAt!=null?clamp((t-p.foldAt)/E.fold):0;
-   for(const side of [-1,1]){
-     const k=side===1?0:PI;
-     const end=ease((u-(side>0?.07:0))/.46),top=ease((u-(side>0?.6:.43))/.4);
-     const endAngle=yaw+side*PI/2,topAngle=yaw+k;
-     put('short',[x+W/2*sin(endAngle),y+H-.004,z+W/2*cos(endAngle)],endAngle,lerp(.83,-PI,end),0,hand);
-     put('long',[x+D/2*sin(topAngle),y+H+.003,z+D/2*cos(topAngle)],topAngle,lerp(side===1?1.03:.72,-PI,top),0,hand)
+   const short={},long={};
+   for(const d of sides){
+     const end=ease((u-(d>0?.089:.072))/.303),top=ease((u-(d>0?.584:.533))/(d>0?.296:.351));
+     const ea=yaw+d*PI/2,ta=yaw+(d===1?0:PI);
+     short[d]=frame([x+W/2*sin(ea),y+H-.004,z+W/2*cos(ea)],ea,lerp(-1.42,-PI,end));
+     long[d]=frame([x+D/2*sin(ta),y+H+.003,z+D/2*cos(ta)],ta,lerp(-1.23,-PI,top));
+     tilted('short',short[d],hand);tilted('long',long[d],hand)
+   }
+   if(!operator||p.foldAt==null||t<p.foldAt||u>=1)return;
+   // Seguimiento por bisagra. Ambos apoyos se levantan entre los dos
+   // pliegues. La mano izquierda llega a la hoja del fondo un poco antes.
+   for(const d of sides){
+     const a=short[d],b=long[d],turn=ease((u-(d>0?.399:.383))/(d>0?.182:.145));
+     const reach=1-ease(u/.071),off=ease((u-.93)/.07),lift=4*turn*(1-turn);
+     const end=heldAt(a,[d*.022,-.003,.081]);
+     const top=heldAt(b,[.098,-.003,.102]);
+     const pos=mix(end,top,turn);
+     pos[0]+=d*(.14*reach+.112*off);
+     pos[1]+=.189*lift+.07*reach+.052*off;
+     pos[2]+=.20*reach+.23*off+d*.179*lift*turn;
+     // Girar también las muñecas hacia afuera antes de bajar la palma.
+     // Así los puños rodean la solapa frontal mientras sigue levantada.
+     const angle=PI+b.pitch,edge=-d*(PI+a.pitch);
+     const along=d*(.14+1.10*ease((-a.pitch-1.42)/(PI-1.42)));
+     const roll=atan2(sin(edge)*cos(along),cos(edge))*(1-turn);
+     const dir=atan2(cos(edge)*sin(along),cos(along))*(1-turn);
+     const pitch=lerp(Math.asin(-sin(edge)*sin(along)),d*Math.min(d===1?.49:1.30,angle+(d<0?.31:0)),turn);
+     const extra=(d*angle-pitch)*turn;
+     const aHand=frame(pos,dir,pitch,roll);
+     attach(d,contact('carton',aHand,[0,0,0],[0,cos(extra),sin(extra)]),false,operator===true?null:operator)
    }
  }
  // Una caída balística por pieza. El rebote se amortigua dentro del cartón.
@@ -387,21 +461,28 @@ QX.meson14=function(O,sim){
  const scatter=Array.from({length:90},(_,i)=>{
    const slot=i*47%90,col=slot%10,row=Math.floor(slot/10);
    return {x:(col-4.5)*.039+(hash(i)-.5)*.009,z:(row-4)*.0295+(hash(540+i)-.5)*.008,
-     rot:(hash(i+99)-.5)*2.4,tilt:hash(i+487)-.5,offset:hash(35+i)*.016,
+     rot:(hash(i+99)-.5)*2.4,tilt:hash(i+487)-.5,offset:hash(35+i)*.012,
      scale:.92+hash(220+i)*.29}
  });
- const spout=(x,y,z,t)=>[x+.071+.112*cos(t*.006),y+.464,z+.056*sin(t*.007)];
+ const spout=(x,y,z,t)=>[x+.026+.092*cos(t*.0052),y+.472+.009*sin(t*.009),z+.047*sin(t*.006)];
+ const lip=[0,.024,-.092];
+ // Al invertir la pala se conserva un único origen para el vuelo de cada pieza.
+ function pouringAt(x,y,z,t){
+   const yaw=.38+.105*sin(t*.004),pitch=-.715+.075*cos(t*.009);
+   const v=rot(lip,yaw,pitch,0);
+   return frame(spout(x,y,z,t).map((c,k)=>c-v[k]),yaw,pitch)
+ }
  function foam(p,x,y,z,t){
    if(!p.pours.length)return;
    const level=p.pours.reduce((n,at)=>n+ease((t-at-118)/E.interval),0)/E.portions;
-   const surface=y+.02+.216*level;
+   const surface=y+.02+.207*level;
    if(surface>y+.055)put('fill',[x,surface,z]);
    for(const [i,q] of scatter.entries()){
      const at=p.pours[Math.floor(i/9)];
      if(at==null)break;
-     const age=t-at-i%9*22;
+     const start=at+124+i%9*16,age=t-start;
      if(age<0)continue;
-     const from=spout(x,y,z,at+i%9*22),home=[x+q.x,surface+q.offset,z+q.z];
+     const from=spout(x,y,z,start),home=[x+q.x,surface+q.offset,z+q.z];
      const flight=Math.sqrt(2*(from[1]-home[1])/9.81)*1000;
      const u=clamp(age/flight),b=clamp((age-flight)/94);
      const pos=mix(from,home,u);
@@ -409,14 +490,34 @@ QX.meson14=function(O,sim){
      put('nut'+i%4,pos,q.rot+5*(1-u),q.tilt+(1-u)*4,q.tilt*1.1,false,q.scale)
    }
  }
- // El rollo avanza sobre la junta. La cinta aparece solo detrás del rollo.
- function seal(x,y,z,elapsed,local=false){
-   const u=ease((elapsed-90)/(E.seal-250)),v=x+run(W)*(u-.5);
-   if(u>0)put('strip'+Math.max(1,Math.round(32*u)),[x,y,z]);
-   if(elapsed<E.seal-70){
-     put('roll',[v,y+H+.008+radius,z],0,0,QX.giroCinta15(W,u));
-     if(local)glove(1,[v+.113,y+H+.091,z+.031],1.28,-.14)
+ const interp=(a,b,u)=>{
+   const yaw=a.yaw+atan2(sin(b.yaw-a.yaw),cos(b.yaw-a.yaw))*u;
+   return frame(mix(a.pos,b.pos,u),yaw,lerp(a.pitch,b.pitch,u),lerp(a.roll,b.roll,u))
+ };
+ // El precinto queda bajo el rodillo. La mano libre se aproxima, alisa la cinta
+ // desde atrás y se levanta al llegar al borde del paquete.
+ function seal(x,y,z,elapsed,operator=false,home=null){
+   const u=ease((elapsed-178)/(E.seal-362)),v=x+run(W)*(u-.5);
+   const laid=Math.floor(32*u);
+   if(laid)put('strip'+laid,[x,y,z]);
+   if(elapsed>=E.seal)return;
+   const prep=1-ease(elapsed/178),exit=ease((elapsed-E.seal+183)/183);
+   const contactAt=frame([v,y+H+.0084+radius,z]);
+   const start=home||frame([x-.157,y+H+.226,z+.126],.14);
+   const tool=interp(contactAt,start,prep);
+   tool.pos[1]+=.62*prep*(1-prep)+.145*exit;
+   tool.pos[0]+=.105*exit;tool.pos[2]+=.242*exit;
+   tool.roll+=.17*exit;
+   const right=tape(tool,QX.giroCinta15(W,u),false);
+   if(operator){
+     const who=operator===true?null:operator;
+     attach(1,right,false,who);
+     const k=ease((u-.378)/.196),lift=1-k+ease((elapsed-E.seal+116)/116);
+     const s=Math.min(.186,v-x-.17)+.124*ease((elapsed-E.seal+181)/144);
+     const point=[x+Math.max(-.188,s)-.063*lift,y+H+.0085+.077*lift,z-.005+.179*lift];
+     attach(-1,contact('carton',frame(point,-.16,0,0),[0,0,0],[0,1,0]),false,who)
    }
+   return right
  }
  const clear=()=>{for(const a of models)a.copies.length=0};
  function draw(s,cam,yaw,pitch){
@@ -444,50 +545,67 @@ QX.meson14=function(O,sim){
      if(!p.especial22&&actor?.visible&&pose)client(p,held?.what==='item',pose.world,pose.center,pose.r);
      if(pose)actor.payload=null;
      if(p.agreedAt==null)continue;
+     const staff=O.actors.colega?.npc22;
+     const owner=id=>id===me.id?true:(s.players.some(v=>v.id===id)?staff:null);
      const spot=QX.sitios['pack'+order.win],x=spot.x,y=.958,z=spot.z;
      if(p.placedAt!=null){
        const u=ease((t-p.placedAt)/385);
-       cardboard([x,y+.17*(1-u),z+.13*(1-u)],p,t);
+       const pos=[x,y+.17*(1-u),z+.13*(1-u)];
+       cardboard(pos,p,t,0,false,owner(p.foldBy));
        if(p.foldAt==null||t-p.foldAt<E.fold){
          goods(p,x,y,z,t);foam(p,x,y,z,t)
        }
-       if(p.foldAt!=null&&t-p.foldAt<E.fold&&p.foldBy===me.id){
-         const u=clamp((t-p.foldAt)/E.fold);
-         for(const d of [-1,1]){
-           const z0=z+d*(.18-.122*ease((u-.49)/.4));
-           glove(d,[x+d*(.259-.157*ease(u/.55)),y+H+.087*sin(PI*u),z0],0,-.56)
-         }
-       }
      }
-     if(p.tapeAt!=null)seal(x,y,z,t-p.tapeAt,p.sealBy===me.id);
-     if(!held)continue;
-     const local=holder===me,wrist=O.actors.colegamano1;
-     if(!local&&!wrist.visible)continue;
+     if(p.tapeAt!=null){
+       const start=p.sealBy===me.id?frame(relative(.145,-.255,-.51),yaw+.34,-.18+.48*pitch,-.12):null;
+       seal(x,y,z,t-p.tapeAt,owner(p.sealBy),start)
+     }
+     // El último vertido ya no lleva inventario, pero la pala sigue en
+     // la misma mano hasta que sale el último trozo de plumavit.
+     const last=p.pours.at(-1),final=p.pours.length===E.portions&&t-last<E.fall;
+     if(!held&&!final)continue;
+     const previous=final?owner(p.pourBy):null;
+     if(!held&&previous==null)continue;
+     const local=holder===me||(!held&&previous===true),wrist=O.actors.colegamano1;
+     if(!local&&!wrist?.visible)continue;
      const r=local?yaw:atan2(wrist.sin,wrist.cos);
      const home=local?relative(.214,-.232,-.522):[wrist.tx,wrist.door.y+.015,wrist.tz];
      const right=(pos,d,h,z)=>[pos[0]+d*cos(r)+z*sin(r),pos[1]+h,pos[2]-d*sin(r)+z*cos(r)];
-     const prev=p.pours.at(-1),pouring=held.what==='foam'&&prev!=null&&t-prev<425;
-     if(held.what==='box'){
-       const pos=local?relative(.095,-.409,-.781):right(home,-.228,-.094,0);
+     const keeper=local?null:staff;
+     const what=held?.what||'foam';
+     if(what==='box'){
+       const pos=local?relative(.043,-.416,-.755):right(home,-.228,-.094,0);
        cardboard(pos,null,t,r,local);
-       if(local)for(const d of sides)glove(d,right(pos,d*.26,.116,.091),r,0,true)
-     }else if(held.what==='item'){
+       for(const d of sides)if(local||staff)attach(d,contact('caja',frame(pos,r),[d*(W*.5+.04),H*.43,D*.5-.065]),local,keeper)
+     }else if(what==='item'){
        const id=p.items[p.inside],g=p.especial22?QX.clientes22.encargoEspecial(p.especial22):E.goods[id];
        let pos=right(home,0,-g.h*.44,0);
        if(g.big&&local)pos=relative(.1,-.255,-.552);
        modelo(put(id,pos,r,0,0,local),p,p.inside);
        if(local)for(const d of g.big?sides:[1])glove(d,right(pos,d*(g.w*.48+.038),g.h*.39,.051),r,-.084,true)
-     }else if(held.what==='tape'){
-       put('roll',home,r+.66,-.45,.21,local);
-       if(local)glove(1,right(home,.079,.045,.02),r,-.39,true)
-     }else if(held.what==='foam'){
-       const pos=pouring?spout(x,y,z,t):home;
-       const handle=pouring?[pos[0]+.124,pos[1]+.119,pos[2]+.086]:pos;
-       put('scoop',handle,pouring?1.09:r,pouring?-1.03:-.22,0,local&&!pouring);
-       if(local)glove(1,pouring?[handle[0]+.098,handle[1]+.106,handle[2]+.078]:right(handle,.042,.052,.154),pouring?1.09:r,-.55,!pouring)
+     }else if(what==='tape'){
+       const tool=local?frame(relative(.145,-.255,-.51),r+.34,-.18+.48*pitch,-.12):frame(right(home,-.023,-.148,-.083),r);
+       const grip=tape(tool,-PI/2,local);
+       if(local||staff)attach(1,grip,local,keeper)
+     }else if(what==='foam'){
+       const rest=local?frame(relative(.117,-.227,-.567),r+.45,pitch*.55-.16):frame(right(home,-.125,-.094,-.14),r+.42);
+       const age=t-last;
+       let active=0;
+       if(last!=null&&(!held||last>=(held.at??-Infinity))){
+         let j=p.pours.length-1;
+         while(j>0&&p.pours[j]-p.pours[j-1]<410)j--;
+         active=ease((t-p.pours[j])/120)*(1-ease((age-(final?275:408))/(final?205:232)));
+       }
+       const from=interp(rest,pouringAt(x,y,z,t),active);
+       from.pos[1]+=.73*active*(1-active);
+       if(final&&local)from.pos[1]-=.27*ease((age-295)/180);
+       const level=1-(p.pours.length-(last==null?0:1-ease((age-124)/145)))/E.portions;
+       const inHand=local&&active<.00001;
+       const grip=scoop(from,level,inHand);
+       if(local||staff)attach(1,grip,inHand,keeper)
      }
    }
  }
- return {draw,clear,put,cardboard,goods,foam,seal,spout}
+ return {draw,clear,put,cardboard,goods,foam,seal,spout,scoop,pouringAt,lip,heldAt,frame}
 };
 })();
