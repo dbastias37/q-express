@@ -193,8 +193,8 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  const stage=o=>modern()?(o.calledAt!=null&&s.t-o.calledAt>=red+(campaña()?sede().i*5500+(s.box[o.code].pack?22000:0):0)?1:0):s.t-o.at>=red?2:s.t-o.at>=orange?1:0;
  const ready=()=>!!(s.order&&s.truck==='listo'&&s.list&&s.sent&&compare().every(a=>a.ok)&&
    declared().every(d=>!s.box[d.codigo]||/^L[1-9]\./.test(s.box[d.codigo].loc)));
- const log=(kind,code='',v=0,priv=null)=>{
-   s.events.push({id:++s.seq,kind,code,v,at:s.clock,priv});if(s.events.length>40)s.events.shift()
+ const log=(kind,code='',v=0,priv=null,reward=null)=>{
+   s.events.push({id:++s.seq,kind,code,v,at:s.clock,priv,...reward&&{reward}});if(s.events.length>40)s.events.shift()
  };
  function item(d,size,kind){
    const id=d.codigo;
@@ -364,10 +364,13 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function award(b){
    if(s.bill.some(a=>a.code===b.id))return;
-   s.bill.push({code:b.id,value:b.kind==='R'?r.creditosPorRetiroEntregado:r.creditosPorEnvioCargado});
+   const value=b.kind==='R'?r.creditosPorRetiroEntregado:r.creditosPorEnvioCargado;
+   s.bill.push({code:b.id,value});
    if(!training&&!s.test){
      const part=QX.tienda.bonus/s.players.length;
      for(const {life} of s.players){life.balance+=part;life.earned+=part}
+     // La sucursal comparte el prestigio. La boleta muestra solo el bono de cada jugador.
+     if(!s.mejorando)return {prestige:value,bonus:part}
    }
  }
  function serve(o){
@@ -375,18 +378,21 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    o.color=levels[stage(o)].estado;o.points=levels[stage(o)].puntos;o.state='atendido';o.out=o.served=s.t;
    clientReview(o);
    const b=s.box[o.code];
+   let reward;
    if(b.kind==='R'){
      // La primera repisa, si se usó, nunca cambia. Una entrega desde el
      // canal o la mesa queda identificada en el borrador de Despacho.
      if(!b.first){b.direct=true;s.draft[b.id]='Directo';s.saved=false}
-     place(b,'cliente');award(b)
+     place(b,'cliente');reward=award(b)
    }else b.accepted=true;
    if(modern()){
      QX.fila13.finish(s,o);
      // Si se vacía la fila antes de lo previsto, adelantar al próximo cliente.
      if(!active().length)s.nextArrival=Math.min(s.nextArrival,s.t+3500)
    }
-   (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);log('atendido',o.code,customer(o)?.despedida||'');return o.code+' · '+(b.kind==='Q'?'Envío aceptado':'Retiro entregado')
+   (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);
+   log('atendido',o.code,customer(o)?.despedida||'',null,reward);
+   return o.code+' · '+(b.kind==='Q'?'Envío aceptado':'Retiro entregado')
  }
  function abandon(o){
    (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);o.out=s.t;o.state='abandono';o.points=0;
@@ -405,10 +411,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function arrive(j){
    const b=s.box[j.code];
+   let reward;
    if(j.to){place(b,j.to);if(!j.from)b.received=true}
-   else{place(b,b.pass?'devuelta':'cargada');if(!b.pass)award(b)}
+   else{place(b,b.pass?'devuelta':'cargada');if(!b.pass)reward=award(b)}
    s.trip.splice(s.trip.indexOf(j),1);log('llego',b.id,j.to?label(j.to):'Camión');
-   if(!j.to)log(b.pass?'retornoCompleto':'cargaCompleta',b.id)
+   if(!j.to)log(b.pass?'retornoCompleto':'cargaCompleta',b.id,0,null,reward)
  }
  function lose(reason){
    if(s.phase!=='live')return;

@@ -175,6 +175,8 @@
    const menu=QX.pausa({audio,split:true,see:()=>seats[0].input?.panel.turn,
      freeze(value){
        if(value)for(const seat of seats)seat.input.freeze();
+       // La pausa está en el documento padre. Cada cámara tiene su propio HUD.
+       for(const {frame} of seats)frame.contentDocument.body.classList.toggle('qp-paused',value);
        game.pause(value);inputs.clear();
        if(!value){inputs.refresh();for(const seat of seats)seat.input.resume()}
      },

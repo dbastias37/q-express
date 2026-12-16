@@ -4,8 +4,13 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]/'dist'
 def data(name,compacto=False):
     mime=mimetypes.guess_type(name)[0] or 'image/webp'
-    if compacto:
-        # Conservar resolución y coordenadas UV. Solo se recomprimen los mapas de luz del HTML.
+    if compacto and name=='marca/equipo09.png':
+        # En el HTML compacto conservar la transparencia y los píxeles visibles del menú.
+        mime='image/webp'
+        raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(root/name),
+            '-c:v','libwebp','-lossless','1','-compression_level','6','-f','webp','pipe:1'])
+    elif compacto:
+        # Mantener resolución y coordenadas UV de los mapas de luz del HTML.
         raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(root/name),
             '-c:v','libwebp','-compression_level','5','-quality','64','-f','webp','pipe:1'])
     else:
@@ -30,8 +35,12 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
     html=html.replace('<link rel="stylesheet" href="intranet21.css">','')
     css+='\n'+(root/'pausa.css').read_text(encoding='utf8')
     html=html.replace('<link rel="stylesheet" href="pausa.css">','')
-    css=re.sub(r'url\(([^)]+)\)',lambda m:'url('+data(m[1])+')',css)
+    css+='\n'+(root/'hud-turno.css').read_text(encoding='utf8')
+    html=html.replace('<link rel="stylesheet" href="hud-turno.css">','')
+    css=re.sub(r'url\(([^)]+)\)',lambda m:'url('+data(m[1],compacto and m[1]=='marca/equipo09.png')+')',css)
     html=html.replace('<link rel="stylesheet" href="interfaz.css">','<style>'+css+'</style>')
+    barlow=(root/'font/barlow-condensed-OFL.txt').read_text(encoding='utf8').replace('-->', '-- >')
+    html=html.replace('</head>','<!-- Barlow Condensed\n'+barlow+'-->\n</head>')
     if libreria: html=html.replace('</title>', ' · Muestra</title><script>window.LIBRERIA18=true</script>')
     if final: html=html.replace('</title>',' · Prueba del final</title><script>window.FINAL17=true</script>')
     html=html.replace('<body>','<body><script>window.PACK='+json.dumps(pack,separators=(',',':'))+'</script>')

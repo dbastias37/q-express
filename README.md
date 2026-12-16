@@ -4,6 +4,9 @@ Recibe el camión, atiende a los clientes y organiza los despachos a lo largo de
 
 ## Novedades del 15 de diciembre de 2026
 
+- **HUD de jornada.** La foto corresponde al modelo y al uniforme de cada operario. El rayo amarillo indica energía y el pulso coral indica estrés. Al abrir, el reloj muestra los minutos y segundos restantes. Late desde 1:30 y acelera a los 30 segundos. Con movimiento reducido solo cambia de color.
+- **Entregas.** El visto bueno muestra el prestigio del pedido y el bono individual en pesos chilenos. El retiro se acredita al entregar la caja y el envío al llegar al camión. El total de prestigio de la sucursal incluye los descuentos de la jornada.
+
 - **Portada y pausa.** Pulsa una tecla frente al letrero 3D para elegir el modo. [Configuración](#portada-y-configuración) y [Pausa](#tablilla-de-pausa) comparten tus controles, sensibilidad y volúmenes. La lista de música suma diez temas y llega a catorce.
 - **Clientes y personal.** Hay 300 variantes de clientes y 200 artículos. Los nombres se sortean por separado del peinado. Con el clic central o R3 puedes hacer [cinco gestos](#gestos-de-los-trabajadores) que también verá tu compañero.
 - **Trabajo en dúo.** Ambos pueden atender, embalar y continuar el pedido del otro. Se reparten el sueldo y los bonos por igual. Desde [Intranet](#intranet-y-pedidos) pueden usar el Prestigio compartido para pedir balanzas, un locker y el robot Q-01.

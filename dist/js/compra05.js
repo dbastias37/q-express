@@ -97,6 +97,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    <article id="label05"></article>
  </section>`);
  const study=$('study05'),side=$('card05'),panelLife=$('vitals05'),label=$('label05'),stage=$('stage05');
+ const personal=mission&&QX.hudPersonal?.(panelLife);
  function inhibited(){return mission&&(!state()||!['prep','live','close'].includes(state().phase))||panel.active}
  const wheel=QX.bolsillo({game,life,inhibited,send,clear,dirty,avisar,busy,gifts});
  let holdKey=null,nextUse=0,said=false,until=0,sleeve=null;
@@ -321,13 +322,16 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    const v=hide?null:aim();side.hidden=!v;
    document.body.classList.toggle('inShop05',!hide&&inStore());
    if(!panelLife.hidden){
-     const st=Math.round(l.stress),en=Math.round(l.energy);
      const status=l.bursts?.length?'Pasatiempo · '+Math.ceil(Math.max(...l.bursts.map(q=>q.left)))+' s':l.effect?(state().phase==='prep'?'Al abrir · ':catalogo[l.effect.id].name+' · ')+Math.ceil(l.effect.left)+' s':l.rest>0?'Próximo beneficio en '+Math.ceil(l.rest)+' s':'';
-     const html='<div class="cash05"><small>'+(gifts()?'Práctica · CLP':mission?'Sueldo · CLP':'Sueldo de prueba')+'</small><b>'+QX.clp(l.balance)+'</b></div>'+
-       [['Estrés',st,st>=70?'#ff745d':'#ffbf51'],['Energía',en,'#70e4b7']].map(([key,value,shade])=>'<div class="gauge05"><span>'+key+'</span><i><em style="width:'+value+'%;background:'+shade+'"></em></i><b>'+value+'</b></div>').join('')+
-       (status?'<div class="active05">'+status+'</div>':'')+
-       (demo&&(l.effect||l.rest||l.bursts?.length)?'<button data-reset><kbd>N</kbd> Reiniciar medidores</button>':'');
-     if(html!==hud)panelLife.innerHTML=hud=html
+     if(personal)personal(state(),status);
+     else{
+       const st=Math.round(l.stress),en=Math.round(l.energy);
+       const html='<div class="cash05"><small>'+(gifts()?'Práctica · CLP':mission?'Sueldo · CLP':'Sueldo de prueba')+'</small><b>'+QX.clp(l.balance)+'</b></div>'+
+         [['Estrés',st,st>=70?'#ff745d':'#ffbf51'],['Energía',en,'#70e4b7']].map(([key,value,shade])=>'<div class="gauge05"><span>'+key+'</span><i><em style="width:'+value+'%;background:'+shade+'"></em></i><b>'+value+'</b></div>').join('')+
+         (status?'<div class="active05">'+status+'</div>':'')+
+         (demo&&(l.effect||l.rest||l.bursts?.length)?'<button data-reset><kbd>N</kbd> Reiniciar medidores</button>':'');
+       if(html!==hud)panelLife.innerHTML=hud=html
+     }
    }
    if(!v)return;
    const {g,kind}=v,p=catalogo[g.id],sig=[kind,p.id,g.empty,g.open,g.used,!!gifts(),chosen(p)].join();
