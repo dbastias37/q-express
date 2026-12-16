@@ -17,7 +17,7 @@ function color(geo){
 }
 class Stream{
   constructor(){this.v=new Float32Array(0);this.i=new Uint16Array(0)}
-  clear(hand){this.hand=hand;this.count=this.used=0;return this}
+  clear(hand,emergency){this.hand=hand;this.emergency=emergency;this.count=this.used=0;return this}
   add(obj,from=0,to=obj.geometry.index.count){
     const geo=obj.geometry,{position,normal:ns}=geo.attributes;
     const a=position.array,b=ns.array,c=color(geo),idx=geo.index.array;
@@ -61,14 +61,14 @@ function prepare(scene,cam,fr,software=false){
   const {bodies,goods,gloves,cache,streams,hidden}=scenes.get(scene)||init(scene);
   hidden.clear();
   let chunk=null,num=0;
-  function add(root,hand=false){
+  function add(root,hand=false,emergency=false){
     root.updateMatrixWorld(true);
     root.traverseVisible(o=>{
       if(!o.isMesh)return;
       const n=o.geometry.attributes.position.count;
       if(n>65535)throw Error('Grupo de geometría demasiado grande');
-      if(!chunk||chunk.hand!==hand||chunk.count+n>65535){
-        chunk=(streams[num]??=new Stream()).clear(hand);num++
+      if(!chunk||chunk.hand!==hand||chunk.emergency!==emergency||chunk.count+n>65535){
+        chunk=(streams[num]??=new Stream()).clear(hand,emergency);num++
       }
       chunk.add(o)
     })
@@ -130,6 +130,7 @@ function prepare(scene,cam,fr,software=false){
 function raster(frame,W,H,focus,cam,cy,sy,cp,sp,Z,out,luz,R,G,B,stats){
   for(const q of frame.streams){
     const V=q.v,I=q.i;
+    const light=q.emergency?1:luz,r=q.emergency?0:R,g=q.emergency?0:G,b=q.emergency?0:B;
     if((q.proj?.length||0)<q.count*6)q.proj=new Float32Array(q.count*6);
     const P=q.proj,hand=q.hand?100:0;
     stats.calls++;stats.vertices+=q.used;
@@ -137,8 +138,8 @@ function raster(frame,W,H,focus,cam,cy,sy,cp,sp,Z,out,luz,R,G,B,stats){
       const x=V[i]-cam[0],y=V[i+1]-cam[1],z=V[i+2]-cam[2],w=x*sy+z*cy,d=-w*cp+y*sp;
       P[j]=W*.5+focus*(x*cy-z*sy)/d;P[j+1]=H*.5-focus*(sp*w+cp*y)/d;P[j+2]=d>.04?1/d:0;
       const nx=V[i+3],ny=V[i+4],nz=V[i+5],len=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
-      const f=255*luz*((V[i+2]<-.15?.964:.832)+(.042*nx+.155*ny-.06*nz)/len);
-      P[j+3]=V[i+6]*f+R;P[j+4]=V[i+7]*f+G;P[j+5]=V[i+8]*f+B
+      const f=255*light*((V[i+2]<-.15?.964:.832)+(.042*nx+.155*ny-.06*nz)/len);
+      P[j+3]=V[i+6]*f+r;P[j+4]=V[i+7]*f+g;P[j+5]=V[i+8]*f+b
     }
     for(let i=0;i<q.used;i+=3){
       const a=I[i]*6,b=I[i+1]*6,c=I[i+2]*6;

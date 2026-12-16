@@ -442,11 +442,12 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
        consumed:g.empty&&animation?.key===g.key&&!animation.empty};
      const progress=Math.min(1,(t-animation.start)/(animation.consumed?.86:.32));
      if(p.readable){
-       const d=.455+p.h*.26,x=Math.min(.238,aspect*d/F*.52);
-       const handPos=plus(cam,basis([x,-.156-.21*(1-progress)+.29*a.bob+.004*sin(t*2.2),-d],yaw,pitch));
+       // Dejar espacio al guante en cada mitad de la pantalla dividida.
+       const d=.455+p.h*.26,x=Math.min(.238,aspect*d/F*.394);
+       const handPos=plus(cam,basis([x,-.115-.21*(1-progress)+.29*a.bob+.004*sin(t*2.2),-d],yaw,pitch));
        const y=yaw-.31+.016*sin(t*1.6),v=pitch-.21+.012*sin(t*2);
        const book=model(g,handPos,y,v,true,dt);previous.set(g.key,handPos);
-       const corner=plus(handPos,basis([p.w/2,-p.h*.325,0],y,v));
+       const corner=plus(handPos,basis([p.w/2,-p.h*.276,0],y,v));
        if(QX.figuras22?.prepare)book.manoEstudio={p,handPos:corner,open:!!g.open};
        else project('grip18',corner,y,v,true)
      }else if(p.toy){

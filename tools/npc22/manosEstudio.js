@@ -117,6 +117,7 @@ export function sleeve(parent,wrist,along,length=31,mirror=false){
  insignia(logo,0,0,0,.0175,'#ffe5aa');pack(logo);
  logo.traverse(m=>{if(m.isMesh)m.userData.kind='fabric'});logo.rotation.x=-.177;
  if(mirror)logo.scale.x=-1;
+ return g
 }
 export function palm(parent,points,A,rx=1,ry=1){
  const mesh=sweep(parent,'Palma reforzada',32,32,'fabric',(t,a,j,k)=>{
@@ -222,6 +223,64 @@ function controlar(root,p,open){
   pose(state)
  }}
 }
+// El guante aislante conserva la silueta, la insignia y las articulaciones
+// del operador. El caucho se prolonga sobre la manga hasta el segundo ribete.
+function aislante(g,wrist,direction,length){
+ for(const m of g.children)if(m.isMesh)m.userData.kind='rubber';
+ const cuff=sleeve(g,wrist,direction,length);
+ const band=(a,b,r,R,c)=>cylinderY(cuff,a,b,r,R,c,'rubber');
+ band(-9.3,-3.23,4.88,4.36,glove);
+ band(-9.46,-8.94,5.02,4.99,piping);
+ band(-8.94,-8.48,4.97,4.89,'#f9a927');
+ band(-8.46,-8.33,4.89,4.86,'#f4e8bc');
+ band(-3.78,-3.37,4.51,4.46,pad);
+ // Pequeño rayo de seguridad sobre la cara exterior del puño.
+ const flash=new T.Shape();
+ flash.moveTo(-.07,1.55);flash.lineTo(-1.04,-.24);flash.lineTo(-.15,-.24);
+ flash.lineTo(-.51,-1.59);flash.lineTo(1.01,.34);flash.lineTo(.09,.34);
+ flash.lineTo(.78,1.55);flash.closePath();
+ const bolt=object(cuff,new T.ShapeGeometry(flash),'#ffbf38','rubber','Rayo');
+ bolt.position.set(0,-.060,.04685);bolt.scale.setScalar(.01);bolt.rotation.x=-.085
+}
+
+// Mismo molde de cinco dedos para ambas acciones. El origen coincide con
+// el centro del cartucho o el travesaño, según el objeto que se sujeta.
+function manoTablero(palanca){
+ const root=new T.Group(),g=group(root,'Guante de electricista');
+ const fingers=[0,1,2,3,4].map(i=>finger(g,i));
+ const index=fingers[0],thumb=fingers[4];
+ if(palanca){
+  palm(g,[[6.64,-5.24,9.53],[5.64,-4.33,8.95],[4.01,-2.74,7.36],
+    [2.55,-1.27,5.88],[1.29,.16,4.69],[.37,1.36,3.96],[0,2.37,3.63]],
+    [.87,.45,-.23]);
+  aislante(g,[5.82,-4.52,9.13],[-1,.83,-.47],58);
+  return {root,update(u){
+   for(let j=0;j<4;j++){
+    const x=(j-1.5)*1.94,t=[1.064,1.08,1.056,.992][j];
+    fingers[j]([[x+.88,1.05-.19*j,4.1],[x,2.87+.44*u,1.51],
+     [x,2.72+1.13*u,-1.18*t],[x,1.04+1.83*u,-2.59*t+.47*u]],[1,0,0]);
+   }
+   thumb([[1.98,-2.31,6.23],[-.51,-2.85,4.06],[-2.1,-2.88-.67*u,2.18],
+    [-3.01,-2.85-1.55*u,.99]],[1,0,0])
+  }}
+ }
+ palm(g,[[14.32,-4.57,9.03],[13.34,-3.71,8.41],[11.95,-2.52,7.03],
+   [10.68,-1.37,5.94],[9.21,-.18,5.24],[7.98,.8,4.67],[6.83,1.64,4.26]],
+   [.52,.84,-.17]);
+ aislante(g,[13.52,-3.83,8.47],[-1,.71,-.46],72);
+ for(let j=1;j<=3;j++){
+  const i=j-1,x=7.93+i*.98,y=1.93-i*1.83;
+  fingers[j]([[x,y,4.59],[x-2.41,y+.38,2.98],[x-3.07,y-.41,1.39],[x-1.41,y-.85,1.64]]);
+ }
+ return {root,update(u){
+  // Las bases permanecen en la palma al soltar el fusible. Las yemas
+  // se separan en arco y vuelven a tocar los extremos de los casquillos.
+  index([[8.44,2.56,5.08],[5.53,5.11+.47*u,3.76],
+   [2.96+.56*u,6.84+1.19*u,2.22],[.58+1.15*u,7.14+1.74*u,1.11]]);
+  thumb([[10.69,-2.08,5.53],[7.15,-4.26-.39*u,4.78],
+   [3.72+.42*u,-6.46-1.07*u,3.28],[.82+1.01*u,-7.47-1.74*u,1.23]],[.3,1,0])
+ }}
+}
 // Los lomos, envases y palitos tienen perfiles constantes. Sólo se modelan
 // una vez por forma, y la muñeca sigue la pose que calcula la tienda.
 function manoProducto(p,open){
@@ -229,19 +288,20 @@ function manoProducto(p,open){
  const dedos=[0,1,2,3,4].map(i=>finger(g,i));
  const pulgar=dedos[4];
  if(p.readable){
-  // El origen es la esquina inferior derecha de la cubierta, en el punto
-  // de sujeción del lector. El plástico añade 1 mm por lado al manga.
-  const z=p.deep*50+(p.group===0&&!open?.1:0);
-  palm(g,[[4.77,-4.19,-.38],[4.13,-3.54,-.76],[3.57,-2.45,-1.31],
-   [2.97,-1.46,-1.99],[2.25,-.78,-2.31],[1.48,-.41,-2.63],[.89,-.21,-2.75]],[.13,1,.18]);
-  sleeve(g,[4.34,-3.91,-.76],shoulder,39);
+  // El origen está en el canto derecho. La película del manga añade
+  // un milímetro a cada cara. Los cuatro dedos se apoyan en la contratapa.
+  const z=p.deep*50+(p.group===0&&!open?.1:0),back=-z-1.32;
+  palm(g,[[5.98,-5.16,-.19],[5.18,-4.54,-.58],[4.46,-3.42,-1.11],
+   [3.79,-2.32,-1.64],[3.01,-1.32,back+.26],[1.93,-.83,back],[.78,-.48,back]],
+   [.32,.94,.06],1,.94);
+  aislante(g,[5.43,-4.76,-.51],shoulder,39);
   for(let j=0;j<4;j++){
-   const y=3.02-1.82*j,reach=[3.92,4.37,4.06,3.43][j];
-   dedos[j]([[1.84,y-.47,-2.8],[.15,y-.13,-z-1.22],
-    [-2.11,y,-z-1.06],[-reach,y+.22-.14*j,-z-.96]]);
+   const y=2.88-1.88*j,reach=[4.41,5.02,4.73,3.58][j];
+   dedos[j]([[2.49+.32*j,y-.91,back],[.46,y-.22,back+.12],
+    [-2.04,y,-z-1.05],[-reach,y+.42-.27*j,-z-[.88,.91,.86,.77][j]]]);
   }
-  pulgar([[3.21,-2.03,-1.06],[2.34,-.61,z+.42],[.04,1.11,z+1.21],
-   [-2.15,2.41,z+1.12]],[.25,1,.08]);
+  pulgar([[3.98,-2.64,-1.41],[2.67,-1.37,z+.27],[1.13,.47,z+1.32],
+   [-1.49,1.88,z+1.11]],[.25,1,.08]);
   return root
  }
  const flat=p.type==='helado';
@@ -286,11 +346,21 @@ export function agregarManos(scene,add,remember){
  if(scene.inspection)return;
  let soportes=porEscena.get(scene);
  if(!soportes){
-  soportes=scene.actores.filter(a=>/^o5(?:jbox|jpin|jsoft|jkeys|book|pack|open|empty)\d+$/.test(a.key));
+  soportes=scene.actores.filter(a=>a.key==='pw_glove'||/^o5(?:jbox|jpin|jsoft|jkeys|book|pack|open|empty)\d+$/.test(a.key));
   porEscena.set(scene,soportes);
  }
  for(const grupo of soportes)for(const a of grupo.copies||[]){
-  if(!a.hand||a.visible===false||!a.manoEstudio)continue;
+  if(a.visible===false)continue;
+  if(a.agarreTablero){
+   const {palanca,apertura}=a.agarreTablero;
+   const rig=remember('tablero/'+palanca,()=>manoTablero(palanca));
+   rig.update(apertura);
+   rig.root.position.set(a.tx,a.door.y,a.tz);
+   rig.root.rotation.y=Math.atan2(a.sin,a.cos);
+   add(rig.root,false,true);
+   continue
+  }
+  if(!a.hand||!a.manoEstudio)continue;
   const {p,s,broken,open,handPos}=a.manoEstudio;
   if(handPos){
    const clave=p.readable?'libro/'+p.group+'/'+open:p.type==='helado'?'helado/'+open+'/'+p.r:'bebida/'+p.id;

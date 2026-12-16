@@ -452,10 +452,12 @@ QX.pintor=function(canvas,scene,assets){
      binding.bind(figuras,setup);
      g.bindBuffer(g.ARRAY_BUFFER,figuras);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,indices);
      for(const q of frame.streams){
+       if(q.emergency)g.uniform1f(cabinet,1);
        g.depthRange(0,q.hand?.09:1);
        g.bufferData(g.ARRAY_BUFFER,q.v.subarray(0,q.count*14),g.STREAM_DRAW);
        g.bufferData(g.ELEMENT_ARRAY_BUFFER,q.i.subarray(0,q.used),g.STREAM_DRAW);
-       g.drawElements(g.TRIANGLES,q.used,g.UNSIGNED_SHORT,0);stats.calls++;stats.vertices+=q.used
+       g.drawElements(g.TRIANGLES,q.used,g.UNSIGNED_SHORT,0);stats.calls++;stats.vertices+=q.used;
+       if(q.emergency)g.uniform1f(cabinet,0)
      }
      g.depthRange(0,1);g.__qxHand=g.__qxTilt=false;leaf=-2;
      binding.bind(buffer,setup)

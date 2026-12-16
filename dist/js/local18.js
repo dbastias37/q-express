@@ -170,15 +170,19 @@ QX.partes.push(o=>{
  function copy(name,fn){actor('o5'+name,fn).copies=[]}
  for(const p of items)copy('book'+p.id,()=>volume(p));
  copy('film18',()=>sleeve(items[0]));
- // Una pinza de lectura con pulgar delante de la esquina, dedos bajo la tapa.
+ // Sólo para visores sin figuras22. Mantener los colores del guante y la manga.
+ if(QX.figuras22?.prepare)return;
  copy('grip18',()=>{
-   const palm='#ca8059',skin='#ecab80';
-   tube([.057,-.082,.01],[.011,-.012,-.033],.035,mint,'mat',9,.03);
+   const palm='#19344d',glove='#254966';
+   tube([.25,-.40,.21],[.05,-.066,.01],.055,'#0c4353','satin',12,.039);
+   tube([.088,-.126,.046],[.032,-.042,-.005],.046,palm,'sponge',12,.036);
+   tube([.064,-.090,.024],[.060,-.084,.020],.043,'#f9a927','satin',12,.042);
+   tube([.05,-.066,.01],[.011,-.012,-.033],.034,glove,'sponge',12,.03);
    tube([.025,-.034,-.017],[.001,-.003,-.017],.028,palm,'mat',10,.023);
-   for(let k=0;k<4;k++)tube([.007,.019-.012*k,-.024],[-.038,.025-.012*k,-.025],.007,skin,'mat',8,.005);
-   tube([.006,-.011,-.011],[-.012,.005,.021],.012,skin,'mat',10,.01);
-   tube([-.012,.005,.021],[-.03,.032,.018],.01,skin,'mat',10,.008);
-   balls(-.03,.032,.018,.008,skin)
+   for(let k=0;k<4;k++)tube([.007,.019-.012*k,-.024],[-.038,.025-.012*k,-.025],.007,glove,'mat',8,.005);
+   tube([.006,-.011,-.011],[-.012,.005,.021],.012,glove,'mat',10,.01);
+   tube([-.012,.005,.021],[-.03,.032,.018],.01,glove,'mat',10,.008);
+   balls(-.03,.032,.018,.008,glove)
  });
 });
 })();

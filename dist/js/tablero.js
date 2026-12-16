@@ -235,12 +235,14 @@ QX.partes.push(o=>{
    for(const [tone,col] of [['',ivory],['Warn',red],['Low','#e7c070']])make(k+tone,()=>trim(0,0,0,w,h,.0045,.005,col,'light'));
  for(let j=0;j<3;j++)for(let i=0;i<12;i++)make('d'+j+'_'+i,()=>art('d'+j+'_'+i,0,0,0,.031,.052));
  make('dot',()=>tube([0,0,0],[0,0,.001],.0036,red,'light',8));
- grip(o,make)
+ // La malla articulada comparte el molde del personaje con libros y cajas.
+ if(QX.figuras22?.prepare)make('glove',()=>{}).articulado=true;
+ else grip(o,make)
 });
-// Guante derecho. El índice y el pulgar cierran la pinza en los casquillos.
+// Respaldo de baja geometría para visores sin el módulo de personajes.
 // El resto de la mano se repliega bajo el índice.
-function grip({tube,box,beam},make){
- const glove='#d3d4c6',pad='#34494c',side='#a7aca3',cuff='#123d49';
+function grip({tube},make){
+ const glove='#254966',pad='#172f46',side='#19344d',cuff='#0c4353';
  function joint(p,r,c){
    const [x,y,z]=p;
    for(let i=-3;i<3;i++){
@@ -279,8 +281,8 @@ const mix=(a,b,u)=>a+(b-a)*u;
 const vector=(a,b,u)=>a.map((x,j)=>mix(x,b[j],u));
 const shelf=i=>[rx(i),-.363,-.010],slot=j=>[xs[j],.111,-.008];
 const raised=p=>[p[0],p[1],.10];
-const rest=[.51,-.62,.28];
-function gesture(ui,now){
+const rest=[.51,-.62,.28],aperturaMax=.033;
+function gesture(ui,now,lever){
  const a=ui.motion;
  let aim=[xs[Math.min(ui.cursor,3)],-.091,.135];
  if(ui.slide&&now-ui.slide.at<125)aim=vector(ui.slide.from,aim,smooth((now-ui.slide.at)/125));
@@ -288,15 +290,18 @@ function gesture(ui,now){
  const {id,kind,at}=a,t=clamp((now-a.start)/a.length);
  const p=slot(at),v=shelf(id);
  if(kind==='pull'){
-   const ang=1.91*smooth((t-.21)/.48),y=.069*Math.cos(ang)-.046*Math.sin(ang);
-   return {hand:vector(rest,[.251,-.158+y,.088],smooth(t/.24)*smooth((1-t)/.27)),gap:.002}
+   // El centro del asa recorre el mismo arco que la palanca, también en Z.
+   const c=Math.cos(lever),h=Math.sin(lever);
+   const asa=[.222,-.158+.069*c-.046*h,-.034+.069*h+.046*c];
+   const reach=smooth(t/.19)*smooth((1-t)/.26);
+   return {hand:vector(rest,asa,reach),palanca:true,gap:aperturaMax*(1-reach)}
  }
  const pick=kind==='pick',put=kind==='place',cancel=kind==='return',start=pick?v:p;
  const end=put?p:cancel||kind==='remove'?v:aim;
  const from=put||cancel?a.from:raised(start),to=pick?aim:raised(end);
  let pos=start,hand,gap=0;
  if(pick||kind==='remove'){
-   const close=smooth(t/.25);gap=.033*(1-close);
+   const close=smooth(t/.25);gap=aperturaMax*(1-close);
    pos=vector(start,from,smooth((t-.22)/.2));
    hand=vector(rest,pos,close);
    if(t<.42)return {hand,id,pos,gap}
@@ -359,12 +364,13 @@ QX.cajaElectrica=(O,sim)=>{
      const b2=power.boards[1-k],ok=E.valid(power,b);
      const missing=b.slots.indexOf(null);
      const ready=E.valid(power,b2);
-     const gestureNow=local?gesture(ui,ui.frame):null;
      const sync=latched||b.pulled!=null;
      const pulling=local&&ui.motion?.kind==='pull'&&ui.frame-ui.motion.start>100;
      const down=sync||pulling;
      levers[k]=clamp(levers[k]+(down?1:-1)*dt/.23);
-     put('lever',.222,-.158,-.034,0,1.91*smooth(levers[k]));
+     const angle=1.91*smooth(levers[k]);
+     const gestureNow=local?gesture(ui,ui.frame,angle):null;
+     put('lever',.222,-.158,-.034,0,angle);
      led(-.286,-.158,-.055,ok?'green':'red');
      led(-.154,-.158,-.055,ready?'green':'red');
      led(-.022,-.158,-.055,sync?'green':ok&&(ready||power.sequential)?'amber':'dim');
@@ -405,8 +411,9 @@ QX.cajaElectrica=(O,sim)=>{
      if(gestureNow){
        const {hand,id,pos,gap}=gestureNow;
        if(id!=null)put('fuse'+(id>>1),...pos);
-       put('glove',...hand);
-       for(const side of [-1,1])put(side>0?'index':'thumb',hand[0],hand[1]+gap*side,hand[2])
+       const glove=put('glove',...hand);
+       if(models.glove.articulado)glove.agarreTablero={palanca:!!gestureNow.palanca,apertura:gap/aperturaMax};
+       else for(const side of [-1,1])put(side>0?'index':'thumb',hand[0],hand[1]+(gestureNow.palanca?-.04:gap)*side,hand[2])
      }
    })
  }
