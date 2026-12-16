@@ -4,6 +4,48 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 
+async function jornada(browser,url,tactil){
+ const viewport=tactil?{width:390,height:844}:{width:1280,height:720};
+ const p=await browser.newPage({viewport,hasTouch:tactil,isMobile:tactil,reducedMotion:'reduce'});
+ const errores=[];
+ p.on('pageerror',e=>errores.push(e.message));
+ p.setDefaultTimeout(90000);
+ try{
+   await p.goto(url+'?visita=0&modo=full&escala=0.5');
+   await p.waitForFunction(()=>document.querySelector('#staff')?.offsetWidth&&!document.getElementById('llegada'));
+   const q=p.locator('#staff'),menu=p.locator('#line03'),reviews=menu.locator('[data-c="reviews"]');
+   assert.match(await q.innerText(),/Cordillera · Día 1 de 7 · 1 jugador[\s\S]*1.er piso[\s\S]*Normal[\s\S]*Cerrado/);
+   assert.equal(await menu.isVisible(),false);
+   assert.equal(await p.locator('#quick').count(),Number(tactil));
+   if(tactil){
+     await q.tap();
+     for(const viewport of [{width:390,height:844},{width:667,height:375}]){
+       await p.setViewportSize(viewport);
+       await p.waitForFunction(()=>{
+         const b=s=>document.querySelector(s).getBoundingClientRect();
+         const m=b('#line03'),a=b('#quick');
+         return m.height>0&&m.bottom<=innerHeight&&m.right<=innerWidth&&(m.top>=a.bottom||m.right<=a.left)
+       });
+       for(const cmd of ['reviews','pause','info','hints'])assert(await p.locator('#quick [data-c="'+cmd+'"]').isVisible());
+     }
+     await reviews.tap()
+   }else{
+     assert(await p.evaluate(()=>['#staff','.qx-sueldo','#point04','#use'].every(sel=>
+       getComputedStyle(document.querySelector(sel)).fontFamily.includes('QXCond'))));
+     const tecla=k=>p.keyboard.press(k);
+     await tecla('ArrowDown');assert.equal(await menu.locator('[aria-current]').getAttribute('data-c'),'info');
+     assert.match(await menu.innerText(),/Rendimiento/);
+     await tecla('ArrowDown');assert.equal(await reviews.getAttribute('aria-current'),'true');
+     await tecla('ArrowUp');await tecla('ArrowUp');assert.equal(await menu.isVisible(),false);
+     await tecla('Shift+ArrowDown');assert.equal(await menu.isVisible(),false);
+     await tecla('ArrowDown');await tecla('ArrowDown');await tecla('Enter')
+   }
+   await p.locator('.phone10').waitFor();
+   assert(!await menu.isVisible());
+   assert.deepEqual(errores,[]);
+   console.log('OK · Cabecera completa, jornada y celular de reseñas en '+(tactil?'táctil vertical y horizontal':'PC'))
+ }finally{await p.close()}
+}
 async function run(){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'qx-hud-'));
  const {server}=require('../servidor.cjs')({dir});
@@ -12,6 +54,8 @@ async function run(){
    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
    const url=process.argv[2]?pathToFileURL(path.resolve(process.argv[2])).href:'http://127.0.0.1:'+server.address().port+'/';
    browser=await chromium.launch({executablePath:process.env.QX_CHROMIUM||undefined,args:['--enable-unsafe-swiftshader']});
+   await jornada(browser,url,false);
+   await jornada(browser,url,true);
    const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:.55,reducedMotion:'reduce'});
    page.setDefaultTimeout(90000);
    const errors=[];
@@ -21,7 +65,7 @@ async function run(){
 
    const visibles=()=>page.evaluate(()=>QX.sala19.map(({frame})=>{
      const d=frame.contentDocument;
-     return ['#vitals05.qx-personal canvas','#marcadorHUD .qx-reloj','#marcadorHUD .qx-prestigio'].map(sel=>{
+     return ['#vitals05.qx-personal canvas','#marcadorHUD .qx-reloj','#jornadaHUD #staff'].map(sel=>{
        const el=d.querySelector(sel),r=el.getBoundingClientRect();
        return el.checkVisibility({checkVisibilityCSS:true,checkOpacity:true})&&r.width>0&&r.height>0&&
          r.top>=0&&r.left>=0&&r.right<=frame.clientWidth&&r.bottom<=frame.clientHeight
@@ -37,7 +81,8 @@ async function run(){
          throw Error('Retrato vacío o con resolución incorrecta');
        if(canvas.getAttribute('aria-label')!==nombre||d.querySelector('.qx-nombre b').textContent!==String(s.i+1).padStart(2,'0'))
          throw Error('El retrato no pertenece al jugador de esta vista');
-       if(d.querySelector('.qx-hora b').textContent!=='07:00'||d.querySelector('.qx-prestigio b').textContent!==String(s.prestige))
+       if(d.querySelector('.qx-hora b').textContent!=='07:00'||!d.querySelector('#line03').hidden||d.querySelector('#quick')||
+          !d.querySelector('#staff').textContent.includes('J'+(s.i+1)))
          throw Error('Marcador inicial incorrecto');
        // Contar solo la escena de retrato, sin contar las cámaras normales del juego.
        const foto={canvas,pixeles:canvas.toDataURL(),calculos:0};
@@ -51,6 +96,21 @@ async function run(){
      return fotosHUD[0].pixeles!==fotosHUD[1].pixeles
    });
    assert(distintos,'J1 y J2 tienen el mismo retrato');
+   const menus=()=>page.evaluate(()=>QX.sala19.map(({frame,input})=>{
+     const d=frame.contentDocument;
+     if(d.querySelector('#line03').hidden)return input.panel.mode;
+     if(d.querySelector('.qx-prestigio').textContent!==input.panel.turn.prestige+' Prestigio')
+       throw Error('Prestigio de la sucursal incorrecto');
+     return 'menu:'+d.querySelector('#line03 [aria-current]')?.dataset.c
+   }));
+   await page.keyboard.press('v');assert.deepEqual(await menus(),['menu:info','']);
+   await page.keyboard.press('k');assert.deepEqual(await menus(),['menu:info','menu:info']);
+   await page.keyboard.press('v');assert.deepEqual(await menus(),['menu:reviews','menu:info']);
+   await page.keyboard.press('e');assert.deepEqual(await menus(),['reviews','menu:info']);
+   await page.keyboard.press('Escape');assert.deepEqual(await menus(),['','menu:info']);
+   await page.keyboard.press('k');await page.keyboard.press('Enter');
+   assert.deepEqual(await menus(),['','reviews']);
+   await page.keyboard.press('Backspace');assert.deepEqual(await menus(),['','']);
    await page.keyboard.press('e');await page.keyboard.press('Enter');
    await page.waitForFunction(()=>QX.sala19.every(s=>s.input.panel.turn.phase==='live'));
    await page.keyboard.press('F6');

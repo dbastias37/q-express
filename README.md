@@ -9,6 +9,7 @@ En **Tutorial → Mensaje de Vero**, Verónica saluda desde un retrato circular.
 ## Novedades del 15 de diciembre de 2026
 
 - **Menú de bandas.** La cámara pasa del letrero de Cordillera a la entrada. Los cinco retratos de Estudio acompañan la opción seleccionada y los clientes continúan entrando y saliendo del local.
+- **Jornada y reseñas.** La Q muestra siempre la sucursal, el día, el jugador o la sala, el piso, la dificultad y el estado del local. Pulsa **↓** para ver el avance y el rendimiento. Pulsa **↓** otra vez para seleccionar **Reseñas** y ver el prestigio junto a la calificación. Un clic o **Enter** abre el celular. **↑** retrocede y **Esc** cierra el menú. Se pliega tras seis segundos de inactividad. En celular también puedes tocar la Q y después **Reseñas**. Los accesos táctiles siguen disponibles.
 - **HUD de jornada.** La foto corresponde al modelo y al uniforme de cada operario. El rayo amarillo indica energía y el pulso coral indica estrés. Al abrir, el reloj muestra los minutos y segundos restantes. Late desde 1:30 y acelera a los 30 segundos. Con movimiento reducido solo cambia de color.
 - **Entregas.** El visto bueno muestra el prestigio del pedido y el bono individual en pesos chilenos. El retiro se acredita al entregar la caja y el envío al llegar al camión. El total de prestigio de la sucursal incluye los descuentos de la jornada.
 
@@ -118,7 +119,8 @@ En **Dúo → Pantalla dividida**, elijan la dificultad y pulsen **Empezar en d�
 | Acción | J1 · Izquierda | J2 · Derecha | J2 · Control estándar |
 | --- | --- | --- | --- |
 | Caminar | WASD | Flechas | Stick izquierdo |
-| Mirar | Clic y ratón, o Z/X y G/V | IJKL | Stick derecho |
+| Mirar | Clic y ratón, o Z/X, G y Mayús + V | I/J/L y Mayús + K | Stick derecho |
+| Jornada y selección de Reseñas | V | K | Cruceta abajo si no hay una lectura que guardar o recuperar |
 | Gestos | Clic de la rueda | 0 numérico y J / L | R3 y stick derecho |
 | Correr | Mayús izquierda | Mayús derecha | Gatillo izquierdo o L3 |
 | Actuar y confirmar | E | Enter | A / ✕ o gatillo derecho |
@@ -258,7 +260,8 @@ Si el puerto está ocupado, usa `node servidor.cjs --port 8090`. Si juegas por r
 | Acción | Computador | Pantalla táctil |
 | --- | --- | --- |
 | Caminar y correr | WASD y Mayús | Joystick izquierdo, al borde para correr |
-| Mirar | Clic y ratón, arrastre o flechas | Desliza sobre la escena |
+| Mirar | Clic y ratón, arrastre o flechas. Mayús + ↓ para mirar abajo | Desliza sobre la escena |
+| Ver el progreso de la jornada | ↓ o clic en la Q | Toca la Q |
 | Fichar, operar, tomar o soltar | Apunta al objeto y pulsa E | Botón E o acción contextual |
 | Examinar un producto | I, flechas o arrastre y rueda. R alterna el envase y el contenido. F prueba juguetes | Toca la ficha, arrastra y usa los botones del visor |
 | Guardar, recuperar o cambiar una lectura | B | Botón de lectura |
@@ -267,7 +270,7 @@ Si el puerto está ocupado, usa `node servidor.cjs --port 8090`. Si juegas por r
 | Completar texto y avanzar | E o clic por separado | Toca la frase o el botón |
 | Cambiar jugador en Dúo por turnos | Tab con el panel cerrado | Cambiar jugador |
 | Subir o bajar la tablilla que llevas | T | Icono de tablilla o Bajar |
-| Ver el celular | R fuera del visor de objetos | Toca la calificación con la estrella |
+| Ver el celular | ↓, ↓ y Enter, o R fuera del visor de objetos | Toca Reseñas o la calificación con la estrella |
 | Música | M para pausar o reanudar, Mayús + M para cambiar de pista | Ayuda y controles de audio |
 | Consultar ayudas | H muestra u oculta la flecha y los consejos de práctica | Ayuda o el retrato de Vero |
 | Abrir la pausa | F1, o Esc si no hay un panel abierto | Botón de pausa |

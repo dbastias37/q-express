@@ -4,6 +4,7 @@
 body.mission{
   --qx-unidad:clamp(13.5px,min(1.31vw,2.06vh),22px);
   --qx-borde:max(19px,2.35vmin,env(safe-area-inset-left),env(safe-area-inset-right));
+  --qx-tope:max(var(--qx-borde),env(safe-area-inset-top));
   --qx-pie:max(var(--qx-borde),env(safe-area-inset-bottom));
   --qx-tinta:#0d3340;--qx-papel:#fffdee;--qx-oro:#ffbd32
 }
@@ -14,7 +15,7 @@ body.mission{
 body:is(.reading18,.inspect05,.pocketOpen06,.focusing22,.blackout22,.startup22) #marcadorHUD,
 body:is(.focusing22,.blackout22,.startup22) #vitals05.qx-personal{display:none!important}
 #marcadorHUD svg,.qx-personal svg{overflow:visible;flex:none}
-.qx-hora,.qx-prestigio,.qx-premio,.qx-nombre,.qx-sueldo,.qx-personal .qx-efecto{
+.qx-hora,.qx-premio,.qx-nombre,.qx-sueldo,.qx-personal .qx-efecto{
   paint-order:stroke fill;-webkit-text-stroke:.13em var(--qx-tinta);text-shadow:0 .1em 0 #061d28
 }
 .qx-reloj{
@@ -64,14 +65,8 @@ body.mission #game #vitals05.qx-personal{
 .qx-sueldo{margin:.21em 0 0 .65em;font-size:.95em;letter-spacing:.045em;-webkit-text-stroke-width:.19em}
 .qx-personal .qx-efecto{position:absolute;left:0;bottom:calc(100% + .56em);color:#ffda7f;font-size:1em;line-height:1.1;-webkit-text-stroke-width:.2em}
 
-/* El total es de la sucursal. El pago bajo el visto bueno es individual. */
-.qx-prestigio{
-  position:absolute;bottom:var(--qx-pie);right:var(--qx-borde);display:grid;grid-template-columns:auto auto;
-  align-items:center;column-gap:.38em;transform:rotate(2deg);filter:drop-shadow(.06em .16em .025em #031b27c9) drop-shadow(.02em .1em .3em #041c24a6)
-}
+/* El comprobante temporal conserva el bono y el prestigio de la entrega. */
 .qx-estrella{color:var(--qx-oro);width:1.8em;height:1.8em;stroke:#193340;stroke-width:1.7;transform:rotate(-11deg)}
-.qx-prestigio b{font:700 2.48em/.94 QXRapida,sans-serif;-webkit-text-stroke-width:.105em;text-align:right}
-.qx-prestigio span{grid-column:1/3;text-align:right;letter-spacing:.14em;line-height:1.13;-webkit-text-stroke-width:.18em}
 .qx-premio{
   position:absolute;top:15%;left:50%;display:flex;align-items:flex-start;gap:.34em;
   transform:translateX(-50%) rotate(-3deg);animation:qx-entrega .33s cubic-bezier(.16,.84,.41,1.28);
@@ -85,8 +80,6 @@ body.mission #game #vitals05.qx-personal{
 @keyframes qx-entrega{from{transform:translateX(-50%) rotate(-9deg) scale(.65);opacity:0}}
 #game:has(.qx-premio:not([hidden])) #stamp04{display:none}
 body.mission:has(#marcadorHUD:not([hidden])) #critical:not(.compact):not(:empty){top:calc(81px + 4.9 * var(--qx-unidad))}
-body.mission:not(.touch03) #game:has(.qx-prestigio:not([hidden])) #pocket06{right:calc(var(--qx-borde) + 7.8 * var(--qx-unidad));bottom:var(--qx-pie)}
-body.mission:not(.touch03) #game:has(.qx-prestigio:not([hidden])) #carrying{bottom:calc(var(--qx-pie) + 4.35 * var(--qx-unidad))}
 body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)))}
 @media(max-width:920px),(max-height:600px){
   body.mission{--qx-borde:max(13px,env(safe-area-inset-left),env(safe-area-inset-right));--qx-unidad:12.5px}
@@ -99,22 +92,17 @@ body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)
 @media(max-width:740px){
   body.mission #quick{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:flex-end;gap:4px;top:62px}
   body.mission #quick button{min-height:31px;font-size:12px;padding:4px 6px}
-  body.mission #staff{top:8px;max-width:calc(100vw - 127px)}
-  body.mission #line03{top:105px}
   .qx-reloj{top:8px;font-size:.9em}
   .qx-hora b{font-size:2.55em}
   .qx-hora i{width:1.75em;height:1.75em}
   .qx-texto .qx-hora b{font-size:1.52em}
   .qx-premio{top:18%;font-size:min(4.6vw,2em)}
   .qx-barras{width:9.2em}
-  body.mission:not(.touch03) #game:has(.qx-prestigio:not([hidden])) #pocket06{right:calc(var(--qx-borde) + 6.75 * var(--qx-unidad))}
   body.mission #ui03:has(#tip03) #tip03{bottom:91px;width:94vw;max-width:94vw}
 }
 @media(max-width:680px) and (orientation:portrait){
   body.mission{--qx-unidad:clamp(12px,3.48vw,15px)}
   body.mission #quick{max-width:calc(100vw - 16px);top:68px}
-  body.mission #staff{padding:5px 8px;max-width:calc(100vw - 125px)}
-  body.mission #line03{top:112px}
   body.mission.touch03{--qx-pie:max(120px,calc(110px + env(safe-area-inset-bottom)))}
   .qx-barras{width:10.8em}
   .qx-foto{width:4.65em;height:4.65em}
@@ -126,25 +114,12 @@ body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)
 @media(max-height:510px) and (orientation:landscape){
   body.mission{--qx-unidad:11px;--qx-borde:10px}
   body.mission.touch03{--qx-pie:12px}
-  .touch03 .qx-prestigio{right:102px}
   body.mission.touch03 #game #vitals05.qx-personal{left:125px}
   .qx-hora b{font-size:2.43em}
   .qx-hora i{width:1.66em;height:1.66em}
   .qx-premio{top:11%;font-size:1.6em}
   .qx-barras{width:9em}
   .qx-foto{width:4.63em;height:4.63em}
-  .qx-prestigio b{font-size:2.12em}
-}
-/* La bolsa y el cierre comparten la franja de acciones de la derecha. */
-@media(min-width:681px),(orientation:landscape){
-  body.mission:not(.touch03) #game:has(.qx-prestigio:not([hidden])) #finish03{
-    right:calc(var(--qx-borde) + 7.8 * var(--qx-unidad));bottom:var(--qx-pie);max-width:40vw
-  }
-  body.mission:not(.touch03) #game:has(.qx-prestigio:not([hidden])) #bag18{bottom:calc(var(--qx-pie) + 4.35 * var(--qx-unidad))}
-}
-@media(min-width:681px) and (min-height:511px){
-  body.mission.touch03 #game:has(.qx-prestigio:not([hidden])) :is(#pocket06,#finish03){right:calc(var(--qx-borde) + 7.8 * var(--qx-unidad));bottom:var(--qx-pie)}
-  body.mission.touch03 #game:has(.qx-prestigio:not([hidden])) :is(#carrying,#bag18){bottom:calc(var(--qx-pie) + 4.35 * var(--qx-unidad))}
 }
 @media(max-width:680px) and (orientation:portrait){
   body.mission.touch03.inShop05 #game:has(.tactile) #pocket06{bottom:40px;left:52%;transform:translateX(-50%);width:max-content}
@@ -167,14 +142,149 @@ body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)
   body.mission #game:has(.qx-premio:not([hidden])) .thanks13{top:262px;left:74%;max-width:45vw}
 }
 @media(max-width:680px) and (orientation:portrait){
-  body.mission #game #line03{top:155px}
   body.mission #game:has(.qx-premio:not([hidden])) :is(#carrying,#finish03){top:249px}
   body.mission #game:has(.qx-premio:not([hidden])) .thanks13{top:266px}
-  body.mission #game:has(.qx-premio:not([hidden])) #line03{top:165px}
   .qx-premio{font-size:min(6vw,22px);left:50%;top:112px}
   .qx-premio small{font-size:max(.61em,11px)}
 }
 @media(max-height:510px) and (orientation:landscape){
   body.mission #game:has(.qx-premio:not([hidden])) :is(.thanks13){top:36%}
   body.mission #game:has(.qx-premio:not([hidden])) #toast{top:23%}
+}
+
+/* Rótulos sobre el escenario. Las pantallas de los equipos y la guía
+   impresa conservan sus propias tipografías. */
+body.mission{
+  --qx-letra:QXCond,Plex,sans-serif;
+  --qx-texto:clamp(12.5px,calc(.9 * var(--qx-unidad)),20px);
+  --qx-sombra:0 .1em 0 #061d28;
+  --qx-placa:linear-gradient(105deg,#103744,#092431)
+}
+body.mission #game :is(#ui03,#jornadaHUD,#use,#critical,#beacon04,#stamp04,#toast,#offline03,#tap,#bag18,#pocket06,#lia18,#point04,#card05,#power22,#keys22,#help06,#back06,#gestos>div),
+body.mission #game :is(#ui03,#use,#critical,#stamp04,#bag18,#pocket06,#card05,#keys22,#lia18) :is(button,small,kbd,b,strong,span,h2,p){
+  font-family:var(--qx-letra);font-weight:700;font-style:normal;letter-spacing:.032em;
+  paint-order:stroke fill;-webkit-text-stroke:.15em var(--qx-tinta);text-shadow:var(--qx-sombra)
+}
+body.mission #game :is(#use,#point04,#carrying,#toast,#quick button,#pocket06,#bag18,.urgent,.network03,.thanks13,#offline03,#stamp04,#finish03>*,#tip03){
+  font-size:var(--qx-texto);line-height:1.22
+}
+body.mission #game :is(#use,#carrying) small{font-size:.92em;letter-spacing:.035em}
+body.mission #game :is(#tip03 b,#use>span,#carrying b,#stamp04 strong){font-size:1.08em}
+body.mission #game :is(#use kbd,#quick .test16,.thanks13,.thanks13 *,#lia18,#lia18 *,#stamp04,#stamp04 *,#card05,#card05 :not(button,button *),#card05 kbd,#pocket06 kbd,#bag18 kbd,.network03){
+  -webkit-text-stroke:0;text-shadow:none
+}
+body.mission #game :is(#gestos,#dial06) text{font-family:var(--qx-letra);font-weight:700}
+body.mission #game #use kbd{font-size:1.19em}
+body.mission #game #stamp04{background:var(--qx-placa);color:var(--qx-papel);border:0;border-left:.29em solid var(--qx-oro);font-weight:700}
+body.mission #game #stamp04 strong{color:var(--qx-oro)}
+body.mission #game #stamp04 :is(strong,span){-webkit-text-stroke:.15em var(--qx-tinta);text-shadow:var(--qx-sombra)}
+body.mission:not(.touch03) #game :is(#quick,#pocket06,#bag18){display:none}
+body.mission:not(.touch03) .qx-reloj{top:var(--qx-tope)}
+body.mission:not(.touch03) #game #critical:not(.compact):not(:empty){top:calc(var(--qx-tope) + 5.4 * var(--qx-unidad))}
+body.mission #game #carrying{max-width:min(37vw,420px)}
+body.mission #game:has(#finish03) #carrying{bottom:calc(var(--qx-pie) + 54px)}
+body.mission.touch03 #game:has(#carrying) #pocket06{bottom:calc(var(--gut) + 82px)}
+
+/* La Q y los dos bloques de la cabecera mantienen su orden en todo momento. */
+#jornadaHUD{
+  position:fixed;top:var(--qx-tope);left:var(--qx-borde);z-index:3;
+  width:max-content;max-width:min(30em,calc(100vw - 10em));min-width:min(20em,calc(100vw - 10em));font-size:var(--qx-texto);line-height:1.13;
+  color:var(--qx-papel);font-variant-numeric:tabular-nums;
+  filter:drop-shadow(0 .15em .16em #04151970);pointer-events:none
+}
+body:is(.reading18,.inspect05,.pocketOpen06,.focusing22,.blackout22,.startup22) #jornadaHUD{display:none}
+#jornadaHUD #staff,#jornadaHUD #line03{
+  position:relative;inset:auto;min-width:0;max-width:100%;gap:0;background:var(--qx-placa);
+  border:1px solid #ffffff40;border-radius:.24em;box-shadow:none;padding:0;margin:0
+}
+#jornadaHUD button{
+  justify-content:flex-start;gap:0;letter-spacing:.028em;line-height:1.12;text-align:left;
+  font-weight:700;color:inherit;paint-order:stroke fill;-webkit-text-stroke:.16em #082331;text-shadow:var(--qx-sombra)
+}
+#jornadaHUD button:focus-visible{outline:2px solid var(--qx-oro);outline-offset:2px}
+#jornadaHUD #staff{width:100%;gap:.85em;padding:.59em .76em;z-index:1}
+#staff .inlineLogo{flex:none;width:2.23em;height:2.23em;border-radius:.2em}
+#staff :is(.qx-sede,.qx-estado){display:grid;gap:.1em}
+#staff .qx-estado{margin-left:auto;padding-left:.83em;border-left:1px solid #ffffff4a;white-space:nowrap}
+#jornadaHUD #staff small{font-size:1em;color:#d3e9ec}
+#jornadaHUD #staff strong,#jornadaHUD .qx-titulo strong{font-size:1.18em;letter-spacing:.028em}
+#staff .qx-estado strong{color:var(--qx-oro)}
+.qx-bajar{display:grid;place-items:center;width:1.2em;height:1.8em;flex:none;color:var(--qx-oro)}
+.qx-bajar:after,#line03 button i{
+  content:"";width:.74em;height:.74em;border:solid currentColor;border-width:0 .19em .19em 0;
+  transform:translateY(-.15em) rotate(45deg);transition:transform .16s ease
+}
+#staff[aria-expanded=true] .qx-bajar:after{transform:translateY(.15em) rotate(225deg)}
+#jornadaHUD #line03{
+  --qx-base:calc(var(--qx-pie) + 7 * var(--qx-unidad));
+  width:100%;contain:inline-size;margin-top:.36em;padding:.2em;display:flex;flex-direction:column;align-items:stretch;
+  max-height:calc(100dvh - var(--qx-tope) - var(--qx-base) - var(--qx-cabecera,4.5em) - .8em);
+  font-size:1em;line-height:1.18;pointer-events:auto
+}
+#jornadaHUD:not(.qx-quieto) #line03{animation:qx-desplegar .17s ease-out both}
+#jornadaHUD.qx-quieto .qx-bajar:after{transition:none}
+@keyframes qx-desplegar{from{opacity:0;translate:0 -.5em;clip-path:inset(0 0 94%)}to{clip-path:inset(0)}}
+#jornadaHUD #line03 button{padding:.48em .82em .51em .67em;min-height:2.26em;flex:none;gap:.38em;border-radius:.12em}
+#line03 button i{transform:rotate(-45deg);height:.55em;width:.55em;flex:none;margin-left:.25em}
+#jornadaHUD .qx-titulo{text-transform:uppercase}
+#jornadaHUD .qx-titulo span{margin-left:auto;color:#bcdde1;font-size:.95em}
+#jornadaHUD .qx-titulo[aria-current] strong,#jornadaHUD .qx-titulo[aria-current] i{color:var(--qx-oro)}
+#jornadaHUD .qx-datos{overflow:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#5a8a91 #0c3040;overscroll-behavior:contain;padding:0 0 .34em}
+.qx-fila{display:flex;align-items:baseline;justify-content:space-between;gap:.5em;padding:.29em .84em .31em .7em}
+.qx-fila:nth-child(odd){background:#28647940}
+.qx-fila b{text-align:right}
+.qx-avance{height:.54em;margin:.19em .8em .45em;background:#216175;position:relative}
+.qx-avance i{display:block;height:100%;background:var(--qx-oro);box-shadow:inset 0 .1em #ffffff45}
+.qx-avance:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0d3040 calc(10% - 2px) 10%)}
+#jornadaHUD .fila,#jornadaHUD .glass03{gap:.2em;padding:.28em .84em .28em .7em;border-radius:0;margin-bottom:.1em}
+#jornadaHUD .fila strong:last-child{white-space:nowrap}
+#jornadaHUD #line03 .qx-resenas{background:#1a5063;min-height:2.46em;white-space:nowrap}
+.qx-resenas .qx-estrella{width:1.22em;height:1.22em;transform:none;stroke-width:1.2}
+.qx-prestigio{margin-left:auto;font-size:.96em}
+#jornadaHUD #line03 :is(.qx-resenas,.qx-prueba)[aria-current]{
+  background:#235b69;box-shadow:inset .25em 0 var(--qx-oro);color:var(--qx-oro)
+}
+#jornadaHUD .qx-prueba{font-size:.93em;color:#ffce7b;margin:.14em 0 0}
+body.mission #game #hud #tap{-webkit-text-stroke:0;text-shadow:none}
+body.mission #game #quick .pauseQuick span{font-size:0;width:8px;height:12px;border-inline:3px solid var(--qx-oro)}
+body.mission #game:has(#line03:not([hidden])) #stamp04{visibility:hidden}
+@media(max-width:920px),(max-height:600px){
+  body.mission{--qx-texto:13px}
+  #jornadaHUD #staff{gap:.55em;padding:.49em .6em}
+  #staff .qx-estado{padding-left:.63em}
+}
+@media(max-height:510px) and (orientation:landscape){
+  body.mission{--qx-texto:12.5px}
+  #jornadaHUD #line03{--qx-base:68px}
+  #jornadaHUD #line03 button{min-height:2em;padding-block:.3em}
+  .qx-fila{padding-block:.15em}
+  body.touch03.mission #jornadaHUD #line03{--qx-base:116px}
+}
+@media(max-width:740px){
+  #jornadaHUD{--qx-tope:max(8px,env(safe-area-inset-top));max-width:calc(100vw - 9em)}
+  body.touch03.mission #quick button{min-height:34px;font-size:12px;gap:4px}
+}
+@media(max-width:740px) and (min-height:511px){
+  body.touch03.mission{--qx-tope:max(8px,env(safe-area-inset-top))}
+  body.touch03.mission #jornadaHUD #line03{
+    margin-top:calc(var(--qx-atajos,42px) + 12px);
+    --qx-base:calc(var(--qx-pie) + 7.75em + var(--qx-atajos,42px))
+  }
+  body.touch03.mission #quick{left:var(--qx-borde);right:var(--qx-borde);top:calc(var(--qx-tope) + var(--qx-cabecera,4em) + 6px);width:auto;justify-content:flex-start;font-size:var(--qx-texto)}
+}
+@media(max-width:740px) and (max-height:510px){
+  body.touch03.mission #quick{right:var(--qx-borde);top:52px;width:calc(100vw - var(--qx-ancho,25em) - 2 * var(--qx-borde) - 6px);font-size:var(--qx-texto)}
+}
+@media(max-width:470px){
+  #jornadaHUD{max-width:calc(100vw - 102px);font-size:12px}
+  #jornadaHUD #staff{gap:.45em;padding:.45em}
+  #staff .inlineLogo{width:1.95em;height:1.95em}
+  #staff .qx-estado{padding-left:.51em}
+  #jornadaHUD #staff strong{font-size:1.09em}
+  #jornadaHUD #line03{min-width:min(246px,94vw)}
+  .qx-prestigio{font-size:.94em}
+}
+@media(prefers-reduced-motion:reduce){
+  #jornadaHUD #line03{animation:none}
+  .qx-bajar:after{transition:none}
 }

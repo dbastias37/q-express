@@ -8,7 +8,7 @@
    KeyW:'Avanzar',KeyS:'Retroceder',KeyA:'Ir a la izquierda',KeyD:'Ir a la derecha',
    ShiftLeft:'Correr',KeyE:'Interactuar',KeyT:'Tablilla',KeyQ:'Bolsillo',KeyI:'Inspeccionar',
    KeyR:'Reseñas / Envase',KeyB:'Guardar lectura',KeyH:'Ayudas',KeyF:'Probar juguete',KeyM:'Música',
-   ArrowUp:'Mirar arriba',ArrowDown:'Mirar abajo',ArrowLeft:'Mirar a la izquierda',ArrowRight:'Mirar a la derecha',
+   ArrowUp:'Mirar arriba',ArrowDown:'Jornada / mirar abajo con Mayús',ArrowLeft:'Mirar a la izquierda',ArrowRight:'Mirar a la derecha',
    Escape:'Volver / Ayuda',Digit1:'Opción 1',Digit2:'Opción 2',run2:'Correr (alternativo)',use2:'Acción alternativa'
  };
  const solo=Object.fromEntries(Object.keys(labels).filter(k=>/^(Key|Shift|Arrow)/.test(k)).map(k=>[k,k]));

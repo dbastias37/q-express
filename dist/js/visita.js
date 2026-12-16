@@ -290,6 +290,7 @@
 
  canvas.addEventListener('pointerdown',e=>{
    if(sim.paused()||gestures?.active||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
+   if(document.pointerLockElement===canvas&&panel.jornada?.confirmar())return;
    show(true);
    if(document.pointerLockElement===canvas)return;
    drag=e.pointerId;canvas.setPointerCapture?.(drag);
@@ -311,7 +312,7 @@
      loseFocus();show(false);
      // Esc suele quedar en manos del navegador al soltar el bloqueo.
      // Los paneles llaman antes a liberarRaton y no deben abrir la pausa.
-     if(escaped)sim.pause()
+     if(escaped){if(panel.jornada?.abierto)panel.jornada.cerrar();else sim.pause()}
    }
  });
  document.addEventListener('pointerlockerror',refused);
@@ -349,6 +350,7 @@
    if(e.metaKey||e.ctrlKey||e.altKey)return;
    if(gestures?.key(e))return;
    if(panel.powerActive){panel.key(e);return}
+   if(panel.jornada?.abierto&&!shop.active&&panel.jornada.tecla(e))return;
    if(shop.key(e))return;
    if(!mission&&e.code==='KeyM'&&!e.repeat&&!e.target.closest('input,select,textarea')){
      let allowed=true;
@@ -379,6 +381,7 @@
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
    if(!seat&&!document.hidden){menu.update();inputs.update(t)}
    if(!document.hidden&&!sim.paused()){
+    if(panel.jornada?.abierto&&(shop.active||gestures?.active))panel.jornada.cerrar();
     panel.update(d);shop.update(d);gestures?.poll();updatePour();acc+=d;
     while(acc+1e-9>=sim.dt){
      const analog=pad&&!panel.active&&!shop.active?pad:null;
@@ -421,7 +424,7 @@
  document.addEventListener('visibilitychange',()=>{last=null;acc=0;prev=0;loseFocus();dirty=true});
  if(!mission&&(dev||measure))window.inspeccion={shop,sim,render,metrics,scene,O,panel,use,redraw:()=>dirty=true};
  const input={panel,shop,gestures,clear:loseFocus,freeze(){
-   shop.release();loseFocus();sim.liberarRaton();clearTimeout(pending);last=null
+   panel.jornada?.cerrar();shop.release();loseFocus();sim.liberarRaton();clearTimeout(pending);last=null
  },resume(){
    last=null;dirty=true;aim=null;
    if(!panel.active&&!shop.active)sim.centrarRaton()

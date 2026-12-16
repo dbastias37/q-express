@@ -138,7 +138,7 @@
      }
      if(!down&&held.has(k)){stop();release(k);return}
      const {panel,shop}=seats[0].input;
-     if((k==='F1'||k==='Escape'&&!seats[0].input.gestures?.active&&!panel.active&&!shop.active)&&menu.available){
+     if((k==='F1'||k==='Escape'&&!seats[0].input.gestures?.active&&!panel.active&&!panel.jornada?.abierto&&!shop.active)&&menu.available){
        stop();if(down&&!e.repeat)menu.open();return
      }
      if(split&&k==='F6'){stop();if(down&&!e.repeat)swap();return}
@@ -256,6 +256,15 @@
        if(!on&&was[n])release('pad'+n);
        if(choosing||!on||was[n])return;
        // La navegación siempre conserva A/B y la cruceta, incluso tras remapear.
+       // Con un libro, la cruceta conserva «Guardar lectura». En los
+       // demás casos navega por la jornada sin consumir el stick de caminar.
+       if(!inPanel&&panel.jornada){
+         const l=panel.turn?.players[panel.turn.i]?.life;
+         const lectura=l?.book||QX.libreria.is(l?.held);
+         const abrir=n===13&&settings.code('pad',n)==='KeyB'&&!lectura;
+         const tecla=panel.jornada.abierto?({12:'ArrowUp',13:'ArrowDown',0:'KeyE',1:'Escape'})[n]:abrir?'ArrowDown':null;
+         if(tecla){press('pad'+n,j,tecla);return}
+       }
        const action=inPanel?(n===0||n===7?'KeyE':n===1?'Escape':n>=12?'':settings.code('pad',n)):settings.code('pad',n);
        if(!action||action==='ShiftLeft'||action==='run2')return;
        press('pad'+n,j,action==='use2'?'KeyE':action,padState.run)

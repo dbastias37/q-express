@@ -3,13 +3,16 @@
 // misma autoridad local que usa el HTML. No necesita un navegador instalado.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const {QX:q,sim,config}=require('../tools/base.cjs'),run=require('./turno13.cjs');
+require('../dist/js/escena03.js');
 const words=require('../dist/datos/dialogos_es_CL.json'),noop=()=>{},shots={};
 run({checkpoint(k,s){if(!shots[k])shots[k]=structuredClone(s)}});
 const nodes={},node=k=>nodes[k]??={innerHTML:'',classList:{add:noop,toggle:noop,remove:noop},
  firstElementChild:{},lastElementChild:{},querySelector:()=>null,querySelectorAll:()=>[],
+ dataset:{},parentNode:{setAttribute:noop},setAttribute:noop,removeAttribute:noop,appendChild:noop,
  insertAdjacentHTML:noop,replaceChildren:noop,style:{setProperty:noop}};
+node('jornadaHUD').querySelector=node;
 let game,onView,t=1000;
-const ctx={document:{getElementById:node,body:node('body')},window:{innerWidth:1360,innerHeight:768,PACK:true},
+const ctx={document:{getElementById:node,createElement:()=>({querySelector:node}),addEventListener:noop,body:node('body')},window:{innerWidth:1360,innerHeight:768,PACK:true},
  performance:{now:()=>t},queueMicrotask,QX:{...q,proyectar:()=>({sync:noop,draw:noop}),conexion(opt){
    onView=opt.onView;
    return {id:0,solo:true,step:noop,command(c){
@@ -17,6 +20,7 @@ const ctx={document:{getElementById:node,body:node('body')},window:{innerWidth:1
    }}
  }}};
 vm.runInNewContext(fs.readFileSync('dist/js/intranet21.js','utf8'),ctx);
+vm.runInNewContext(fs.readFileSync('dist/js/hud-turno.js','utf8'),ctx);
 vm.runInNewContext(fs.readFileSync('dist/js/mision.js','utf8'),ctx);
 const ui=ctx.QX.misionUI({sim,O:{},avisar:noop,clear:noop,draw:noop,basic:{icon:()=>''},config,words,foley:noop});
 function load(k){
@@ -57,9 +61,14 @@ async function play(){
  assert.deepEqual(ui.view(),camera);
  click('xp:salir');assert.equal(ui.mode,'');
  console.log('OK · Inicio y barra de tareas, cámara fija, edición, guardado y envío de la planilla desde el mesón');
- load('sign');assert.match(nodes.ui03.innerHTML,/07:00/);
+ const abajo=()=>ui.key({code:'ArrowDown',target:{},preventDefault:noop});
+ load('sign');assert.equal(nodes['.qx-hora b'].textContent,'07:00');
+ assert.equal(nodes['.qx-estado strong'].textContent,'Cerrado');
  await ui.action().run();assert.equal(game.state.openAt,game.state.clock);
- load('queue');assert.match(nodes.ui03.innerHTML,/●/);
+ load('queue');assert.equal(nodes['.qx-estado strong'].textContent,'Atención');
+ abajo();assert.match(nodes['.qx-datos'].innerHTML,/●/);
+ assert.match(nodes['.qx-datos'].innerHTML,/Atendidos/);
+ t+=6100;ui.update(.01);assert.equal(ui.jornada.abierto,false);
  const walk=q.flujo(game,sim);
  walk.go(0,2.43,5.69).aim(0,'pc1');
  Object.assign(sim.player,game.state.players[0]);
@@ -122,7 +131,7 @@ async function play(){
  assert.equal(ui.mode,'');assert.equal(box.guide.loc,'imprimiendo');
  route.next(1);route.doIt(1,'peel',4,null,o.code);onView(game.view(0));ui.open('win',4);
  assert.match(nodes.desk03.innerHTML,/Guía en manos de J2/);
- ui.close();assert.match(nodes.ui03.innerHTML,/Prestigio/);
+ ui.close();abajo();assert.equal(nodes['.qx-prestigio'].textContent,game.view(0).prestige+' Prestigio');
  console.log('OK · El PC abierto recibe la edición de J2, conserva la selección y actualiza la bandeja');
  game=q.partida(config,{sim,one:true,solo:true,test:{day:0,tour:true}});
  const desk=nodes.desk03,fields={'#qxName':{value:'Martina',focus:noop},'#qxPass':{value:'cordillera',focus:noop}};
