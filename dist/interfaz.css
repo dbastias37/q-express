@@ -1828,3 +1828,8 @@ body.startup22:not(.focusing22) #power22 b{font-size:23px}
 #gestos .nombre{font-size:22px}
 #gestos div{position:absolute;top:calc(50% + min(40vw,33.5vh,228px) + 8px);text-align:center;padding:.5em 1.15em;font-size:clamp(12px,2.2vh,17px);background:#082b36f5;border-radius:9px}
 #gestos span{display:block;font-size:.88em;color:#d6ece9;white-space:pre-wrap}
+
+/* La guía se dibuja en 3D. Este plano solo recoge clics, tacto y foco. */
+:is(#desk03,#game>div).guiaD1{display:block;position:fixed;inset:0;z-index:4;pointer-events:auto;background:none;backdrop-filter:none;padding:0;overflow:hidden}
+:is(#desk03,#game>div).guiaD1>div{position:absolute;left:0;top:0;transform-origin:0 0;width:1024px;height:1326px}
+:is(#desk03,#game>div).guiaD1 button{position:absolute;opacity:0;cursor:pointer;min-height:0;padding:0;touch-action:manipulation}

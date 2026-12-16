@@ -94,7 +94,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
    if(!initial){
      for(const r of old)boxes[r.q.j]=null;
      O.archives.push({lista:lista.sent,inventario:inv.sent});
-     lista.id++;lista.sent=null;lista.name=['Cordillera','Costa','Valle Central'][(lista.id-1)%3];
+     lista.id++;lista.taken=false;lista.sent=null;lista.name=['Cordillera','Costa','Valle Central'][(lista.id-1)%3];
      inv.sent=null;inv.rows=[];inv.saved=inv.edited=false
    }
    lista.rows=free.slice(0,3).map((j,i)=>{
@@ -330,7 +330,8 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
    O.releasing=null;O.sampleView?.();
    if(u){
      const w=smooth(progress(u.holdStart,15));
-     const dest=anchor(.672+u.d*.28,-.244-u.h*.45,.184);
+     const leftBusy=mission?O.estado?.boardOwner!=null&&O.estado.boardOwner===O.estado.i:lista.taken;
+     const dest=anchor(.672+u.d*.28,-.244-u.h*.45,leftBusy?.247:.184);
      [u.x,u.y,u.z]=dest.map((a,i)=>lerp(u.from[i],a,w));
      const held=actors['c'+u.j];
      pose(held,u.x,u.y,u.z,lerpYaw(u.grab?.yaw??yaw-.118,yaw-.118,w));
@@ -381,7 +382,7 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
      pose(shutter,at[0],at[1]+.005+(high?.331:.524),at[2],ch.rot);
      shutter.pitch=slide*Math.PI*.5
    }
-   pose(actors.tablilla,18.865,1.066,5.604,Math.PI/2);actors.tablilla.visible=!lista.taken
+   pose(actors.tablilla,18.865,actors.guiaMano?1.059:1.066,5.604,-Math.PI/2);actors.tablilla.visible=!lista.taken
  }
  if(!mission){
  sc.muestras.forEach((m,j)=>put(fresh(j,'S'+String(j+1).padStart(3,'0'),600+(j*391)%8230,j%3),m.rack,m.x,m.y,m.z,m.angle,0));

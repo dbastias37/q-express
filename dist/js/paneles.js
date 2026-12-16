@@ -1,5 +1,5 @@
 /* Controles diegéticos y banco de prueba, sin dependencias de interfaz. */
-QX.paneles=function(O,sim,avisar,clear,draw){
+QX.paneles=function(O,sim,avisar,clear,draw,foley=()=>{}){
  const $=s=>document.getElementById(s),win=$('window'),modal=$('modal'),L=O.lista,V=O.inv;
  const paths={
   board:'M8 5H5v16h14V5h-3 M8 3h8v4H8z M8 12h8 M8 16h5',
@@ -26,19 +26,38 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const lot=()=>L.name+'  /  '+String(L.id).padStart(3,'0');
  const tabs=['Mostrador','Camión','Registro'];
- let session=null;
- let mode='',m=null,zoom=0,shown=false,idx=0,tab=0,select=0,prior='',testSize=1,grams=2350,center=0,history=0;
+ let session=null,boardRoot;
+ let mode='',m=null,zoom=0,shown=false,tab=0,select=0,prior='',testSize=1,grams=2350,center=0,history=0;
+ const guia=O.guiaD1,reading=()=>mode==='list'||mode==='D1';
  const app={open,close,key,update,view,icon,get active(){return !!mode},get mode(){return mode}};
  function open(kind,pc){
+   if(kind==='list'&&!L.taken)return avisar('Recoge la tablilla con E en Documentos · D1');
    sim.liberarRaton?.();
    clear();mode=kind;m=pc||null;shown=false;prior='';modal.hidden=true;$('hud').hidden=true;
-   if(mode==='list'){L.taken=true;O.dirty()}
    session=m?QX.sesionPC(kind==='pc'?m.i+1:0):null;
+   if(reading()){
+     zoom=0;
+     if(!L.taken){L.taken=true;O.dirty()}
+     // La capa solo recibe los toques. La impresión se ve en el objeto 3D.
+     if(!boardRoot){
+       boardRoot=document.createElement('div');
+       boardRoot.onclick=e=>{
+         const cmd=e.target.closest('[data-c]')?.dataset.c;
+         if(cmd&&reading())execute(cmd)
+       };
+       $('game').appendChild(boardRoot)
+     }
+     boardRoot.hidden=false;
+     guia.bankView();guia.open(boardRoot,mode,execute,foley);foley('hoja')
+   }
    if(mode==='pc')select=O.peso.items[0]?.center??0;
    if(!m)render();
    draw()
  }
  function close(){
+   if(reading()){
+     guia.close();boardRoot.hidden=true;boardRoot.replaceChildren();foley('hoja')
+   }
    mode='';session=null;shown=false;modal.hidden=true;win.replaceChildren();clear();draw();sim.centrarRaton?.();
    if(!zoom)$('hud').hidden=false
  }
@@ -55,6 +74,7 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    return [cam.map((v,j)=>v+([m.x,m.y,z][j]-v)*e),a.yaw+diff*e,a.pitch*(1-e)]
  }
  function update(dt){
+   if(reading()&&history!==O.rev)render();
    if(m&&(zoom<1&&mode||zoom>0&&!mode)){
     zoom=Math.min(1,Math.max(0,zoom+(mode?1:-1)*dt/.465));
     if(zoom===1&&!shown)render();
@@ -131,23 +151,12 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    <div class="line entry"><b>Planilla de despacho</b>${V.sent?V.sent.count+' unidades':'Pendiente'}</div>
    <div class="strip">${comparison()}</div>
    ${O.remesas.slice().reverse().map(r=>`<div class="line entry"><b>${r.code}</b>${QX.centros[r.center]}<small>${QX.kg(r.kg)}</small></div>`).join('')}
-   <h3>Controles</h3><p>E para actuar, T para la tablilla, H para ocultar controles y F2 para este banco. En el celular, desliza para mirar y lleva el control de movimiento al borde para correr.</p>`;
-   return top+'<section class="body">'+s+'</section><footer class="foot">'+btn('list','Tablilla','board','secondary')+btn('close','Volver al juego','','dark')+'</footer>'
+   <h3>Controles</h3><p>Toma y devuelve la tablilla con E en Documentos D1. Usa T para consultarla y vuelve a marcar una casilla para borrarla. H oculta controles y F2 abre este banco. En el celular, desliza para mirar y lleva el control de movimiento al borde para correr.</p>`;
+   return top+'<section class="body">'+s+'</section><footer class="foot">'+btn('list',L.taken?'Ver tablilla':'Tablilla en D1','board','secondary',!L.taken)+btn('close','Volver al juego','','dark')+'</footer>'
  }
  function comparison(){
   let s=O.compare();
   return s?'Declaradas '+L.rows.length+' · Recibidas '+L.sent.received+' · Faltantes al presentar '+s.original+' · Conformes '+s.observed+' · Digitadas '+s.count+' · Diferencias de registro '+s.different+' · Coincidencia entre tablilla y PC '+s.precision+' %':(L.sent?'Recepción al presentar · '+L.sent.received+' de '+L.sent.declared+' cajas. Envía el inventario desde cualquier PC para cotejar los registros.':'Presenta la tablilla y envía el inventario desde cualquier PC para cotejar los registros.')
- }
- function list(){
-   let complete=L.rows.every(r=>r.mark);
-   return `<div class="clip"></div><div class="paper"><div class="line"><b>Q-express</b>${closeBtn}</div><div class="paperhead">Documento de transporte</div>
-   <h2>Control de recepción</h2>
-   <div class="line lot"><b>Lote ${lot()}</b><span>${L.rows.length} cajas</span></div>
-   <div class="labels"><span>Código</span><span>Centro</span><span>Peso</span><span style="text-align:right">Control</span></div>
-   ${L.rows.map(({q,mark},i)=>`<button class="checkrow mark${mark} ${idx===i?'active':''}" data-do="row${i}"><b>${q.code}</b><span>${QX.centros[q.center]}</span><span>${QX.kg(q.g)}</span><strong>${QX.fases[mark]}</strong></button>`).join('')}
-   ${!L.sent?`<div class="pens">${[1,2,3,0].map(k=>btn('pen'+k,k?QX.fases[k]:'Borrar','','mark'+k)).join('')}</div>
-   <div class="sub">Elige una fila y un color. Usa ↑ ↓ para recorrer, E para marcar y ← → para cambiar el estado.</div>`:`<div class="strip"><b>Lista presentada al camionero</b><br>${comparison()}</div>`}
-   <div class="buttons">${(!L.sent?btn('close','Guardar tablilla','','secondary'):'')}${!L.sent?btn('send','Presentar lista','go','primary',!complete):btn('close','Listo','check')}</div></div>`
  }
  function spreadsheet(){
    // La tablilla define el lote. Solo se editan las unidades y la revisión.
@@ -176,15 +185,17 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    return 'Revisadas '+V.rows.filter(r=>r.check).length+'/'+V.rows.length+' · '+V.rows.reduce((n,r)=>n+(r.check?+r.qty:0),0)+' un.'
  }
  function render(){
-   const y=win.querySelector('.body,.paper,.grid')?.scrollTop||0;
+   if(reading()){
+     history=O.rev;guia.refresh(guia.bankView());draw();return
+   }
+   const y=win.querySelector('.body,.grid')?.scrollTop||0;
    if(session){
      const body=session.active==='pc'?spreadsheet():session.active==='win'?guide():session.active==='intranet'?QX.vistaIntranetPC({esc}):'';
      win.innerHTML=session.html({body,icon,esc,lab:true})
-   }else win.innerHTML=mode==='list'?list():bank();
+   }else win.innerHTML=bank();
    modal.className=mode;modal.hidden=false;shown=true;
-   let scroll=win.querySelector('.body,.paper,.grid');if(scroll)scroll.scrollTop=y
+   let scroll=win.querySelector('.body,.grid');if(scroll)scroll.scrollTop=y
  }
- function mark(k){if(!L.sent){L.rows[idx].mark=k;render();win.querySelector('.active')?.scrollIntoView({block:'nearest'})}}
  function focus(row,col){
    let el=win.querySelector(`[data-idx="${row}"][data-col="${col}"]`);if(el){el.focus();el.select?.()}
  }
@@ -194,6 +205,22 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    a.download='Q-express_Lote_'+L.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
  }
  function execute(cmd){
+   if(reading()){
+     if(cmd==='close')return close();
+     if(guia.command(cmd)){draw();return}
+     if(mode==='D1'&&(cmd==='present'||cmd==='boardPut')){
+       if(cmd==='present'&&!O.present())return;
+       L.taken=false;O.dirty();guia.bankView();close();return
+     }
+     if(!L.sent&&cmd.startsWith('mark:')){
+       const [,code,value]=cmd.split(':'),row=L.rows.find(r=>r.q.code===code),mark=QX.fases.indexOf(value);
+       if(row&&mark>0){
+         row.mark=row.mark===mark?0:mark;
+         O.dirty();foley('lapiz');render()
+       }
+     }
+     return
+   }
    if(cmd.startsWith('xp:')&&session){
      if(session.command(cmd)==='exit'){close();return}
      mode=session.active==='pc'?'sheet':'pc';
@@ -214,13 +241,13 @@ QX.paneles=function(O,sim,avisar,clear,draw){
    else if(cmd==='csv')exportCSV();
    else if(cmd==='draft'){V.saved=true;$('totals').textContent=total();avisar('Borrador guardado. Usa Enviar inventario para presentar la planilla.','ok')}
    else if(cmd==='record'){if(O.record())$('totals').textContent=total()}
-   else if(cmd==='lot'){if(O.newLot()){idx=0;render()}}
-   else if(cmd==='send'){if(O.present())render()}
+   else if(cmd==='lot'){
+     if(L.taken)return avisar('Devuelve la tablilla en D1 antes de iniciar otro lote','aviso');
+     if(O.newLot())render()
+   }
    else if(cmd==='all'){for(let t of O.canales)if(t.tipo==='camión'&&!t.busy&&!t.box&&!L.rows[t.k].received)O.transfer(t,null,true);render()}
    else if(cmd.startsWith('recv')){O.transfer(O.canales[+cmd.at(-1)*3+2],null,true);render()}
    else if(cmd.startsWith('tab')){tab=+cmd.at(-1);render();win.querySelector('.body').scrollTop=0}
-   else if(cmd.startsWith('row')){idx=+cmd.at(-1);render()}
-   else if(cmd.startsWith('pen'))mark(+cmd.at(-1));
    draw()
  }
  win.onclick=e=>{const b=e.target.closest('[data-do],[data-c]');if(b&&!b.disabled)execute(b.dataset.do||b.dataset.c)};
@@ -242,6 +269,11 @@ QX.paneles=function(O,sim,avisar,clear,draw){
  }
  win.onfocusin=e=>formula(e.target);
  function key(e){
+   if(reading()){
+     e.preventDefault();
+     if(!e.repeat){guia.key(e);if(reading())render()}
+     return
+   }
    if(session&&e.code==='F8'){e.preventDefault();execute('xp:abrir:intranet');return}
    if(session?.key(e,win))return;
    if(e.code==='Escape'){e.preventDefault();close();return}
@@ -254,13 +286,6 @@ QX.paneles=function(O,sim,avisar,clear,draw){
      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();focus(row,Math.max(0,Math.min(3,col+(e.key==='ArrowRight'?1:-1))))}
      if(e.code==='KeyE'&&col===3&&!e.repeat){e.preventDefault();el.click()}
      return
-   }
-   if(mode==='list'){
-     const row=L.rows[idx];
-     if(['ArrowDown','ArrowUp'].includes(e.key)){idx=(idx+(e.key==='ArrowDown'?1:2))%3;render();win.querySelector('.active')?.scrollIntoView({block:'nearest'})}
-     else if(['KeyE','ArrowLeft','ArrowRight'].includes(e.code)&&!e.repeat)mark((row.mark+(e.code==='ArrowLeft'?3:1))%4);
-     else if(e.code==='KeyT')close();else if(e.code==='Enter'&&!e.repeat)execute('send');else return;
-     e.preventDefault();return
    }
    if(mode==='bank'&&e.key==='F2'){close();e.preventDefault();return}
    if(el.tagName==='INPUT'||el.tagName==='SELECT')return;

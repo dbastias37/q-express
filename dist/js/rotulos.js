@@ -32,6 +32,7 @@ QX.rotulos=function(O,{sim,im,logo}={}){
  const all=sheet.getContext('2d'),cache=new Map(),changes=new Map();
  const P='#103b46',A='#ffba39',W='#ffffff',M='#78dfba',B='#1b4651';
  const r={sheet,version:0,pull(){const a=Array.from(changes.values());changes.clear();return a},update,turnos};
+ if(O.actors.guiaMano&&QX.guiaD1)r.guia=O.guiaD1=QX.guiaD1(O,sim,im,logo);
  function paint(key,sig,cb){
   const emergency=QX.pantallaEnergia?.(key,O.estado);
   if(emergency)[sig,cb]=emergency;

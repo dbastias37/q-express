@@ -200,7 +200,7 @@
    }catch{}
  }
  let gestures;
- const basic=QX.paneles(O,sim,avisar,clear,()=>dirty=true);
+ const basic=QX.paneles(O,sim,avisar,clear,()=>dirty=true,foley);
  const panel=mission?QX.misionUI({O,sim,avisar,clear,draw:()=>dirty=true,basic,config,words,coarse,params,foley,soundscape}):basic;
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
  if(mission)gestures=QX.ruedaGestos({O,seat,panel,shop,avisar});
@@ -283,7 +283,9 @@
      if(emote.kind==='estres')view[2]+=Math.min(0,-.64-view[2])*emote.w;
      if(emote.kind==='risa')view[2]-=.012*emote.w*Math.sin(20*emote.t)
    }
-   O.view(...view);if(mission)panel.scene(view);const frameView=shop.render(view);render.draw(frameView[0],frameView[1],frameView[2],frameView[3]||1,still);
+   O.view(...view);if(mission)panel.scene(view);
+   else O.guiaD1?.draw(view,panel.active||shop.active);
+   const frameView=shop.render(view);render.draw(frameView[0],frameView[1],frameView[2],frameView[3]||1,still);
  }
 
  canvas.addEventListener('pointerdown',e=>{
@@ -394,7 +396,7 @@
     // Un refresco puede caer justo antes del paso fijo de física.
     // El tiempo sobrante sirve para dibujar, nunca para adelantar la simulación.
     O.fraction=Math.max(0,acc/sim.dt);
-    const animated=mission&&O.estado&&['live','prep','close'].includes(O.estado.phase);
+    const animated=!mission&&O.guiaD1?.moving||mission&&O.estado&&['live','prep','close'].includes(O.estado.phase);
     if((dirty||animated||measure||!diag.hidden)&&due(t,rate)){
      if(prev&&t-prev<1000)delta.push(t-prev);
      prev=t;total++;

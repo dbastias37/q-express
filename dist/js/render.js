@@ -373,6 +373,12 @@ QX.pintor=function(canvas,scene,assets){
  const infoTex=g.getParameter(g.TEXTURE_BINDING_2D);let revision=live?.version;
  const poolLoc=U('fluid'),bottleLoc=U('bottle');
  const toyUniform=U('toyPose');g.uniform4f(toyUniform,0,0,1,0);
+ // La hoja ocupa una textura propia. Comparte la unidad de impresos y se
+ // actualiza solo si cambia la página, una anotación o el foco de lectura.
+ const guia=live?.guia;
+ const guiaTex=guia&&upload(7,'retail',guia.paper,false,version===2);
+ let lectura=false;
+ let guiaVersion=guia?.version;
  const powerTexture=QX.powerArt?upload(7,'retail',QX.powerArt,false,true):null;
  const booksTexture=upload(7,'retail',QX.arteLibreria(),false,true);
  const toyTexture=upload(7,'retail',QX.arteDopamine(),false,true);
@@ -408,6 +414,18 @@ QX.pintor=function(canvas,scene,assets){
      g.activeTexture(g.TEXTURE0+6);g.bindTexture(g.TEXTURE_2D,infoTex);
      for(let [x,y,src] of live.pull())g.texSubImage2D(g.TEXTURE_2D,0,x,y,g.RGBA,g.UNSIGNED_BYTE,src);
      revision=live.version
+   }
+   if(guia&&guiaVersion!==guia.version){
+     g.activeTexture(g.TEXTURE0+7);g.bindTexture(g.TEXTURE_2D,guiaTex);
+     g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,guia.paper);
+     if(version===2){
+       if(lectura!==guia.reading){
+         lectura=guia.reading;
+         g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,lectura?g.LINEAR:g.LINEAR_MIPMAP_LINEAR)
+       }
+       if(!lectura)g.generateMipmap(g.TEXTURE_2D)
+     }
+     guiaVersion=guia.version
    }
    const asp=canvas.width/canvas.height,F=1.456*scale*Math.min(1,asp/1.13);
    g.uniform2fv(shiftLoc,scene.inspection||[0,0]);
@@ -451,7 +469,7 @@ QX.pintor=function(canvas,scene,assets){
     if(actor&&(!actor.visible||!actor.hand&&!frustum.intersectsSphere(actor.tx,actor.door.y,actor.tz,actor.radius||.74)))continue;
     if(b.leaf<0&&!frustum.intersectsSphere(...b.mid,b.r))continue;
     if(b.toyBatch!==toyBatch){
-      flush();toyBatch=b.toyBatch;g.bindTexture(g.TEXTURE_2D,toyBatch===3?powerTexture:toyBatch===2?booksTexture:toyBatch?toyTexture:originalTexture)
+      flush();toyBatch=b.toyBatch;g.bindTexture(g.TEXTURE_2D,toyBatch===4?guiaTex:toyBatch===3?powerTexture:toyBatch===2?booksTexture:toyBatch?toyTexture:originalTexture)
     }
     if(ref?.copies||b.pass!==pass||leaf!==b.leaf||b.first!==start+count)flush();
     if(b.pass!==pass){
@@ -574,7 +592,9 @@ QX.lotes=function(scene,assets,map,dividir=false){
    if(c.tag==='pulsador-antiguo')continue;
    let id=types[c.m]||0,pass=id===40?1.98:id===34?1.3:id===35?1.85:id===9?2:id===10?1:id===25?1.2:id===26?1.4:id===27?1.6:0;
    const mid=c.v[0].map((v,k)=>(v+c.v[2][k])/2);
-   const toyBatch=id===33?(c.key?.startsWith('@elec')?3:c.key?.startsWith('@l18')?2:1):0;let name=('s'+toyBatch+'_')+pass+'_'+(c.hoja>=0?'door'+c.hoja:extents(mid,0)+'_'+extents(mid,2)+'_'+Math.floor(mid[1]/3.75));
+   const guia=c.key==='@despachoD1';
+   if(guia)id=33;
+   const toyBatch=guia?4:id===33?(c.key?.startsWith('@elec')?3:c.key?.startsWith('@l18')?2:1):0;let name=('s'+toyBatch+'_')+pass+'_'+(c.hoja>=0?'door'+c.hoja:extents(mid,0)+'_'+extents(mid,2)+'_'+Math.floor(mid[1]/3.75));
    // La serigrafía y los efectos conservan su pasada y sus UV originales.
    const fondo21=dividir&&c.hoja<0&&!c.key&&((id<=6&&id!==4)||id===12);
    if(fondo21)name='entorno_'+name;
@@ -593,7 +613,8 @@ QX.lotes=function(scene,assets,map,dividir=false){
      if(c.slice)[u,v]=c.slice[j];
      let au=(t?pt[2]:pt[0])/side,av=(h?pt[2]:pt[1])/side;
      let lx=-1,ly=-1;
-     if(art){
+     if(guia){au=u;av=1-v}
+     else if(art){
        const [x,y,w,z]=art,[i,a,d,e]=c.uv||[0,0,1,1];
        // El margen se aplica antes del recorte del dibujo para conservar
        // la continuidad entre las distintas caras de un mismo envoltorio.

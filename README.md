@@ -203,6 +203,14 @@ El barrio se genera por módulos. La distribución de cada edificio se mantiene 
 | Pudahuel | 304 | 124 | 85 | 428 |
 | Campaña | 1.196 | 499 | 324 | 1.695 |
 
+## Guía de despacho en D1
+
+Cuando llegue el camión, apunta al soporte de Documentos y pulsa **E**. La mano izquierda sostiene la tablilla. Pulsa **T** para bajarla y seguir trabajando con la derecha. Vuelve a pulsar **T** para leer la guía y marcar cada fila con el ratón, el tacto o las flechas y **E**. Para lotes de más de seis bultos, pasa de hoja con la rueda, Re Pág y Av Pág o los controles del pie. **Anexo** reúne la auditoría y las tareas de cierre.
+
+En Dúo hay una tablilla por lote. Para recibirla, apunta al compañero y pulsa **E**. Si también lleva una caja, usa **Mayús + E** para tomar la tablilla. Cada marca queda guardada al cambiar de manos.
+
+Vuelve al mismo soporte y pulsa **E**. **Entregar lista** presenta la guía completa, devuelve la tablilla con sus hojas y registra el acuse. **Devolver tablilla** permite dejar una guía incompleta sin presentar o devolver la copia ya firmada. Para corregir una entrega, recoge el conjunto en D1, cambia las marcas y elige **Actualizar lista**.
+
 ## De las siete de la mañana al cierre
 
 1. Apunta al lector de huella de **Personal**, pulsa **E** una vez para marcar tu entrada. Recibe el camión. Retira la orden en D1, descarga, ubica las cajas en Llegadas y revisa la tablilla. Concilia los códigos, pesos y ubicaciones en el PC. Usa el contador y la acción para ir a las pendientes en listas largas.
@@ -258,7 +266,7 @@ Si el puerto está ocupado, usa `node servidor.cjs --port 8090`. Si juegas por r
 | Bolsillo de juguetes | Q abre la rueda. Centro o 0 para guardar | Toca Bolsillo y luego un sector |
 | Completar texto y avanzar | E o clic por separado | Toca la frase o el botón |
 | Cambiar jugador en Dúo por turnos | Tab con el panel cerrado | Cambiar jugador |
-| Abrir la tablilla compartida | T, después de recibir la orden | Icono de tablilla |
+| Subir o bajar la tablilla que llevas | T | Icono de tablilla o Bajar |
 | Ver el celular | R fuera del visor de objetos | Toca la calificación con la estrella |
 | Música | M para pausar o reanudar, Mayús + M para cambiar de pista | Ayuda y controles de audio |
 | Consultar ayudas | H muestra u oculta la flecha y los consejos de práctica | Ayuda o el retrato de Vero |

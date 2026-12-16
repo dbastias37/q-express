@@ -850,7 +850,7 @@
    const t=up?dur:s?.truck==='entrando'?o.visualMs:s?.truck==='saliendo'?dur-o.visualMs+s.truckAt:0;
    pose(actors.porton,0,4.4*ease(clamp(t/open)),0);actors.porton.visible=t<open;
    pose(actors.camion,0,0,-16*(1-ease(clamp((t-open)/(dur-open)))));actors.camion.visible=t>=open;
-   actors.tablilla.visible=up&&!s.order;
+   actors.tablilla.visible=up&&s.boardOwner==null;
    pose(actors.ordenD1,19.17,1.155,5.6);actors.ordenD1.visible=actors.tablilla.visible;
  }
  // El tiempo de atención se congela al vaciar el hall. El reloj de operaciones
@@ -1060,6 +1060,7 @@
      const w=s.players[1-s.i];
      const dt=lastTime<0?1/60:clamp((O.frame-lastTime)/60,0,.25);lastTime=O.frame;
      for(const k of rig)a[k].visible=false;
+   if(a.guiaDuo)a.guiaDuo.visible=false;
      if(w){
      const target=track?track.read(O.frame):w;
      const dx=target.x-other.x,dz=target.z-other.z;
@@ -1073,9 +1074,23 @@
      if(visible){
        const entrega=s.shift?.handOff;
        const hablando=entrega?.i===w.id&&s.clock-entrega.at<1600||w.receipt&&s.clock-w.receipt.at<1200;
+       const board=s.boardOwner===w.id&&a.guiaDuo;
+       const emote=!cargo&&other.grip<.01&&gestures.pose(w.id);
+       const left=[-.319,1.089+.015*Math.cos(other.phase*2)*other.walk,-.318];
+       if(board&&(!emote||['apuntar','saludo'].includes(emote.kind))){
+         // Anclar el canto a la palma. El brazo sigue la posición con la misma
+         // cinemática que el resto de los objetos del compañero.
+         if(emote){left[0]=-.307;left[1]=.86;left[2]=-.06}
+         const x=left[0]+.126,y=left[1]+.059,z=left[2]-.122;
+         pose(board,other.x+x*cos(other.yaw)+z*sin(other.yaw),other.y+y,
+              other.z-x*sin(other.yaw)+z*cos(other.yaw),other.yaw);
+         board.pitch=-.90
+       }
        persona(O,'colega',other,{
+         hands:board&&!emote?d=>d<0?{pos:left,pitch:-.52,roll:1.12}:null:null,
+         center:board&&cargo?[.17,1.135,-.38]:null,
          ...w.trabajador22,hablando,box:cargo,held:w.life?.held||remoteLabel||w.receipt||w.bundle,
-         emote:!cargo&&other.grip<.01&&gestures.pose(w.id)
+         emote
        },dt)
      }
      else if(cargo)a['c'+cargo.j].visible=false;
@@ -1100,6 +1115,7 @@
        const [eye,yaw,pitch]=view||[sim.camera(),sim.player.yaw,sim.player.pitch];
        v.door.y+=bounce;
        for(let d of [-1,1]){
+         if(d<0&&s.boardOwner===s.i)continue;
          const glove=a['primera'+d],X=d*(u.w*.5+.040),Y=u.h*.43,Z=u.d*.5-.065;
          const z=Y*sv+Z*cv;
          const grip=[v.tx+c*X+h*z,v.door.y+Y*cv-Z*sv,v.tz-h*X+c*z],angle=atan2(h,c);

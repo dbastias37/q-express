@@ -41,9 +41,22 @@ function suggest(s,solo=false,touch=false){
  const scale=any('peso')||any('peso6')||boxes.find(v=>v.loc.startsWith('pesoM'));
  const pending=rows.find(v=>!v.received&&!v.missing&&!s.trip.some(j=>j.code===v.codigo));
  const wrong=s.differences.find(m=>m.includes('tablilla'));
- const useList=touch?'Toca la tablilla arriba':'Pulsa T';
  const pause=(step,text)=>next(step,text);
  const down=(step,text)=>choose(step,text,'D1','D1 · Documentos');
+ // La flecha sigue al portador o al soporte. Solo quien ya la lleva puede alzarla con T.
+ function receiveBoard(){
+   if(!other||s.boardOwner!==other.id)return;
+   const who='J'+(other.id+1),action=peerItem?'Mantén Mayús y pulsa E':'Pulsa E';
+   const where=s.online?.[other.id]===false?'Ve a la última posición de '+who:'Acércate y apunta a '+who;
+   return choose('Recibir la tablilla',where+'. '+action+' para tomar la tablilla.',QX.puntoEntrega(other),who+' · Tablilla')
+ }
+ function annotate(step,text){
+   if(s.boardOwner==null)return down(step,'Recoge la tablilla en D1 con E y '+text);
+   return receiveBoard()||next(step,(touch?'Toca el icono de la tablilla':'Pulsa T')+' y '+text,'list')
+ }
+ function returnBoard(){
+   return receiveBoard()||down('Devolver la tablilla','Vuelve a D1, pulsa E y elige «Devolver tablilla». El chofer ya firmó la guía.')
+ }
  const desk=(step,text)=>{
    if(D||!s.camp)return choose(step,text,'pc','PC · Despacho');
    const nearest=QX.puestos.reduce((best,m)=>Math.abs(me.x-m.x)<Math.abs(me.x-best.x)?m:best).i+1;
@@ -94,7 +107,9 @@ function suggest(s,solo=false,touch=false){
    if(D){
      if(tray)return grab('Recoger en Llegadas',tray,'Baja por la escalera y retira '+tray.id+' de '+codeOf(tray.loc)+'.');
      if(trans)return choose('Recoger en Llegadas','Baja y recoge '+trans.code+' en la salida de A.',trans.to,codeOf(trans.to));
-     if(!s.order||!s.delivered||wrong||closing)return down(step,!s.order?'Baja a D1 y pide la orden al chofer cuando suene la bocina.':closing&&!s.tasks.length?'Baja a D1 y libera el camión.':'Baja a revisar la tablilla y entrega la lista en D1.');
+     if(!s.order)return down(step,'Baja a D1. Cuando suene la bocina, toma la tablilla con E.');
+     if(!s.delivered||wrong)return receiveBoard()||down(step,'Baja a D1 para revisar la guía y entregar la tablilla con la lista.');
+     if(closing)return down(step,s.tasks[0]||'Baja a D1 y pulsa E para liberar el camión.');
      const o=list[0];
      return window('Volver a Atención',o?.win||(o?.type==='envio'?4:1),o?'Baja al mesón para atender el turno '+o.no+' · '+o.code+'.':'Baja a Atención y vigila los próximos turnos.');
    }
@@ -134,9 +149,9 @@ function suggest(s,solo=false,touch=false){
  if(duda&&!D&&!h){
    if(other?.label16===duda.id)return handoff();
    if(me.label16)return grab('Corregir rótulo',duda,'Vuelve al bulto '+duda.id+' y pulsa E para pegar la etiqueta.');
-   if(row(duda)?.mark!=='Revisar')return next('⚠ Por revisar',useList+' y marca Revisar en '+duda.id+'.','list');
+   if(row(duda)?.mark!=='Revisar')return annotate('⚠ Por revisar','marca Revisar en '+duda.id+'.');
    if(!s.observed16)return grab('Cotejar el sello',duda,'Apunta a '+duda.id+' y pulsa E para comparar el rótulo con la orden.');
-   return down('Imprimir rótulo','En D1 elige el código que coincide con el sello de origen.')
+   return receiveBoard()||down('Imprimir rótulo','Pulsa E en D1 y elige el código que coincide con el sello de origen.')
  }
  if(me.receipt)return window('Entregar el recibo',me.receipt.win,'La caja se queda en la sucursal. Mira al cliente en la '+QX.numero(me.receipt.win)+' y pulsa E para pasarle el recibo de '+me.receipt.code+'.');
  if(s.drawers&&(!D||one&&me.bundle)&&!h&&!tag&&!me.life.held){
@@ -147,6 +162,10 @@ function suggest(s,solo=false,touch=false){
      if(q)return {...choose('Embalaje · '+QX.numero(w),q.title+'. '+q.detail+'.',q.target,q.op==='pour'?'Plumavit':q.title),packing:job.code}
    }
  }
+ if(closing&&s.cases?.G?.status==='pendiente'&&s.cargadaG&&s.tasks.length===Number(s.boardOwner!=null))
+   return receiveBoard()||down('Cotejar referencia','Pulsa E en D1 y coteja '+s.cases.G.code+' con el comprobante antes de liberar el camión.');
+ if(s.delivered&&s.boardOwner!=null&&!wrong&&rows.every(v=>v.mark===v.ack)&&
+    (s.shift?.morning||closing&&s.tasks.length===1))return returnBoard();
  if(s.shift?.ready)return sign(true);
  if(s.shift&&closing&&!s.locked&&(!s.tasks.length||s.truck!=='listo')&&!h&&!tag){
    if(s.shift.people.some(p=>p.z>-.6-QX.local.frente))return pause('Último cliente','Espera a que salga la última persona antes de girar el cartel.');
@@ -160,7 +179,7 @@ function suggest(s,solo=false,touch=false){
  if(closing&&s.truck==='saliendo')return pause('Salida','Cuando salga el camión, cierra el local y firma en el lector de Personal.');
  if(!s.order){
    if(D)return cross('Orden de carga');
-   return down('Orden de carga',s.truck==='listo'?'¡La bocina! Acércate a la ventanilla D1 y recibe la orden con E.':'Busca D1 al extremo derecho del mesón. Espera la bocina del camión.')
+   return down('Orden de carga',s.truck==='listo'?'¡La bocina! Pulsa E en D1 para tomar la tablilla con la guía de despacho.':'Busca D1 al extremo derecho del mesón. Espera la bocina del camión.')
  }
  if(tag){
    return choose('Pegar la guía','Con la guía en mano, mira la caja '+tag.id+' y pulsa E para pegarla.',tag.floor||tag.loc,'Caja '+tag.id)
@@ -245,7 +264,7 @@ function suggest(s,solo=false,touch=false){
  if(!order&&!first&&!unmarked){
    const alt=list.filter(o=>o!==pick).map(atWindow).find(Boolean);if(alt)return alt
  }
- if(unmarked)return next('Anotar la llegada',useList+' y marca Conforme en '+unmarked.codigo+'. '+(unmarked.direct?'Quedó como «Directo» en el PC porque la entregaste sin usar repisa.':'Primera repisa · '+unmarked.codigo+' en '+unmarked.first+'.'),'list');
+ if(unmarked)return annotate('Anotar la llegada','marca Conforme en '+unmarked.codigo+'. '+(unmarked.direct?'Quedó como «Directo» en el PC porque la entregaste sin usar repisa.':'Primera repisa · '+unmarked.codigo+' en '+unmarked.first+'.'));
  if(first)return grab('Recibir de Despacho',first,'Retira '+first.id+' de '+codeOf(first.loc)+' con E. Puedes almacenarla en una repisa hasta que llegue su turno.');
  if(tray)return grab('Vaciar el conducto',tray,'Saca '+tray.id+' de '+codeOf(tray.loc)+' con E.');
  if(loose)return grab('Recuperar caja',loose,'Recoge '+loose.id+' para completar '+(loose.pass?'la devolución.':'el envío.'));
@@ -255,14 +274,14 @@ function suggest(s,solo=false,touch=false){
    if(peerItem&&!pending&&!boca&&!incoming&&!trans)return handoff();
    return cross('Descarga pendiente')
  }
- if(rows.some(v=>v.missing&&v.mark!=='Falta'))return next('Revisar faltante',useList+' y marca Falta en el código que no venía en el camión.','list');
- if(!marked)return next('Resolver la lista',useList+'. Revisa las llegadas antes de firmar.','list');
- if(!s.delivered||wrong||rows.some(v=>v.ack!==v.mark))return down('Presentar la lista',wrong?'Corrige el código en D1 y actualiza la lista.':'Lleva la tablilla a Documentos. Pulsa E en D1 y elige Entregar lista para obtener el acuse.');
+ if(rows.some(v=>v.missing&&v.mark!=='Falta'))return annotate('Revisar faltante','marca Falta en el código que no venía en el camión.');
+ if(!marked)return annotate('Resolver la lista','revisa las llegadas antes de firmar.');
+ if(!s.delivered||wrong||rows.some(v=>v.ack!==v.mark))return receiveBoard()||down('Presentar la lista',wrong?'Corrige el código en D1 y vuelve a entregar la lista.':'Pulsa E en D1 y elige «Entregar lista». El chofer recibe la tablilla con la guía y firma el acuse.');
  if(cargo||incoming||boca||boxes.some(b=>b.floor?.y>2))return cross('Subir a Despacho');
  if(s.trip.some(j=>!j.to))return pause('Cargar al camión','Espera la confirmación de carga.');
  if(!s.sent||s.differences.length)return cross('Auditoría');
  if(peerItem)return handoff();
- if(closing)return down('Liberar el camión',s.tasks[0]||'Documentos en orden. Pulsa E en D1 y elige Liberar camión.');
+ if(closing)return down('Liberar el camión',s.tasks[0]||'Documentos en orden. Pulsa E en D1 para liberar el camión.');
  return pause('Vigilar la fila',QX.distribucion)
 }
 QX.consejo=suggest;
@@ -303,9 +322,10 @@ QX.ayudaPanel=function(s,mode,w,dest){
  if(!s?.order)return at('Primero retira la orden en D1. Ahí están los códigos declarados por el chofer.');
  const diff=s.differences,rows=s.rows;
  if(mode==='list'||mode==='D1'){
+   if(mode==='D1'&&s.cases?.G?.status==='pendiente'&&s.cargadaG)return at('Compara la referencia de '+s.cases.G.code+' con el comprobante. Rectifícala antes de liberar el camión.','rectify16:'+s.cases.G.code);
    if(s.shift&&mode==='D1'&&s.phase==='close'&&!s.tasks.length)return at('Libera el camión. '+(s.locked?'Después marca tu huella en Personal.':'Gira el cartel de entrada y marca tu huella en Personal.'),'release');
    if(mode==='D1'&&s.phase==='close'&&!s.tasks.length)return at('Ya cuadró todo. Libera el camión.'+(s.one||!s.practice?' Cuando salga, cierra el local y marca tu huella en Personal.':' Cuando salga, marquen su huella en Personal.'),'release');
-   if(s.stats?.delivered&&pendingVisit(s,s.players[s.i]))return at('Cierra la tablilla y completa las visitas a las tiendas. Hay una muestra gratis en cada una.','close');
+   if(s.stats?.delivered&&pendingVisit(s,s.players[s.i]))return at('Baja la tablilla y completa las visitas a las tiendas. Hay una muestra gratis en cada una.','close');
    const wrong=diff.find(x=>x.includes('tablilla'))?.split(' ')[0];
    const next=rows.find(v=>(v.first||v.direct)&&v.mark!=='Conforme');
    if(next?.direct)return at('Entregaste '+next.codigo+' directo al cliente. Marca Conforme en la lista. En el PC figura como «Directo».','mark:'+next.codigo+':Conforme',next.codigo);
@@ -313,11 +333,14 @@ QX.ayudaPanel=function(s,mode,w,dest){
    if(wrong&&rows.some(v=>v.codigo===wrong&&v.ack===v.mark))return at('El acuse de '+wrong+' no coincide. Comprueba lo que llegó, corrige la marca y vuelve a presentar en D1.','',wrong);
    if(!s.downloaded||!s.canAudit&&rows.some(v=>!v.first&&!v.direct&&!v.pass&&v.mark!=='Conforme')){
      if(s.one&&s.practice&&s.list.some(o=>o.type==='retiro'))return at('Vuelve a la '+QX.numero(1)+' para revisar la boleta y entregar la caja. Después podrás marcar Conforme.','close');
-     return at(rows.some(v=>v.first||v.direct)?'Ya anotaste la llegada. Guarda y vuelve por la siguiente caja.':'Cierra la tablilla y sube a Despacho. Pide cada caja por B y envíala abajo por A.','close')
+     return at(rows.some(v=>v.first||v.direct)?'Ya anotaste la llegada. Baja la tablilla con T y vuelve por la siguiente caja.':'Con T subes y bajas la tablilla. Te queda libre la mano derecha. Sube a Despacho, pide cada caja por B y envíala abajo por A.','close')
    }
    if(rows.some(v=>!v.mark||v.mark==='Revisar'))return at('Marca cada llegada. Usa Falta solo para un código ausente del camión.');
-   if(s.delivered&&rows.every(v=>v.ack===v.mark))return at(s.sent&&!diff.length?'La lista y el inventario ya cuadran.':'El chofer ya firmó. En cualquier PC abre Inicio → Inventario de Despacho y envía la planilla.','close');
-   return mode==='D1'?at('Comprueba las marcas y entrega la lista. El acuse del chofer permite enviar el inventario desde cualquier PC.','present'):at('Lista marcada. Guarda y vuelve a D1. Ahí debes entregar la lista al chofer.','close')
+   if(s.delivered&&rows.every(v=>v.ack===v.mark)){
+     if(s.boardOwner===s.i&&mode==='D1')return at('El chofer ya firmó la guía. Elige «Devolver tablilla» para dejarla en D1.','boardPut');
+     return at(s.sent&&!diff.length?'La lista y el inventario ya cuadran.':'El chofer ya firmó. En cualquier PC abre Inicio → Inventario de Despacho y envía la planilla.','close')
+   }
+   return mode==='D1'?at('Elige «Entregar lista» para devolver la tablilla con la guía. El acuse te permite enviar el inventario desde cualquier PC.','present'):at('Baja la tablilla con T. Vuelve a D1 y pulsa E para entregar la lista al chofer.','close')
  }
  if(mode==='win'&&s.delivered&&(!s.sent||diff.length)&&!s.list.length&&s.canAudit){
    return at('Abre Inicio y elige Inventario de Despacho para completar la planilla.','xp:menu')

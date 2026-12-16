@@ -191,7 +191,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  const declared=()=>day().descarga&&s.t<ms(day().descarga.enS)?day().cargaDeclarada.slice(0,2):day().cargaDeclarada;
  const loaded=()=>declared().every(d=>!s.box[d.codigo]||s.box[d.codigo].received);
  const stage=o=>modern()?(o.calledAt!=null&&s.t-o.calledAt>=red+(campaña()?sede().i*5500+(s.box[o.code].pack?22000:0):0)?1:0):s.t-o.at>=red?2:s.t-o.at>=orange?1:0;
- const ready=()=>!!(s.order&&s.truck==='listo'&&s.list&&s.sent&&compare().every(a=>a.ok)&&
+ const ready=()=>!!(s.order&&s.boardOwner==null&&s.truck==='listo'&&s.list&&s.sent&&compare().every(a=>a.ok)&&
    declared().every(d=>!s.box[d.codigo]||/^L[1-9]\./.test(s.box[d.codigo].loc)));
  const log=(kind,code='',v=0,priv=null,reward=null)=>{
    s.events.push({id:++s.seq,kind,code,v,at:s.clock,priv,...reward&&{reward}});if(s.events.length>40)s.events.shift()
@@ -233,7 +233,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    // Los identificadores de acciones pertenecen a una jornada concreta.
    s.seen={};
    Object.assign(s,{phase:'prep',t:0,clock:0,orders:[],box:{},events:[],trip:[],costs:[],docs:{},draft:{},list:null,sent:null,
-    bill:[],numbers:s.day>0,truck:'fuera',truckAt:0,order:false,
+    bill:[],numbers:s.day>0,truck:'fuera',truckAt:0,order:false,boardOwner:null,
     damage:[],visitas:{},locked:false,closed:s.players.map(()=>false),votes:s.players.map(()=>null),doors:{},admission:true,issued:0,logbook:[],saved:false});
    for(let p of s.players)Object.assign(p,QX.inicioOperador(p.id),{punched:false,receipt:null,bundle:null,label16:null});
    // El saldo del inicio ya incluye el sueldo y las compras de días anteriores.
@@ -304,6 +304,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    s.events=(s.events||[]).filter(e=>!['relevo','caida','permiso','encuentro','activo'].includes(e.kind))
  }
  if(!state)prepare();else if(!s.players[0].life)QX.tienda.reset(s);
+ // Las salas anteriores guardaban la orden y sus marcas, sin portador.
+ // Su tablilla queda disponible en D1 y el acuse se conserva.
+ if(!s.order||s.truck!=='listo'||!Number.isInteger(s.boardOwner)||!s.players[s.boardOwner])s.boardOwner=null;
  // Una partida guardada con gente en la fila conserva sus turnos, pasos y asientos.
  if(state)for(const p of s.people||[])if(p.base==null){
    const o=s.orders.find(o=>o.no===p.no);
@@ -569,7 +572,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.cases?.R&&s.cases.R.status!=='resuelta')fail(s.cases.R.code+' · Por revisar. Marca Revisar en la tablilla, mira la etiqueta de la caja y vuelve a D1.');
    check(loaded(),'Descarga pendiente en B. La firma no reemplaza las cajas.');
    check(declared().every(d=>['Conforme','Falta'].includes(s.docs[d.codigo])),'Resuelve las filas sin marcar o en revisión');
-   s.list=copy(s.docs);audit();log('acuse');return 'Chofer · Recibido. Les dejo una copia. Espero las salidas.'
+   s.list=copy(s.docs);s.boardOwner=null;audit();log('acuse');return 'Chofer · Guía y tablilla recibidas. Espero las salidas.'
  }
  function record(){
    check(s.list,'Falta presentar la lista al chofer en D1');
@@ -602,6 +605,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    for(const a of compare())if(!a.ok&&!a.pending)tasks.push(a.code+' · '+a.why);
    if(!s.list&&!tasks.some(v=>v.includes('Presentar lista')))tasks.push('Presentar lista en D1');
+   if(s.list&&s.boardOwner!=null)tasks.push('J'+(s.boardOwner+1)+' · Devolver la tablilla en D1');
    if(!s.sent&&!tasks.some(v=>v.includes('Enviar inventario')))tasks.push('Enviar inventario en el PC');
    return tasks
  }
@@ -816,7 +820,32 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      s.truck='saliendo';s.truckAt=s.clock;log('salida');return 'Chofer · ¡Nos vemos!'
    }
    check(!['saliendo','salio'].includes(s.truck),'El camión ya salió');
-   if(op==='order'){near('D1');check(!s.order&&s.truck==='listo','Espera la bocina');s.order=true;log('orden');return 'Chofer · Aquí está la orden. Espero su copia.'}
+   // Una única tablilla en la otra mano. No ocupa manoN, el bolsillo ni
+   // el lugar de etiquetas y recibos. El acuse se emite sólo al presentar.
+   if(op==='order'){
+     near('D1');check(s.truck==='listo','Espera la bocina');check(!s.order,'Ya recibieron la orden');
+     s.order=true;s.boardOwner=i;log('orden');return 'Chofer · Devuélveme la tablilla con la guía en D1.'
+   }
+   if(op==='boardTake'||op==='boardPut'){
+     near('D1');check(s.order&&s.truck==='listo','Recibe la orden en D1');
+     if(op==='boardTake'){
+       check(s.boardOwner==null,'Tu compañero lleva la tablilla');
+       s.boardOwner=i;return 'Tablilla en mano'
+     }
+     check(s.boardOwner===i,'No llevas la tablilla');
+     s.boardOwner=null;return 'Tablilla en D1 · Marcas guardadas'
+   }
+   if(op==='boardPass'){
+     check(other&&s.boardOwner===other.id,'Tu compañero no lleva la tablilla');
+     near(QX.puntoEntrega(other));check(Math.abs(p.y-other.y)<.5,'Recibe en el mismo piso');
+     s.boardOwner=i;return 'Tablilla recibida de J'+(other.id+1)
+   }
+   if(op==='mark'||op==='present'){
+     // Las ediciones anteriores compartían una copia tras el acuse. Los
+     // clientes con tablilla física identifican también las correcciones.
+     if(c.boardOwner!==undefined)check(c.boardOwner===i&&s.boardOwner===i,'Ya no llevas la tablilla');
+     else if(modern()&&(!s.list||s.boardOwner!=null||op==='present'))check(s.boardOwner===i,'Necesitas la tablilla');
+   }
    if(op==='mark'){
      check(s.order&&declared().some(d=>d.codigo===code)&&['Conforme','Falta','Revisar'].includes(x),'Fila inválida');
      check(c.previous===undefined||c.previous===(s.docs[code]??null),'La marca cambió. Revisa la fila.');
@@ -1065,7 +1094,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    return copy({i,one,emotes:gestures.sample(s),canRestart:!!s.inicio16,...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
     facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
-    doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,closed,votes,admission,trip,reason,numbers,rev,
+    doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,boardOwner:s.boardOwner,closed,votes,admission,trip,reason,numbers,rev,
     name:day().nombre,lot:day().lote,descarga:day().descarga?{...day().descarga,disponible:!!s.box[day().descarga.codigo],recibida:!!s.box[day().descarga.codigo]?.received}:null,
     list,rows,lit,boxes:publicBoxes.map(({trace,first,...rest})=>rest),
     events:s.events.filter(e=>(e.priv===null||e.priv===i)&&s.clock-e.at<3200),

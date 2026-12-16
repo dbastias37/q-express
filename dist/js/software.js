@@ -12,6 +12,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
  const booksTexture=read(QX.arteLibreria());let bookSheet=false,emergency=false;const powerTexture=QX.powerArt?read(QX.powerArt):null;
  const toyTexture=read(QX.arteDopamine()),retail=read(QX.arteOcho(1)),art=read(assets.im),illum=baked?read(assets.luz):null;
  const live=assets.live,info=live?read(live.sheet):art;
+ let guiaTex,guiaVersion=-1;
  let revision=live?.version,foreground=false,neon=0;
  let luz=1,rojo=0,verde=0,azul=0;
  const textures=[null,...['madera','hormigon','metal','kraft'].map(k=>read(QExpressMateriales.crear(k)))];
@@ -42,7 +43,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    let y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));
    if(x1<x0||y1<y0)return;
    const ma=(by-cy)/det,na=(cx-bx)/det,mb=(cy-ay)/det,nb=(ax-cx)/det;
-   const id=arr[j+9]|0,tx=id===33?(bookSheet===3?powerTexture:bookSheet?booksTexture:toyTexture):id>23?null:id>=21?retail:id===20?info:id>=14?art:textures[id],base=id<9,alpha=id===34?.23:id===35?.185:id===25?.52:id===26?.22:id===27?.33:id===9?.141:id===10?.79:1;
+   const id=arr[j+9]|0,tx=id===33?(bookSheet===4?guiaTex:bookSheet===3?powerTexture:bookSheet?booksTexture:toyTexture):id>23?null:id>=21?retail:id===20?info:id>=14?art:textures[id],base=id<9,alpha=id===34?.23:id===35?.185:id===25?.52:id===26?.22:id===27?.33:id===9?.141:id===10?.79:1;
    const red=arr[j+6]*255,green=arr[j+7]*255,blue=arr[j+8]*255;
    const lit=baked&&base&&a[5]>=0,ambient=id===7?.56+.23*arr[j+4]+.24*neon:id===8?.94+.06*neon:base?.815+.15*arr[j+4]-.061*arr[j+5]+.04*arr[j+3]:1;
    for(let y=y0;y<=y1;y++){
@@ -105,6 +106,9 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    for(let j=1;j<poly.length-1;j++)drawTri(poly[0],poly[j],poly[j+1],arr,i)
  }
  function draw(cam,yaw,pitch,scale=1,still=false){
+   if(live?.guia&&guiaVersion!==live.guia.version){
+     guiaTex=read(live.guia.paper);guiaVersion=live.guia.version
+   }
    if(live&&revision!==live.version){
     for(let [x,y,src] of live.pull()){
       const w=src.width,h=src.height,chunk=src.getContext('2d').getImageData(0,0,w,h).data;
@@ -150,7 +154,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
      foreground=!!l?.hand;
      const cv=Math.cos(l?.pitch||0),sv=Math.sin(l?.pitch||0),cr=Math.cos(l?.roll||0),sr=Math.sin(l?.roll||0),size=l?.size||1;
      if(!l&&!fr.intersectsSphere(...b.mid,b.r))continue;
-     emergency=!!ref?.emergencyLight;bookSheet=b.toyBatch===3?3:b.toyBatch===2;let arr=b.data;
+     emergency=!!ref?.emergencyLight;bookSheet=b.toyBatch>=2?b.toyBatch:false;let arr=b.data;
      stats.calls++;stats.vertices+=arr.length/14;
      const C=l?l.cos:1,S=l?l.sin:0,X=(l?l.tx:0)-cam[0],Y=(l?l.door.y:0)-cam[1],Z0=(l?l.tz:0)-cam[2];
      const n=b.plane;

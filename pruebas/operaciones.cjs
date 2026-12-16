@@ -83,7 +83,7 @@ for(let k=0;k<3;k++){
  assert(action(r,'Tomar caja',r.h/2));tick(15);assert(action(ch,'Enviar por A',.25));tick(116);
  assert.equal(dest('u'+k).box,r);go(ch.x,5.76)
 }
-go(17.86,5.61);assert.equal(action({x:18.84,y:1.10,z:5.61},'Tomar tablilla').kind,'list');
+go(17.86,5.61);assert.equal(action({x:18.84,y:1.10,z:5.61},'Tomar tablilla').kind,'D1');
 stats.recorrido={metros:+a.distance.toFixed(2),acciones:calls,registro:log.slice(),cajasEnCamion:O.remesas.slice(),pasos:O.clock};
 assert(O.newLot());assert.equal(O.lista.id,2);assert(!O.inv.sent);assert.equal(O.archives.length,1);
 go(15.7,5.71);

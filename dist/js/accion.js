@@ -61,10 +61,8 @@ QX.accion=function(sim,O,open){
    const tr=O.trayBox();
    let k=aim(16.665,1.467,4.4,.42,2.33);
    if(k!=null&&!t&&!u)offer(k+(tr ? .52 : .12),tr?'Banco de pruebas':'Generar caja','Dispensador · '+QX.numero(4),()=>open('bank'),'generator');
-   if(!u&&!t){
-     let f=aim(18.84,1.10,5.61,.425,2.1);
-     if(f!=null)offer(f,O.lista.taken?'Ver tablilla':'Tomar tablilla','Documentos · Lote '+O.lista.name,()=>open('list'),'list')
-   }
+   const f=aim(18.84,1.10,5.61,.425,2.1);
+   if(f!=null)offer(f,O.lista.taken?'Revisar y devolver tablilla':'Tomar tablilla','Documentos · Lote '+O.lista.name,()=>open('D1'),'list');
    if(u){
      for(let r of O.racks){
        for(let n=0;n<3;n++)for(let i=0;i<4;i++){
@@ -161,6 +159,12 @@ QX.accion03=function(sim,s,send,open,shift=false){
    offer(QX.puntoEntrega(other),'Recibir '+item.name+' · '+item.code,'De J'+(other.id+1)+' · Continuar tarea',
      {op:'handoff',k:item.kind,code:item.code},.08)
  }
+ if(other&&s.boardOwner===other.id&&Math.abs(p.y-other.y)<.5){
+   const junto=QX.puntoEntrega(other);
+   if(!item||shift||h||t||me.receipt||me.life.held||me.bundle||me.label16)
+     offer(junto,'Recibir tablilla de J'+(other.id+1),'Guía de despacho · '+s.lot,()=>send({op:'boardPass'}),-.09);
+   else if(best?.label.startsWith('Recibir '))best.detail+=' · Mayús + E para la tablilla'
+ }
  if(!D&&s.drawers&&s.phase==='live'&&!me.receipt&&!h&&!t&&!me.life.held){
    for(const k of QX.local.envios){
      const drawer=s.drawers[k],o=s.list.find(v=>v.win===k&&v.pack);
@@ -195,7 +199,18 @@ QX.accion03=function(sim,s,send,open,shift=false){
  }
  if(D&&!pcOff)offer('pc','Usar PC de Despacho','Inventario · Intranet',()=>open('pc'));
  if(!D){
-   offer('D1',!s.order?'Recibir orden':s.phase==='close'&&!s.tasks.length?'Liberar camión':'Documentos · D1','Lote '+s.lot,()=>!s.order?send({op:'order'},'list'):open('D1'));
+   const lote='Guía de despacho · Lote '+s.lot;
+   if(!s.order)offer('D1','Recibir orden y tablilla',lote,()=>send({op:'order'},'list'));
+   else if(s.truck==='listo'){
+     const review=s.cases?.G?.status==='pendiente'&&s.cargadaG;
+     if(s.phase==='close'&&!s.tasks.length&&!review)
+       offer('D1','Liberar camión',lote,{op:'release'});
+     else if(s.boardOwner===i)
+       offer('D1','Revisar y devolver tablilla',lote,()=>open('D1'));
+     else if(s.boardOwner==null)
+       offer('D1',review?'Cotejar referencia':'Tomar tablilla',lote,()=>send({op:'boardTake'},'D1'));
+     else offer('D1','Tablilla en manos de J'+(s.boardOwner+1),'Acércate a tu compañero para recibirla',()=>open('list'))
+   }
    for(let w=1;w<=QX.local.ventanas;w++){
      const active=s.list.filter(o=>o.win===w),o=active.find(o=>o.code===h?.id)||active[0];
      const show=()=>open(pcOff?'boot22':'win',w);

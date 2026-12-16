@@ -56,7 +56,8 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function playlist(){
    return '<section class="album10"><small>AMBIENT &nbsp; / &nbsp; '+(1+(soundscape?.index||0))+' DE '+(soundscape?.count||1)+'</small><strong>'+esc(soundscape?.title)+'</strong><div class="row">'+btn('music',musicOn?'Pausar música':'Activar música')+btn('track','Siguiente pista ›')+btn('mute',muted?'Activar sonido':'Silenciar todo')+'</div></section>'
  }
- const projections=QX.proyectar(O,sim,r);
+ const projections=QX.proyectar(O,sim,r),guia=O.guiaD1;
+ const reading=()=>mode==='list'||mode==='D1';
  document.body.classList.add('mission');if(coarse)document.body.classList.add('touch03');
  $('bank').hidden=true;$('right').hidden=true;
  $('game').insertAdjacentHTML('beforeend','<div id="desk03" hidden></div><div id="stamp04" hidden role="status"></div><div id="beacon04" hidden aria-hidden="true"><div><span id="point04"></span><svg viewBox="0 0 40 34"><path d="M3 11 14 11 14 2 26 2 26 11 37 11 20 30Z" stroke-linejoin="round"/></svg></div></div><div id="ui03"></div><div id="critical"></div><div id="offline03" hidden>Se perdió la conexión. Reconectando a la sala…</div>');
@@ -360,6 +361,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      if(['pc','win','list','D1','info','receipt','shipment'].includes(mode))close();
      $('toast').hidden=true;clear();prevHelp='';
    }
+   if(reading()&&s.boardOwner!==i)close();
    if(mode==='win')readScale();
    if(mode==='shipment'&&!s.list.some(o=>o.win===win&&o.code===receiptCode&&o.waiting))close();
    if(mode==='receipt'&&!s.list.some(o=>o.win===win&&o.code===receiptCode)){close();avisar('La boleta ya no está vigente.','aviso')}
@@ -428,6 +430,10 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }
  function open(k,w=0,code=''){
    if(k==='boot22')return electricity.focusPC(w);
+   if((k==='list'||k==='D1')&&s?.boardOwner!==i){
+     avisar(s?.boardOwner!=null?'La tablilla la lleva J'+(s.boardOwner+1)+' · Acércate para recibirla':'Recoge la tablilla en Documentos · D1');return
+   }
+   if(reading())guia.close();
    if(s&&QX.energia?.off(s)&&s.phase==='live'&&['pc','win','D1','shipment','receipt'].includes(k))return;
    if(s&&QX.energia?.boot(s)&&['pc','win'].includes(k))return electricity.focusPC(w);
    portal?.clear();
@@ -445,12 +451,15 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    clear();beacon.hidden=true;mode=k;win=k==='pc'?0:w;
    desktop=k==='win'||k==='pc'?QX.sesionPC(win):null;
    prev='';desk.hidden=false;hud.hidden=true;
+   if(reading()){guia.open(desk,k,click,foley);foley('hoja')}
    if(k==='win'||k==='pc'){camera=k==='pc'?QX.escritorio:QX.puestos[w-1];readScale();desk.style.setProperty('--progress',quietMotion?'1':'0');zoom=quietMotion?1:0;fx('open')}
    else camera=null;
    if(!camera)zoom=0;
    render();if(s)status();draw()
  }
- function close(focus=true){bandas?.hide();portal?.clear();desktop=null;talk=null;if(quietMotion){zoom=0;camera=null}mode='';desk.hidden=true;desk.replaceChildren();hud.hidden=false;clear();draw();if(s)status();if(focus)sim.centrarRaton?.()}
+ function close(focus=true){
+   if(reading()){guia.close();foley('hoja')}
+   bandas?.hide();portal?.clear();desktop=null;talk=null;if(quietMotion){zoom=0;camera=null}mode='';desk.hidden=true;desk.replaceChildren();hud.hidden=false;clear();draw();if(s)status();if(focus)sim.centrarRaton?.()}
  function exitMenu(){
    if(seat)return seat.exit();
    connection.stop();if(params?.has('visita')||params?.has('sede')||params?.has('mapa')||params?.has('laboratorio'))return link16({inicio:1});
@@ -459,6 +468,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function render(){
    if(bandas&&((front()&&mode!=='story')||mode==='room')){bandas.show(mode);return}
    bandas?.hide();
+   if(reading()){
+     const coach=showCoach()?QX.ayudaPanel(s,mode,win,dest):null;
+     if(coach&&sim.hints?.keys)coach.text=sim.hints.keys(coach.text);
+     guia.refresh(s,coach);return
+   }
    let out='',cl=mode,sub='',heading='',body='',foot='',fixed=false;
    if(mode==='seal16'){
      const R=s.cases.R;
@@ -487,7 +501,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      out=QX.cierre12({s,btn,esc,config,local:connection.solo,split:!!seat})
    }else if(mode==='info'){
      heading='Bitácora · '+floor(me);sub=s.name+' · '+(seat?'Pantalla dividida':connection.code?'Sala '+connection.code:s.one?'1 jugador':'Dúo por turnos');
-     body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 abre la pausa para los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Con <b>T</b> revisas la tablilla desde cualquier piso. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
+     body=(s.camp?'<h3>'+badge16()+' · '+s.camp.titulo+'</h3><p>'+(s.incidencias===false&&s.camp.casos?'Rótulos y referencias cotejados.':s.camp.detalle)+' '+QX.local.detalle+'</p>':'')+auditReport()+'<section class="ask11"><b>Vero · '+esc(tip?.step)+'</b><p>'+esc(helper)+'</p></section>'+playlist()+(seat?'<p>F1 abre la pausa para los dos. F6 invierte los lados. En los paneles, usa las teclas de movimiento o la cruceta para elegir y confirma con '+(seat.i?'Enter o A / ✕':'E')+'.</p>':'<p>Con <b>M</b> pausas la música y con <b>Mayús + M</b> cambias de pista.'+(s.practice?'':' Pulsa <b>R</b> para ver las reseñas.')+'</p><p>WASD para caminar, Mayús para correr. Mira con el ratón, las flechas o deslizando. Apunta y pulsa <b>E</b>. Recoge la tablilla en D1. Con <b>T</b> la subes para marcar la guía o la bajas para trabajar. Devuélvela con <b>E</b> en D1. <b>H</b> muestra las ayudas y <b>F3</b> el diagnóstico.</p>')+
       '<p><b>Gestos</b> · Con las manos libres, mantén '+(seat?.i?'R3 y mueve el stick derecho, o usa el 0 del teclado numérico y elige con J y L':'el clic de la rueda y mueve el mouse'+(seat?'':' o mantén R3 y mueve el stick derecho'))+'. Suelta para hacer el gesto. Un toque breve deja la rueda abierta.</p>'+
       '<p>La 01 está junto a la entrada. Personal queda antes de la última ventanilla, al lado de la salida. La escalera está al centro. D1 al extremo derecho del mesón. A comunica ambos pisos. B comunica con el camión.</p>'+
       '<p>Si se corta la luz, hay un tablero junto al locker y otro junto a B3. Pulsa E para abrir. Parte de 10 y aplica cada fusible a su número en orden. Usa las flechas para elegir y E para tomar, colocar o retirar. Elige la palanca a la derecha. En dúo, bajen las dos con menos de 1,5 segundos de diferencia. En solitario y por turnos, la primera queda trabada hasta bajar la segunda.</p>'+
@@ -495,31 +509,17 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
       (s.shift?'<p>El camión llega a las 07:00. Pide cada caja por B, bájala por A y guárdala en L. Entrega la lista en D1 y envía el inventario de Despacho. Cruza por Personal y gira el cartel con E junto a la entrada. Ahí comienza el tiempo de atención.</p>'+
       '<p>Llama al siguiente turno con «Llamar siguiente» en el PC. '+QX.distribucion+' Pesa en la '+QX.numero(4)+' y pega la guía. '+(s.scene>=2?'La '+QX.numero(6)+' tiene su propia balanza. ':'')+'Emite el recibo en el PC donde llamaste y entrégalo con E. Sube la caja por A y cárgala por B.</p>'+
       '<p>Puedes cerrar el cartel después del último cliente, incluso con el camión en el andén. Carga todos los envíos, libera el camión en D1 y firma la salida en el lector de huella de Personal. Al conseguir cinco estrellas puedes seguir jugando.</p>'+
-      (s.one?'':'<p>Ambos pueden terminar cualquier pedido. La tablilla, el inventario y la guía en el PC se guardan en común. Si tu compañero tiene algo en la mano, acércate y apunta hacia él para recibirlo. Cada uno firma en el lector al terminar.</p>'):
+      (s.one?'':'<p>Ambos pueden terminar cualquier pedido. Una persona lleva la tablilla. Pulsa E junto a tu compañero para recibirla o Mayús + E si también lleva una caja. El inventario y las guías del PC se comparten. Si tu compañero tiene algo en la mano, acércate y apunta hacia él para recibirlo. Cada uno firma en el lector al terminar.</p>'):
       '<p>Para un retiro, llama desde el PC '+QX.numero(1)+' y lee la boleta. Puedes entregar la caja desde A o dejarla en una repisa hasta que la pidan. Si entregas directo, revisa la fila <b>Directo</b> en el PC.</p>'+
       '<p>Sube para usar los canales B. Baja para atender y entregar la lista en D1. Cierra el local en Personal y firma en el lector.</p>'+
       (s.practice?'<p>En este tutorial puedes practicar sin límite de tiempo. Tus puntos y tu saldo de campaña se mantienen intactos.</p>':'<p>La meta es cerrar con cinco estrellas en las últimas ocho opiniones del celular desde el día 2. La medalla de oro del día requiere 90 % de rendimiento. En '+level().nombre+' cada atención vale 100 puntos antes de '+level().naranja+' s, 70 desde '+level().naranja+' s y 40 desde '+level().rojo+' s. Un abandono vale cero. Los reclamos pueden romper la ventana. La jornada termina en derrota si queda gente al cierre.</p>'))+
       (touring()?'<p>En OCHO elige una bebida o un helado y en DOPAMINE MAXXING un juguete. Cada tienda te regala una muestra. Usa E para probarlos y Q para guardar el juguete. En Para el que lee hay una lectura gratis opcional. Las muestras solo duran esta ronda.</p>':'<p>Cruza la calle para encontrar OCHO y DOPAMINE MAXXING. '+(s.one?'Recibes ':'Se reparten el sueldo y los bonos por igual. Cada uno recibe ')+QX.clp(QX.tienda.salary/s.players.length)+' por turno y '+QX.clp(QX.tienda.bonus/s.players.length)+' por trámite pagado. Cada retiro entregado y cada envío cargado suman 20 puntos de prestigio. Con esos puntos la empresa aprueba mejoras para la sucursal. Usa E para comprar, abrir o usar. Con I inspeccionas y con Q eliges o guardas juguetes. Jefatura pide mantener los mesones despejados. Guarda tus compras en el locker con E. Usa Mayús + E para compartirlo. Cada uso los desgasta. El beneficio se activa cada 90 s. El estrés alto y la energía baja reducen tu velocidad.</p>')+(seat||s.one?'':connection.solo?'<p>Tab cambia de trabajador al salir del panel. Cada uno conserva lo que lleva en la mano.</p>':btn('share','Copiar enlace de sala'))+
       (s.phase==='close'?closeReport():'')+'<div class="row">'+btn('hints',help?'Ocultar ayuda':'Mostrar ayuda')+btn('instant',instant?'Texto instantáneo ✓':'Texto progresivo')+'</div>';
      foot=(s.test?btn('repeat16','Repetir el mismo plan'):'')+btn('exit',u.volver,'quiet')+btn('close','Volver al juego','gold')
-   }else if(mode==='list'||mode==='D1'){
-     const dock=mode==='D1';
-     sub=s.name+' / Lote '+s.lot;heading=dock?'Documentos · D1':'Tablilla de Atención';
-     body=(s.camp?QX.ruta16.incidentes(s,dock,btn):'')+auditReport()+(!s.order?'<p>Espera la recepción de la orden en D1.</p>':'<div class="audit">'+
-       s.rows.map(row=>{
-        const k=row.codigo,opts=['Conforme','Revisar','Falta'];
-        return '<section data-row="'+k+'"><div><b>'+(s.cases?.R?.code===k&&s.cases.R.status!=='resuelta'?'⚠ Por revisar · ':'')+k+'</b> · '+row.canal+' · '+QX.kg(row.gramos)+'<small> '+(row.direct?'Entrega directa':row.first?'Primera repisa '+QX.sector(s.scene,row.first):'')+(row.pass?' · '+row.pass:'')+'</small></div><div class="row">'+opts.map((v,j)=>btn('mark'+':'+k+':'+v,v,row.mark===v?'selected s'+j:'light')).join('')+'</div>'+
-         (row.where?'<small>Ubicación · '+row.where+'</small>':'')+'</section>'
-       }).join('')+'</div>')+'<p class="warn">'+s.differences.join(' · ')+'</p>'+
-       (s.delivered?'<small>Acuse D1 · '+(s.rows.map(v=>v.codigo+' '+v.ack).join(' · '))+'</small>':'')+
-       (s.sent?'<small> · Inventario enviado</small>':'')+(s.phase==='close'?closeReport():'');
-     if(dock)foot=btn('present',s.delivered?'Actualizar lista':'Entregar lista','',!s.downloaded||s.rows.some(v=>!['Conforme','Falta'].includes(v.mark)))+
-      (s.phase==='close'?btn('release','Liberar camión','gold',s.tasks.length>0||s.truck!=='listo'):'');
-     else foot=btn('close','Guardar y volver','gold')
    }else if(mode!=='pc'&&mode!=='win')return;
    let coach;
    const program=desktop?desktop.active:mode;
-   if(showCoach()&&['list','D1','pc','win'].includes(program)){
+   if(showCoach()&&['pc','win'].includes(program)){
      coach=QX.ayudaPanel(s,program,win,dest);
      body='<aside class="coach04">'+portrait('atenta')+'<span><b>Vero</b> '+ink('coachText09',coach.text)+'</span></aside>'+body
    }
@@ -600,7 +600,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      'Auditoría <b>'+s.audit.ok+' / '+s.audit.total+'</b> · '+(s.differences.length?'Revisar '+esc(s.differences[0].split(' ')[0]):!s.delivered?'Lista D1':!s.sent?'Enviar inventario':'Conciliada')+'</div>':'';
    const closingHint=s.shift&&!s.locked?'Girar cartel de entrada':s.truck==='salio'?'Cerrar en Personal':s.truck==='saliendo'?'Camión saliendo…':s.tasks.length?'Revisar cierre · '+s.tasks.length:'Liberar camión en D1';
    const out='<section id="staff"><div class="inlineLogo"></div><div><small>'+(s.camp?badge16():s.name)+(s.mejorando?' · Solo medalla':'')+' · '+(s.one?'1 jugador':'J'+(i+1)+(connection.code?' · '+connection.code:''))+'</small><strong>'+floor(me)+'</strong></div><div><small>'+(s.practice?'Sin reloj':lvl.nombre)+'</small><strong>'+message+'</strong></div>'+'</section>'+
-     '<section id="quick">'+(s.test?btn('exit','Prueba · Sin progreso &nbsp; ✕','test16'):'')+(connection.solo&&!s.one?btn('swap','Cambiar jugador <kbd>Tab</kbd>'):'')+(s.order?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+(seat?'':btn('pause','<span aria-hidden="true">Ⅱ</span> Pausa','pauseQuick'))+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
+     '<section id="quick">'+(s.test?btn('exit','Prueba · Sin progreso &nbsp; ✕','test16'):'')+(connection.solo&&!s.one?btn('swap','Cambiar jugador <kbd>Tab</kbd>'):'')+(s.boardOwner===i?btn('list',icon('board')+'<span class="sr03">Tablilla</span><kbd>T</kbd>'):'')+(!s.practice?btn('reviews','<span class="stars10">★</span> '+rating()+'<span class="rText10"> Reseñas</span>','review10'):'')+(seat?'':btn('pause','<span aria-hidden="true">Ⅱ</span> Pausa','pauseQuick'))+btn('info','Ayuda')+btn('hints',icon(help?'eye':'blind')+'<span class="sr03">Alternar ayuda</span>')+'</section>'+
      '<section id="line03">'+(prep?s.players.map(v=>'<div class="fila"><b>J'+(v.id+1)+'</b><span>'+esc(s.facility?.names?.[v.id]||v.trabajador22?.nombre||'Entrada')+'</span><strong>'+(v.punched?'✓ Marcada':'Pendiente')+'</strong></div>').join(''):
        (!s.practice?'<div class="count03 prestige07">Día '+(s.camp?s.camp.dia+'/7':s.day+1)+' · '+(s.descarga?'Descarga':'Rendimiento')+' <b>'+(s.descarga?(s.descarga.recibida?'✓':s.descarga.disponible?s.descarga.codigo+' · '+s.descarga.canal:clock(s.descarga.enS*1000-s.t)):s.performance==null?'—':s.performance+' %')+'</b></div>':'')+(!marcador&&!s.practice?'<div class="count03 prestige07">Prestigio <b>'+s.prestige+' pts</b></div>':'')+(s.shift?'<div class="count03 status13">'+(s.shift.morning?(s.shift.ready?'Listo · Gira el cartel':'Camión · '+s.shift.arrivals+' cajas'):(s.shift.total-s.shift.left-s.list.length)+' / '+s.shift.total+' atendidos'+(extra?' · +'+extra+' en fila':''))+'</div>':'<div class="glass03">Vidrio <span>'+Array.from({length:lvl.resistenciaVentana},(_,j)=>'<i class="'+(j<s.damage.length?'cracked':'')+'"></i>').join('')+'</span></div>')+queue+
        '<div class="count03">Entradas '+s.stats.received+' / '+(s.rows.length||'—')+' &nbsp; · &nbsp; Cargas '+s.stats.loaded+'</div>'+audit)+'</section>'+
@@ -647,9 +647,9 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }
    if(['lost','end','balance'].includes(s?.phase))return;
    if(c.op==='power'&&result?.ok)return result;
-   if(result?.msg&&(!result.ok||!['serve','record'].includes(c.op)||c.op==='record'&&s.differences.length))avisar(result.msg,result.ok?'':'aviso');
+   if(result?.msg&&(!result.ok||!['serve','record','order','boardTake'].includes(c.op)||c.op==='record'&&s.differences.length))avisar(result.msg,result.ok?'':'aviso');
    if(!result?.ok)fx('error');
-   else fx(({read:'scanner',door:'door',lock:'key',open:'key',receipt:'paper',handoff:'paper',punch:'scanner',guideField:'key',save:'save',record:'save',draft:'key',mark:'key',order:'paper',present:'paper',print:'paper',call:'call',serve:'confirm',release:'confirm',shop:c.k==='buy'?'cash':'',buy:'cash'})[c.op]);
+   else fx(({read:'scanner',door:'door',lock:'key',open:'key',receipt:'paper',handoff:'paper',punch:'scanner',guideField:'key',save:'save',record:'save',draft:'key',order:'paper',boardPass:'paper',boardTake:'paper',boardPut:'paper',present:'paper',print:'paper',call:'call',serve:'confirm',release:'confirm',shop:c.k==='buy'?'cash':'',buy:'cash'})[c.op]);
    if(result?.ok&&c.op==='shop'&&!muted){
      const p=QX.tienda.catalogo[c.id];
      if(c.k==='bag')foley('tomar');
@@ -661,11 +661,25 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      else if(c.k==='buy'||c.k==='pick')foley('tomar');
      else foley('apoyo',p.grams*.001)
    }
-   if(result?.ok&&then){if(then==='close')close();else open(then)}
+   if(result?.ok&&c.op==='mark')foley('lapiz');
+   if(result?.ok&&then){
+     if(then==='close'){
+       if(mode||!['present','boardPut'].includes(c.op))close()
+     }else open(then)
+   }
    return result
  }
  async function click(cmd){
    if(!cmd||starting)return;
+   if(reading()){
+     if(guia.command(cmd))return;
+     if(cmd==='returnAndRelease'){
+       const placed=await send({op:'boardPut'},'close');
+       if(placed?.ok)await send({op:'release'});
+       return
+     }
+     if(cmd==='boardPut'){await send({op:'boardPut'},'close');return}
+   }
    if(cmd==='pause'){sim.pause?.();return}
    let [k,x,y]=cmd.split(':');
    if(k==='xp'){
@@ -812,7 +826,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(['mark','draft','save','record','present','release','call','receive','serve','loss'].includes(k)){
      const field=k==='mark'?'mark':k==='draft'?'entry':null;
      const previous=field?s.rows.find(row=>row.codigo===x)?.[field]??null:undefined;
-     send({op:k,k:win,code:x,x:y,previous},['release','receive','serve','present','call'].includes(k)?'close':null)
+     send({op:k,k:win,code:x,x:y,previous,...(k==='mark'||k==='present'?{boardOwner:i}:{})},['release','receive','serve','present','call'].includes(k)?'close':null)
    }
  }
  desk.onclick=ui.onclick=e=>{if(starting||bandas?.locked||bandas?.pointer(e))return;let el=e.target.closest('[data-c]');if(el&&!el.disabled)click(el.dataset.c);else if(mode==='story'&&!e.target.closest('button'))next()};
@@ -830,6 +844,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(k==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,select,textarea')){
      e.preventDefault();if(!e.repeat)click(e.shiftKey?'track':'music');return true
    }
+   if(reading()){e.preventDefault();guia.key(e);return true}
    if(k==='KeyR'&&(mode==='reviews'||(!mode&&s&&!s.practice))){e.preventDefault();if(!e.repeat)click(mode==='reviews'?'close':'reviews');return true}
    if(k==='F2'){e.preventDefault();return true}
    if(mode){
@@ -849,8 +864,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      if(mode==='trained'&&k==='Enter'){e.preventDefault();exitMenu();return true}
      if(mode==='story'&&k==='Escape'&&!pages[page].mandatory){e.preventDefault();click('skip');return true}
      if(mode==='story'&&(k==='KeyE'||k==='Enter'&&!e.target.closest?.('button'))){e.preventDefault();next()}
-     else if(k==='Escape'&&['list','D1','pc','win','info','seal16','solo','coop','duo19','config19','turnos19','tutorial','reviews','receipt','shipment'].includes(mode)){e.preventDefault();click('close')}
-     else if(mode==='list'&&k==='KeyT')close();
+     else if(k==='Escape'&&['pc','win','info','seal16','solo','coop','duo19','config19','turnos19','tutorial','reviews','receipt','shipment'].includes(mode)){e.preventDefault();click('close')}
      else if(desktop?.active==='win'&&k==='KeyE'){
        e.preventDefault();
        if(!pc()&&desk.querySelector('[data-c="call"]:not(:disabled)'))click('call');
@@ -859,7 +873,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      return true
    }
    if(k==='Tab'){e.preventDefault();if(connection.solo&&!s.one)click('swap');return true}
-   if(k==='KeyT'){e.preventDefault();if(s.order)open('list');else avisar('Recibe la orden en D1');return true}
+   if(k==='KeyT'){e.preventDefault();open('list');return true}
    if(k==='KeyH'){e.preventDefault();help=!help;status();draw();return true}
    if(k==='Escape'&&!document.pointerLockElement){open('info');return true}
    return false
@@ -980,6 +994,9 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
     const result=await connection.command({op:'emote',kind});
     if(!result?.ok&&result?.msg)avisar(result.msg)
   },
-  scene:v=>{projections.draw(v,front()?cinema:null);electricity?.draw()},step:connection.step,
+  scene:v=>{
+    projections.draw(v,front()?cinema:null);electricity?.draw();
+    guia?.draw(v,!!mode||!!electricity?.active||!!me?.bundle||!!me?.plan)
+  },step:connection.step,
   get powerActive(){return !!electricity?.active},get active(){return !!mode||netError||!!electricity?.active},get mode(){return mode},action:shift=>QX.accion03(sim,s,send,open,shift)}
 };

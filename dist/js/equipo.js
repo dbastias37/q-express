@@ -79,7 +79,11 @@ QX.partes.push(o=>{
      box(0,.02-h,.020,.136,.012,.005,A,'satin');
    })
  }
- actor('tablilla',()=>{
+ if(QX.tablilla3d){
+  actor('tablilla',()=>tilt(0,0,0,-PI/2,()=>QX.tablilla3d(o)));
+  actor('guiaMano',()=>QX.tablilla3d(o,true));
+  actor('guiaDuo',()=>QX.tablilla3d(o))
+ }else actor('tablilla',()=>{
   box(0,0,0,.297,.018,.394,'#b57747','wood',.012);
   tilt(0,.01,0,-PI/2,()=>sign('@papel',0,0,0,.266,0,.354));
   box(0,.021,-.171,.125,.022,.05,'#a2b3b9','metal',.006);

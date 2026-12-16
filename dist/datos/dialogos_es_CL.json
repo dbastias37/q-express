@@ -68,7 +68,7 @@
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Llegó el camión. Acércate a D1 y elige Recibir orden."
+        "Llegó el camión. Pulsa E en D1 para tomar la tablilla con la guía de despacho."
       ]
     },
     {
@@ -77,7 +77,7 @@
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Orden recibida. Saca {codigo} de {canal} y envíala abajo por un A libre."
+        "Con T subes y bajas la tablilla. Te queda libre la mano derecha. Saca {codigo} de {canal} y envíala abajo por un A libre."
       ]
     },
     {
@@ -95,7 +95,7 @@
       "formato": "ayuda",
       "expresion": "atenta",
       "paginas": [
-        "Marca Conforme, Revisar o Falta. Al terminar la descarga, entrega la lista en D1."
+        "Marca Conforme, Revisar o Falta en la guía. Al terminar la descarga, pulsa E en D1 y elige «Entregar lista» para devolver la tablilla con la guía."
       ]
     },
     {
