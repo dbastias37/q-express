@@ -130,7 +130,7 @@
    }
    function fail(e){
      if(failed||leaving)return;failed=true;console.error(e);
-     byId('llegada')?.remove();
+     QX.carga.retirar();
      modal.hidden=false;
      modal.innerHTML='<section><h2>No se pudo iniciar el dúo</h2><p></p><button>Volver al menú</button></section>';
      modal.querySelector('p').textContent=e.message;

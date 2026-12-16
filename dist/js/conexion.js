@@ -37,9 +37,8 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     if(auth)url.searchParams.set('sala',auth.code);
     if(writing){url.search='?mapa=1'}
     going=true;
-    const layer=document.getElementById('curtain12');
-    if(layer){layer.textContent='Traslado · '+v.name;layer.style.cssText='display:flex;opacity:1;z-index:999;animation:none;background:#02090c;position:fixed;inset:0;align-items:center;justify-content:center;color:white'}
-    setTimeout(()=>location.replace(url.href),420);return true
+    // El destino ya muestra el camión durante la carga de la nueva sede.
+    location.replace(url.href);return true
  }
  const pos=()=>{let {x,y,z,yaw,pitch}=sim.player;return {x,y,z,yaw,pitch}};
  const reset=()=>Object.assign(sim.player,view.players[player],{side:0,bob:0,phase:0,distance:0,gait:0});

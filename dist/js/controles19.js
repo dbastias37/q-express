@@ -130,10 +130,12 @@
      generated.add(event);w.document.body.dispatchEvent(event)
    }
    function route(e){
-     if(!active||generated.has(e))return;
+     if(generated.has(e))return;
      const down=e.type==='keydown',k=e.code;
      if(down&&(e.metaKey||e.ctrlKey||e.altKey))return;
      const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+     if(down&&QX.carga?.activa){stop();return}
+     if(!active)return;
      if(QX.manual?.active){
        stop();if(down)QX.manual.key(e);else if(held.has(k))release(k);
        return
@@ -211,7 +213,13 @@
      if(pad)tell(split?'Control conectado · Jugador 2':'Control conectado');
      else tell('Control desconectado · Puedes seguir con el teclado')
    }
+   let bloqueado=false;
    function update(t){
+     if(QX.carga?.activa){
+       if(!bloqueado)clear();
+       bloqueado=true;return
+     }
+     bloqueado=false;
      if(!active){
        for(const seat of seats){
          labels(seat,!split?'solo':seat.i?'right':'left');

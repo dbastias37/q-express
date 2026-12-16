@@ -31,23 +31,22 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #use kbd{color:var(--ink);background:var(--sun);font-size:18px;width:37px;height:37px;border:0;border-bottom:3px solid #d59016;border-radius:7px}
 #use span{display:grid;gap:3px}#use small{font-weight:400;color:#d7e6e9}
 #message{top:44%;padding:14px 20px;z-index:1101}
-/* El recorrido y la barra comparten la misma curva. La calle se queda al
-   94 % si aún se están preparando las texturas o la primera escena. */
-#llegada{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#13434e 0%,#0b303c 72%,#082a35);color:#fff}
-#llegada .tramo{--camion:clamp(82px,16vw,144px);width:min(74vw,620px);text-align:center;transform:translateY(-4%)}
-#llegada .viaje{width:calc(100% - var(--camion));margin-bottom:2px}
-#llegada svg{height:auto;width:var(--camion);color:var(--sun);overflow:visible}
-#llegada .carroceria{animation:suspension 440ms ease-in-out infinite alternate}
-#llegada .calzada{position:relative;overflow:hidden;border-radius:20px;background:#ffffff38;height:clamp(9px,1.45vw,13px)}
-#llegada .avance{position:relative;left:-100%;height:100%;background:var(--sun);border-radius:inherit}
-#llegada .calzada::after{content:"";position:absolute;inset:50% 0 auto;height:2px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,transparent 0 9px,#0b303c 9px 22px,transparent 22px 31px)}
-#llegada .viaje,#llegada .avance{animation:reparto 7.6s cubic-bezier(.12,.64,.18,1) both;will-change:transform}
-#llegada strong{display:block;margin-top:clamp(18px,3.4vh,32px);font-size:clamp(20px,3.7vw,32px);letter-spacing:-.03em;line-height:1.1}
-@keyframes reparto{from{transform:translateX(0)}to{transform:translateX(94%)}}
-@keyframes suspension{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
+/* La cabina queda anclada a la esquina, también al cambiar la frase. */
+#llegada{
+ --fondo:#0b303c;position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:flex-end;
+ padding:0 max(4.6vw,env(safe-area-inset-right),18px) max(7.5vh,env(safe-area-inset-bottom),20px) max(18px,env(safe-area-inset-left));
+ background:var(--fondo);color:#fff;overflow:hidden;touch-action:none;cursor:wait
+}
+#llegada .tramo{--ancho:clamp(78px,11vw,164px);height:calc(var(--ancho)*86/192);display:flex;flex-direction:row-reverse;align-items:center;gap:clamp(14px,1.7vw,28px);max-width:100%}
+#llegada svg{flex:none;width:var(--ancho);height:auto;color:var(--sun);overflow:visible}
+#llegada strong{font-size:clamp(15px,1.55vw,24px);line-height:1.22;letter-spacing:-.018em;text-align:right;text-wrap:balance;overflow-wrap:anywhere}
+#llegada .carroceria{animation:suspension .26s ease-in-out infinite alternate}
+#llegada .rueda{transform-box:fill-box;transform-origin:center;animation:rodar .78s linear infinite}
+@keyframes rodar{to{transform:rotate(1turn)}}
+@keyframes suspension{to{transform:translateY(-1.9px)}}
+#llegada.quieto :is(.rueda,.carroceria){animation:none}
 @media (prefers-reduced-motion:reduce){
- #llegada .viaje,#llegada .avance,#llegada .carroceria{animation:none}
- #llegada .viaje,#llegada .avance{transform:translateX(50%)}
+ #llegada :is(.rueda,.carroceria){animation:none}
 }
 #diag{position:fixed;left:var(--gut);top:80px;font:13px/1.55 monospace;white-space:pre;padding:12px;z-index:12}
 #toast{z-index:10;top:12%;padding:12px 18px;border-left:4px solid var(--sun);font-size:15px;text-align:center;animation:appear .16s ease-out}

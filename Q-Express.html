@@ -38,23 +38,22 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #use kbd{color:var(--ink);background:var(--sun);font-size:18px;width:37px;height:37px;border:0;border-bottom:3px solid #d59016;border-radius:7px}
 #use span{display:grid;gap:3px}#use small{font-weight:400;color:#d7e6e9}
 #message{top:44%;padding:14px 20px;z-index:1101}
-/* El recorrido y la barra comparten la misma curva. La calle se queda al
-   94 % si aún se están preparando las texturas o la primera escena. */
-#llegada{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#13434e 0%,#0b303c 72%,#082a35);color:#fff}
-#llegada .tramo{--camion:clamp(82px,16vw,144px);width:min(74vw,620px);text-align:center;transform:translateY(-4%)}
-#llegada .viaje{width:calc(100% - var(--camion));margin-bottom:2px}
-#llegada svg{height:auto;width:var(--camion);color:var(--sun);overflow:visible}
-#llegada .carroceria{animation:suspension 440ms ease-in-out infinite alternate}
-#llegada .calzada{position:relative;overflow:hidden;border-radius:20px;background:#ffffff38;height:clamp(9px,1.45vw,13px)}
-#llegada .avance{position:relative;left:-100%;height:100%;background:var(--sun);border-radius:inherit}
-#llegada .calzada::after{content:"";position:absolute;inset:50% 0 auto;height:2px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,transparent 0 9px,#0b303c 9px 22px,transparent 22px 31px)}
-#llegada .viaje,#llegada .avance{animation:reparto 7.6s cubic-bezier(.12,.64,.18,1) both;will-change:transform}
-#llegada strong{display:block;margin-top:clamp(18px,3.4vh,32px);font-size:clamp(20px,3.7vw,32px);letter-spacing:-.03em;line-height:1.1}
-@keyframes reparto{from{transform:translateX(0)}to{transform:translateX(94%)}}
-@keyframes suspension{from{transform:translateY(0)}to{transform:translateY(-1.6px)}}
+/* La cabina queda anclada a la esquina, también al cambiar la frase. */
+#llegada{
+ --fondo:#0b303c;position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:flex-end;
+ padding:0 max(4.6vw,env(safe-area-inset-right),18px) max(7.5vh,env(safe-area-inset-bottom),20px) max(18px,env(safe-area-inset-left));
+ background:var(--fondo);color:#fff;overflow:hidden;touch-action:none;cursor:wait
+}
+#llegada .tramo{--ancho:clamp(78px,11vw,164px);height:calc(var(--ancho)*86/192);display:flex;flex-direction:row-reverse;align-items:center;gap:clamp(14px,1.7vw,28px);max-width:100%}
+#llegada svg{flex:none;width:var(--ancho);height:auto;color:var(--sun);overflow:visible}
+#llegada strong{font-size:clamp(15px,1.55vw,24px);line-height:1.22;letter-spacing:-.018em;text-align:right;text-wrap:balance;overflow-wrap:anywhere}
+#llegada .carroceria{animation:suspension .26s ease-in-out infinite alternate}
+#llegada .rueda{transform-box:fill-box;transform-origin:center;animation:rodar .78s linear infinite}
+@keyframes rodar{to{transform:rotate(1turn)}}
+@keyframes suspension{to{transform:translateY(-1.9px)}}
+#llegada.quieto :is(.rueda,.carroceria){animation:none}
 @media (prefers-reduced-motion:reduce){
- #llegada .viaje,#llegada .avance,#llegada .carroceria{animation:none}
- #llegada .viaje,#llegada .avance{transform:translateX(50%)}
+ #llegada :is(.rueda,.carroceria){animation:none}
 }
 #diag{position:fixed;left:var(--gut);top:80px;font:13px/1.55 monospace;white-space:pre;padding:12px;z-index:12}
 #toast{z-index:10;top:12%;padding:12px 18px;border-left:4px solid var(--sun);font-size:15px;text-align:center;animation:appear .16s ease-out}
@@ -3442,21 +3441,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <canvas id="room" tabindex="0" aria-label="Sucursal Q-express en primera persona"></canvas>
 <div id="llegada" role="status" aria-live="polite" aria-atomic="true">
  <div class="tramo">
-  <div class="viaje" aria-hidden="true">
-   <svg viewBox="0 0 192 86" focusable="false">
-    <g fill="currentColor" class="carroceria">
-     <path d="M6 59V8a5 5 0 0 1 5-5h114a4 4 0 0 1 4 4v52Z"/>
-     <path fill-rule="evenodd" d="M133 59V19a4 4 0 0 1 4-4h21q7 0 10 6l11 21 6 5v12h-21a17 17 0 0 0-24 0Zm14-36v17a2 2 0 0 0 2 2h23l-9-17q-1-2-4-2Z"/>
-     <path d="M3 62h19a17 17 0 0 0-3 10H3Zm47 0h88a17 17 0 0 0-3 10H53a17 17 0 0 0-3-10Zm116 0h21q3 0 3 3v5h-21a17 17 0 0 0-3-8Z"/>
+  <svg viewBox="0 0 192 86" aria-hidden="true" focusable="false" fill="currentColor">
+   <g class="carroceria">
+    <path d="M6 59V8a5 5 0 0 1 5-5h114a4 4 0 0 1 4 4v52Z"/>
+    <path fill-rule="evenodd" d="M133 59V19a4 4 0 0 1 4-4h21q7 0 10 6l11 21 6 5v12h-21a17 17 0 0 0-24 0Zm14-36v17a2 2 0 0 0 2 2h23l-9-17q-1-2-4-2Z"/>
+    <path d="M3 62h19a17 17 0 0 0-3 10H3Zm47 0h88a17 17 0 0 0-3 10H53a17 17 0 0 0-3-10Zm116 0h21q3 0 3 3v5h-21a17 17 0 0 0-3-8Z"/>
+    <g transform="translate(46 11) scale(.46)">
+     <path fill="var(--fondo)" fill-rule="evenodd" d="M23 3H59Q79 3 79 23V59Q79 79 59 79H23Q3 79 3 59V23Q3 3 23 3ZM27 20Q20 20 20 27V55Q20 62 27 62H55Q62 62 62 55V27Q62 20 55 20H48V37L41 33L34 37V20Z"/>
+     <path d="M39 48H62L91 82H68Z"/>
     </g>
-    <g fill="currentColor" fill-rule="evenodd">
-     <path d="M50 72a14 14 0 1 1-28 0 14 14 0 1 1 28 0Zm-9 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/>
-     <path d="M166 72a14 14 0 1 1-28 0 14 14 0 1 1 28 0Zm-9 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/>
+   </g>
+   <defs>
+    <g id="llanta">
+     <circle r="14"/>
+     <circle r="9" fill="var(--fondo)"/>
+     <path d="M0 0V-10M0 0l8.66 5M0 0l-8.66 5" fill="none" stroke="currentColor" stroke-width="3"/>
+     <circle r="3.6"/>
     </g>
-   </svg>
-  </div>
-  <div class="calzada" aria-hidden="true"><div class="avance"></div></div>
-  <strong>Enviando su pedido.</strong>
+   </defs>
+   <g transform="translate(36 72)"><use class="rueda" href="#llanta"/></g>
+   <g transform="translate(152 72)"><use class="rueda" href="#llanta"/></g>
+  </svg>
+  <strong>Desplegando cajas...</strong>
  </div>
 </div>
 <div id="message" role="alert" hidden></div>
@@ -3478,6 +3484,118 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div id="toast" role="status" hidden></div>
  <div id="diag" hidden></div>
 </div>
+<script>
+/* Metros. X hacia el este, Z al fondo, Y arriba. Cada intervalo especifica caras. */
+globalThis.QX = { partes:[], planta:{
+  calle:[0,26.25,-4,-.25], hall:[0,19.30,0,3.95], servicio:[0,19.30,4.07,15.20],
+  porche:[19.55,26.25,0,15.20], bano:[0,5.82,12.85,15.20],
+  oficina:[9.82,19.30,9.87,15.20], alto:2.88, techo:5.85, cielo:3.15,
+  entrada:[15.92,17.78], salida:[.43,2.33], carga:[20.16,25.65],
+  sillas:{x:5.60,paso:.63,n:13,z:.47}, tv:[.95,2.72], maquina:[16.26,17.99,3.43,3.95],
+  vanos:[[.13,2.90],[5.04,7.04],[8.48,10.48],[12.36,14.36]],
+  mesones:[[0,3],[4.2,19.3]], fondo:4.98, cubierta:.95,
+  personal:[3.05,4.15], D1:[5.1,6.1], aseo:[13.6,14.5], puerta:[13.83,14.83],
+  escalera:{izq:8,der:9.70,pie:9.75,n:16,huella:.26,peralte:.18,
+    get fin(){return this.pie+(this.n-1)*this.huella}},
+  norte:[10.03,19.13], lateral:[10.31,13.05], antepecho:.80,
+  mesa:[10.28,12.26,10.05,11.65], archivo:[11.34,17.36,14.6,15.2],
+  salidas:[6.82,8.86,10.90].map(z=>[.86,4.48,z,z+.86]),
+  llegadas:[11.58,14.7,17.58].map(x=>[x,x+.86,6.35,9.73]),
+  A:{enlace:'interno',centros:[10.65,13.60,16.70],z:9.45,arriba:[15.75,17.72,9.87,10.67]},
+  B:{enlace:'porche',centros:[10.95,12.51,14.18],x:18.9},
+  avatar:{radio:.30,altura:1.78,ojos:1.62,marcha:1.85,carrera:4.25},
+  inicio:{x:16.85,z:-1.8,yaw:Math.PI,pitch:.07}, inspeccion:{x:20.5,z:2.35,yaw:3.47,pitch:.05}
+}};
+
+</script>
+<script>
+// Se reutiliza el mismo camión al abrir la página y al cambiar de jornada.
+(()=>{
+ 'use strict';
+ const panel=document.getElementById('llegada');
+ const texto=panel.querySelector('strong');
+ const frases=[
+   texto.textContent,
+   'Encendiendo computadores...',
+   'Ajustando los guantes...',
+   'Meditando antes de una nueva jornada...',
+   'Calibrando balanzas...',
+   'Subiendo cortinas...'
+ ];
+ const movimiento=matchMedia('(prefers-reduced-motion: reduce)');
+ const esperar=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ let indice=0,turno=null;
+ // La pantalla partida usa una única capa en el documento de las dos cámaras.
+ if(window.QXLocal19){
+   panel.remove();QX.carga=parent.QX.carga;
+   return
+ }
+ try{
+   const siguiente=Number(sessionStorage.getItem('qx:carga'));
+   if(frases[siguiente])indice=siguiente
+ }catch{}
+ function frase(){
+   texto.textContent=frases[indice];
+   indice=(indice+1)%frases.length;
+   try{sessionStorage.setItem('qx:carga',String(indice))}catch{}
+ }
+ function reducido(){
+   if(movimiento.matches||!panel.animate)return true;
+   try{return localStorage.getItem('qx3:movimientoReducido')==='1'}catch{return false}
+ }
+ function mostrar(){
+   const quieto=reducido();
+   panel.classList.toggle('quieto',quieto);
+   frase();
+   if(!panel.isConnected)document.body.append(panel);
+   turno={inicio:performance.now(),quieto,reloj:setInterval(()=>{
+     frase();
+     if(!quieto)texto.animate([{opacity:.25},{opacity:1}],{duration:180})
+   },1850)}
+ }
+ function retirar(){
+   if(!turno)return;
+   clearInterval(turno.reloj);
+   turno.salida?.cancel();
+   turno=null;panel.remove()
+ }
+ async function listo(){
+   const carga=turno;
+   if(!carga)return;
+   if(!carga.quieto){
+     // La preparación de la escena ya cuenta como tiempo de lectura.
+     const resto=780-(performance.now()-carga.inicio);
+     if(resto>0)await esperar(resto);
+     if(turno!==carga)return;
+     clearInterval(carga.reloj);
+     carga.salida=panel.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-out',fill:'forwards'});
+     await carga.salida.finished.catch(()=>{})
+   }
+   if(turno===carga)retirar()
+ }
+ let fundiendo=false;
+ async function durante(preparar,conFundido=false){
+   if(turno||fundiendo)return preparar?.();
+   if(conFundido&&!reducido()){
+     fundiendo=true;
+     const negro=document.getElementById('curtain12');
+     negro.style.pointerEvents='auto';
+     const salida=negro.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-in',fill:'forwards'});
+     await salida.finished.catch(()=>{});
+     salida.cancel();negro.style.pointerEvents='';fundiendo=false
+   }
+   mostrar();
+   try{
+     await preparar?.();
+     // Dejar que la nueva vista se dibuje debajo antes de descubrirla.
+     if(turno&&!turno.quieto)await new Promise(requestAnimationFrame)
+   }finally{await listo()}
+ }
+ QX.carga={get activa(){return !!turno||fundiendo},durante,listo,retirar};
+ mostrar()
+})();
+
+</script>
 <script>
 (function(root){
  'use strict';
@@ -3969,30 +4087,6 @@ for(this.dispatchEvent(v),g=0;g!==t;g++){var x=l[g];x.preStep&&x.preStep.call(x)
 
   global.QExpressMateriales = Object.freeze({ crear });
 })(window);
-
-</script>
-<script>
-/* Metros. X hacia el este, Z al fondo, Y arriba. Cada intervalo especifica caras. */
-globalThis.QX = { partes:[], planta:{
-  calle:[0,26.25,-4,-.25], hall:[0,19.30,0,3.95], servicio:[0,19.30,4.07,15.20],
-  porche:[19.55,26.25,0,15.20], bano:[0,5.82,12.85,15.20],
-  oficina:[9.82,19.30,9.87,15.20], alto:2.88, techo:5.85, cielo:3.15,
-  entrada:[15.92,17.78], salida:[.43,2.33], carga:[20.16,25.65],
-  sillas:{x:5.60,paso:.63,n:13,z:.47}, tv:[.95,2.72], maquina:[16.26,17.99,3.43,3.95],
-  vanos:[[.13,2.90],[5.04,7.04],[8.48,10.48],[12.36,14.36]],
-  mesones:[[0,3],[4.2,19.3]], fondo:4.98, cubierta:.95,
-  personal:[3.05,4.15], D1:[5.1,6.1], aseo:[13.6,14.5], puerta:[13.83,14.83],
-  escalera:{izq:8,der:9.70,pie:9.75,n:16,huella:.26,peralte:.18,
-    get fin(){return this.pie+(this.n-1)*this.huella}},
-  norte:[10.03,19.13], lateral:[10.31,13.05], antepecho:.80,
-  mesa:[10.28,12.26,10.05,11.65], archivo:[11.34,17.36,14.6,15.2],
-  salidas:[6.82,8.86,10.90].map(z=>[.86,4.48,z,z+.86]),
-  llegadas:[11.58,14.7,17.58].map(x=>[x,x+.86,6.35,9.73]),
-  A:{enlace:'interno',centros:[10.65,13.60,16.70],z:9.45,arriba:[15.75,17.72,9.87,10.67]},
-  B:{enlace:'porche',centros:[10.95,12.51,14.18],x:18.9},
-  avatar:{radio:.30,altura:1.78,ojos:1.62,marcha:1.85,carrera:4.25},
-  inicio:{x:16.85,z:-1.8,yaw:Math.PI,pitch:.07}, inspeccion:{x:20.5,z:2.35,yaw:3.47,pitch:.05}
-}};
 
 </script>
 <script>
@@ -23634,9 +23728,8 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     if(auth)url.searchParams.set('sala',auth.code);
     if(writing){url.search='?mapa=1'}
     going=true;
-    const layer=document.getElementById('curtain12');
-    if(layer){layer.textContent='Traslado · '+v.name;layer.style.cssText='display:flex;opacity:1;z-index:999;animation:none;background:#02090c;position:fixed;inset:0;align-items:center;justify-content:center;color:white'}
-    setTimeout(()=>location.replace(url.href),420);return true
+    // El destino ya muestra el camión durante la carga de la nueva sede.
+    location.replace(url.href);return true
  }
  const pos=()=>{let {x,y,z,yaw,pitch}=sim.player;return {x,y,z,yaw,pitch}};
  const reset=()=>Object.assign(sim.player,view.players[player],{side:0,bob:0,phase:0,distance:0,gait:0});
@@ -24891,6 +24984,9 @@ async function start(cmd,ficha){
  const layer=document.getElementById('curtain12'),fade=!quiet()&&layer?.animate;
  let out,reveal;
  try{
+   // Las otras sedes y la pantalla dividida cargan su propio documento.
+   if(['resume','practice','shared','sharedResume','enterRoom','create','join'].includes(cmd.split(':')[0]))
+     return await QX.carga.durante(()=>ejecutar(cmd,ficha),true);
    layer.textContent='';layer.style.pointerEvents='auto';
    if(fade){
      out=layer.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-in',fill:'forwards'});
@@ -24938,7 +25034,7 @@ function choose(i,dir=0){
    newGame=cmd;positions.delete('confirm');return open('confirm')
  }
  if(cmd==='replace'){sub='';return start(newGame)}
- if(['start','resume','shared','sharedResume','practice','start19','resume19','visit16','corte22','corteDuo22','sandbox','verFinal','libreria18','enterRoom'].includes(action))return start(cmd);
+ if(['start','resume','shared','sharedResume','practice','create','join','start19','resume19','visit16','corte22','corteDuo22','sandbox','verFinal','libreria18','enterRoom'].includes(action))return start(cmd);
  ejecutar(cmd)
 }
 function key(e){
@@ -27786,19 +27882,14 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      events.clear();stampUntil=0;lastStage='';prevHelp='';prevCaption='';tip=null;helper='';help=true;
      for(const key of Object.keys(inks))delete inks[key];
      await connection.local(soloSpeed,false,false,true,difficulty,null,null,inc16,personal);
-     $('toast').hidden=true;close();curtain(badge16());stamp(badge16(),'07:00 · Marca tu entrada en Personal');
+     $('toast').hidden=true;close();curtain();stamp(badge16(),'07:00 · Marca tu entrada en Personal');
    }catch(error){warning=error.message;open('offline')}
    finally{changingDay=false}
  }
  let stampUntil=0;
  // Cubrir el intercambio de estados sin retrasar el reloj ni los votos de la sala.
- function curtain(label){
-   const el=$('curtain12');
-   if(!el?.animate)return;
-   el.getAnimations().forEach(anim=>anim.cancel());
-   el.textContent=label;
-   el.animate([{opacity:1,offset:0},{opacity:1,offset:.48},{opacity:0,offset:1}],
-     {duration:quietMotion?260:1250,easing:'ease-in-out'})
+ function curtain(){
+   if(!seat?.i)QX.carga?.durante()
  }
  function stamp(code,text){
    stampUntil=performance.now()+1810;
@@ -27926,7 +28017,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      }
      if(phase&&!first&&s.completed17&&!s.test&&!s.mejorando){despedir();return}
      if(enCierre)return;
-     if(phase){beep(3,840);open('result');if(!first)curtain(badge16()+' · Local cerrado')}
+     if(phase){beep(3,840);open('result');if(!first)curtain()}
      else if(mode==='result'||mode==='reviews')render();return
    }
    if(change||swap){marcador?.limpiar();jornada?.cerrar()}
@@ -27936,8 +28027,10 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      $('toast').hidden=true;camera=null;zoom=0
    }
    if(change&&!first){
-     close(s.one&&!sim.paused?.());curtain(badge16());
-     if(s.camp)header16();else if(!s.one&&s.day!==oldDay)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
+     close(s.one&&!sim.paused?.());
+     const relato=!s.camp&&!s.one&&s.day!==oldDay;
+     if(!relato)curtain();
+     if(s.camp)header16();else if(relato)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
      else stamp('Día '+(s.day+1)+' · '+s.name,s.descarga?'Doble descarga · 2.ª tanda en B3 a los '+s.descarga.enS+' s':'07:00 · Marca tu entrada en Personal')
    }
    if(swap){
@@ -27965,7 +28058,13 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      pages[0].text='Hoy el camión trae '+plan.retiros+' cajas y hay '+plan.envios+' envíos. Llamen a la gente sentada con «Llamar siguiente» en el PC.'
    }
    if(ids[0]==='inicio_descarga')pages[0].text='Hay una segunda descarga a los '+s.descarga.enS+' segundos. Sigue atendiendo y ordena '+s.descarga.codigo+' cuando llegue a '+s.descarga.canal+'. Actualiza la lista y el inventario.';
-   page=0;after=next;startPage()
+   // Omitir, pulsar E y el avance automático comparten una sola salida.
+   page=0;
+   after=()=>{
+     after=null;
+     return QX.carga.durante(next,true)
+   };
+   startPage()
  }
  let guion,tiempoVero=0,entrada=0;
  function startPage(){
@@ -27977,7 +28076,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    open('story');write(0)
  }
  function write(dt){
-   if(mode!=='story')return;
+   if(mode!=='story'||!after||QX.carga?.activa)return;
    const v=pages[page];
    elapsed+=dt;tiempoVero+=dt;
    const lectura=Math.max(0,elapsed-entrada);
@@ -28003,7 +28102,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(v.cold&&lectura>guion.duracion+1.8)next()
  }
  function next(){
-   if(busy)return;
+   if(busy||!after)return;
    if(elapsed<entrada)elapsed=entrada;
    if(revealed<pages[page].text.length){revealed=pages[page].text.length;write(0)}
    else{if(page+1<pages.length){page++;startPage()}else after()}
@@ -28356,7 +28455,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      render();write(0);return
    }
    if(k==='next'){next();return}
-   if(k==='skip'){if(busy)return;if(!pages[page].cold)skip=true;after();return}
+   if(k==='skip'){if(busy)return;if(!pages[page].cold)skip=true;after?.();return}
    if(k==='libreria18'){link16({sede:pick16,banco:1,libreria:1});return}
    if(k==='sandbox'){const url=new URL(location.href);for(const key of ['sala','tutorial','tienda','dopamine','laboratorio','mapa','sede','volver'])url.searchParams.delete(key);url.searchParams.set('banco','');location.href=url.href;return}
    if(k==='duo19'||k==='practice2'){trainingRoom=k==='practice2';warning='';lobbyCode='';open('duo19');return}
@@ -28547,21 +28646,24 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}
    if(mode==='info')render()
  }
+ // Las entradas directas pueden seguir esperando la jornada o la sala
+ // después de terminar las texturas. La primera imagen debe incluirla.
+ let inicio;
  if(seat)seat.audioChanged=audioChanged;
  else if(params?.has('visita')&&QX.planes[Number(params.get('visita'))]){
    const day=Number(params.get('visita')),tour=params.get('modo')==='tour';
    difficulty=QX.nivel10(r,params.get('nivel')).id;inc16=params.get('casos')!=='0';
    if(QX.mapa(day).i!==QX.local.i)entrar16(day,tour);
-   else connection.local(1,false,false,true,difficulty,null,{day,tour,power:params.get('modo')==='corte'},inc16).then(()=>{if(tour)help=false;close(false);header16()}).catch(e=>{warning=e.message;open('offline')})
+   else inicio=connection.local(1,false,false,true,difficulty,null,{day,tour,power:params.get('modo')==='corte'},inc16).then(()=>{if(tour)help=false;close(false);header16()}).catch(e=>{warning=e.message;open('offline')})
  }else if(params?.has('volver')){
    const dest=params.get('volver');lobbyCode=params.get('sala')||'';
    if(dest==='red')open('coop');
-   click(dest==='red'?'join':dest==='duo'?'sharedResume':'resume')
+   inicio=click(dest==='red'?'join':dest==='duo'?'sharedResume':'resume')
  }else if(params?.has('mapa'))open('map16');
  else if(params?.has('laboratorio'))open('lab16');
  else if(window.PACK?.ensayo14&&!params?.has('inicio')){
    const {state,win,code}=window.PACK.ensayo14;
-   connection.local(1,false,false,true,'normal',state).then(()=>open('shipment',win,code))
+   inicio=connection.local(1,false,false,true,'normal',state).then(()=>open('shipment',win,code))
  }else if(params?.has('inicio')&&!params.has('sala')){
    const url=new URL(location.href);url.searchParams.delete('inicio');try{history.replaceState(null,'',url)}catch{}open('modes')
  }else open('menu');
@@ -28570,7 +28672,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(server&&params.has('sala')&&mode==='menu'&&!starting){lobbyCode=params.get('sala').replace(/[^a-zA-Z2-9]/g,'').slice(0,6);open('coop')}
    else if(mode==='coop')render()
  }).catch(()=>{});
- return {key,update,view,open,close,audioChanged,jornada,
+ return {key,update,view,open,close,audioChanged,jornada,inicio,
   get creando(){return !!bandas?.creador},get enBandas(){return !!bandas?.active},
   capturarControl:button=>bandas?.capturePad(button),
   get turn(){return s},get onlineRoom(){return !!connection.code},
@@ -29927,10 +30029,12 @@ QX.capitulosManual=function(){
      generated.add(event);w.document.body.dispatchEvent(event)
    }
    function route(e){
-     if(!active||generated.has(e))return;
+     if(generated.has(e))return;
      const down=e.type==='keydown',k=e.code;
      if(down&&(e.metaKey||e.ctrlKey||e.altKey))return;
      const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+     if(down&&QX.carga?.activa){stop();return}
+     if(!active)return;
      if(QX.manual?.active){
        stop();if(down)QX.manual.key(e);else if(held.has(k))release(k);
        return
@@ -30008,7 +30112,13 @@ QX.capitulosManual=function(){
      if(pad)tell(split?'Control conectado · Jugador 2':'Control conectado');
      else tell('Control desconectado · Puedes seguir con el teclado')
    }
+   let bloqueado=false;
    function update(t){
+     if(QX.carga?.activa){
+       if(!bloqueado)clear();
+       bloqueado=true;return
+     }
+     bloqueado=false;
      if(!active){
        for(const seat of seats){
          labels(seat,!split?'solo':seat.i?'right':'left');
@@ -30216,7 +30326,7 @@ QX.capitulosManual=function(){
    }
    function fail(e){
      if(failed||leaving)return;failed=true;console.error(e);
-     byId('llegada')?.remove();
+     QX.carga.retirar();
      modal.hidden=false;
      modal.innerHTML='<section><h2>No se pudo iniciar el dúo</h2><p></p><button>Volver al menú</button></section>';
      modal.querySelector('p').textContent=e.message;
@@ -30457,37 +30567,16 @@ QX.capitulosManual=function(){
 (async function(){
  'use strict';
  const $=id=>document.getElementById(id),canvas=$('room'),params=new URLSearchParams(location.search);
- const llegada=$('llegada'),seat=window.QXLocal19;
+ const seat=window.QXLocal19;
  const coarse=QX.tactil=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil')||!!(seat&&parent.QX.tactil);
- const espera=ms=>new Promise(done=>setTimeout(done,ms));
  function retirar(){
-   llegada.remove();
-   $('game').removeAttribute('inert');
-   document.removeEventListener('keydown',bloquear,true)
+   if(!seat)QX.carga.retirar();
+   $('game').removeAttribute('inert')
  }
- function bloquear(e){
-   if(llegada.isConnected&&!e.metaKey&&!e.ctrlKey&&!e.altKey)e.stopImmediatePropagation()
- }
- document.addEventListener('keydown',bloquear,true);
  async function destino(){
-   // Esperar el primer dibujo real, también si la red o WebGL tardan más
-   // que el recorrido. El tiempo que ya pasó cuenta para la duración mínima.
-   if(!llegada.isConnected)return;
-   if(seat){retirar();seat.painted();return}
-   try{
-     if(matchMedia('(prefers-reduced-motion: reduce)').matches||!llegada.animate)return;
-     const partes=llegada.querySelectorAll('.viaje,.avance');
-     const transcurrido=partes[0].getAnimations?.()[0]?.currentTime||0;
-     if(transcurrido<950)await espera(950-transcurrido);
-     // Un temporizador puede expirar durante la compilación de shaders.
-     // Esperar el recorrido visible antes de fundir hacia el menú.
-     const viajes=Array.from(partes,parte=>parte.animate(
-       [{transform:getComputedStyle(parte).transform},{transform:'translateX(100%)'}],
-       {duration:400,easing:'cubic-bezier(.28,.52,.25,1)',fill:'forwards'}));
-     await Promise.allSettled(viajes.map(a=>a.finished));
-     if(!llegada.isConnected)return;
-     await llegada.animate([{opacity:1},{opacity:0}],{duration:170,delay:40,fill:'forwards'}).finished?.catch(()=>{})
-   }finally{retirar()}
+   if(!seat)await QX.carga.listo();
+   $('game').removeAttribute('inert');
+   seat?.painted()
  }
  if(window.LIBRERIA18){params.set('banco','1');params.set('libreria','1')}
  const get=seat?.get|| (async path=>{
@@ -30746,7 +30835,7 @@ QX.capitulosManual=function(){
  }
 
  canvas.addEventListener('pointerdown',e=>{
-   if(sim.paused()||gestures?.active||drag!==false||e.button!==0||panel.active||shop.active)return;
+   if(QX.carga.activa||sim.paused()||gestures?.active||drag!==false||e.button!==0||panel.active||shop.active)return;
    if(seat?.i===1&&e.pointerType!=='touch')return;
    px=e.clientX;py=e.clientY;
    if(document.pointerLockElement===canvas&&panel.jornada?.confirmar())return;
@@ -30777,7 +30866,7 @@ QX.capitulosManual=function(){
  document.addEventListener('mousemove',e=>{
    // Chromium puede actualizar pointerLockElement y reenviar la posición del
    // último clic antes de pointerlockchange. Ese movimiento aún es del menú.
-   if(locking||!wantsLook||document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
+   if(QX.carga.activa||locking||!wantsLook||document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
    // Algunos navegadores entregan el desplazamiento desde el último botón
    // al recentrar. Se descarta solo ese salto, antes del primer giro real.
    if(firstMotion){
@@ -30800,7 +30889,7 @@ QX.capitulosManual=function(){
      joy.x=Math.hypot(x,y)<.13?0:x/l;joy.y=Math.hypot(x,y)<.13?0:y/l;$('stick').style.transform='translate('+joy.x*38+'px,'+joy.y*38+'px)'
    };
    touch.onpointerdown=e=>{
-     if(joy.id!==-1||e.button!==0||sim.paused()||panel.active||shop.active)return;
+     if(QX.carga.activa||joy.id!==-1||e.button!==0||sim.paused()||panel.active||shop.active)return;
      joy.id=e.pointerId;touch.setPointerCapture?.(joy.id);update(e);show(true)
    };
    touch.onpointermove=update
@@ -30917,6 +31006,7 @@ QX.capitulosManual=function(){
      home.onclick=sim.pause;hud.appendChild(home)
    }
  }
+ if(panel.inicio)await panel.inicio;
  $('game').hidden=false;$('message').hidden=true;show(false);
  // La escena se dibuja debajo de la cortina antes de habilitar controles y reloj.
  await new Promise(done=>requestAnimationFrame(done));
@@ -30926,7 +31016,7 @@ QX.capitulosManual=function(){
  requestAnimationFrame(frame)
 })().catch(e=>{
  if(window.QXLocal19)return window.QXLocal19.fail(e);
- document.getElementById('llegada')?.remove();
+ QX.carga.retirar();
  document.getElementById('game').removeAttribute('inert');
  console.error(e);const msg=document.getElementById('message');
  msg.hidden=false;msg.textContent=location.protocol==='file:'&&!window.PACK?'Abre el archivo autónomo Q-Express.html o sirve la carpeta dist por HTTP.':e.message

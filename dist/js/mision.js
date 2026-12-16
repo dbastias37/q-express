@@ -225,19 +225,14 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      events.clear();stampUntil=0;lastStage='';prevHelp='';prevCaption='';tip=null;helper='';help=true;
      for(const key of Object.keys(inks))delete inks[key];
      await connection.local(soloSpeed,false,false,true,difficulty,null,null,inc16,personal);
-     $('toast').hidden=true;close();curtain(badge16());stamp(badge16(),'07:00 · Marca tu entrada en Personal');
+     $('toast').hidden=true;close();curtain();stamp(badge16(),'07:00 · Marca tu entrada en Personal');
    }catch(error){warning=error.message;open('offline')}
    finally{changingDay=false}
  }
  let stampUntil=0;
  // Cubrir el intercambio de estados sin retrasar el reloj ni los votos de la sala.
- function curtain(label){
-   const el=$('curtain12');
-   if(!el?.animate)return;
-   el.getAnimations().forEach(anim=>anim.cancel());
-   el.textContent=label;
-   el.animate([{opacity:1,offset:0},{opacity:1,offset:.48},{opacity:0,offset:1}],
-     {duration:quietMotion?260:1250,easing:'ease-in-out'})
+ function curtain(){
+   if(!seat?.i)QX.carga?.durante()
  }
  function stamp(code,text){
    stampUntil=performance.now()+1810;
@@ -365,7 +360,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      }
      if(phase&&!first&&s.completed17&&!s.test&&!s.mejorando){despedir();return}
      if(enCierre)return;
-     if(phase){beep(3,840);open('result');if(!first)curtain(badge16()+' · Local cerrado')}
+     if(phase){beep(3,840);open('result');if(!first)curtain()}
      else if(mode==='result'||mode==='reviews')render();return
    }
    if(change||swap){marcador?.limpiar();jornada?.cerrar()}
@@ -375,8 +370,10 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      $('toast').hidden=true;camera=null;zoom=0
    }
    if(change&&!first){
-     close(s.one&&!sim.paused?.());curtain(badge16());
-     if(s.camp)header16();else if(!s.one&&s.day!==oldDay)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
+     close(s.one&&!sim.paused?.());
+     const relato=!s.camp&&!s.one&&s.day!==oldDay;
+     if(!relato)curtain();
+     if(s.camp)header16();else if(relato)story([s.day===1?'inicio_costa':s.descarga?'inicio_descarga':'inicio_regular'],close,true);
      else stamp('Día '+(s.day+1)+' · '+s.name,s.descarga?'Doble descarga · 2.ª tanda en B3 a los '+s.descarga.enS+' s':'07:00 · Marca tu entrada en Personal')
    }
    if(swap){
@@ -404,7 +401,13 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      pages[0].text='Hoy el camión trae '+plan.retiros+' cajas y hay '+plan.envios+' envíos. Llamen a la gente sentada con «Llamar siguiente» en el PC.'
    }
    if(ids[0]==='inicio_descarga')pages[0].text='Hay una segunda descarga a los '+s.descarga.enS+' segundos. Sigue atendiendo y ordena '+s.descarga.codigo+' cuando llegue a '+s.descarga.canal+'. Actualiza la lista y el inventario.';
-   page=0;after=next;startPage()
+   // Omitir, pulsar E y el avance automático comparten una sola salida.
+   page=0;
+   after=()=>{
+     after=null;
+     return QX.carga.durante(next,true)
+   };
+   startPage()
  }
  let guion,tiempoVero=0,entrada=0;
  function startPage(){
@@ -416,7 +419,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    open('story');write(0)
  }
  function write(dt){
-   if(mode!=='story')return;
+   if(mode!=='story'||!after||QX.carga?.activa)return;
    const v=pages[page];
    elapsed+=dt;tiempoVero+=dt;
    const lectura=Math.max(0,elapsed-entrada);
@@ -442,7 +445,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(v.cold&&lectura>guion.duracion+1.8)next()
  }
  function next(){
-   if(busy)return;
+   if(busy||!after)return;
    if(elapsed<entrada)elapsed=entrada;
    if(revealed<pages[page].text.length){revealed=pages[page].text.length;write(0)}
    else{if(page+1<pages.length){page++;startPage()}else after()}
@@ -795,7 +798,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      render();write(0);return
    }
    if(k==='next'){next();return}
-   if(k==='skip'){if(busy)return;if(!pages[page].cold)skip=true;after();return}
+   if(k==='skip'){if(busy)return;if(!pages[page].cold)skip=true;after?.();return}
    if(k==='libreria18'){link16({sede:pick16,banco:1,libreria:1});return}
    if(k==='sandbox'){const url=new URL(location.href);for(const key of ['sala','tutorial','tienda','dopamine','laboratorio','mapa','sede','volver'])url.searchParams.delete(key);url.searchParams.set('banco','');location.href=url.href;return}
    if(k==='duo19'||k==='practice2'){trainingRoom=k==='practice2';warning='';lobbyCode='';open('duo19');return}
@@ -986,21 +989,24 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(muted){foley('stop');if(audio)audio.close().catch(()=>{});audio=null}
    if(mode==='info')render()
  }
+ // Las entradas directas pueden seguir esperando la jornada o la sala
+ // después de terminar las texturas. La primera imagen debe incluirla.
+ let inicio;
  if(seat)seat.audioChanged=audioChanged;
  else if(params?.has('visita')&&QX.planes[Number(params.get('visita'))]){
    const day=Number(params.get('visita')),tour=params.get('modo')==='tour';
    difficulty=QX.nivel10(r,params.get('nivel')).id;inc16=params.get('casos')!=='0';
    if(QX.mapa(day).i!==QX.local.i)entrar16(day,tour);
-   else connection.local(1,false,false,true,difficulty,null,{day,tour,power:params.get('modo')==='corte'},inc16).then(()=>{if(tour)help=false;close(false);header16()}).catch(e=>{warning=e.message;open('offline')})
+   else inicio=connection.local(1,false,false,true,difficulty,null,{day,tour,power:params.get('modo')==='corte'},inc16).then(()=>{if(tour)help=false;close(false);header16()}).catch(e=>{warning=e.message;open('offline')})
  }else if(params?.has('volver')){
    const dest=params.get('volver');lobbyCode=params.get('sala')||'';
    if(dest==='red')open('coop');
-   click(dest==='red'?'join':dest==='duo'?'sharedResume':'resume')
+   inicio=click(dest==='red'?'join':dest==='duo'?'sharedResume':'resume')
  }else if(params?.has('mapa'))open('map16');
  else if(params?.has('laboratorio'))open('lab16');
  else if(window.PACK?.ensayo14&&!params?.has('inicio')){
    const {state,win,code}=window.PACK.ensayo14;
-   connection.local(1,false,false,true,'normal',state).then(()=>open('shipment',win,code))
+   inicio=connection.local(1,false,false,true,'normal',state).then(()=>open('shipment',win,code))
  }else if(params?.has('inicio')&&!params.has('sala')){
    const url=new URL(location.href);url.searchParams.delete('inicio');try{history.replaceState(null,'',url)}catch{}open('modes')
  }else open('menu');
@@ -1009,7 +1015,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(server&&params.has('sala')&&mode==='menu'&&!starting){lobbyCode=params.get('sala').replace(/[^a-zA-Z2-9]/g,'').slice(0,6);open('coop')}
    else if(mode==='coop')render()
  }).catch(()=>{});
- return {key,update,view,open,close,audioChanged,jornada,
+ return {key,update,view,open,close,audioChanged,jornada,inicio,
   get creando(){return !!bandas?.creador},get enBandas(){return !!bandas?.active},
   capturarControl:button=>bandas?.capturePad(button),
   get turn(){return s},get onlineRoom(){return !!connection.code},

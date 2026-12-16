@@ -409,6 +409,9 @@ async function start(cmd,ficha){
  const layer=document.getElementById('curtain12'),fade=!quiet()&&layer?.animate;
  let out,reveal;
  try{
+   // Las otras sedes y la pantalla dividida cargan su propio documento.
+   if(['resume','practice','shared','sharedResume','enterRoom','create','join'].includes(cmd.split(':')[0]))
+     return await QX.carga.durante(()=>ejecutar(cmd,ficha),true);
    layer.textContent='';layer.style.pointerEvents='auto';
    if(fade){
      out=layer.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-in',fill:'forwards'});
@@ -456,7 +459,7 @@ function choose(i,dir=0){
    newGame=cmd;positions.delete('confirm');return open('confirm')
  }
  if(cmd==='replace'){sub='';return start(newGame)}
- if(['start','resume','shared','sharedResume','practice','start19','resume19','visit16','corte22','corteDuo22','sandbox','verFinal','libreria18','enterRoom'].includes(action))return start(cmd);
+ if(['start','resume','shared','sharedResume','practice','create','join','start19','resume19','visit16','corte22','corteDuo22','sandbox','verFinal','libreria18','enterRoom'].includes(action))return start(cmd);
  ejecutar(cmd)
 }
 function key(e){

@@ -1,37 +1,16 @@
 (async function(){
  'use strict';
  const $=id=>document.getElementById(id),canvas=$('room'),params=new URLSearchParams(location.search);
- const llegada=$('llegada'),seat=window.QXLocal19;
+ const seat=window.QXLocal19;
  const coarse=QX.tactil=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil')||!!(seat&&parent.QX.tactil);
- const espera=ms=>new Promise(done=>setTimeout(done,ms));
  function retirar(){
-   llegada.remove();
-   $('game').removeAttribute('inert');
-   document.removeEventListener('keydown',bloquear,true)
+   if(!seat)QX.carga.retirar();
+   $('game').removeAttribute('inert')
  }
- function bloquear(e){
-   if(llegada.isConnected&&!e.metaKey&&!e.ctrlKey&&!e.altKey)e.stopImmediatePropagation()
- }
- document.addEventListener('keydown',bloquear,true);
  async function destino(){
-   // Esperar el primer dibujo real, también si la red o WebGL tardan más
-   // que el recorrido. El tiempo que ya pasó cuenta para la duración mínima.
-   if(!llegada.isConnected)return;
-   if(seat){retirar();seat.painted();return}
-   try{
-     if(matchMedia('(prefers-reduced-motion: reduce)').matches||!llegada.animate)return;
-     const partes=llegada.querySelectorAll('.viaje,.avance');
-     const transcurrido=partes[0].getAnimations?.()[0]?.currentTime||0;
-     if(transcurrido<950)await espera(950-transcurrido);
-     // Un temporizador puede expirar durante la compilación de shaders.
-     // Esperar el recorrido visible antes de fundir hacia el menú.
-     const viajes=Array.from(partes,parte=>parte.animate(
-       [{transform:getComputedStyle(parte).transform},{transform:'translateX(100%)'}],
-       {duration:400,easing:'cubic-bezier(.28,.52,.25,1)',fill:'forwards'}));
-     await Promise.allSettled(viajes.map(a=>a.finished));
-     if(!llegada.isConnected)return;
-     await llegada.animate([{opacity:1},{opacity:0}],{duration:170,delay:40,fill:'forwards'}).finished?.catch(()=>{})
-   }finally{retirar()}
+   if(!seat)await QX.carga.listo();
+   $('game').removeAttribute('inert');
+   seat?.painted()
  }
  if(window.LIBRERIA18){params.set('banco','1');params.set('libreria','1')}
  const get=seat?.get|| (async path=>{
@@ -290,7 +269,7 @@
  }
 
  canvas.addEventListener('pointerdown',e=>{
-   if(sim.paused()||gestures?.active||drag!==false||e.button!==0||panel.active||shop.active)return;
+   if(QX.carga.activa||sim.paused()||gestures?.active||drag!==false||e.button!==0||panel.active||shop.active)return;
    if(seat?.i===1&&e.pointerType!=='touch')return;
    px=e.clientX;py=e.clientY;
    if(document.pointerLockElement===canvas&&panel.jornada?.confirmar())return;
@@ -321,7 +300,7 @@
  document.addEventListener('mousemove',e=>{
    // Chromium puede actualizar pointerLockElement y reenviar la posición del
    // último clic antes de pointerlockchange. Ese movimiento aún es del menú.
-   if(locking||!wantsLook||document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
+   if(QX.carga.activa||locking||!wantsLook||document.pointerLockElement!==canvas||!(e.movementX||e.movementY))return;
    // Algunos navegadores entregan el desplazamiento desde el último botón
    // al recentrar. Se descarta solo ese salto, antes del primer giro real.
    if(firstMotion){
@@ -344,7 +323,7 @@
      joy.x=Math.hypot(x,y)<.13?0:x/l;joy.y=Math.hypot(x,y)<.13?0:y/l;$('stick').style.transform='translate('+joy.x*38+'px,'+joy.y*38+'px)'
    };
    touch.onpointerdown=e=>{
-     if(joy.id!==-1||e.button!==0||sim.paused()||panel.active||shop.active)return;
+     if(QX.carga.activa||joy.id!==-1||e.button!==0||sim.paused()||panel.active||shop.active)return;
      joy.id=e.pointerId;touch.setPointerCapture?.(joy.id);update(e);show(true)
    };
    touch.onpointermove=update
@@ -461,6 +440,7 @@
      home.onclick=sim.pause;hud.appendChild(home)
    }
  }
+ if(panel.inicio)await panel.inicio;
  $('game').hidden=false;$('message').hidden=true;show(false);
  // La escena se dibuja debajo de la cortina antes de habilitar controles y reloj.
  await new Promise(done=>requestAnimationFrame(done));
@@ -470,7 +450,7 @@
  requestAnimationFrame(frame)
 })().catch(e=>{
  if(window.QXLocal19)return window.QXLocal19.fail(e);
- document.getElementById('llegada')?.remove();
+ QX.carga.retirar();
  document.getElementById('game').removeAttribute('inert');
  console.error(e);const msg=document.getElementById('message');
  msg.hidden=false;msg.textContent=location.protocol==='file:'&&!window.PACK?'Abre el archivo autónomo Q-Express.html o sirve la carpeta dist por HTTP.':e.message

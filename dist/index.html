@@ -17,21 +17,28 @@
 <canvas id="room" tabindex="0" aria-label="Sucursal Q-express en primera persona"></canvas>
 <div id="llegada" role="status" aria-live="polite" aria-atomic="true">
  <div class="tramo">
-  <div class="viaje" aria-hidden="true">
-   <svg viewBox="0 0 192 86" focusable="false">
-    <g fill="currentColor" class="carroceria">
-     <path d="M6 59V8a5 5 0 0 1 5-5h114a4 4 0 0 1 4 4v52Z"/>
-     <path fill-rule="evenodd" d="M133 59V19a4 4 0 0 1 4-4h21q7 0 10 6l11 21 6 5v12h-21a17 17 0 0 0-24 0Zm14-36v17a2 2 0 0 0 2 2h23l-9-17q-1-2-4-2Z"/>
-     <path d="M3 62h19a17 17 0 0 0-3 10H3Zm47 0h88a17 17 0 0 0-3 10H53a17 17 0 0 0-3-10Zm116 0h21q3 0 3 3v5h-21a17 17 0 0 0-3-8Z"/>
+  <svg viewBox="0 0 192 86" aria-hidden="true" focusable="false" fill="currentColor">
+   <g class="carroceria">
+    <path d="M6 59V8a5 5 0 0 1 5-5h114a4 4 0 0 1 4 4v52Z"/>
+    <path fill-rule="evenodd" d="M133 59V19a4 4 0 0 1 4-4h21q7 0 10 6l11 21 6 5v12h-21a17 17 0 0 0-24 0Zm14-36v17a2 2 0 0 0 2 2h23l-9-17q-1-2-4-2Z"/>
+    <path d="M3 62h19a17 17 0 0 0-3 10H3Zm47 0h88a17 17 0 0 0-3 10H53a17 17 0 0 0-3-10Zm116 0h21q3 0 3 3v5h-21a17 17 0 0 0-3-8Z"/>
+    <g transform="translate(46 11) scale(.46)">
+     <path fill="var(--fondo)" fill-rule="evenodd" d="M23 3H59Q79 3 79 23V59Q79 79 59 79H23Q3 79 3 59V23Q3 3 23 3ZM27 20Q20 20 20 27V55Q20 62 27 62H55Q62 62 62 55V27Q62 20 55 20H48V37L41 33L34 37V20Z"/>
+     <path d="M39 48H62L91 82H68Z"/>
     </g>
-    <g fill="currentColor" fill-rule="evenodd">
-     <path d="M50 72a14 14 0 1 1-28 0 14 14 0 1 1 28 0Zm-9 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/>
-     <path d="M166 72a14 14 0 1 1-28 0 14 14 0 1 1 28 0Zm-9 0a5 5 0 1 0-10 0 5 5 0 1 0 10 0Z"/>
+   </g>
+   <defs>
+    <g id="llanta">
+     <circle r="14"/>
+     <circle r="9" fill="var(--fondo)"/>
+     <path d="M0 0V-10M0 0l8.66 5M0 0l-8.66 5" fill="none" stroke="currentColor" stroke-width="3"/>
+     <circle r="3.6"/>
     </g>
-   </svg>
-  </div>
-  <div class="calzada" aria-hidden="true"><div class="avance"></div></div>
-  <strong>Enviando su pedido.</strong>
+   </defs>
+   <g transform="translate(36 72)"><use class="rueda" href="#llanta"/></g>
+   <g transform="translate(152 72)"><use class="rueda" href="#llanta"/></g>
+  </svg>
+  <strong>Desplegando cajas...</strong>
  </div>
 </div>
 <div id="message" role="alert" hidden></div>
@@ -53,13 +60,14 @@
  <div id="toast" role="status" hidden></div>
  <div id="diag" hidden></div>
 </div>
+<script src="js/planta.js"></script>
+<script src="js/carga.js"></script>
 <script src="qbits/frame-clock.js"></script>
 <script src="qbits/graphics.js"></script>
 <script src="qbits/culling.js"></script>
 <script src="qbits/cannon.min.js"></script>
 <script src="qbits/physics-manager.js"></script>
 <script src="marca/materiales.js"></script>
-<script src="js/planta.js"></script>
 <script src="js/catalogo22.js"></script>
 <script src="js/apariencia.js"></script>
 <script src="js/sedes16.js"></script>

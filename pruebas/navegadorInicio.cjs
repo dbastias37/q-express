@@ -23,7 +23,21 @@ async function run(){
      window.pads=[];
      Object.defineProperty(navigator,'getGamepads',{value:()=>window.pads});
      document.addEventListener('DOMContentLoaded',()=>{
-       window.loading=document.querySelector('#llegada strong')?.textContent;
+       const camion=document.getElementById('llegada');
+       window.loading=camion?.querySelector('strong').textContent;
+       // Registrar incluso las transiciones que terminan entre dos consultas.
+       window.cargas=[];
+       new MutationObserver(cambios=>{
+         for(const cambio of cambios)if([...cambio.addedNodes].includes(camion)){
+           const r=camion.querySelector('svg').getBoundingClientRect();
+           const ruedas=camion.querySelectorAll('.rueda');
+           cargas.push({
+             esquina:r.left>innerWidth*.6&&r.right<innerWidth&&r.top>innerHeight*.65&&r.bottom<innerHeight,
+             rodando:ruedas.length===2&&[...ruedas].every(v=>getComputedStyle(v).animationName==='rodar'),
+             frase:camion.querySelector('strong').textContent
+           })
+         }
+       }).observe(document.body,{childList:true});
      })
    });
    const key=k=>p.keyboard.press(k),cmd=c=>p.locator('[data-c="'+c+'"]').first(),qp=c=>p.locator('[data-qp="'+c+'"]');
@@ -31,7 +45,7 @@ async function run(){
    const modes=()=>p.waitForFunction(()=>document.querySelector('#desk03.modes')&&
      getComputedStyle(document.getElementById('curtain12')).pointerEvents==='none');
    await p.goto(url+'?escala=.45');await title();
-   assert.equal(await p.evaluate(()=>window.loading),'Enviando su pedido.');
+   assert.match(await p.evaluate(()=>window.loading),/^(Desplegando cajas|Encendiendo computadores|Ajustando los guantes|Meditando antes de una nueva jornada|Calibrando balanzas|Subiendo cortinas)\.{3}$/);
    assert.equal(await cmd('begin').textContent(),'Presiona una tecla para comenzar');
    assert.equal(await p.locator('#desk03.menu :is(.brand04,.title04,em)').count(),0);
    await p.evaluate(()=>{
@@ -84,7 +98,7 @@ async function run(){
    await cmd('mute').click();assert.equal(await cmd('mute').textContent(),'Silenciar');
    assert(await cara.isVisible());
    await cmd('skip').click();
-   await cmd('practice').waitFor();await key('Escape');await modes();
+   await cmd('practice').waitFor();await p.locator('#llegada').waitFor({state:'detached'});await key('Escape');await modes();
    await cmd('duo19').click();await p.locator('#desk03.duo19').waitFor();await key('Escape');await modes();
    await cmd('bank').click();await cmd('blackout').click();await cmd('corte22').waitFor();
    await key('Escape');await cmd('extras').click();await cmd('libreria18').waitFor();await key('Escape');
@@ -98,9 +112,13 @@ async function run(){
    await p.waitForFunction(()=>window.black&&getComputedStyle(document.getElementById('curtain12')).pointerEvents==='none');
    assert.match(await p.locator('#speech').getAttribute('aria-label'),/Sofía Ríos/);
    await cmd('skip').click();
+   await p.locator('.pauseQuick').waitFor();await p.locator('#llegada').waitFor({state:'detached'});
+   const cargas=await p.evaluate(()=>window.cargas);
+   assert.equal(cargas.length,2,'Una carga al salir de cada mensaje de Vero');
+   assert(cargas.every(c=>c.esquina&&c.rodando&&c.frase.endsWith('...')));
    assert.equal(await p.locator('#crew').count(),0);
    assert(!await p.locator('body').evaluate(el=>el.classList.contains('qxVidrio')));
-   await p.locator('.pauseQuick').waitFor();await key('F1');await qp('play').waitFor();
+   await key('F1');await qp('play').waitFor();
    assert.equal(await p.locator('#qpTitle').textContent(),'PAUSA');
    await qp('controls').click();assert.equal(await qp('mouse').inputValue(),'105');
    await key('Escape');await qp('play').click();await key('k');
