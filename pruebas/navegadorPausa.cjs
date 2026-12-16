@@ -2,6 +2,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {chromium}=require('playwright');
+const tracks=require('./pistas.cjs'),total=String(tracks.length).padStart(2,'0');
 async function run(){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'qx-pausa-'));
  const {server}=require('../servidor.cjs')({dir});
@@ -41,8 +42,8 @@ async function run(){
    await click('solo');await click('bind-KeyE');await key('k');
    assert.equal(await qp('bind-KeyE').locator('b').innerText(),'K');
    await key('Escape');await key('Escape');await click('sound');
-   await click('prevSong');assert.equal(await p.locator('.qp-song strong').innerText(),'A la luz del letrero');
-   assert.equal(await p.locator('.qp-song small').innerText(),'PISTA 14 / 14');
+   await click('prevSong');assert.equal(await p.locator('.qp-song strong').innerText(),tracks.at(-1)[1]);
+   assert.equal(await p.locator('.qp-song small').innerText(),'PISTA '+total+' / '+total);
    await click('nextSong');assert.equal(await p.locator('.qp-song strong').innerText(),'Sol de cordillera');
    await click('nextSong');assert.equal(await p.locator('.qp-song strong').innerText(),'Bruma del puerto');
    for(const k of ['master','music','effects','alerts']){

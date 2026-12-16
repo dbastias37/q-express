@@ -3,8 +3,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const tracks=['sol','bruma','reflejos','luces','primer','lluvia'];
-const titles=['Sol de cordillera','Bruma del puerto','Reflejos en el vidrio','Luces de regreso','Primer reparto','Lluvia en los aleros'];
+const album=require('./pistas.cjs');
+const tracks=album.map(([name])=>name),titles=album.map(([,title])=>title);
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'qx-musica-'));
 async function run(){
  let browser,server,url;
@@ -14,7 +14,7 @@ async function run(){
      ({server}=require('../servidor.cjs')({dir}));
      await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
      url='http://127.0.0.1:'+server.address().port+'/';
-     for(const track of tracks){
+     for(const track of [...tracks,'invierno']){
        const name='audio/'+track+'.ogg',bytes=fs.readFileSync('dist/'+name);
        const range=await fetch(url+name,{headers:{Range:'bytes=-32'}});
        assert.equal(range.status,206);assert.equal(range.headers.get('content-type'),'audio/ogg');
@@ -76,15 +76,23 @@ async function run(){
      }
    }
    await click('nextSong');
-   assert(await p.evaluate(()=>track.paused&&!track.hasAttribute('src')));
+   await p.waitForFunction(()=>!track.paused&&track.currentTime>.2&&
+     track.getAttribute('src')===(window.PACK?.['audio/sol.ogg']||'audio/sol.ogg'));
+   assert.equal(await p.locator('.rows .copy').innerText(),titles[0]);
    await click('prevSong');
    await p.waitForFunction(()=>!track.paused&&track.currentTime>.2&&(!window.hasSignal||hasSignal()));
    const direct=await p.evaluate(()=>location.protocol==='file:'&&track.getAttribute('src').endsWith('.ogg'));
    assert.equal(await p.evaluate(()=>window.sources),direct?0:1);
    if(await p.evaluate(()=>window.PACK?.['audio/sol.ogg']?.startsWith('data:')))assert.deepEqual(requests,[]);
    else assert.equal(new Set(requests).size,tracks.length);
+   assert.equal(await p.locator('.rows .copy').innerText(),titles.at(-1));
+   await p.goto(url+'?final=prueba');
+   await p.locator('#iniciar17').click();
+   await p.waitForFunction(()=>window.track&&!track.paused&&track.currentTime>.1&&
+     track.getAttribute('src')===(window.PACK?.['audio/invierno.ogg']||'audio/invierno.ogg'));
+   assert(Math.abs(await p.evaluate(()=>track.duration)-136)<.1);
    assert.deepEqual(errors,[]);
-   console.log('OK · Pausa, reanudación, avance automático, sintetizador y regreso a OGG')
+   console.log('OK · Pausa, reanudación, avance automático, vuelta al inicio y epílogo OGG')
  }finally{await browser?.close();server?.close();fs.rmSync(dir,{recursive:true,force:true})}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

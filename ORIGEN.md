@@ -55,7 +55,7 @@ Esta edición conserva la locomoción y las animaciones de la edición 08. La co
 
 ## Operación y reputación · Edición 10
 
-Las cuatro partituras, sus sintetizadores y los efectos se programaron para este juego en `dist/js/ambient10.js`. El audio se compone en el navegador. La pantalla de reseñas es una simulación local con personajes y textos ficticios. El esquema de calles es ilustrativo y no consulta mapas externos. La impresora y la hoja de registro usan controles del navegador y la lógica del juego. Los monitores, el teléfono y el selector conservan los recursos de marca de Q-Express.
+Las grabaciones de la sucursal se reproducen desde `dist/audio/`. Los efectos del juego se generan en el navegador con Web Audio. La pantalla de reseñas es una simulación local con personajes y textos ficticios. El esquema de calles es ilustrativo y no consulta mapas externos. La impresora y la hoja de registro usan controles del navegador y la lógica del juego. Los monitores, el teléfono y el selector conservan los recursos de marca de Q-Express.
 
 ## Una ronda de práctica · Edición 11
 
@@ -67,7 +67,7 @@ El navegador recuerda el final de la práctica individual con la clave local `qx
 
 Alameda, Puerto y Pudahuel usan los generadores de geometría y la identidad gráfica de Q-Express. La película se dibuja en la sucursal Cordillera con los retratos existentes de Verónica y del Operador 01. El texto y la placa se componen en tiempo de ejecución.
 
-*Mañana, aunque llueva* es una composición instrumental sintetizada para el cierre. El último movimiento recupera el tema de *Sol de cordillera* del repertorio del juego. La partitura y el sintetizador se encuentran en `tools/invierno.py`. El archivo `dist/audio/invierno.mp3` se incluye para reproducirlo sin dependencias externas.
+*Mañana, aunque llueva* es una composición instrumental sintetizada para el cierre. El último movimiento recupera el tema de *Sol de cordillera* del repertorio del juego. La partitura y el sintetizador se encuentran en `tools/invierno.py`. El archivo `dist/audio/invierno.ogg` se incluye para reproducirlo sin dependencias externas.
 
 ## Para el que lee · Edición 18
 
@@ -87,7 +87,7 @@ Los [modelos de clientes y personal](tools/npc22/README.md), sus gestos y los 20
 
 La nota manuscrita de la puerta del tablero se creó con la herramienta de generación de imágenes de ChatGPT. La versión optimizada se guarda en `dist/marca/nota-luz.webp`. El motor 3D dibuja la caja, los ocho fusibles, la mano, la palanca y los indicadores. Para que la etiqueta coincida con el cálculo del circuito, `dist/js/tablero.js` toma los colores y símbolos de `dist/js/energia.js`.
 
-Las diez composiciones nuevas se suman a las cuatro originales de `dist/js/ambient10.js`. Las seis primeras pistas tienen grabaciones OGG Vorbis exportadas desde FL Studio y entregadas para Q-Express. El navegador interpreta las otras ocho partituras y las de respaldo de las seis primeras con Web Audio. El epílogo conserva su propia grabación, `dist/audio/invierno.mp3`.
+Las grabaciones de la sucursal se exportaron desde FL Studio y se entregaron para Q-Express en OGG Vorbis. `dist/js/ambient10.js` gestiona los títulos y el volumen de reproducción. El epílogo conserva su propia grabación en `dist/audio/invierno.ogg`, generada desde la partitura original.
 
 ## Portada de Cordillera y menú de bandas
 

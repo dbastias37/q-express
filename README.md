@@ -27,7 +27,7 @@ En **Tutorial → Mensaje de Vero**, Verónica saluda desde un retrato circular.
 - **HUD de jornada.** La foto corresponde al modelo y al uniforme de cada operario. El rayo amarillo indica energía y el pulso coral indica estrés. Al abrir, el reloj muestra los minutos y segundos restantes. Late desde 1:30 y acelera a los 30 segundos. Con movimiento reducido solo cambia de color.
 - **Entregas.** El visto bueno muestra el prestigio del pedido y el bono individual en pesos chilenos. El retiro se acredita al entregar la caja y el envío al llegar al camión. El total de prestigio de la sucursal incluye los descuentos de la jornada.
 
-- **Portada y pausa.** Pulsa una tecla frente al letrero 3D para elegir el modo. [Configuración](#portada-y-configuración) y [Pausa](#tablilla-de-pausa) comparten tus controles, sensibilidad y volúmenes. La lista de música suma diez temas y llega a catorce.
+- **Portada y pausa.** Pulsa una tecla frente al letrero 3D para elegir el modo. [Configuración](#portada-y-configuración) y [Pausa](#tablilla-de-pausa) comparten tus controles, sensibilidad y volúmenes. El menú de música muestra el título y el número de cada grabación OGG.
 - **Clientes y personal.** Hay 300 variantes de clientes y 200 artículos. Los nombres se sortean por separado del peinado. Con el clic central o R3 puedes hacer [cinco gestos](#gestos-de-los-trabajadores) que también verá tu compañero.
 - **Trabajo en dúo.** Ambos pueden atender, embalar y continuar el pedido del otro. Se reparten el sueldo y los bonos por igual. Desde [Intranet](#intranet-y-pedidos) pueden usar el Prestigio compartido para pedir balanzas, un locker y el robot Q-01.
 - **Atención y bodega.** Los dos pisos muestran la misma fila y la ventanilla de cada llamada. Si alguien se cruza, las puertas reanudan el movimiento al quedar libre el paso. El camión, las compuertas, las cajas, las guías, el locker y Q-01 se mueven con mayor fluidez.
@@ -196,7 +196,7 @@ Con Node.js 20 o posterior, desde la raíz del repositorio, ejecuta `npm start`.
 - [Ver el final](http://localhost:8080/?final=prueba) abre la página de prueba sin crear sala ni escribir en la partida. El botón **Ver el final** inicia la música. También puedes saltar a la carta, el homenaje, la fachada de Cordillera o los créditos.
 - [Banco libre](http://localhost:8080/?laboratorio=1) permite visitar cualquiera de las seis sucursales, probar un día específico y volver a ver el final. **Recorrido libre** empieza en la vereda. **Probar jornada completa** habilita el turno con o sin incidencias.
 - [Pudahuel, día 7](http://localhost:8080/?sede=5&visita=41&modo=full&casos=1&nivel=normal) abre una prueba independiente. Al marcar la salida verás la boleta de la prueba. El cierre narrativo se dispara al aprobar la última jornada de campaña.
-- Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. Conserva la carpeta `dist/audio/` junto al HTML para escuchar las seis grabaciones. Si copias solo el HTML del repositorio, escucharás sus partituras sintetizadas. Para llevar todo en un solo archivo, ejecuta `npm run portable -- --compacto` con Python 3 y FFmpeg. Esta opción comprime los mapas de luz a su resolución original e incluye los OGG sin recodificar. Con `npm run portable` basta Python 3 y se conservan además los mapas sin pérdida. El servidor y Render usan los archivos de `dist/`.
+- Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. Conserva la carpeta `dist/audio/` junto al HTML para escuchar la música de la sucursal. El epílogo lleva su grabación integrada. Para llevar todo en un solo archivo, ejecuta `npm run portable -- --compacto` con Python 3 y FFmpeg. Esta opción comprime los mapas de luz a su resolución original e incluye los OGG sin recodificar. Con `npm run portable` basta Python 3 y se conservan además los mapas sin pérdida. El servidor y Render usan los archivos de `dist/`.
 
 ## La ruta y los puestos
 
@@ -244,9 +244,9 @@ Vuelve al mismo soporte y pulsa **E**. **Entregar lista** presenta la guía comp
 
 ## Música de la sucursal
 
-La lista tiene 14 temas. **M** pausa o reanuda la música y **Mayús + M** pasa al siguiente tema. Al terminar *A la luz del letrero* vuelve a sonar *Sol de cordillera*. El epílogo tiene su propia partitura y queda fuera de esta rotación.
+**M** pausa o reanuda la música y **Mayús + M** pasa a la siguiente pista. Al terminar la última grabación, la lista vuelve a la primera. En **Configuración → Sonido** y en la pausa se muestran los títulos completos.
 
-Las primeras seis pistas usan grabaciones OGG Vorbis en `dist/audio/`. El menú conserva los títulos completos.
+Las canciones están en `dist/audio/` en formato OGG Vorbis.
 
 | Pista | Título | Archivo |
 | --- | --- | --- |
@@ -257,9 +257,11 @@ Las primeras seis pistas usan grabaciones OGG Vorbis en `dist/audio/`. El menú 
 | 05 | Primer reparto | `primer.ogg` |
 | 06 | Lluvia en los aleros | `lluvia.ogg` |
 
-El reproductor carga una grabación a la vez y conserva la posición al pausar. Si el navegador no admite Vorbis o falla un archivo, reproduce la partitura del mismo tema. Las pistas 07 a 14 siguen usando el sintetizador.
+El reproductor carga un solo OGG y conserva la posición al pausar. Si un archivo falla, intenta reproducir el siguiente. Si la lista completa falla, se detiene sin afectar a los sonidos del juego. La música del epílogo, `invierno.ogg`, queda fuera de la lista de la sucursal.
 
-Para sustituir una grabación, conserva su nombre en minúsculas. Si cambia la mezcla, actualiza `ogg` en `dist/js/ambient10.js` con la sonoridad integrada (`lufs`), la duración total (`duration`) y el punto de salida en el silencio final (`end`), ambos en segundos. Para una pista nueva, añade esos datos al tema correspondiente. Regenera la copia del repositorio con `npm run portable -- --compacto --audio-local`. Comprueba la rotación con `node pruebas/musica.cjs`. Con Playwright puedes probar la reproducción desde el servidor con `node pruebas/navegadorMusica.cjs` o desde el disco con `node pruebas/navegadorMusica.cjs Q-Express.html`.
+Para sustituir una grabación, conserva su nombre en minúsculas. Para agregar una nueva, coloca el archivo en `dist/audio/` y añade su título y nombre al catálogo `album` de `dist/js/ambient10.js` y a `pruebas/pistas.cjs`. En el catálogo, `lufs` indica la sonoridad integrada, `duration` la duración total y `end` el punto de salida en el silencio final. Ambos tiempos se expresan en segundos y corresponden a la mezcla publicada.
+
+Regenera la copia del repositorio con `npm run portable -- --compacto --audio-local`. Comprueba la rotación con `node pruebas/musica.cjs`. Con Playwright puedes probar la reproducción desde el servidor con `node pruebas/navegadorMusica.cjs` o desde el disco con `node pruebas/navegadorMusica.cjs Q-Express.html`.
 
 ## Mañana, aunque llueva
 
@@ -350,7 +352,7 @@ La prueba `pruebas/libreria18.cjs` recorre las seis entradas, apunta a los estan
 
 El informe histórico `pruebas/resultados17.json` recoge el recorrido automático de la versión 17. La prueba actual verifica el libre acceso a los dos pisos en las seis sucursales. Los tiempos son del simulador y suponen tiempos fijos para leer y actuar. Para obtener partidas de prueba y mediciones, ejecuta `QX_EVIDENCIA=../evidencia npm run test:17`. Los ensayos HTTP verifican las firmas, compras, traslados y reconexión con dos clientes. Las pruebas no estiman la dificultad subjetiva de una partida humana.
 
-Los seis atlas de iluminación ya se incluyen. Si cambias la geometría estática, regenera el atlas correspondiente con Pillow, Node y g++ con OpenMP. La música del epílogo se puede reconstruir con `python3 tools/invierno.py`, NumPy, SciPy, FFmpeg y Node.
+Los seis atlas de iluminación ya se incluyen. Si cambias la geometría estática, regenera el atlas correspondiente con Pillow, Node y g++ con OpenMP. La música del epílogo se puede reconstruir con `python3 tools/invierno.py`, NumPy, SciPy y FFmpeg con soporte para Vorbis.
 
 ```sh
 QX_MAPA= sh tools/bake.sh 32 18

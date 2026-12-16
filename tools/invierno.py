@@ -1,12 +1,19 @@
 """Mañana, aunque llueva. Partitura original para el cierre de Q-Express.
-Desde la raíz, python3 tools/invierno.py. Requiere numpy, scipy, ffmpeg y Node.
+Desde la raíz, python3 tools/invierno.py. Requiere NumPy, SciPy y FFmpeg.
 No hay muestras de terceros. El último movimiento retoma Sol de cordillera.
 """
-from pathlib import Path
-import numpy as np, subprocess, json
+import subprocess
+import numpy as np
 from scipy import signal
-js=Path('dist/js/ambient10.js').read_text()
-theme=json.loads(subprocess.check_output(['node','-e',js[:js.index('const album=')].split('(()=>{')[0]+'const album='+js.split('const album=')[1].split('];')[0]+']; console.log(JSON.stringify(album[0]))']))
+
+# Motivo de Sol de cordillera en los últimos cinco compases del epílogo.
+tema = [
+ ([38,57,61,64,66], [1,66,1.5, 2.75,69,1, 4,76,2, 6.5,74,1]),
+ ([35,54,57,62,64], [0,73,1.8, 2.5,69,3, 6,66,1.5]),
+ ([43,54,57,59,62], [1,67,2, 3.5,71,1, 5,69,2.5]),
+ ([45,52,59,62,64], [0,64,2.5, 4,66,.8, 5,64,.6, 6,62,1.5]),
+ ([38,57,61,64,66], [0,66,2, 2.5,64,1.1, 4,62,3.4])
+]
 sr=32000
 length=136
 rng=np.random.default_rng(4251)
@@ -65,13 +72,12 @@ melody=[
  (72.49,59,2.09),(75.33,57,3.8)]
 for a,n,d in melody:strings(a,n,d,.087 if a<40 else .099,.104,True)
 # El tema de la primera sucursal entra en la placa. Se mantiene el tempo de 48.
-beat=60/theme['bpm']
-for j,code in enumerate(['D','Bm','G','A','D']):
- start=80+j*10;c=theme['chords'][code]
+beat=60/48
+for j,(c,line) in enumerate(tema):
+ start=80+j*10
  strings(start,c[0],10,.1,.05)
  for k,n in enumerate(c[1:]):strings(start+k*.134,n,9.71,.047,(-1)**k*.34)
  for k,b in enumerate([.0,1.5,3.5,5.,6.5]):felt(start+beat*b,c[[0,2,1,3,2][k]],4,.134 if not k else .086,-.22)
- line=theme['lines'][j if j<4 else -1]
  for k in range(0,len(line),3):
   b,n,d=line[k:k+3];a=start+beat*b
   felt(a,n,d*beat,.113,.23)
@@ -93,4 +99,4 @@ for a,n in [(.92,74),(1.103,81),(98.16,78),(98.49,74)]:felt(a,n,1.8,.041,-.27)
 audio*=curve((length-1-time(length))/5.2)[:,None]
 audio=np.tanh(audio*1.63)
 print('RMS por tramos',[(i,round(float(np.sqrt(np.mean(audio[i*sr:(i+8)*sr]**2))),4)) for i in range(0,length,8)],'pico',abs(audio).max())
-subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(sr),'-ac','2','-i','-','-af','loudnorm=I=-18:TP=-1.9:LRA=13','-ar',str(sr),'-codec:a','libmp3lame','-b:a','128k','-metadata','title=Mañana, aunque llueva','-metadata','artist=Q-Express','dist/audio/invierno.mp3'],input=audio.astype('<f4').tobytes(),check=True)
+subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(sr),'-ac','2','-i','-','-af','loudnorm=I=-18:TP=-1.9:LRA=13','-ar',str(sr),'-codec:a','libvorbis','-q:a','5','-fflags','+bitexact','-flags:a','+bitexact','-metadata','title=Mañana, aunque llueva','-metadata','artist=Q-Express','dist/audio/invierno.ogg'],input=audio.astype('<f4').tobytes(),check=True)

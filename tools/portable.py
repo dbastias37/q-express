@@ -40,9 +40,10 @@ def standalone(meson=False,final=False,libreria=False,compacto=False,audio_local
         pack[luz+'.webp']=data(luz+'.webp',compacto)
         solar='marca/sol-'+str(pack[luz+'.json']['hash'])+'.webp'
         pack[solar]=data(solar,compacto)
-    if not libreria: pack['audio/invierno.mp3']=data('audio/invierno.mp3')
+    if not libreria: pack['audio/invierno.ogg']=data('audio/invierno.ogg')
     if not final:
         for file in sorted((root/'audio').glob('*.ogg')):
+            if file.name=='invierno.ogg': continue
             name='audio/'+file.name
             pack[name]='dist/'+name if audio_local else data(name)
     if meson:

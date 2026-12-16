@@ -37,7 +37,7 @@ for folder in ('dist', 'online', 'pruebas', 'sources', 'tools', 'validacion', 't
             continue
         if path.suffix.lower() not in {
             '.html','.css','.js','.cjs','.py','.sh','.json','.sql','.woff','.ttf',
-            '.md','.ogg','.mp3','.txt','.svg','.png','.webp','.jpg','.cpp'}:
+            '.md','.ogg','.txt','.svg','.png','.webp','.jpg','.cpp'}:
             continue
         name = rel.as_posix()
         if folder in ('dist', 'online') or (folder == 'pruebas' and path.suffix == '.cjs' and

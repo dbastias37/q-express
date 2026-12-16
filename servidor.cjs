@@ -6,7 +6,7 @@ const {QX,config,sim}=require('./tools/base.cjs');
 const root=path.resolve(__dirname,'dist');
 const secret=()=>crypto.randomBytes(24).toString('base64url');
 const roomId=()=>Array.from({length:6},()=> 'ABCDEFHJKMNPQRSTUVWXYZ23456789'[crypto.randomInt(30)]).join('');
-const types={'.ogg':'audio/ogg','.mp3':'audio/mpeg','.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain'};
+const types={'.ogg':'audio/ogg','.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain'};
 const {motor,check}=require('./tools/autoridad.cjs');
 const oggResponse=require('./tools/audio.cjs');
 function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=Date.now}={}){
