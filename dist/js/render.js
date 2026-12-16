@@ -4,7 +4,10 @@ QX.pintor=function(canvas,scene,assets){
  const {gl:g,version}=QBitsGraphics.context(canvas);
  const map=QX.empaquetar(scene,assets.meta.density),ok=!!assets.luz&&map.hash===assets.meta.hash&&assets.luz.height===map.h;
  if(!ok)console.warn('Geometría modificada. Ejecuta tools/bake.sh para actualizar el mapa de luz.');
- const batches=QX.lotes(scene,assets,map);
+ const layer=assets.acabados;
+ const calidad=version===2&&!assets.cine&&ok&&layer?.hash===map.hash&&layer.solar.width===4096&&
+   layer.solar.height===map.h&&g.getParameter(g.MAX_TEXTURE_SIZE)>=4096&&!!QX.superficies21;
+ const batches=QX.lotes(scene,assets,map,calidad);
  if(!g)return QX.raster(canvas,scene,assets,batches,ok);
  const gradients=version===1&&g.getExtension('OES_standard_derivatives')&&g.getExtension('EXT_shader_texture_lod');
  const frustum=QBitsCulling.createFrustum(),prog=g.createProgram();
@@ -237,7 +240,10 @@ QX.pintor=function(canvas,scene,assets){
      if(id<1.5){base*=texture2D(wood,uv).rgb;gloss=.048;}
      else if(id<2.5){base*=texture2D(concrete,uv).rgb;gloss=.030;}
      else if(id<3.5){base*=texture2D(metal,uv).rgb*1.038;gloss=.069;}
-     else if(id<4.5){base*=texture2D(kraft,uv).rgb;gloss=.008;}
+     else if(id<4.5){
+       vec3 papel=texture2D(kraft,uv).rgb;
+       ${calidad?`base*=papel+(papel.r-.738)*.95;gloss=.003;`:`base*=papel;gloss=.008;`}
+     }
      else if(id<5.5){gloss=.089;}
      else if(id<6.5){gloss=.004;}
    }
@@ -365,6 +371,13 @@ QX.pintor=function(canvas,scene,assets){
  const buffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buffer);g.bufferData(g.ARRAY_BUFFER,store,g.STATIC_DRAW);
  const stats={baked:ok,version,batches:batches.length,vertices:0,calls:0,vao:binding.supported};
  g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
+ let fx=null;
+ if(calidad){
+   try{fx=QX.superficies21.crear(g,assets,buffer,store,batches,scene,binding,stats,prog)}
+   catch(e){console.warn('Se conserva el renderizado base.',e)}
+   finally{binding.unbind();g.useProgram(prog);g.activeTexture(g.TEXTURE0+7)}
+ }
+ stats.superficies21=!!fx;
  const hour=U('turno'),failure=U('failure'),cabinet=U('cabinet');
  const figuras=g.createBuffer(),indices=g.createBuffer();
  function draw(cam,yaw,pitch,scale=1){
@@ -385,6 +398,7 @@ QX.pintor=function(canvas,scene,assets){
    let leaf=-2,pass=0,start=0,count=0,toyBatch=0;
    g.activeTexture(g.TEXTURE0+7);g.bindTexture(g.TEXTURE_2D,originalTexture);
    g.uniform4f(toyUniform,0,0,1,0);
+   if(fx&&!scene.inspection)fx.entorno(cam,yaw,pitch,asp,F,light,frustum);
    binding.bind(buffer,setup);
    function flush(){
      if(count){g.drawArrays(g.TRIANGLES,start,count);stats.calls++;stats.vertices+=count;count=0}
@@ -408,7 +422,7 @@ QX.pintor=function(canvas,scene,assets){
      g.depthRange(0,1);g.__qxHand=g.__qxTilt=false;leaf=-2;
      binding.bind(buffer,setup)
    }
-   for(let b of batches){
+   for(let b of fx?fx.rest:batches){
     if(pendiente&&b.pass>0)figurasOpacas();
     const ref=b.leaf>=100?scene.actores[b.leaf-100]:null;
     if(ref?.wrapped||scene.inspection&&(!ref?.copies||ref.key.startsWith('m14')))continue;
@@ -439,6 +453,7 @@ QX.pintor=function(canvas,scene,assets){
     }
    }
    figurasOpacas();flush();if(g.__qxHand){g.depthRange(0,1);g.__qxHand=false}g.depthMask(true);g.disable(g.BLEND);
+   if(fx&&!scene.inspection)fx.cristales(frustum);
  }
  return {draw,stats,gl:g};
 };
@@ -529,16 +544,21 @@ QX.carasVisibles=function(caras){
  return result;
 };
 
-QX.lotes=function(scene,assets,map){
+QX.lotes=function(scene,assets,map,dividir=false){
  const types={paint:0,wood:1,crete:2,metal:3,kraft:4,satin:5,mat:6,canto:7,frenteLogo:8,glass:9,film:10,light:11,mirror:12,brand:13,sign:14,graphic:15,screen:16,label:17,tape:18,halo:19,skyroof:11,retail:21,print:22,wrapper:23,alloy:24,water:25,pet:26,rib:27,lacquer:28,frost:29,stock:30,pulp:30,cream:32,studio:31,vinyl:33,gel:34,blister:35,abs:36,sponge:37,led:38,cheese:39,sombra:40,crepusculo:42};
  const chunks=new Map(),rgba={};
  const extents=(v,k)=>Math.floor(v[k]/4);
- for(let c of QX.carasVisibles(scene.caras)){
+ const visibles=QX.carasVisibles(scene.caras);
+ if(dividir)visibles.push(...QX.superficies21.detalles(scene.p));
+ for(let c of visibles){
    if(c.tag==='pulsador-antiguo')continue;
    let id=types[c.m]||0,pass=id===40?1.98:id===34?1.3:id===35?1.85:id===9?2:id===10?1:id===25?1.2:id===26?1.4:id===27?1.6:0;
    const mid=c.v[0].map((v,k)=>(v+c.v[2][k])/2);
    const toyBatch=id===33?(c.key?.startsWith('@elec')?3:c.key?.startsWith('@l18')?2:1):0;let name=('s'+toyBatch+'_')+pass+'_'+(c.hoja>=0?'door'+c.hoja:extents(mid,0)+'_'+extents(mid,2)+'_'+Math.floor(mid[1]/3.75));
-   if(!chunks.has(name))chunks.set(name,{pass,toyBatch,cell:extents(mid,2)*100+extents(mid,0)*3+Math.floor(mid[1]/3.75),leaf:c.hoja,data:[],min:[1e5,1e5,1e5],max:[-1e5,-1e5,-1e5]});
+   // La serigrafía y los efectos conservan su pasada y sus UV originales.
+   const fondo21=dividir&&c.hoja<0&&!c.key&&((id<=6&&id!==4)||id===12);
+   if(fondo21)name='entorno_'+name;
+   if(!chunks.has(name))chunks.set(name,{fondo21,pass,toyBatch,cell:extents(mid,2)*100+extents(mid,0)*3+Math.floor(mid[1]/3.75),leaf:c.hoja,data:[],min:[1e5,1e5,1e5],max:[-1e5,-1e5,-1e5]});
    let b=chunks.get(name);
    let col=rgba[c.c]||(rgba[c.c]=[1,3,5].map(j=>parseInt(c.c.slice(j,j+2),16)/255));
    const liveKey=c.key?.startsWith('@');
@@ -568,7 +588,7 @@ QX.lotes=function(scene,assets,map){
    }
    for(let k of [0,1,2,0,2,3])b.data.push(...points[k])
  }
- let batches=Array.from(chunks.values()).sort((a,b)=>a.pass-b.pass||a.toyBatch-b.toyBatch||a.leaf-b.leaf||a.cell-b.cell);
+ let batches=Array.from(chunks.values()).sort((a,b)=>Number(b.fondo21)-Number(a.fondo21)||a.pass-b.pass||a.toyBatch-b.toyBatch||a.leaf-b.leaf||a.cell-b.cell);
  for(let b of batches){
   b.mid=b.min.map((v,i)=>(b.max[i]+v)/2);b.r=Math.hypot(...b.mid.map((v,i)=>v-b.min[i]))
  }

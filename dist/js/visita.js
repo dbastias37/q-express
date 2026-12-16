@@ -51,11 +51,11 @@
  const lum='luz'+(QX.local.i||'');
  const mission=QX.mision=!params.has('banco');
  // Las texturas y los datos de la sucursal no dependen unos de otros.
- const [json,im,meta,luz,config,words,nota,portadas]=await Promise.all([
+ const [json,im,meta,luz,config,words,nota,portadas,acabados]=await Promise.all([
    get('marca/atlas.json'),img('marca/atlas.png'),get(lum+'.json'),img(lum+'.webp').catch(()=>null),
    mission?get(window.PACK?'datos/jornadas.json':'datos/publico.json'):null,
    mission?get('datos/dialogos_es_CL.json'):null,mission&&QX.rotulosEnergia?img('marca/nota-luz.webp'):null,
-   libros,document.fonts?.load('700 64px Plex').catch(()=>{})]);
+   libros,QX.superficies21?.cargar(img),document.fonts?.load('700 64px Plex').catch(()=>{})]);
  [QX.libreria.manga,QX.libreria.kiosco,QX.libreria.series]=portadas;
  if(mission)QX.centros=config.rutas.map(t=>t.nombreProvisional);
  const soundscape=seat?.audio||QX.ambient10();
@@ -76,7 +76,7 @@
  if(params.has('despacho'))Object.assign(a,{x:12.125,z:11.933,y:2.88,yaw:.365,pitch:-.30});
  if(params.has('canales'))Object.assign(a,{x:16.75,z:10.95,y:2.88,yaw:-Math.PI/2,pitch:-.22});
  }else Object.assign(a,{x:2.88,z:1.64,yaw:-1.79,pitch:.015});
- const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live});
+ const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live,acabados});
  if(!params.has('dev'))scene.caras.length=0;
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
  const key=new Set(),joy={x:0,y:0,id:-1},pad=seat?.pad||{x:0,y:0,h:0,v:0,run:false};
@@ -103,9 +103,10 @@
    locking=true;
    try{canvas.requestPointerLock()?.catch(refused)}catch{refused()}
  };
- const scale=+(params.get('escala')||1),maxPixels=seat?1200000:coarse?1140000:2880000;
+ const uhd=params.get('escala')==='uhd',scale=+(params.get('escala')||1),maxPixels=seat?1200000:coarse?1140000:2880000;
  function size(){
-   const r=Math.min(1.6,devicePixelRatio,Math.sqrt(maxPixels/(innerWidth*innerHeight)))*Math.max(.4,Math.min(1.5,scale));
+   const r=uhd?Math.min(3840/Math.max(innerWidth,innerHeight),2160/Math.min(innerWidth,innerHeight)):
+     Math.min(1.6,devicePixelRatio,Math.sqrt(maxPixels/(innerWidth*innerHeight)))*Math.max(.4,Math.min(1.5,scale));
    canvas.width=Math.round(innerWidth*r);canvas.height=Math.round(innerHeight*r);dirty=true;
    if(sim.paused?.())paint(true)
  }

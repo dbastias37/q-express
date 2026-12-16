@@ -1,5 +1,5 @@
 """Portable static bundle and offline browser regression fixture. No network access."""
-import re,base64,json,sys,mimetypes,subprocess
+import re,base64,json,sys,mimetypes,subprocess,tempfile
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]/'dist'
 def data(name,compacto=False):
@@ -10,9 +10,15 @@ def data(name,compacto=False):
         raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(root/name),
             '-c:v','libwebp','-lossless','1','-compression_level','6','-f','webp','pipe:1'])
     elif compacto:
-        # Mantener resolución y coordenadas UV de los mapas de luz del HTML.
-        raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(root/name),
-            '-c:v','libwebp','-compression_level','5','-quality','64','-f','webp','pipe:1'])
+        # Sólo el paquete compacto. Mantener las UV y los tres canales de luz
+        # a resolución completa, sin submuestreo de color en la oclusión.
+        mime='image/avif'
+        with tempfile.TemporaryDirectory() as temp:
+            out=Path(temp)/'luz.avif'
+            subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-i',str(root/name),
+                '-c:v','libaom-av1','-still-picture','1','-cpu-used','6','-threads','4',
+                '-row-mt','1','-tiles','2x2','-crf','44','-pix_fmt','yuv444p',str(out)],check=True)
+            raw=out.read_bytes()
     else:
         raw=(root/name).read_bytes()
     return 'data:'+mime+';base64,'+base64.b64encode(raw).decode()
@@ -24,10 +30,13 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
     pack={s:data(s) if not s.endswith('.json') else json.loads((root/s).read_text(encoding='utf8')) for s in ('marca/atlas.json','marca/atlas.png','marca/nota-luz.webp','marca/manga18.webp','marca/historias18.webp','marca/kiosco18.webp','datos/jornadas.json','datos/dialogos_es_CL.json')}
     for recurso in ['marca/logo_inverso.svg',*(f'marca/estudio-{i}.webp' for i in range(5))]:
         pack[recurso]=data(recurso)
+    pack['marca/ambientes21.webp']=data('marca/ambientes21.webp')
     for k in range(1 if final or libreria else 6):
         luz='luz'+str(k or '')
         pack[luz+'.json']=json.loads((root/(luz+'.json')).read_text(encoding='utf8'))
         pack[luz+'.webp']=data(luz+'.webp',compacto)
+        solar='marca/sol-'+str(pack[luz+'.json']['hash'])+'.webp'
+        pack[solar]=data(solar,compacto)
     if not libreria: pack['audio/invierno.mp3']=data('audio/invierno.mp3')
     if meson:
         sample=subprocess.check_output(['node','tools/meson14.cjs'],cwd=root.parent,encoding='utf8')
