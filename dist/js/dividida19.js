@@ -116,7 +116,7 @@
    const board=document.createElement('main');
    let game,reverse=old?old.reverse:params.get('lados')==='1',leaving=false,failed=false;
    board.id='dividida19';
-   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>Teclado y ratón</strong><span id="hintLeft19">WASD · E</span></div>'+
+   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>'+(QX.tactil?'Táctil':'Teclado y ratón')+'</strong><span id="hintLeft19">WASD · E</span></div>'+
      '<div class="buttons19"><button id="swap19" title="Invertir lados (F6)" aria-label="Invertir lados">⇄ <span>Lados</span></button><button id="pause19">Ⅱ Pausa <kbd>F1</kbd></button></div>'+
      '<div class="id19 id1"><b>J2</b><strong id="device19">Teclado</strong><span id="hint19">Flechas · IJKL · Enter</span></div></header>'+
      '<div id="views19"></div><div id="help19" role="dialog" aria-modal="true" aria-label="Error al iniciar" hidden></div>'+

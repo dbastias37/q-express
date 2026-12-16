@@ -109,7 +109,7 @@ body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)
   .qx-hora b{font-size:2.44em}
   .qx-premio{top:31%;font-size:5.8vw}
   body.mission.touch03 #ui03:has(#tip03) #tip03{bottom:calc(var(--qx-pie) + 7.3 * var(--qx-unidad))}
-  body.mission.touch03 #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,116px) + var(--qx-pie) + 7.8 * var(--qx-unidad))}
+  body.mission.touch03 #game:has(#tip03) #hud.tactile #use{bottom:calc(var(--helpHeight,116px) + var(--qx-pie) + 7.8 * var(--qx-unidad))}
 }
 @media(max-height:510px) and (orientation:landscape){
   body.mission{--qx-unidad:11px;--qx-borde:10px}
@@ -283,6 +283,22 @@ body.mission #game:has(#line03:not([hidden])) #stamp04{visibility:hidden}
   #jornadaHUD #staff strong{font-size:1.09em}
   #jornadaHUD #line03{min-width:min(246px,94vw)}
   .qx-prestigio{font-size:.94em}
+}
+/* En una vista estrecha el botón Bolsillo no debe interceptar el joystick. */
+@media(max-width:310px) and (orientation:portrait){
+  body.mission.touch03{--qx-pie:154px;--qx-borde:7px}
+  body.mission.touch03 #game #hud #touch{left:5px;width:clamp(80px,48vw,96px);height:clamp(80px,48vw,96px)}
+  body.mission.touch03 #game #hud #tap{right:6px;width:clamp(48px,31vw,63px);height:clamp(48px,31vw,63px)}
+  body.mission.touch03 #game:has(#hud.tactile) #pocket06{bottom:114px;left:auto;right:6px;transform:none;min-width:0}
+  body.mission.touch03 #game:has(#hud.tactile) #bag18{bottom:114px;left:6px;right:auto;max-width:calc(100vw - 110px)}
+  body.touch03 #jornadaHUD{width:calc(100vw - 14px);max-width:none}
+  body.touch03 .qx-reloj{top:calc(var(--qx-cabecera,4em) + 14px);font-size:10px}
+  body.touch03.mission #quick{top:calc(var(--qx-cabecera,4em) + 63px)}
+}
+@media(max-height:510px) and (orientation:landscape) and (max-width:740px){
+  body.mission.touch03 #ui03:has(#tip03) #tip03{bottom:116px;left:10px;width:calc(100vw - 140px);transform:none}
+  body.mission.touch03 #game:has(#tip03) #hud #use{bottom:77px;max-width:calc(100vw - 238px);padding:3px 6px}
+  body.mission.touch03 #game #pocket06 kbd{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   #jornadaHUD #line03{animation:none}

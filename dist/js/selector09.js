@@ -138,14 +138,14 @@ function menu(){
  ]);
  case 'duo19':return page(practice?'Práctica en dúo':'Dúo',1,[
    row('coop','Jugar online','globe','Crea una sala o entra con un código.'),
-   row('config19','Pantalla dividida','split','Dos operadores en el mismo computador.'),
+   row('config19','Pantalla dividida','split','Dos operadores en el mismo dispositivo.'),
    row('turnos19','Por turnos','swap','Cambia de operador con Tab.'),backRow
  ]);
  case 'config19':{
    const old=!practice&&QX.dividida19.saved();
    return page('Pantalla dividida',1,[
     ...(old?[row('resume19','Continuar','play',QX.fecha(old.s.day))]:[]),
-    row('start19',practice?'Iniciar práctica':old?'Nueva partida':'Jugar en dúo','play','J1 usa mouse y teclado. J2 usa teclado o control.'),
+    row('start19',practice?'Iniciar práctica':old?'Nueva partida':'Jugar en dúo','play',QX.tactil?'Cada jugador tiene su joystick. Desliza en tu mitad para mirar.':'J1 usa mouse y teclado. J2 usa teclado o control.'),
     adjust('sides19','Izquierda','swap','Invierte los lados de la pantalla.',reverse?'Jugador 2':'Jugador 1'),
     ...opts,backRow
    ],{old:!!old})

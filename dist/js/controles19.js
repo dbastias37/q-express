@@ -82,6 +82,7 @@
  function labels(seat,profile){
    const doc=seat.frame.contentDocument,settings=QX.ajustes;
    const key=k=>{
+     if(QX.tactil&&!seat.usingPad&&k==='E')return 'E';
      if(k==='WASD')return seat.usingPad?'Stick izq.':['W','A','S','D'].map(key).join('');
      if(k==='Mayús')return settings.display(settings.profiles[seat.usingPad?'pad':profile].ShiftLeft);
      const code=k==='Esc'?'Escape':'Key'+k;
@@ -190,9 +191,9 @@
    function refresh(){
      for(const seat of seats)seat.refreshKeys?.();
      if(!split)return;
-     byId('device19').textContent=player.usingPad?'Control':'Teclado';
-     byId('hint19').textContent=player.usingPad?'Sticks · '+player.keyName('E'):player.keys('WASD')+' · '+player.keyName('E');
-     byId('hintLeft19').textContent=seats[0].keys('WASD')+' · '+seats[0].keyName('E')
+     byId('device19').textContent=player.usingPad?'Control':QX.tactil?'Táctil':'Teclado';
+     byId('hint19').textContent=player.usingPad?'Sticks · '+player.keyName('E'):QX.tactil?'Joystick · E':player.keys('WASD')+' · '+player.keyName('E');
+     byId('hintLeft19').textContent=QX.tactil?'Joystick · E':seats[0].keys('WASD')+' · '+seats[0].keyName('E')
    }
    function device(pad){
      if(player.usingPad===pad)return;

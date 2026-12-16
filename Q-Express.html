@@ -2189,7 +2189,7 @@ body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)
   .qx-hora b{font-size:2.44em}
   .qx-premio{top:31%;font-size:5.8vw}
   body.mission.touch03 #ui03:has(#tip03) #tip03{bottom:calc(var(--qx-pie) + 7.3 * var(--qx-unidad))}
-  body.mission.touch03 #game:has(#tip03) #hud #use{bottom:calc(var(--helpHeight,116px) + var(--qx-pie) + 7.8 * var(--qx-unidad))}
+  body.mission.touch03 #game:has(#tip03) #hud.tactile #use{bottom:calc(var(--helpHeight,116px) + var(--qx-pie) + 7.8 * var(--qx-unidad))}
 }
 @media(max-height:510px) and (orientation:landscape){
   body.mission{--qx-unidad:11px;--qx-borde:10px}
@@ -2363,6 +2363,22 @@ body.mission #game:has(#line03:not([hidden])) #stamp04{visibility:hidden}
   #jornadaHUD #staff strong{font-size:1.09em}
   #jornadaHUD #line03{min-width:min(246px,94vw)}
   .qx-prestigio{font-size:.94em}
+}
+/* En una vista estrecha el botón Bolsillo no debe interceptar el joystick. */
+@media(max-width:310px) and (orientation:portrait){
+  body.mission.touch03{--qx-pie:154px;--qx-borde:7px}
+  body.mission.touch03 #game #hud #touch{left:5px;width:clamp(80px,48vw,96px);height:clamp(80px,48vw,96px)}
+  body.mission.touch03 #game #hud #tap{right:6px;width:clamp(48px,31vw,63px);height:clamp(48px,31vw,63px)}
+  body.mission.touch03 #game:has(#hud.tactile) #pocket06{bottom:114px;left:auto;right:6px;transform:none;min-width:0}
+  body.mission.touch03 #game:has(#hud.tactile) #bag18{bottom:114px;left:6px;right:auto;max-width:calc(100vw - 110px)}
+  body.touch03 #jornadaHUD{width:calc(100vw - 14px);max-width:none}
+  body.touch03 .qx-reloj{top:calc(var(--qx-cabecera,4em) + 14px);font-size:10px}
+  body.touch03.mission #quick{top:calc(var(--qx-cabecera,4em) + 63px)}
+}
+@media(max-height:510px) and (orientation:landscape) and (max-width:740px){
+  body.mission.touch03 #ui03:has(#tip03) #tip03{bottom:116px;left:10px;width:calc(100vw - 140px);transform:none}
+  body.mission.touch03 #game:has(#tip03) #hud #use{bottom:77px;max-width:calc(100vw - 238px);padding:3px 6px}
+  body.mission.touch03 #game #pocket06 kbd{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   #jornadaHUD #line03{animation:none}
@@ -23263,14 +23279,14 @@ function menu(){
  ]);
  case 'duo19':return page(practice?'Práctica en dúo':'Dúo',1,[
    row('coop','Jugar online','globe','Crea una sala o entra con un código.'),
-   row('config19','Pantalla dividida','split','Dos operadores en el mismo computador.'),
+   row('config19','Pantalla dividida','split','Dos operadores en el mismo dispositivo.'),
    row('turnos19','Por turnos','swap','Cambia de operador con Tab.'),backRow
  ]);
  case 'config19':{
    const old=!practice&&QX.dividida19.saved();
    return page('Pantalla dividida',1,[
     ...(old?[row('resume19','Continuar','play',QX.fecha(old.s.day))]:[]),
-    row('start19',practice?'Iniciar práctica':old?'Nueva partida':'Jugar en dúo','play','J1 usa mouse y teclado. J2 usa teclado o control.'),
+    row('start19',practice?'Iniciar práctica':old?'Nueva partida':'Jugar en dúo','play',QX.tactil?'Cada jugador tiene su joystick. Desliza en tu mitad para mirar.':'J1 usa mouse y teclado. J2 usa teclado o control.'),
     adjust('sides19','Izquierda','swap','Invierte los lados de la pantalla.',reverse?'Jugador 2':'Jugador 1'),
     ...opts,backRow
    ],{old:!!old})
@@ -26017,9 +26033,14 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  function receive(v){
    const old=s,k=v.phase==='live'?E.panel(v,v.i):-1;
    s=v;stamp=ui.frame;ui.now=s.clock;
-   if(!['live','close'].includes(s.phase)||old?.attempt!==s.attempt||old?.day!==s.day||s.i!==old?.i){
+   // Cada vista de preparación o tutorial puede llegar con el mismo dedo
+   // todavía apoyado. Solo soltar los controles al cambiar de contexto.
+   const newTurn=!old||old.attempt!==s.attempt||old.day!==s.day||old.i!==s.i;
+   const playing=s.phase==='live'||s.phase==='close';
+   if(newTurn||(!playing&&old.phase!==s.phase)||(old?.power&&!s.power)){
      reset();ui.index=-1;lastBeat=0
    }
+   if(!s.power||!playing){paint();return}
    if(E.off(s)&&(!E.off(old)||old.power.serial!==s.power.serial)){
      if(mode())close(false);
      reset();lastBeat=0;beep(1,58,.18,.53,null,'triangle');fx('door')
@@ -26045,7 +26066,6 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    }
    if(!E.boot(s)&&pc){const w=pc===QX.escritorio?0:pc.i+1;pc=null;if(!mode()&&E.boot(old))openDesktop(w)}
    if(!E.boot(s))film=null;
-   if(!s.power||s.phase==='lost'){reset();ui.index=-1}
    paint()
  }
  let openDesktop=()=>{};
@@ -28429,6 +28449,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  function labels(seat,profile){
    const doc=seat.frame.contentDocument,settings=QX.ajustes;
    const key=k=>{
+     if(QX.tactil&&!seat.usingPad&&k==='E')return 'E';
      if(k==='WASD')return seat.usingPad?'Stick izq.':['W','A','S','D'].map(key).join('');
      if(k==='Mayús')return settings.display(settings.profiles[seat.usingPad?'pad':profile].ShiftLeft);
      const code=k==='Esc'?'Escape':'Key'+k;
@@ -28537,9 +28558,9 @@ QX.despedida17=async function({canvas,get,img,params}){
    function refresh(){
      for(const seat of seats)seat.refreshKeys?.();
      if(!split)return;
-     byId('device19').textContent=player.usingPad?'Control':'Teclado';
-     byId('hint19').textContent=player.usingPad?'Sticks · '+player.keyName('E'):player.keys('WASD')+' · '+player.keyName('E');
-     byId('hintLeft19').textContent=seats[0].keys('WASD')+' · '+seats[0].keyName('E')
+     byId('device19').textContent=player.usingPad?'Control':QX.tactil?'Táctil':'Teclado';
+     byId('hint19').textContent=player.usingPad?'Sticks · '+player.keyName('E'):QX.tactil?'Joystick · E':player.keys('WASD')+' · '+player.keyName('E');
+     byId('hintLeft19').textContent=QX.tactil?'Joystick · E':seats[0].keys('WASD')+' · '+seats[0].keyName('E')
    }
    function device(pad){
      if(player.usingPad===pad)return;
@@ -28744,7 +28765,7 @@ QX.despedida17=async function({canvas,get,img,params}){
    const board=document.createElement('main');
    let game,reverse=old?old.reverse:params.get('lados')==='1',leaving=false,failed=false;
    board.id='dividida19';
-   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>Teclado y ratón</strong><span id="hintLeft19">WASD · E</span></div>'+
+   board.innerHTML='<header id="head19"><div class="id19 id0"><b>J1</b><strong>'+(QX.tactil?'Táctil':'Teclado y ratón')+'</strong><span id="hintLeft19">WASD · E</span></div>'+
      '<div class="buttons19"><button id="swap19" title="Invertir lados (F6)" aria-label="Invertir lados">⇄ <span>Lados</span></button><button id="pause19">Ⅱ Pausa <kbd>F1</kbd></button></div>'+
      '<div class="id19 id1"><b>J2</b><strong id="device19">Teclado</strong><span id="hint19">Flechas · IJKL · Enter</span></div></header>'+
      '<div id="views19"></div><div id="help19" role="dialog" aria-modal="true" aria-label="Error al iniciar" hidden></div>'+
@@ -29000,6 +29021,7 @@ QX.despedida17=async function({canvas,get,img,params}){
  'use strict';
  const $=id=>document.getElementById(id),canvas=$('room'),params=new URLSearchParams(location.search);
  const llegada=$('llegada'),seat=window.QXLocal19;
+ const coarse=QX.tactil=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil')||!!(seat&&parent.QX.tactil);
  const espera=ms=>new Promise(done=>setTimeout(done,ms));
  function retirar(){
    llegada.remove();
@@ -29078,7 +29100,6 @@ QX.despedida17=async function({canvas,get,img,params}){
  if(!params.has('dev'))scene.caras.length=0;
  const rate=QBitsFrameClock.frameLimit(+params.get('fps')),due=QBitsFrameClock.createFrameLimiter();
  const key=new Set(),joy={x:0,y:0,id:-1},pad=seat?.pad||{x:0,y:0,h:0,v:0,run:false};
- const coarse=!seat&&(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0||params.has('tactil'));
  const help=$('help'),tip=$('use'),diag=$('diag'),touch=$('touch'),dot=$('reticle');
  let pouring=null,aim=null,active=false,dirty=true,drag=false,dev=!mission&&params.has('dev'),measure=!mission&&params.has('medir');
  const dragOnly=typeof canvas.requestPointerLock!=='function';
@@ -29230,9 +29251,8 @@ QX.despedida17=async function({canvas,get,img,params}){
    if(j)route.innerHTML=j.id+' · '+j.q.code+' · '+(j.to?j.to.tipo==='subir'?'A bodega':'A despacho':'Al camión')+'<i style="width:'+100*j.age/j.duration+'%"></i>'
  }
  function show(on){active=on;help.hidden=mission||active;dirty=true}
- function clear(){pouring=null;key.clear();drag=false;joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
- // Los paneles pueden limpiar las teclas al recibir una vista de preparación.
- // Solo una pérdida real del foco cancela también la selección del jugador.
+ function releaseStick(){joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
+ function clear(){pouring=null;key.clear();drag=false;releaseStick()}
  function loseFocus(){gestures?.close();clear()}
  function look(dx,dy){
    if(sim.paused()||gestures?.active||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
@@ -29267,7 +29287,9 @@ QX.despedida17=async function({canvas,get,img,params}){
    el.onclick=e=>{if(!held||!e.detail)use();held=false}
  }
  for(const name of ['pointercancel','pointerup','lostpointercapture'])document.addEventListener(name,e=>{
-   if(pouring?.source===e.pointerId)pouring=null
+   if(pouring?.source===e.pointerId)pouring=null;
+   if(drag===e.pointerId)drag=false;
+   if(joy.id===e.pointerId)releaseStick()
  },true);
  function paint(still=false){
    if(O.rev!==previousRev){previousRev=O.rev;live.update()}
@@ -29287,7 +29309,9 @@ QX.despedida17=async function({canvas,get,img,params}){
  }
 
  canvas.addEventListener('pointerdown',e=>{
-   if(sim.paused()||gestures?.active||seat?.i===1||e.button!==0||panel.active||shop.active)return;px=e.clientX;py=e.clientY;
+   if(sim.paused()||gestures?.active||drag!==false||e.button!==0||panel.active||shop.active)return;
+   if(seat?.i===1&&e.pointerType!=='touch')return;
+   px=e.clientX;py=e.clientY;
    if(document.pointerLockElement===canvas&&panel.jornada?.confirmar())return;
    show(true);
    if(document.pointerLockElement===canvas)return;
@@ -29298,8 +29322,6 @@ QX.despedida17=async function({canvas,get,img,params}){
      sim.centrarRaton()
    }
  });
- canvas.addEventListener('pointerup',()=>drag=false);
- canvas.addEventListener('pointercancel',()=>drag=false);
  document.addEventListener('pointerlockchange',()=>{
    locking=false;
    if(document.pointerLockElement===canvas){
@@ -29334,15 +29356,17 @@ QX.despedida17=async function({canvas,get,img,params}){
    }
  });
  if(coarse){
-   sim.analog=()=>joy.id===-1?1:Math.min(1,Math.hypot(joy.x,joy.y)*1.64);
    hud.classList.add('tactile');tap.hidden=touch.hidden=false;help.innerHTML='<b>Desliza para mirar</b><span>Usa E para actuar</span>';
    let update=e=>{
      if(e.pointerId!==joy.id)return;
      const b=touch.getBoundingClientRect(),x=(e.clientX-b.x-b.width/2)/47,y=(e.clientY-b.y-b.height/2)/47,l=Math.max(1,Math.hypot(x,y));
      joy.x=Math.hypot(x,y)<.13?0:x/l;joy.y=Math.hypot(x,y)<.13?0:y/l;$('stick').style.transform='translate('+joy.x*38+'px,'+joy.y*38+'px)'
    };
-   touch.onpointerdown=e=>{joy.id=e.pointerId;touch.setPointerCapture(joy.id);update(e);show(true)};
-   touch.onpointermove=update;touch.onpointerup=touch.onpointercancel=()=>{joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
+   touch.onpointerdown=e=>{
+     if(joy.id!==-1||e.button!==0||sim.paused()||panel.active||shop.active)return;
+     joy.id=e.pointerId;touch.setPointerCapture?.(joy.id);update(e);show(true)
+   };
+   touch.onpointermove=update
  }
  document.addEventListener('keydown',e=>{
    if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -29372,7 +29396,8 @@ QX.despedida17=async function({canvas,get,img,params}){
  });
  document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
  if(!seat)addEventListener('blur',loseFocus);
- if(!coarse)sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:Math.min(1,Math.hypot(pad.x,pad.y));
+ sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:
+   Math.min(1,Math.max(Math.hypot(pad.x,pad.y),Math.hypot(joy.x,joy.y)*1.64));
  const down=k=>Number(key.has(k));
  let pending=0,acc=0,last=null,delta=[],times=[],prev=0,metrics={},total=0;
  function frame(t){

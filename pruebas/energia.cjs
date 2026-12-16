@@ -232,3 +232,28 @@ console.log('OK · Acceso a los doce tableros en las seis sucursales');
  }
  console.log('OK · Cada visor queda encima de la luz que sigue a su ranura en ambos pisos')
 }
+{
+ // Un dedo quieto no envía nuevos pointermove entre dos vistas de la partida.
+ // El tablero solo puede cancelar ese gesto al cambiar de contexto.
+ const element=()=>({classList:{toggle(){}},insertAdjacentHTML(){},firstElementChild:{},lastElementChild:{}});
+ const document={getElementById:element,body:element()};
+ const ui={energia:E,cajaElectrica:()=>()=>{}};
+ require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname,'../dist/js/corte.js'),'utf8'),{QX:ui,document});
+ for(const practice of [true,false]){
+   let clears=0;
+   const panel=ui.corteUI({sim,clear:()=>clears++,mode:()=>'',beep(){},fx(){}});
+   const v={day:0,attempt:1,i:0,phase:'prep',clock:0,speed:1};
+   if(!practice)v.power=E.fresh(v,300000,false);
+   const receive=()=>panel.receive(structuredClone(v));
+   receive();clears=0;
+   for(const phase of ['prep','live','close']){
+     v.phase=phase;
+     for(let n=0;n<12;n++){v.clock+=85;receive()}
+     assert.equal(clears,0,'Movimiento interrumpido en '+phase+' (tutorial '+practice+')')
+   }
+   v.i=1;receive();assert.equal(clears,1);
+   v.attempt++;v.phase='prep';receive();assert.equal(clears,2);
+   v.phase='lost';receive();receive();assert.equal(clears,3)
+ }
+ console.log('OK · Marcha sostenida en preparación, tutorial y jornada. Cambio de operador, reinicio y derrota')
+}

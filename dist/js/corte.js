@@ -142,9 +142,14 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  function receive(v){
    const old=s,k=v.phase==='live'?E.panel(v,v.i):-1;
    s=v;stamp=ui.frame;ui.now=s.clock;
-   if(!['live','close'].includes(s.phase)||old?.attempt!==s.attempt||old?.day!==s.day||s.i!==old?.i){
+   // Cada vista de preparación o tutorial puede llegar con el mismo dedo
+   // todavía apoyado. Solo soltar los controles al cambiar de contexto.
+   const newTurn=!old||old.attempt!==s.attempt||old.day!==s.day||old.i!==s.i;
+   const playing=s.phase==='live'||s.phase==='close';
+   if(newTurn||(!playing&&old.phase!==s.phase)||(old?.power&&!s.power)){
      reset();ui.index=-1;lastBeat=0
    }
+   if(!s.power||!playing){paint();return}
    if(E.off(s)&&(!E.off(old)||old.power.serial!==s.power.serial)){
      if(mode())close(false);
      reset();lastBeat=0;beep(1,58,.18,.53,null,'triangle');fx('door')
@@ -170,7 +175,6 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    }
    if(!E.boot(s)&&pc){const w=pc===QX.escritorio?0:pc.i+1;pc=null;if(!mode()&&E.boot(old))openDesktop(w)}
    if(!E.boot(s))film=null;
-   if(!s.power||s.phase==='lost'){reset();ui.index=-1}
    paint()
  }
  let openDesktop=()=>{};
