@@ -104,7 +104,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  const regular=()=>[sim.camera(),a.yaw,a.pitch];
  const keyName=code=>seat?.keyName?.(code)||code;
  const board=()=>s.power.boards[ui.index];
- const heldAt=()=>[[-.284,-.174,-.064,.046][ui.cursor],-.091,.135];
+ const heldAt=()=>[QX.ranurasTablero[ui.cursor],-.091,.135];
  const motion=(kind,id,at,length,origin)=>ui.motion={kind,id,at,length:sim.reducirMovimiento?1:length,start:ui.frame,from:origin};
  const trigger=(x,data={})=>send({op:'power',x,serial:s.power.serial,k:ui.index,...data});
  const available=type=>[type*2,type*2+1].find(v=>!board().slots.includes(v));

@@ -178,3 +178,25 @@ for(let i=0;i<6;i++){
  }
 }
 console.log('OK · Acceso a los doce tableros en las seis sucursales');
+{
+ // Comprobar las posiciones realmente enviadas al motor, en los dos muros.
+ require('../dist/js/tablero.js');
+ q.powerArt=true;
+ const scene=q.construir(),actors=Object.fromEntries(scene.actores.map(a=>[a.key,a]));
+ const pose=(a,x,y,z)=>Object.assign(a,{x,y,z});
+ const draw=q.cajaElectrica({actors,pose},{scene,reducirMovimiento:true});
+ const nums=[4,2,5,7],power={phase:'off',nums,goal:28,boards:[E.bank(),E.bank()]};
+ for(const [index,m] of E.sites.entries()){
+   const localX=a=>(a.x-m.x)*Math.cos(m.rot)-(a.z-m.z)*Math.sin(m.rot);
+   for(let cursor=0;cursor<4;cursor++){
+     draw({index,cursor,active:true,row:1,frame:0,now:0},{power,speed:1},1);
+     const digit=actors['pw_d0_'+nums[cursor]].copies[0];
+     const lamp=actors.pw_dim.copies.filter(a=>a.y>m.y)[cursor];
+     const slot=actors.pw_slot.copies[0];
+     assert(digit.y>lamp.y&&localX(lamp)>localX(slot));
+     assert(Math.abs(localX(digit)-localX(lamp))<1e-6,'Cifra desalineada con la luz');
+     if(cursor<3)assert(localX(lamp)<q.ranurasTablero[cursor+1])
+   }
+ }
+ console.log('OK · Cada visor queda encima de la luz que sigue a su ranura en ambos pisos')
+}

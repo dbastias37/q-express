@@ -24478,7 +24478,10 @@ QX.intranet21=function({state,desk,send,esc,btn,render,station,config}){
 (()=>{
 'use strict';
 const E=QX.energia,PI=Math.PI;
-const xs=[-.284,-.174,-.064,.046],rx=i=>-.291+.083*i;
+// La mano y el carril usan los mismos centros. Cada operación precede a su cifra.
+const xs=QX.ranurasTablero=Object.freeze([-.300,-.195,-.090,.015]);
+const rx=i=>-.291+.083*i;
+const indicador={dx:(xs[1]-xs[0])/2,luzY:.209,baseZ:-.0625,visorY:.272,frenteZ:-.0425};
 const panel='#dc872d',cream='#e5e1ce',edge='#b0aca0',metal='#b3c1c4',ink='#1e2b30',black='#11181b';
 const amber='#ffbb35',green='#64ff9c',red='#ff493e',ivory='#fff8dc';
 const area=(key,...box)=>QX.regiones['elec'+key]=box;
@@ -24605,9 +24608,13 @@ QX.partes.push(o=>{
    box(-.118,.155,-.088,.446,.244,.032,'#845125','metal',.008);
    box(-.118,.15,-.073,.444,.244,.021,'#34434a','metal',.006);
    for(let j=0;j<4;j++){
-     const x=xs[j];
-     box(x,.267,-.067,.095,.095,.042,black,'metal',.006);
-     box(x,.267,-.044,.077,.079,.005,'#11181b','mat');
+     const x=xs[j],cx=x+indicador.dx;
+     // El cristal y la luz comparten eje y plano frontal, incluso con la cámara lateral.
+     box(cx,indicador.visorY,-.067,.068,.078,.042,black,'metal',.006);
+     box(cx,indicador.visorY,-.045,.056,.069,.003,black,'mat');
+     box(x,.201,-.057,.007,.016,.009,'#c99356','metal');
+     box(x+indicador.dx/2,indicador.luzY,-.057,indicador.dx,.007,.009,'#c99356','metal');
+     socket(cx,indicador.luzY,indicador.baseZ);
      box(x,.111,-.053,.069,.164,.026,'#11171b','mat',.004);
      trim(x,.111,-.037,.073,.174,.005,.012,metal);
      box(x,.107,-.042,.047,.119,.006,'#343c3f','metal');
@@ -24616,9 +24623,8 @@ QX.partes.push(o=>{
        for(const d of [-1,1])box(x+d*.023,.11+s*.064,-.014,.007,.022,.021,'#efcc91','alloy',.002)
      }
      art('f'+j,x,.0,-.048,.061,.028);
-     if(j<3){box(x+.054,.116,-.053,.041,.009,.012,'#c99356','metal');socket(x+.055,.178,-.053)}
+     if(j<3)box(cx,.116,-.053,.041,.009,.012,'#c99356','metal')
    }
-   socket(-.338,.178,-.054);
    // Un mismo instrumento muestra el resultado y la referencia invertida.
    box(.222,.151,-.072,.201,.325,.057,ink,'metal',.009);
    box(.222,.198,-.04,.185,.095,.016,black,'mat',.003);
@@ -24706,8 +24712,15 @@ QX.partes.push(o=>{
      if(k!=='dim')tube([-.003,.003,.005],[-.003,.003,.006],.0035,ivory,'light',10)
    })
  }
- for(const [k,w,h] of [['slot',.087,.194],['spare',.078,.144],['pull',.207,.292]])
-   for(const [tone,col] of [['',ivory],['Warn',red],['Low','#e7c070']])make(k+tone,()=>trim(0,0,0,w,h,.0045,.005,col,'light'));
+ // El mismo marco de selección o aviso señala la ranura y su visor.
+ for(const [tone,col] of [['',ivory],['Warn',red],['Low','#e7c070']]){
+   make('slot'+tone,()=>{
+     trim(0,.11,-.028,.080,.181,.0045,.005,col,'light');
+     trim(indicador.dx,indicador.visorY,indicador.frenteZ,.074,.084,.0045,.005,col,'light')
+   });
+   for(const [k,w,h] of [['spare',.078,.144],['pull',.207,.292]])
+     make(k+tone,()=>trim(0,0,0,w,h,.0045,.005,col,'light'))
+ }
  for(let j=0;j<3;j++)for(let i=0;i<12;i++)make('d'+j+'_'+i,()=>art('d'+j+'_'+i,0,0,0,.031,.052));
  make('dot',()=>tube([0,0,0],[0,0,.001],.0036,red,'light',8));
  // La malla articulada comparte el molde del personaje con libros y cajas.
@@ -24860,13 +24873,13 @@ QX.cajaElectrica=(O,sim)=>{
      };
      let conducting=true;
      for(let j=0;j<4;j++){
-       const x=xs[j];
-       number(String(power.nums[j]),x,.267,-.040,0,1.09);
+       const x=xs[j],cx=x+indicador.dx;
+       number(String(power.nums[j]),cx,indicador.visorY,indicador.frenteZ,0,1.09);
        conducting=conducting&&b.slots[j]!=null;
        const warn=local&&ui.warn===j&&ui.frame<ui.until;
        const color=warn?Math.floor(ui.frame/105)%2?'red':'dim':conducting?'green':'dim';
-       if(j===0)led(-.338,.178,-.054,color);else led(x-.055,.178,-.053,color);
-       if(warn&&color==='red')put('slotWarn',x,.11,.008)
+       led(cx,indicador.luzY,indicador.baseZ,color);
+       if(warn&&color==='red')put('slotWarn',x)
      }
      const value=E.result(power.nums,b.slots);
      const str=value==null?'---':Number.isInteger(value)?String(value):String(+value.toFixed(2));
@@ -24882,7 +24895,7 @@ QX.cajaElectrica=(O,sim)=>{
      if(ui.row===0){
        for(const j of [2*ui.pick,2*ui.pick+1])if(!b.slots.includes(j))put('spare'+fade,rx(j),-.365,.015)
      }else if(ui.cursor===4)put('pull'+fade,.222,-.158,-.011);
-     else put('slot'+fade,xs[ui.cursor],.11,.016);
+     else if(ui.warn!==ui.cursor||ui.frame>=ui.until)put('slot'+fade,xs[ui.cursor]);
      if(gestureNow){
        const {hand,id,pos,gap}=gestureNow;
        if(id!=null)put('fuse'+(id>>1),...pos);
@@ -25003,7 +25016,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  const regular=()=>[sim.camera(),a.yaw,a.pitch];
  const keyName=code=>seat?.keyName?.(code)||code;
  const board=()=>s.power.boards[ui.index];
- const heldAt=()=>[[-.284,-.174,-.064,.046][ui.cursor],-.091,.135];
+ const heldAt=()=>[QX.ranurasTablero[ui.cursor],-.091,.135];
  const motion=(kind,id,at,length,origin)=>ui.motion={kind,id,at,length:sim.reducirMovimiento?1:length,start:ui.frame,from:origin};
  const trigger=(x,data={})=>send({op:'power',x,serial:s.power.serial,k:ui.index,...data});
  const available=type=>[type*2,type*2+1].find(v=>!board().slots.includes(v));
