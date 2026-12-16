@@ -138,10 +138,6 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function paintInk(id,text,n){
    const el=$(id);if(!el?.firstElementChild)return;
    const count=Math.min(text.length,Math.max(1,Math.floor(n)));
-   if(id==='helpText09'||id==='coachText09'){
-     const host=el.closest('#tip03,.coach04')?.querySelector('.foto');
-     QX.vero?.mini(host,'atenta',text,quietMotion||movimientoReducido?text.length:count)
-   }
    if(el._shown===count)return;
    if(!instant&&count>1&&count<text.length&&performance.now()-lastSound>44){
      const vero=id==='speech'||id==='helpText09'||id==='coachText09';
@@ -160,8 +156,13 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }
  function tickInk(id){
    const job=inks[id];if(!job)return;
-   const n=(instant||quietMotion)?job.text.length:(performance.now()-job.start)*.052+1;
-   paintInk(id,job.text,n);job.done=n>=job.text.length
+   const t=(performance.now()-job.start)/1000;
+   const n=(instant||quietMotion)?job.text.length:t*52+1;
+   paintInk(id,job.text,n);job.done=n>=job.text.length;
+   if(id==='helpText09'||id==='coachText09'){
+     const host=$(id)?.closest('#tip03,.coach04')?.querySelector('.foto');
+     QX.vero.mini(host,'atenta',t,!movimientoReducido&&!job.done)
+   }
  }
  function radio(){
    return '<article class="rec04">'+portrait('llamada')+
@@ -411,7 +412,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }
    const edad=elapsed-entrada-guion.inicio+(guion.gesto==='saludo'?.33:0);
    QX.vero.dibujar(foto,{t:tiempoVero,exp:guion.gesto||v.exp,gesto:guion.gesto,edad,
-     texto:v.text,n:revealed,quiet:movimientoReducido});
+     hablando:elapsed>=entrada&&lectura<guion.duracion,quiet:movimientoReducido});
    paintInk('speech',v.text,revealed);
    const label=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Volver al tutorial  ›':u.avanzar+'  ›';
    const boton=$('next03');if(boton.textContent!==label)boton.textContent=label;

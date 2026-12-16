@@ -56,12 +56,12 @@ export function cliente(base=0,op={}){
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(op.juego?.957:1);
 
   const vestir=detalles(root,profile);
-  function pose({identidad=root,time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null,voz=null}={}){
+  function pose({identidad=root,time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null}={}){
     const action=op.oficio==='operador'&&!carga&&!box&&!own&&!apoyo&&!manos?.[1]&&!manos?.[-1]&&emote;
     const expr=action&&expression(action);
     const t=time*TAU/18,phi=TAU*cycle,weight=box+(b?.58:.83)*own,hold=box+own+carga;
     const [happy,angry,surprised]=mood;
-    const [syll,round,beat]=voz||speak(b,time);
+    const [syll,round,beat]=speak(b,time);
     const lift=sin(2*phi-PI*.5),step=sin(phi),breath=sin(t*(b?6:7));
     const sway=(.025*step*walk+.01*(1-walk)*sin(4*t))*(b?1.16:1)
       +balanceo*(.012*sin(phi-.22)*walk+.015*sin(t*3-.72)*(1-walk));

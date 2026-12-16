@@ -10,8 +10,8 @@
     saludo:[.68,0,.05], no:[0,.07,.25], estres:[0,.36,.07], apuntar:[.18,0,0], risa:[.72,0,0]
   };
 
-  // La boca y el gesto se calculan a partir de la misma letra que se muestra.
-  // Se deja tiempo para respirar en comas y puntos, sin programar sonidos futuros.
+  // La escritura sólo marca cuándo aparece el texto y cuándo empieza el gesto.
+  // La boca, la cabeza y los brazos siguen la conversación del NPC en tiempo real.
   function guion(texto,marca,velocidad=26) {
     const tiempos=[0];
     for (const letra of texto) {
@@ -27,14 +27,6 @@
     }
     return {gesto,inicio,letras,duracion:tiempos[texto.length-1]}
   }
-  function voz(texto,n,t) {
-    const letra=texto[n-1]||'';
-    if(n>=texto.length||!/[\p{L}\d]/u.test(letra))return null;
-    const abierta=/[aáeé]/i.test(letra),redonda=/[oóuú]/i.test(letra);
-    const golpe=Math.sin(28*t+.56*Math.sin(11*t));
-    return [(/[mbp]/i.test(letra)?.035:abierta?.81:redonda?.65:.33)+.09*golpe,redonda?.86:.04,golpe]
-  }
-
   // Luz cálida lateral, relleno frío y contraluz del estudio del menú.
   function estudio(canvas) {
     const gl=canvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true});
@@ -122,55 +114,53 @@
       return el
     }
   }
-  function posar(t,humorActual,emote,v,mini,habla=v?1:0) {
+  function posar(t,humorActual,emote,habla,mini) {
     const saluda=emote?.kind==='saludo'?emote.w:0;
     const estres=emote?.kind==='estres'?emote.w:0;
     const apunta=emote?.kind==='apuntar'?emote.w:0;
     cam[0]=-.062*saluda-.04*apunta;
     cam[1]=mini?1.445:1.351-.04*estres;
-    npc.time=t+.35;
-    npc.r=Math.PI-.15+.055*Math.sin(1.6*t)-.12*apunta;
-    npc.look=.092+.04*Math.sin(2*t);
-    npc.pitch=.042*Math.sin(3.5*t)+.11*apunta;
+    // Mismo reloj en segundos y misma entrada talk que en escena03.
+    // El modelo ya incluye respiración, mirada, pausas y articulación.
+    npc.time=t;
+    npc.r=Math.PI-.15-.12*apunta;
+    npc.look=.092;
+    npc.pitch=.11*apunta;
     npc.emote=emote;npc.mood=humor[humorActual]||humor.atenta;
-    npc.talk=habla;npc.voz=v;
+    npc.talk=habla;
     return QX.figuras22.prepare(escena,cam,frustum)
   }
-  // Las manos tardan más en volver al reposo que los labios. De este
-  // modo no caen de golpe al llegar al espacio entre dos palabras.
   let gpu,cpu,canvas,ultimo=-1,habla=0;
-  const labios=[0,0,0];
-  function dibujar(host,{t,exp='atenta',gesto,edad,texto='',n=0,quiet=false}){
+  function dibujar(host,{t,exp='atenta',gesto,edad,hablando=false,quiet=false}){
     if(!host||!QX.figuras22)return;
     if(!canvas){canvas=lienzo(640);gpu=estudio(canvas)}
     const dt=t-ultimo;
-    if(host.firstChild&&(quiet||dt>=0&&dt<1/40))return;
+    if(host.firstChild&&(quiet||dt>=0&&dt<(gpu?1/60:1/30)-.001))return;
     ultimo=t;
     const pose=quiet?null:QX.gestos.samplePose(gesto,edad);
-    const v=quiet?null:voz(texto,n,t);
-    const reset=quiet||dt<0||dt>.3;
-    const mezcla=reset?1:1-Math.exp(-dt*26);
-    habla+=((v?1:0)-habla)*(reset?1:1-Math.exp(-dt*10));
-    for(let i=0;i<3;i++)labios[i]+=((v?.[i]??0)-labios[i])*mezcla;
-    const frame=posar(quiet?.1:t,exp,pose,labios,false,habla);
+    // Interpolar al cambiar de frase o volver al reposo, sin alterar la velocidad de speak().
+    const destino=hablando&&!quiet?1:0;
+    const paso=quiet||dt<0||dt>.3?1:dt/.16;
+    habla+=Math.sign(destino-habla)*Math.min(Math.abs(destino-habla),paso);
+    const frame=posar(quiet?.1:t,exp,pose,habla,false);
     const foco=2.65/(1.025+(pose?.kind==='saludo'?.155*pose.w:0));
     const imagen=gpu?.(frame,foco)?canvas:(cpu??=software(400))(frame,foco);
     if(host.firstChild!==imagen)host.replaceChildren(imagen)
   }
 
-  // Las pistas pueden volver a crearse con cada cambio de reloj. El HUD
-  // comparte los mismos fotogramas y deja de dibujar al terminar de escribir.
+  // En el HUD se guardan muestras del ciclo de conversación de 4,5 s.
+  // Los redibujos del panel reutilizan la pose del instante correspondiente.
   const fotos=new Map();
   let icono;
-  function mini(host,exp,texto='',n=0) {
+  function mini(host,exp,t=0,hablando=false) {
     if(!host||!QX.figuras22)return;
-    const v=voz(texto,n,n*.024);
-    const fase=!v?0:v[1]>.5?1:v[0]>.5?2:3;
+    const fps=20;
+    const fase=hablando?Math.floor((t%4.5)*fps):-1;
     const key=exp+fase;
     if(host.dataset.pose===key)return;
     const c=host.firstChild||host.appendChild(lienzo(144)),ctx=c.getContext('2d');
     if(!fotos.has(key)){
-      const frame=posar(.15+.036*fase,exp,null,v,true);
+      const frame=posar(hablando?fase/fps:.15,exp,null,hablando?1:0,true);
       const foto=(icono??=software(144))(frame,2.65/.75);
       fotos.set(key,foto.getContext('2d').getImageData(0,0,144,144))
     }

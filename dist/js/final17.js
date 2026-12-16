@@ -168,10 +168,8 @@ QX.despedida17=async function({canvas,get,img,params}){
      letter.classList.toggle('operador17',op);person=op
    }
    if(!poster&&!op){
-     const [a,b,frase]=mensajes[j]||[0,1,''];
-     const n=Math.max(0,Math.ceil((t-a)/(b-a)*frase.length));
      QX.vero.dibujar(letter.querySelector('.foto'),{t,exp:t<5.25?'complice':'atenta',
-       gesto:'saludo',edad:t-.94,texto:frase,n,quiet})
+       gesto:'saludo',edad:t-.94,hablando:j>=0,quiet})
    }
    if(j!==lastPage){
      text.textContent=j>=0?mensajes[j][2]:'';lastPage=j

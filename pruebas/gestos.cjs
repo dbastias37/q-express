@@ -118,3 +118,31 @@ const now=()=>t,make=opts=>q.partida(config,{sim,nowMs:now,apagones:true,...opts
  assert.equal(guion.letras(.17),guion.letras(.38));
  console.log('OK · Cinco gestos de Vero sincronizados con sus frases y pausa al llegar al punto')
 }
+{
+ // El retrato debe entregar al mismo modelo el tiempo real y el estado de
+ // conversación, incluso si se muestra todo el texto en el primer cuadro.
+ const vm=require('node:vm'),fs=require('node:fs');
+ const src=fs.readFileSync(require.resolve('../dist/js/vero.js'),'utf8');
+ function registrar(texto,instantaneo){
+   const poses=[],host={replaceChildren(c){this.firstChild=c}};
+   const ctx={createImageData:()=>({data:[]}),putImageData(){}};
+   const document={createElement:()=>({getContext:k=>k==='2d'?ctx:null})};
+   const QX={gestos:q.gestos,figuras22:{prepare({actores}){
+     const p=actores[0].npc22;
+     assert.equal(p.voz,undefined);
+     poses.push([p.time,p.talk,p.look,p.pitch,p.r])
+   },raster(){}}};
+   vm.runInNewContext(src,{document,QX});
+   for(let i=0;i<=90;i++){
+     QX.vero.dibujar(host,{t:i/30,hablando:i>=3&&i<78,texto,n:instantaneo?texto.length:i+1})
+   }
+   return poses
+ }
+ const poses=registrar('pa, po. '.repeat(15),false);
+ assert.deepEqual(poses,registrar('Hola',true));
+ assert.equal(poses.length,91);
+ assert(poses.every(([time],i)=>Math.abs(time-i/30)<1e-6));
+ assert(poses.slice(10,77).every(([,talk])=>talk===1));
+ assert.equal(poses.at(-1)[1],0);
+ console.log('OK · Conversación de Vero a 1× con escritura progresiva e instantánea')
+}
