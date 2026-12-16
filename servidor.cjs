@@ -6,8 +6,9 @@ const {QX,config,sim}=require('./tools/base.cjs');
 const root=path.resolve(__dirname,'dist');
 const secret=()=>crypto.randomBytes(24).toString('base64url');
 const roomId=()=>Array.from({length:6},()=> 'ABCDEFHJKMNPQRSTUVWXYZ23456789'[crypto.randomInt(30)]).join('');
-const types={'.mp3':'audio/mpeg','.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain'};
+const types={'.ogg':'audio/ogg','.mp3':'audio/mpeg','.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain'};
 const {motor,check}=require('./tools/autoridad.cjs');
+const oggResponse=require('./tools/audio.cjs');
 function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=Date.now}={}){
  const rooms=new Map();fs.mkdirSync(dir,{recursive:true,mode:0o700});
  const file=code=>path.join(dir,code+'.json');
@@ -49,6 +50,15 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
      if(url.pathname==='/servicio.json')return send(200,{salas:true});
      const name=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname),target=path.resolve(root,'.'+name),mime=types[path.extname(target)];
      check(mime&&target.startsWith(root+path.sep)&&fs.existsSync(target)&&fs.statSync(target).isFile(),'Archivo inexistente',404);
+     if(mime==='audio/ogg'){
+       const {status,headers,start,end}=oggResponse(fs.statSync(target).size,req.headers.range);
+       res.writeHead(status,headers);
+       if(status===416||req.method==='HEAD')return res.end();
+       const stream=fs.createReadStream(target,{start,end});
+       res.on('close',()=>stream.destroy());
+       stream.on('error',()=>res.destroy()).pipe(res);
+       return
+     }
      send(200,fs.readFileSync(target),mime)
    }catch(e){send(e.status||400,{error:e.status?e.message:'Solicitud inválida'})}
  });

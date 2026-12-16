@@ -47,3 +47,54 @@ assert.equal(player.next(),titles[1]);assert.equal(tick,null);
 player.mute(false);assert.equal(typeof tick,'function');
 player.stop();assert.equal(tick,null);
 console.log('OK · 14 temas, avance manual y automático, vuelta al inicio, pausa y silencio.');
+
+// Con soporte Vorbis solo se abre un archivo. Los efectos del juego
+// siguen usando el contexto de Web Audio aunque la música esté en pausa.
+const songs=['sol','bruma','reflejos','luces','primer','lluvia'];
+assert.deepEqual(titles.slice(0,6),['Sol de cordillera','Bruma del puerto','Reflejos en el vidrio','Luces de regreso','Primer reparto','Lluvia en los aleros']);
+let media,gain,created=0;
+scope.Audio=class{
+ constructor(){media=this;created++;this.paused=true;this.currentTime=0}
+ canPlayType(type){return type.includes('vorbis')?'probably':''}
+ hasAttribute(k){return !!this[k]}
+ removeAttribute(k){delete this[k]}
+ load(){this.currentTime=0}
+ play(){this.paused=false;return Promise.resolve()}
+ pause(){this.paused=true}
+};
+AudioContext.prototype.createMediaElementSource=function(audio){
+ assert.equal(audio,media);return node({connect(g){gain=g.gain}})
+};
+const ogg=scope.QX.ambient10(),before=starts;
+ogg.start();
+assert.equal(media.src,'audio/sol.ogg');
+assert.equal(tick,null);assert(!media.paused);
+media.currentTime=32;
+ogg.music(false);assert(media.paused);
+ogg.music(true);assert.equal(media.currentTime,32);assert(!media.paused);
+ogg.mute(true);assert(media.paused);
+ogg.mute(false);assert.equal(media.currentTime,32);assert(!media.paused);
+const oldError=media.onerror,oldEnd=media.onended;
+ogg.next();oldError();oldEnd();
+assert.equal(ogg.index,1);assert.equal(tick,null);assert.equal(media.currentTime,0);
+ogg.next(-1);
+for(const [i,id] of songs.entries()){
+ assert.equal(ogg.index,i);
+ assert.equal(media.src,'audio/'+id+'.ogg');
+ assert.equal(fs.readFileSync(require.resolve('../dist/'+media.src)).toString('ascii',0,4),'OggS');
+ assert(gain.value>0&&gain.value<1);assert.equal(starts,before);
+ if(i===0){
+   media.duration=172.201;media.currentTime=159;media.ontimeupdate();assert.equal(ogg.index,0);
+   media.currentTime=167;media.ontimeupdate()
+ }else media.onended()
+}
+assert.equal(created,1);assert.equal(ogg.index,6);
+assert(media.paused&&!media.src);assert.equal(typeof tick,'function');assert(starts>before);
+clock.currentTime+=1100;tick();
+assert.equal(ogg.index,0);assert.equal(media.src,'audio/sol.ogg');
+media.onerror();
+assert.equal(ogg.index,0);assert.equal(typeof tick,'function');assert(media.paused&&!media.src);
+scope.PACK={'audio/bruma.ogg':'data:audio/ogg;base64,T2dnUw=='};
+ogg.next();assert.equal(media.src,scope.PACK['audio/bruma.ogg']);
+ogg.stop();assert(media.paused&&!media.src);assert.equal(tick,null);
+console.log('OK · 6 grabaciones, sin duplicar pistas, pausa y reanudación, cambio rápido, silencio final, respaldo y HTML autónomo.');

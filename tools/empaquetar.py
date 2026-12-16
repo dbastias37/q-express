@@ -14,7 +14,7 @@ if root in out.parents:
 main = set('''.gitignore README.md ORIGEN.md
     Q-Express.html Iniciar_cooperativo.cmd package.json package-lock.json
     servidor.cjs render.yaml
-    tools/autoridad.cjs tools/base.cjs tools/modelo.cjs tools/portable.py tools/meson14.cjs
+    tools/audio.cjs tools/autoridad.cjs tools/base.cjs tools/modelo.cjs tools/portable.py tools/meson14.cjs
     tools/sedes.cjs tools/bake.sh tools/escena.cjs tools/hornear.cpp
     tools/invierno.py tools/empaquetar.py pruebas/flujo.js pruebas/resultados17.json'''.split())
 extra = {'DOPAMINE_MAXXING.md', 'TIENDA_05.md', 'BANCO_02.md', 'Diagnostico_Q-Express.md'}
@@ -37,7 +37,7 @@ for folder in ('dist', 'online', 'pruebas', 'sources', 'tools', 'validacion', 't
             continue
         if path.suffix.lower() not in {
             '.html','.css','.js','.cjs','.py','.sh','.json','.sql','.woff','.ttf',
-            '.md','.mp3','.txt','.svg','.png','.webp','.jpg','.cpp'}:
+            '.md','.ogg','.mp3','.txt','.svg','.png','.webp','.jpg','.cpp'}:
             continue
         name = rel.as_posix()
         if folder in ('dist', 'online') or (folder == 'pruebas' and path.suffix == '.cjs' and

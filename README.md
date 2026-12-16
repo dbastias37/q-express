@@ -194,7 +194,7 @@ Con Node.js 20 o posterior, desde la raíz del repositorio, ejecuta `npm start`.
 - [Ver el final](http://localhost:8080/?final=prueba) abre la página de prueba sin crear sala ni escribir en la partida. El botón **Ver el final** inicia la música. También puedes saltar a la carta, el homenaje, la fachada de Cordillera o los créditos.
 - [Banco libre](http://localhost:8080/?laboratorio=1) permite visitar cualquiera de las seis sucursales, probar un día específico y volver a ver el final. **Recorrido libre** empieza en la vereda. **Probar jornada completa** habilita el turno con o sin incidencias.
 - [Pudahuel, día 7](http://localhost:8080/?sede=5&visita=41&modo=full&casos=1&nivel=normal) abre una prueba independiente. Al marcar la salida verás la boleta de la prueba. El cierre narrativo se dispara al aprobar la última jornada de campaña.
-- Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. La copia del repositorio comprime los mapas de luz de las seis sucursales a su resolución original. Puedes regenerarla con Python 3 y FFmpeg mediante `npm run portable -- --compacto`. Para crear la copia con los mapas sin pérdida, basta con Python 3 y `npm run portable`. El servidor y Render utilizan directamente los archivos originales de `dist/`.
+- Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. Conserva la carpeta `dist/audio/` junto al HTML para escuchar las seis grabaciones. Si copias solo el HTML del repositorio, escucharás sus partituras sintetizadas. Para llevar todo en un solo archivo, ejecuta `npm run portable -- --compacto` con Python 3 y FFmpeg. Esta opción comprime los mapas de luz a su resolución original e incluye los OGG sin recodificar. Con `npm run portable` basta Python 3 y se conservan además los mapas sin pérdida. El servidor y Render usan los archivos de `dist/`.
 
 ## La ruta y los puestos
 
@@ -244,7 +244,20 @@ Vuelve al mismo soporte y pulsa **E**. **Entregar lista** presenta la guía comp
 
 La lista tiene 14 temas. **M** pausa o reanuda la música y **Mayús + M** pasa al siguiente tema. Al terminar *A la luz del letrero* vuelve a sonar *Sol de cordillera*. El epílogo tiene su propia partitura y queda fuera de esta rotación.
 
-Los temas 5 a 14 son *Primer reparto*, *Lluvia en los aleros*, *La vuelta de la micro*, *Postales de Chiloé*, *Cinco para las seis*, *La plaza a mediodía*, *Cinta transportadora*, *Nieve en la ventana*, *Cruce de andenes* y *A la luz del letrero*. Web Audio los interpreta desde las partituras de `dist/js/ambient10.js`. Puedes probar la rotación completa con `node pruebas/musica.cjs`.
+Las primeras seis pistas usan grabaciones OGG Vorbis en `dist/audio/`. El menú conserva los títulos completos.
+
+| Pista | Título | Archivo |
+| --- | --- | --- |
+| 01 | Sol de cordillera | `sol.ogg` |
+| 02 | Bruma del puerto | `bruma.ogg` |
+| 03 | Reflejos en el vidrio | `reflejos.ogg` |
+| 04 | Luces de regreso | `luces.ogg` |
+| 05 | Primer reparto | `primer.ogg` |
+| 06 | Lluvia en los aleros | `lluvia.ogg` |
+
+El reproductor carga una grabación a la vez y conserva la posición al pausar. Si el navegador no admite Vorbis o falla un archivo, reproduce la partitura del mismo tema. Las pistas 07 a 14 siguen usando el sintetizador.
+
+Para sustituir una grabación, conserva su nombre en minúsculas. Si cambia la mezcla, actualiza `ogg` en `dist/js/ambient10.js` con la sonoridad integrada (`lufs`), la duración total (`duration`) y el punto de salida en el silencio final (`end`), ambos en segundos. Para una pista nueva, añade esos datos al tema correspondiente. Regenera la copia del repositorio con `npm run portable -- --compacto --audio-local`. Comprueba la rotación con `node pruebas/musica.cjs`. Con Playwright puedes probar la reproducción desde el servidor con `node pruebas/navegadorMusica.cjs` o desde el disco con `node pruebas/navegadorMusica.cjs Q-Express.html`.
 
 ## Mañana, aunque llueva
 
@@ -329,7 +342,7 @@ El ZIP incluye las [fuentes de los personajes, objetos y gestos](tools/npc22/REA
 
 La prueba `pruebas/escritorio.cjs` recorre los PC de las seis sucursales, comprueba los accesos de cada piso y valida la planilla y los datos de Intranet.
 
-La prueba `pruebas/rotulos19.cjs` revisa la señalética y los estados del lector en las seis sucursales. La prueba `pruebas/duo20.cjs` comprueba la continuidad de las guías y el embalaje, las acciones simultáneas, los sueldos y el Prestigio compartido. La prueba `pruebas/dividida19.cjs` verifica los dos fichajes, la orden compartida, el paso de una caja entre pisos, el reloj compartido, la pausa, la reanudación, los reintentos y los votos de traslado. El módulo `dist/js/dividida19.js` mantiene una sola partida y `dist/js/controles19.js` asigna las entradas a cada cámara. Para generar la versión compacta del repositorio usa `python3 tools/portable.py Q-Express.html --compacto` con FFmpeg.
+La prueba `pruebas/rotulos19.cjs` revisa la señalética y los estados del lector en las seis sucursales. La prueba `pruebas/duo20.cjs` comprueba la continuidad de las guías y el embalaje, las acciones simultáneas, los sueldos y el Prestigio compartido. La prueba `pruebas/dividida19.cjs` verifica los dos fichajes, la orden compartida, el paso de una caja entre pisos, el reloj compartido, la pausa, la reanudación, los reintentos y los votos de traslado. El módulo `dist/js/dividida19.js` mantiene una sola partida y `dist/js/controles19.js` asigna las entradas a cada cámara. Para generar la versión compacta del repositorio usa `python3 tools/portable.py Q-Express.html --compacto --audio-local` con FFmpeg.
 
 La prueba `pruebas/libreria18.cjs` recorre las seis entradas, apunta a los estantes, comprueba el cobro, los intercambios entre jugadores y los doce juegos de lápiz. La prueba `pruebas/npc181.cjs` comprueba la geometría compartida, el saludo, el seguimiento de la mirada y la independencia entre Lía y la clienta de estilo 22 en las seis sucursales. El modelo y la postura de la librera se definen en `escena03.js`. La tienda se define en `local18.js`, `arte18.js` y `libreria18.js`. Las páginas y los ejercicios se encuentran en `lector18.js` y `retos18.js`. La copia generada con `--libreria` abre solo la visita de prueba a Cordillera. Su botón Reiniciar repone el dinero y las lecturas de prueba.
 

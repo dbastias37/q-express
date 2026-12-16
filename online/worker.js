@@ -49,6 +49,10 @@ export default {
    const [mime,encoded]=files[key],bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):null;
    let data=bytes;
    if(!data){let txt=atob(encoded);data=new Uint8Array(txt.length);for(let j=0;j<data.length;j++)data[j]=txt.charCodeAt(j)}
+   if(mime==='audio/ogg'){
+     const {status,headers,start,end}=oggResponse(data.length,req.headers.get('Range'));
+     return new Response(status===416||req.method==='HEAD'?null:data.subarray(start,end+1),{status,headers})
+   }
    return new Response(data,{headers:{'content-type':mime,'cache-control':mime==='text/html'?'no-store':'no-cache','x-content-type-options':'nosniff'}})
   }catch(e){
    if(!e.status)console.error('Error de sala',e.message);

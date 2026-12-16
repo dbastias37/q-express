@@ -375,6 +375,9 @@ function back(){
  }
  ejecutar(({modes:'portada',map16:'toModes',lab16:'toModes',solo:'solo',room:'exit'})[mode]||'close')
 }
+if(sonido)sonido.onAdvance=()=>{
+ if(id()==='songs'||id()==='audio')paint(false)
+};
 function song(dir){
  if(dir)sonido.next(dir);
  const on=!!dir||!sonido.enabled||sonido.muted;

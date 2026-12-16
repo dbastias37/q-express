@@ -9,10 +9,13 @@ const env={DB:{prepare(sql){const q=db.prepare(sql);return {bind(...args){return
  db.exec(fs.readFileSync('online/drizzle/0000_salas.sql','utf8'));
  fs.writeFileSync(path.join(dir,'package.json'),'{"type":"module"}');
  const worker=(await import(require('node:url').pathToFileURL(path.join(dir,'server/index.js')))).default,url='https://ejemplo.invalid/';
- for(let path of ['','luz.webp','datos/publico.json','js/jornada.js']){
+ for(let path of ['','luz.webp','datos/publico.json','js/jornada.js','audio/sol.ogg']){
    let r=await worker.fetch(new Request(url+path),env);assert.equal(r.status,200);
    assert(Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync('dist/'+(path||'index.html'))))
  }
+ const song=await worker.fetch(new Request(url+'audio/sol.ogg',{headers:{Range:'bytes=0-3'}}),env);
+ assert.equal(song.status,206);assert.equal(song.headers.get('content-type'),'audio/ogg');
+ assert.equal(await song.text(),'OggS');
  const send=async(b,n=200)=>{
    let r=await worker.fetch(new Request(url+'sala',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}),env);
    let v=await r.json();assert.equal(r.status,n,v.error);return v

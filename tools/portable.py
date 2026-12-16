@@ -4,7 +4,10 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1]/'dist'
 def data(name,compacto=False):
     mime=mimetypes.guess_type(name)[0] or 'image/webp'
-    if compacto and name=='marca/equipo09.png':
+    if name.endswith('.ogg'):
+        mime='audio/ogg'
+        raw=(root/name).read_bytes()
+    elif compacto and name=='marca/equipo09.png':
         # En el HTML compacto conservar la transparencia y los píxeles visibles del menú.
         mime='image/webp'
         raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(root/name),
@@ -22,7 +25,7 @@ def data(name,compacto=False):
     else:
         raw=(root/name).read_bytes()
     return 'data:'+mime+';base64,'+base64.b64encode(raw).decode()
-def standalone(meson=False,final=False,libreria=False,compacto=False):
+def standalone(meson=False,final=False,libreria=False,compacto=False,audio_local=False):
     campaign=json.loads((root/'datos/jornadas.json').read_text(encoding='utf8'))
     campaign.pop('jornadas')
     campaign.pop('clientes',None)
@@ -38,6 +41,10 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
         solar='marca/sol-'+str(pack[luz+'.json']['hash'])+'.webp'
         pack[solar]=data(solar,compacto)
     if not libreria: pack['audio/invierno.mp3']=data('audio/invierno.mp3')
+    if not final:
+        for file in sorted((root/'audio').glob('*.ogg')):
+            name='audio/'+file.name
+            pack[name]='dist/'+name if audio_local else data(name)
     if meson:
         sample=subprocess.check_output(['node','tools/meson14.cjs'],cwd=root.parent,encoding='utf8')
         pack['ensayo14']=json.loads(sample.splitlines()[-1])
@@ -62,4 +69,4 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
     html=html.replace('</head>','<!-- IBM Plex\n'+notice+'-->\n</head>')
     return re.sub(r'<script src="(.*?)"></script>',lambda m:'<script>\n'+(root/m[1]).read_text(encoding='utf8').replace('</script','<\\/script')+'\n</script>',html)
 if __name__=='__main__':
-    Path(sys.argv[1] if len(sys.argv)>1 else 'Q-express.html').write_text(standalone(meson='--meson' in sys.argv,final='--final' in sys.argv,libreria='--libreria' in sys.argv,compacto='--compacto' in sys.argv),encoding='utf8')
+    Path(sys.argv[1] if len(sys.argv)>1 else 'Q-express.html').write_text(standalone(meson='--meson' in sys.argv,final='--final' in sys.argv,libreria='--libreria' in sys.argv,compacto='--compacto' in sys.argv,audio_local='--audio-local' in sys.argv),encoding='utf8')

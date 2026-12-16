@@ -1,4 +1,6 @@
-// Q-Express. Partituras originales para sintetizador, sin muestras externas.
+// Q-Express. Grabaciones OGG y partituras originales para sintetizador.
+// Cada grabación declara su sonoridad integrada en LUFS, su duración y el
+// comienzo de la cola de silencio. Los tiempos pertenecen a esa exportación.
 // Cada frase dura dos compases. Las ternas de la melodía indican pulso, nota
 // MIDI y duración en pulsos. El registro grave, los acordes y el eco se tocan
 // por separado. No se usa el reloj de misión, que cambia con la dificultad.
@@ -7,6 +9,7 @@
 const album=[
  {
   title:'Sol de cordillera',bpm:48,beats:8,
+  ogg:{file:'sol.ogg',lufs:-10.3,duration:172.201,end:166.3},
   // Re mayor. El motivo sube desde fa sostenido y vuelve por la novena.
   chords:{
    D:[38,57,61,64,66], Bm:[35,54,57,62,64], G:[43,54,57,59,62],
@@ -37,6 +40,7 @@ const album=[
  },
  {
   title:'Bruma del puerto',bpm:42,beats:6,
+  ogg:{file:'bruma.ogg',lufs:-15.9,duration:131.51,end:126.5},
   // Mi menor. Frases que caen en tres tiempos y se abren en sol mayor.
   chords:{
    Em:[40,54,59,62,67], C:[36,55,59,62,64], G:[43,55,59,62,69],
@@ -67,6 +71,7 @@ const album=[
  },
  {
   title:'Reflejos en el vidrio',bpm:52,beats:8,
+  ogg:{file:'reflejos.ogg',lufs:-17.9,duration:173.138,end:166.6},
   // Fa lidio. Campanas de seno con una respuesta sincopada muy suave.
   chords:{
    F:[41,53,57,60,64], C:[36,55,59,64,67], G:[43,55,57,62,71],
@@ -97,6 +102,7 @@ const album=[
  },
  {
   title:'Luces de regreso',bpm:44,beats:8,
+  ogg:{file:'luces.ogg',lufs:-19,duration:173.424,end:166.9},
   // La mayor. Un pedal se desplaza a la sexta y regresa sobre mi suspendido.
   chords:{
    A:[33,52,59,61,64], E:[40,52,56,59,66], D:[38,54,57,61,64],
@@ -207,6 +213,7 @@ const rutas=[
  {
   // Sol mayor, 4/4. Un anticipo en el bajo contesta a las teclas.
   title:'Primer reparto',bpm:76,beats:8,
+  ogg:{file:'primer.ogg',lufs:-19.2,duration:172.578,end:166.4},
   chords:{
    G:[43,54,57,59,62],Bm:[35,54,57,62,66],C:[36,55,59,62,64],D:[38,54,57,60,64],
    Em:[40,55,59,62,66],Am:[33,55,59,60,64],GB:[35,55,57,62,67],G6:[43,52,57,59,62]
@@ -241,6 +248,7 @@ const rutas=[
  {
   // Do menor, 6/8. Gotas agudas en dos grupos de tres corcheas.
   title:'Lluvia en los aleros',bpm:54,beats:6,
+  ogg:{file:'lluvia.ogg',lufs:-18.2,duration:134.74,end:127},
   chords:{
    Cm:[36,55,58,62,63],Ab:[32,51,55,58,60],Eb:[39,55,58,62,65],
    Bb:[34,53,58,60,62],Fm:[41,51,55,56,60],G:[31,53,55,59,62],EbG:[43,51,58,62,63]
@@ -576,7 +584,7 @@ function connect(ctx){
  const palette=album.map(s=>({pad:wave(s.pad),lead:wave(s.lead),light:s.light&&wave(s.light)}));
  const timbres={bass:wave([1,.26,.08,.024]),light:wave([1,.17,.018,.08]),reply:wave([1,.24,.14,.045,.02])};
  // Una única sala estéreo para todos los sintes. La respuesta sintética
- // tiene pre-retardo y pierde brillo en la cola. No hay archivos de audio.
+ // tiene pre-retardo y pierde brillo en la cola. Las grabaciones ya vienen mezcladas.
  const reverb=ctx.createConvolver(),sr=ctx.sampleRate,impulse=ctx.createBuffer(2,Math.round(sr*3.4),sr);
  let seed=137;
  const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1};
@@ -731,6 +739,7 @@ function connect(ctx){
 QX.ambient10=function(){
  let ctx=null,mixer=null,part=null,timer=0,muted=false,enabled=true;
  let index=0,offset=0,epoch=0,cursor=0;
+ let deck=null,playing=null,fallback=false,onAdvance=null;
  try{const saved=Number(localStorage.getItem('qx3:track'));if(Number.isInteger(saved)&&album[saved])index=saved}catch{}
  const levels=QX.ajustes?.levels||{master:100,music:100,effects:100,alerts:100};
  // Las alarmas y los sonidos físicos proceden de otros contextos de Web Audio.
@@ -752,20 +761,72 @@ QX.ambient10=function(){
    for(const [ac,channels] of buses)for(const [type,g] of Object.entries(channels))
      if(ac.state!=='closed')g.gain.setTargetAtTime(volume(type),ac.currentTime,.013);
    if(!mixer)return;
+   if(deck&&!deck.gain)deck.audio.volume=deck.trim*.91*volume('music');
    mixer.soft(mixer.master,muted?0:levels.master/100,.018);
    mixer.soft(mixer.music,enabled&&!muted ? .91*levels.music/100 : 0,.09);
    mixer.soft(mixer.effects,levels.effects/100,.018)
  }
+ // Un solo elemento por contexto. Conserva el permiso de reproducción en móvil
+ // y la posición al pausar, sin decodificar el álbum completo en memoria.
+ function unload(){
+   if(!deck?.audio.hasAttribute('src'))return;
+   deck.audio.removeAttribute('src');deck.audio.load()
+ }
+ function recording(ogg){
+   if(!ogg||fallback||!globalThis.Audio)return false;
+   const path='audio/'+ogg.file,src=globalThis.PACK?.[path]||path;
+   try{
+     if(!deck){
+       const audio=new Audio();
+       if(!audio.canPlayType('audio/ogg; codecs="vorbis"'))return false;
+       // En file:// los OGG vecinos tienen origen opaco. Web Audio entregaría
+       // silencio, así que el HTML con archivos locales usa el volumen nativo.
+       const direct=globalThis.location?.protocol==='file:'&&!src.startsWith('data:');
+       let gain=null;
+       if(!direct){
+         if(!ctx.createMediaElementSource)return false;
+         gain=ctx.createGain();
+         ctx.createMediaElementSource(audio).connect(gain);gain.connect(mixer.music)
+       }
+       deck={audio,gain,trim:0}
+     }
+     const {audio,gain}=deck;
+     if(!audio.hasAttribute('src')){
+       // Igualar la sonoridad de los sintetizadores antes del volumen de música.
+       deck.trim=10**((-33-ogg.lufs)/20);
+       if(gain)gain.gain.value=deck.trim;
+       else audio.volume=deck.trim*.91*volume('music');
+       audio.src=src
+     }
+     // Ignorar eventos y promesas de una reproducción ya pausada o sustituida.
+     const run=playing={};
+     const fail=()=>{
+       if(playing!==run)return;
+       pause();unload();fallback=true;sync()
+     };
+     audio.onerror=fail;
+     audio.onended=()=>{if(playing===run)select((index+1)%album.length)};
+     audio.ontimeupdate=()=>{
+       if(playing===run&&Math.abs(audio.duration-ogg.duration)<.15&&audio.currentTime>=ogg.end)
+         select((index+1)%album.length)
+     };
+     audio.play().catch(fail);
+     return true
+   }catch{
+     pause();unload();fallback=true;return false
+   }
+ }
  function tick(){
    if(!ctx||!part||ctx.state==='closed')return;
-   const t=ctx.currentTime;
-   let score=scores[index];
+   const t=ctx.currentTime,score=scores[index];
    if(t>=epoch+score.duration){
-     // La pestaña puede haberse suspendido durante más de una canción.
-     do{
-       epoch+=score.duration;index=(index+1)%scores.length;score=scores[index]
-     }while(t>=epoch+score.duration);
-     part.end();part=mixer.section(index);cursor=0
+     // Recuperar el reloj al volver de una pestaña suspendida. Las grabaciones
+     // avanzan según su propio audio, no según la duración de las partituras.
+     let next=(index+1)%album.length,elapsed=t-epoch-score.duration;
+     while(!album[next].ogg&&elapsed>=scores[next].duration){
+       elapsed-=scores[next].duration;next=(next+1)%album.length
+     }
+     select(next,false,album[next].ogg?0:elapsed);return
    }
    while(cursor<score.notes.length&&score.notes[cursor].at+epoch<t+2.3){
      const n=score.notes[cursor++];
@@ -774,20 +835,31 @@ QX.ambient10=function(){
  }
  function pause(){
    clearInterval(timer);timer=0;
+   if(playing){
+     playing=null;
+     const {audio}=deck;
+     audio.ontimeupdate=audio.onended=audio.onerror=null;
+     audio.pause()
+   }
    if(!part)return;
    offset=Math.max(0,ctx.currentTime-epoch);
    part.end();part=null
  }
+ function select(track,save=false,at=0){
+   pause();unload();fallback=false;offset=at;index=track;
+   if(save)try{localStorage.setItem('qx3:track',index)}catch{}
+   sync();
+   if(!save)onAdvance?.();
+   return album[index].title
+ }
  function sync(){
    mix();
    if(!ctx||!mixer)return;
-   const musicOn=enabled&&!muted;
-   if(!musicOn){pause();return}
-   if(!part){
-     part=mixer.section(index);
-     epoch=ctx.currentTime+.03-offset;cursor=0;
-     tick();timer=setInterval(tick,300)
-   }
+   if(!enabled||muted){pause();return}
+   if(playing||part||recording(album[index].ogg))return;
+   part=mixer.section(index);
+   epoch=ctx.currentTime+.03-offset;cursor=0;
+   timer=setInterval(tick,300);tick()
  }
  function start(){
    if(muted)return;
@@ -807,7 +879,7 @@ QX.ambient10=function(){
  }
  function stop(){
    if(!ctx)return;
-   pause();
+   pause();unload();deck=null;fallback=false;
    const old=ctx;
    mixer?.soft(mixer.master,0,.016);
    setTimeout(()=>{if(old.state!=='closed')old.close().catch(()=>{})},155);
@@ -815,14 +887,11 @@ QX.ambient10=function(){
  }
  return {
    start,stop,mix,output,
+   set onAdvance(fn){onAdvance=fn},
    get muted(){return muted},get enabled(){return enabled},
    mute(v){muted=!!v;sync()},
    music(v){enabled=!!v;sync()},
-   next(direction=1){
-     pause();offset=0;index=(index+(direction<0?-1:1)+album.length)%album.length;
-     try{localStorage.setItem('qx3:track',index)}catch{}
-     sync();return album[index].title
-   },
+   next(direction=1){return select((index+(direction<0?-1:1)+album.length)%album.length,true)},
    get title(){return album[index].title},
    get index(){return index},
    get count(){return album.length},
