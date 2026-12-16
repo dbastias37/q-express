@@ -6,6 +6,7 @@
    controls:'M7 6h10q3 0 4 6l1 5q0 4-3 3l-4-4H9l-4 4q-3 1-3-3l1-5q1-6 4-6ZM6 11h4m-2-2v4m7-1h.1m2.5-2h.1',
    audio:'M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-10q6 7 0 14',
    eye:'M2 12q10-16 20 0-10 16-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+   size:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M8 8h8v8H8z',
    restart:'M3 5v6h6m-6 0a9 9 0 1 1 2 7',
    exit:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
    back:'M20 12H4m7-7-7 7 7 7',
@@ -54,14 +55,20 @@
            <div class="qp-legend"></div>
          </footer>
        </div>
-     </div>`;
+     </div>
+     <aside class="qp-preview" hidden>
+       <header><span>Vista previa</span><b></b></header>
+       <div class="qp-view" aria-hidden="true"></div>
+       <div class="qp-caption-hud"><strong></strong><output></output></div>
+     </aside>`;
    document.body.append(el);return el
  }
  QX.pausa=function({audio,see,freeze,restart,exit,audioChanged,bank=false,split=false,online=()=>false,vote}){
    const el=build(),sheet=el.querySelector('.qp-sheet'),note=el.querySelector('.qp-note'),legend=el.querySelector('.qp-legend');
    const stage=document.getElementById(split?'dividida19':'game');
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-   let configuring=false;
+   const preview=el.querySelector('.qp-preview');
+   let configuring=false,draft,demo;
    const available=()=>!document.getElementById('llegada')&&(configuring||bank||['prep','live','close'].includes(see()?.phase));
    let page,profile,part=0,selected,capture,hold=false,usePad=false,attempt,day,previousFocus;
    let temporary='',until=0;
@@ -72,7 +79,10 @@
      else if(temporary&&performance.now()<until)text=temporary;
      else if(online()&&see()?.restartRequested)text='Tu compañero solicita reiniciar la jornada';
      else if(online())text=see()?.pausedTogether?'Ambos en pausa · Reloj detenido':'El reloj sigue hasta que ambos estén en pausa';
-     else if(page==='controls'||page==='bindings'||page==='interface')text=page==='bindings'&&profile==='pad'?'En menús, A acepta y B vuelve':'Los cambios se guardan automáticamente';
+     else if(page==='hud')text=usePad?'← → Ajustar · A Guardar · B Cancelar':
+       QX.tactil?'Arrastra cada control para cambiar el tamaño':'← → Ajustar · Enter Guardar · Esc Cancelar';
+     else if(page==='interface')text='Elige una opción de interfaz';
+     else if(page==='controls'||page==='bindings')text=page==='bindings'&&profile==='pad'?'En menús, A acepta y B vuelve':'Los cambios se guardan automáticamente';
      else if(page==='sound')text='Ajusta con ← → o arrastra la marca';
      else if(page==='main')text=configuring?'Los cambios se guardan en este dispositivo':split?'Dúo local · Ambos jugadores en pausa':bank?'Banco libre':see()?.practice?'Práctica guiada':see()?.one?'1 jugador':'Dúo por turnos';
      if(note.textContent!==text)note.textContent=text;
@@ -90,9 +100,9 @@
    function line(cmd,label,k){
      return row(cmd,label,k,'<i aria-hidden="true">'+icon('check')+'</i>')
    }
-   function level(id,label){
-     const [min,max]=settings.limits[id],value=settings.levels[id];
-     return '<label class="qp-range"><span>'+label+'</span><input aria-label="'+label+'" type="range" data-qp="'+id+'" min="'+min+'" max="'+max+'" step="5" value="'+value+'"><output>'+value+'%</output></label>'
+   function level(id,label,range=settings.limits[id],value=settings.levels[id],step=5){
+     const [min,max]=range;
+     return '<label class="qp-range"><span>'+label+'</span><input aria-label="'+label+'" type="range" data-qp="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output>'+value+'%</output></label>'
    }
    const title=text=>'<h2>'+text+'</h2>';
    const backRow=()=>row('back','Volver','back');
@@ -116,8 +126,16 @@
      switch(page){
        case 'main':return line('play','Volver al juego','play')+line('controls','Controles','controls')+line('sound','Sonido','audio')+
          line('interface','Interfaz','eye')+line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
-       case 'interface':return '<div class="qp-question">'+title('Interfaz')+'<p>Oculta la flecha, el nombre del objetivo y la distancia.</p></div>'+
-         row('hideHints','Esconder ayudas <small>(para jugadores avanzados)</small>','eye','<b>'+(settings.ui.hideHints?'Sí':'No')+'</b>')+backRow();
+       case 'interface':return title('Interfaz')+
+         row('hud','Tamaño del HUD<small>Ajusta cada sección con una vista previa.</small>','size')+
+         row('hideHints','Esconder ayudas <small>(para jugadores avanzados)</small><small>Oculta el objetivo, la flecha y la distancia.</small>','eye','<b>'+(settings.ui.hideHints?'Sí':'No')+'</b>')+backRow();
+       case 'hud':{
+         const {labels,min,max,step}=settings.hud;
+         return title('Tamaño del HUD')+Object.entries(labels).map(([k,label])=>
+           level(k,label,[min,max],draft[k],step)).join('')+
+           '<div class="qp-pair">'+row('resetHud','Restablecer','restart')+row('back','Cancelar','back')+'</div>'+
+           row('saveHud','Guardar y volver','check')
+       }
        case 'controls':return title('Controles')+level('mouse','Sensibilidad del mouse')+level('stick','Sensibilidad del control')+
          (split?'':row('solo',configuring?'Teclado · 1 jugador y online':'Asignar teclas','keys'))+
          (split||configuring?row('left',configuring?'Pantalla dividida · J1':'Asignar teclas · J1','keys')+
@@ -141,6 +159,7 @@
      if(selected!==item){
        selected?.closest('button,label')?.classList.remove('qp-on');
        selected=item;item.closest('button,label').classList.add('qp-on');
+       if(page==='hud'&&item.type==='range')demo.show(item.dataset.qp);
        if(sound)audio.fx('select')
      }
      if(focus)item.focus({preventScroll:true})
@@ -148,6 +167,12 @@
    function go(next,target,fade=true){
      const previous=page;
      page=next;capture=null;selected=null;temporary='';
+     if(previous==='hud')endPreview();
+     if(page==='hud'){
+       draft={...settings.ui.hud};
+       el.classList.add('qp-editing');preview.hidden=false;
+       demo=QX.vistaHUD(preview,split?QX.sala19[0].frame.contentDocument:document,draft,see())
+     }
      // El papel, el folio y el clip no se mueven. Sólo se disuelve la tinta.
      for(const animation of sheet.getAnimations?.()||[])animation.cancel();
      for(const old of el.querySelectorAll('.qp-old'))old.remove();
@@ -166,13 +191,23 @@
      for(const input of sheet.querySelectorAll('input'))paint(input);
      mark(get(target)||items()[0],true,false);help()
    }
+   function endPreview(){
+     demo?.destroy();demo=draft=null;preview.hidden=true;
+     el.classList.remove('qp-editing')
+   }
    function paint(input){
      input.style.setProperty('--val',100*(input.value-input.min)/(input.max-input.min)+'%');
      input.nextElementSibling.textContent=input.value+'%'
    }
    function change(input){
      const key=input.dataset.qp;
-     settings.levels[key]=input.valueAsNumber;paint(input);audio.mix();
+     paint(input);
+     if(page==='hud'){
+       draft[key]=input.valueAsNumber;temporary='';
+       if(selected===input)demo.show(key);else mark(input,false,false);
+       return
+     }
+     settings.levels[key]=input.valueAsNumber;audio.mix();
      if(!settings.save())flash('Sin almacenamiento · Solo esta sesión')
    }
    function track(dir){
@@ -192,6 +227,7 @@
      if(capture){go('bindings','bind-'+capture,false);return}
      if(page==='main'){close();return}
      if(page==='wait'){vote(false);go('main','restart');return}
+     if(page==='hud'){go('interface','hud');return}
      if(page==='bindings'){go('controls',profile);return}
      if(page==='reset'){go('bindings','reset');return}
      go('main',page)
@@ -205,6 +241,17 @@
        case 'solo':case 'left':case 'right':case 'pad':profile=cmd;part=0;go('bindings','bind-'+actions()[0]);break;
        case 'prev':case 'next':part=(part+(cmd==='next'?1:-1)+pages())%pages();go('bindings',cmd);break;
        case 'prevSong':case 'nextSong':track(cmd==='nextSong'?1:-1);break;
+       case 'hud':go('hud');break;
+       case 'resetHud':
+         for(const key of Object.keys(draft)){
+           draft[key]=100;get(key).value=100;paint(get(key))
+         }
+         demo.show();flash('Tamaños al 100 % · Guarda para aplicar');break;
+       case 'saveHud':
+         Object.assign(settings.ui.hud,draft);
+         if(split)for(const {frame} of QX.sala19)frame.contentWindow.QX.aplicarHUD();
+         else QX.aplicarHUD();
+         go('main','interface');save('Tamaños del HUD guardados');break;
        case 'hideHints':
          settings.ui.hideHints=!settings.ui.hideHints;
          go('interface',cmd,false);save();break;
@@ -247,7 +294,10 @@
        else mark(list[(pos+dir+list.length)%list.length],true);
        return
      }
-     if(['Enter','NumpadEnter','Space','KeyE'].includes(code)&&selected.type!=='range')choose(cmd)
+     if(['Enter','NumpadEnter','Space','KeyE'].includes(code)){
+       if(selected.type!=='range')choose(cmd);
+       else if(page==='hud')choose('saveHud')
+     }
    }
    function key(e){
      if(e.repeat&&(capture||!e.code.startsWith('Arrow')))return;
@@ -305,6 +355,7 @@
    }
    function close(){
      if(!hold)return;
+     if(demo)endPreview();
      hold=false;configuring=false;el.hidden=true;stage.inert=false;capture=null;
      document.body.classList.remove('qp-paused');
      for(const old of el.querySelectorAll('.qp-old'))old.remove();

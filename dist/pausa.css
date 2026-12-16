@@ -143,3 +143,80 @@
  #pausa,#pausa .qp-board{animation:none}
  .qp-sheet *,.qp-sheet *::before{transition:none!important}
 }
+
+/* Hoja de tamaños con la muestra de la sección seleccionada a su lado. */
+#pausa.qp-editing{
+  display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,76px);
+  padding:0 4vw
+}
+#pausa.qp-editing .qp-board{width:min(46vw,68dvh,610px);flex:none}
+.qp-editing .qp-caption{display:none}
+.qp-editing .qp-note{grid-area:4/1}
+.qp-editing footer{grid-area:5/1}
+.qp-editing .qp-paper{grid-template-rows:11.7cqw 0 minmax(0,1fr) 6.4cqw 12cqw}
+.qp-sheet[data-page=hud] h2{font-size:5cqw;letter-spacing:-.02em;border-bottom:.7cqw double #143b43;padding:1.6cqw 1cqw}
+.qp-sheet[data-page=hud] .qp-range{font-size:3.48cqw;padding:0 1cqw;gap:1.5cqw}
+.qp-sheet[data-page=hud] input{width:30cqw}
+.qp-sheet[data-page=hud] output{font-size:3.23cqw}
+.qp-sheet[data-page=hud] .qp-pair{flex:1.17}
+.qp-sheet[data-page=hud] [data-qp=saveHud]{
+  flex:1.22;justify-content:center;margin-top:1.2cqw;color:#fffbee;background:#103d46;
+  border-radius:.64cqw;letter-spacing:0
+}
+.qp-sheet[data-page=hud] [data-qp=saveHud].qp-on{color:#103d46;background:#ffbc32}
+.qp-sheet[data-page=hud] [data-qp=saveHud]::before{display:none}
+.qp-preview{
+  width:min(42vw,720px);color:#fffbea;pointer-events:none;
+  font:700 clamp(15px,1.85vw,30px)/1.1 QXCond,Plex,sans-serif;
+  filter:drop-shadow(0 3px 8px #03191d61)
+}
+.qp-preview header,.qp-caption-hud{display:flex;align-items:center;justify-content:space-between}
+.qp-preview header{margin:0 .12em .64em;text-transform:uppercase;letter-spacing:.075em}
+.qp-preview header span{border-left:.28em solid #ffbf39;padding-left:.52em}
+.qp-preview header b{font:700 .78em/1 monospace;letter-spacing:.08em;color:#ffcd60}
+.qp-view{
+  position:relative;isolation:isolate;overflow:hidden;height:clamp(162px,32dvh,380px);
+  border:1px solid #ecfffe59;border-bottom:0;
+  background:linear-gradient(130deg,#39677370,#a9e9f339 62%,#47828f57);
+  box-shadow:inset 0 0 2em #001f2d40
+}
+.qp-view::before,.qp-view::after{
+  content:"";position:absolute;inset:9px auto auto 9px;border:solid #fff8dcad;
+  border-width:2px 0 0 2px;width:.76em;height:.76em
+}
+.qp-view::after{inset:auto 9px 9px auto;transform:rotate(180deg)}
+.qp-view iframe{
+  position:absolute;left:50%;top:50%;border:0;transform:translate(-50%,-50%) scale(var(--fit,1));
+  background:transparent;pointer-events:none
+}
+.qp-caption-hud{background:linear-gradient(108deg,#103744,#092431);padding:.54em .82em;border-left:.26em solid #ffbe32}
+.qp-caption-hud strong{letter-spacing:.024em}
+.qp-caption-hud output{font:700 1.1em/1 QXRapida,Plex,sans-serif;color:#ffbf36}
+@media (orientation:portrait),(max-aspect-ratio: 10/9){
+  #pausa.qp-editing{flex-direction:column;gap:3.5dvh;padding:1dvh 0}
+  #pausa.qp-editing .qp-board{width:min(94vw,52dvh,590px);top:0}
+  .qp-preview{width:min(91vw,56dvh,605px);order:-1;font-size:clamp(14px,2.2dvh,23px)}
+  .qp-view{height:17dvh}
+  .qp-preview header{margin-bottom:.4em}
+}
+@media(max-width:600px) and (orientation:portrait){
+  #pausa.qp-editing .qp-board{height:min(65dvh,158vw);width:min(94vw,59dvh);aspect-ratio:auto}
+  .qp-editing .qp-paper{grid-template-rows:11.7cqw 0 minmax(0,1fr) 6.4cqw}
+  .qp-editing footer{display:none}
+  .qp-sheet[data-page=hud] .qp-range{font-size:3.75cqw}
+  .qp-sheet[data-page=hud] input{height:100%;width:29cqw}
+  .qp-sheet[data-page=hud] .qp-pair button{font-size:3.8cqw}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #pausa.qp-editing{gap:2.6vw;padding:0 2vw}
+  #pausa.qp-editing .qp-board{width:min(52vw,94dvh);height:90dvh;top:1dvh;aspect-ratio:auto}
+  .qp-editing .qp-clip{width:23%;left:38.5%;top:-4.4%}
+  .qp-editing .qp-paper{grid-template:1fr 5cqw / minmax(0,1fr);padding:4cqw 3.2cqw 1cqw}
+  .qp-editing :is(.qp-brand,footer){display:none}
+  .qp-editing .qp-sheet{grid-area:1/1}
+  .qp-editing .qp-note{grid-area:2/1;font-size:3cqw}
+  .qp-sheet[data-page=hud] h2{font-size:4.2cqw;padding:.65cqw 1cqw}
+  .qp-sheet[data-page=hud] .qp-range,.qp-sheet[data-page=hud] button{font-size:3.72cqw}
+  .qp-preview{width:39vw;font-size:clamp(13px,2.3vw,20px)}
+  .qp-view{height:39dvh}
+}

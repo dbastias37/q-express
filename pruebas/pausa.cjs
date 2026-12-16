@@ -10,6 +10,9 @@ function ajustes(){
 {
  const a=ajustes();
  assert.equal(a.ui.hideHints,false);
+ assert.equal(Object.keys(a.ui.hud).length,8);
+ assert(Object.values(a.ui.hud).every(n=>n===100));
+ Object.assign(a.ui.hud,{player:150,shift:80,clock:125,reward:500,coach:102,notice:'110',fake:95});
  a.ui.hideHints=true;
  a.levels.mouse=175;a.levels.stick=65;a.levels.music=0;
  assert.equal(a.assign('solo','KeyE','KeyT').swapped,'KeyT');
@@ -20,6 +23,7 @@ function ajustes(){
  a.assign('pad','KeyQ',2);assert(a.save());
  const b=ajustes();
  assert.equal(b.ui.hideHints,true);
+ assert.deepEqual({...b.ui.hud},{player:150,shift:80,clock:125,target:100,action:100,coach:100,notice:100,reward:100});
  assert.equal(b.code('pad',2),'KeyQ');assert.equal(b.code('pad',4),'KeyT');
  assert.equal(b.code('solo','KeyT'),'KeyE');
  assert.equal(b.levels.music,0);assert.equal(b.levels.mouse,175);assert.equal(b.levels.stick,65);

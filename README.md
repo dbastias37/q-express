@@ -40,11 +40,13 @@ Abre **Pausa** con **Esc** durante la partida, **F1**, **Start** o el botón de 
 - Usa el mouse, las flechas o la cruceta para elegir. Confirma con **Enter** o **A / ✕** y vuelve con **Esc** o **B / ○**.
 - En **Controles**, ajusta la sensibilidad del mouse y del stick derecho entre 20 % y 300 %. Elige una acción y pulsa la nueva tecla o botón. Si ya lo usas para otra acción, ambas se intercambian. Los dos teclados de pantalla dividida no pueden compartir una tecla. **Start** y **R3** conservan sus funciones.
 - En **Sonido**, cambia de pista con las flechas y ajusta el volumen general, la música, los efectos y los avisos. Los ajustes se guardan en este navegador.
+- En **Interfaz → Tamaño del HUD**, elige una sección para verla en la muestra. Arrastra su control o pulsa **←** y **→** para ajustar el tamaño del 80 % al 150 % en pasos de 5 %. Puedes configurar por separado el jugador y su saldo, la jornada, el reloj, el objetivo, las acciones y la carga, los consejos de Vero, los avisos y las recompensas.
+- **Guardar y volver** aplica todos los tamaños y vuelve a la pausa. **Cancelar** descarta la edición. **Restablecer** deja los ocho controles al 100 % para que los revises antes de guardar. El navegador recuerda tus ajustes. En pantalla dividida se aplican a ambas vistas.
 - **Reiniciar jornada** pide confirmación y recupera el lote, el dinero y el equipo del inicio del día. **Volver al menú inicial** vuelve a la portada. Las prácticas y las visitas de prueba se mantienen separadas de la campaña.
 
 En una sala online, el reloj sigue mientras un compañero esté jugando. Se detiene cuando ambos abren la pausa. Para reiniciar, ambos deben confirmar en su propia tablilla. Volver al juego cancela la solicitud.
 
-Ejecuta `npm run test:pausa` para comprobar los ajustes, los relojes y el reinicio. La prueba opcional `node pruebas/navegadorPausa.cjs` usa Playwright y acepta la ruta de Chromium en `QX_CHROMIUM`.
+Ejecuta `npm run test:pausa` para comprobar los ajustes, los relojes y el reinicio. Con Playwright, `node pruebas/navegadorHUD.cjs` comprueba la vista previa, el guardado, la entrada táctil y el dúo local. La prueba opcional `node pruebas/navegadorPausa.cjs` usa Playwright y acepta la ruta de Chromium en `QX_CHROMIUM`.
 
 ## Gestos de los trabajadores
 

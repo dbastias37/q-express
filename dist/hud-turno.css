@@ -19,7 +19,7 @@ body:is(.focusing22,.blackout22,.startup22) #vitals05.qx-personal{display:none!i
   paint-order:stroke fill;-webkit-text-stroke:.13em var(--qx-tinta);text-shadow:0 .1em 0 #061d28
 }
 .qx-reloj{
-  position:absolute;right:var(--qx-borde);top:calc(var(--gut) + 55px);text-align:right;
+  font-size:calc(1em * var(--hud-clock,1));position:absolute;right:var(--qx-borde);top:calc(var(--gut) + 55px);text-align:right;
   filter:drop-shadow(.07em .13em .028em #07242fba) drop-shadow(0 .06em .35em #02182277);transform:rotate(1deg)
 }
 .qx-hora{display:flex;align-items:center;justify-content:end;gap:.43em;transform-origin:center right}
@@ -39,6 +39,7 @@ body:is(.focusing22,.blackout22,.startup22) #vitals05.qx-personal{display:none!i
 
 /* Credencial del operario. El fondo queda detrás del raster del modelo 3D. */
 body.mission #game #vitals05.qx-personal{
+  font-size:calc(var(--qx-unidad) * var(--hud-player,1));
   top:auto;left:var(--qx-borde);bottom:var(--qx-pie);transform:none;display:flex;align-items:center;
   width:auto;min-width:0;gap:0;background:none;border:0;box-shadow:none;padding:0;filter:drop-shadow(0 .19em .22em #0415198c)
 }
@@ -75,7 +76,7 @@ body.mission #game #vitals05.qx-personal{
   position:absolute;top:15%;left:50%;display:flex;align-items:flex-start;gap:.34em;
   transform:translateX(-50%) rotate(-3deg);animation:qx-entrega .33s cubic-bezier(.16,.84,.41,1.28);
   white-space:nowrap;filter:drop-shadow(0 .11em .19em #051a21a3);
-  font:700 2.19em/1 QXRapida,sans-serif;text-transform:uppercase;-webkit-text-stroke-width:.11em
+  font:700 calc(2.19em * var(--hud-reward,1))/1 QXRapida,sans-serif;text-transform:uppercase;-webkit-text-stroke-width:.11em
 }
 .qx-premio .qx-visto{width:1.1em;height:1.1em;border:.065em solid white;background:#007859;padding:.13em;border-radius:50%}
 .qx-premio b{color:var(--qx-oro)}
@@ -83,24 +84,24 @@ body.mission #game #vitals05.qx-personal{
 .qx-premio small{display:block;font:700 .5em/1.3 QXCond,sans-serif;letter-spacing:.045em;margin-top:.24em;-webkit-text-stroke-width:.2em}
 @keyframes qx-entrega{from{transform:translateX(-50%) rotate(-9deg) scale(.65);opacity:0}}
 #game:has(.qx-premio:not([hidden])) #stamp04{display:none}
-body.mission:has(#marcadorHUD:not([hidden])) #critical:not(.compact):not(:empty){top:calc(81px + 4.9 * var(--qx-unidad))}
+body.mission:has(#marcadorHUD:not([hidden])) #critical:not(.compact):not(:empty){top:calc(81px + 4.9 * var(--qx-unidad) * var(--hud-clock,1))}
 body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)))}
 @media(max-width:920px),(max-height:600px){
   body.mission{--qx-borde:max(13px,env(safe-area-inset-left),env(safe-area-inset-right));--qx-unidad:12.5px}
   .qx-reloj{top:55px}
   .qx-foto{width:4.87em;height:4.87em}
   .qx-barras{width:10.45em}
-  .qx-premio{top:15%;font-size:1.93em}
+  .qx-premio{top:15%;font-size:calc(1.93em * var(--hud-reward,1))}
   body.mission.touch03{--qx-pie:123px}
 }
 @media(max-width:740px){
   body.mission #quick{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:flex-end;gap:4px;top:62px}
   body.mission #quick button{min-height:31px;font-size:12px;padding:4px 6px}
-  .qx-reloj{top:8px;font-size:.9em}
+  .qx-reloj{top:8px;font-size:calc(.9em * var(--hud-clock,1))}
   .qx-hora b{font-size:2.55em}
   .qx-hora i{width:1.75em;height:1.75em}
   .qx-texto .qx-hora b{font-size:1.52em}
-  .qx-premio{top:18%;font-size:min(4.6vw,2em)}
+  .qx-premio{top:18%;font-size:calc(min(4.6vw,2em) * var(--hud-reward,1))}
   .qx-barras{width:9.2em}
   body.mission #ui03:has(#tip03) #tip03{bottom:91px;width:94vw;max-width:94vw}
 }
@@ -111,7 +112,7 @@ body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)
   .qx-barras{width:10.8em}
   .qx-foto{width:4.65em;height:4.65em}
   .qx-hora b{font-size:2.44em}
-  .qx-premio{top:31%;font-size:5.8vw}
+  .qx-premio{top:31%;font-size:calc(5.8vw * var(--hud-reward,1))}
   body.mission.touch03 #ui03:has(#tip03) #tip03{bottom:calc(var(--qx-pie) + 7.3 * var(--qx-unidad))}
   body.mission.touch03 #game:has(#tip03) #hud.tactile #use{bottom:calc(var(--helpHeight,116px) + var(--qx-pie) + 7.8 * var(--qx-unidad))}
 }
@@ -121,7 +122,7 @@ body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)
   body.mission.touch03 #game #vitals05.qx-personal{left:125px}
   .qx-hora b{font-size:2.43em}
   .qx-hora i{width:1.66em;height:1.66em}
-  .qx-premio{top:11%;font-size:1.6em}
+  .qx-premio{top:11%;font-size:calc(1.6em * var(--hud-reward,1))}
   .qx-barras{width:9em}
   .qx-foto{width:4.63em;height:4.63em}
 }
@@ -141,14 +142,14 @@ body.mission.touch03{--qx-pie:max(160px,calc(134px + env(safe-area-inset-bottom)
   body.mission #game:has(.qx-premio:not([hidden])) #toast{top:23%}
 }
 @media(max-width:740px) and (min-height:511px){
-  .qx-premio{top:122px;left:74%;font-size:min(4.45vw,1.8em)}
+  .qx-premio{top:122px;left:74%;font-size:calc(min(4.45vw,1.8em) * var(--hud-reward,1))}
   body.mission #game:has(.qx-premio:not([hidden])) #toast{top:192px;left:74%;max-width:45vw}
   body.mission #game:has(.qx-premio:not([hidden])) .thanks13{top:262px;left:74%;max-width:45vw}
 }
 @media(max-width:680px) and (orientation:portrait){
   body.mission #game:has(.qx-premio:not([hidden])) :is(#carrying,#finish03){top:249px}
   body.mission #game:has(.qx-premio:not([hidden])) .thanks13{top:266px}
-  .qx-premio{font-size:min(6vw,22px);left:50%;top:112px}
+  .qx-premio{font-size:calc(min(6vw,22px) * var(--hud-reward,1));left:50%;top:112px}
   .qx-premio small{font-size:max(.61em,11px)}
 }
 @media(max-height:510px) and (orientation:landscape){
@@ -170,7 +171,7 @@ body.mission #game :is(#ui03,#use,#critical,#stamp04,#bag18,#pocket06,#card05,#k
   paint-order:stroke fill;-webkit-text-stroke:.15em var(--qx-tinta);text-shadow:var(--qx-sombra)
 }
 body.mission #game :is(#use,#point04,#carrying,#toast,#quick button,#pocket06,#bag18,.urgent,.network03,.thanks13,#offline03,#stamp04,#finish03>*,#tip03){
-  font-size:var(--qx-texto);line-height:1.22
+  font-size:calc(var(--qx-texto) * var(--hud-part,1));line-height:1.22
 }
 body.mission #game :is(#use,#carrying) small{font-size:.92em;letter-spacing:.035em}
 body.mission #game :is(#tip03 b,#use>span,#carrying b,#stamp04 strong){font-size:1.08em}
@@ -184,7 +185,7 @@ body.mission #game #stamp04 strong{color:var(--qx-oro)}
 body.mission #game #stamp04 :is(strong,span){-webkit-text-stroke:.15em var(--qx-tinta);text-shadow:var(--qx-sombra)}
 body.mission:not(.touch03) #game :is(#quick,#pocket06,#bag18){display:none}
 body.mission:not(.touch03) .qx-reloj{top:var(--qx-tope)}
-body.mission:not(.touch03) #game #critical:not(.compact):not(:empty){top:calc(var(--qx-tope) + 5.4 * var(--qx-unidad))}
+body.mission:not(.touch03) #game #critical:not(.compact):not(:empty){top:calc(var(--qx-tope) + 5.4 * var(--qx-unidad) * var(--hud-clock,1))}
 body.mission #game #carrying{max-width:min(37vw,420px)}
 body.mission #game:has(#finish03) #carrying{bottom:calc(var(--qx-pie) + 54px)}
 body.mission.touch03 #game:has(#carrying) #pocket06{bottom:calc(var(--gut) + 82px)}
@@ -192,7 +193,7 @@ body.mission.touch03 #game:has(#carrying) #pocket06{bottom:calc(var(--gut) + 82p
 /* La Q y los dos bloques de la cabecera mantienen su orden en todo momento. */
 #jornadaHUD{
   position:fixed;top:var(--qx-tope);left:var(--qx-borde);z-index:3;
-  width:max-content;max-width:min(30em,calc(100vw - 10em));min-width:min(20em,calc(100vw - 10em));font-size:var(--qx-texto);line-height:1.13;
+  width:max-content;max-width:min(30em,calc(100vw - 10em));min-width:min(20em,calc(100vw - 10em));font-size:calc(var(--qx-texto) * var(--hud-shift,1));line-height:1.13;
   color:var(--qx-papel);font-variant-numeric:tabular-nums;
   filter:drop-shadow(0 .15em .16em #04151970);pointer-events:none
 }
@@ -220,7 +221,7 @@ body:is(.reading18,.inspect05,.pocketOpen06,.focusing22,.blackout22,.startup22) 
 }
 #staff[aria-expanded=true] .qx-bajar:after{transform:translateY(.15em) rotate(225deg)}
 #jornadaHUD #line03{
-  --qx-base:calc(var(--qx-pie) + 7 * var(--qx-unidad));
+  --qx-base:calc(var(--qx-pie) + 7 * var(--qx-unidad) * var(--hud-player,1));
   width:100%;contain:inline-size;margin-top:.36em;padding:.2em;display:flex;flex-direction:column;align-items:stretch;
   max-height:calc(100dvh - var(--qx-tope) - var(--qx-base) - var(--qx-cabecera,4.5em) - .8em);
   font-size:1em;line-height:1.18;pointer-events:auto
@@ -280,7 +281,7 @@ body.mission #game:has(#line03:not([hidden])) #stamp04{visibility:hidden}
   body.touch03.mission #quick{right:var(--qx-borde);top:52px;width:calc(100vw - var(--qx-ancho,25em) - 2 * var(--qx-borde) - 6px);font-size:var(--qx-texto)}
 }
 @media(max-width:470px){
-  #jornadaHUD{max-width:calc(100vw - 102px);font-size:12px}
+  #jornadaHUD{max-width:calc(100vw - 102px);font-size:calc(12px * var(--hud-shift,1))}
   #jornadaHUD #staff{gap:.45em;padding:.45em}
   #staff .inlineLogo{width:1.95em;height:1.95em}
   #staff .qx-estado{padding-left:.51em}
@@ -296,7 +297,7 @@ body.mission #game:has(#line03:not([hidden])) #stamp04{visibility:hidden}
   body.mission.touch03 #game:has(#hud.tactile) #pocket06{bottom:114px;left:auto;right:6px;transform:none;min-width:0}
   body.mission.touch03 #game:has(#hud.tactile) #bag18{bottom:114px;left:6px;right:auto;max-width:calc(100vw - 110px)}
   body.touch03 #jornadaHUD{width:calc(100vw - 14px);max-width:none}
-  body.touch03 .qx-reloj{top:calc(var(--qx-cabecera,4em) + 14px);font-size:10px}
+  body.touch03 .qx-reloj{top:calc(var(--qx-cabecera,4em) + 14px);font-size:calc(10px * var(--hud-clock,1))}
   body.touch03.mission #quick{top:calc(var(--qx-cabecera,4em) + 63px)}
 }
 @media(max-height:510px) and (orientation:landscape) and (max-width:740px){
@@ -308,3 +309,85 @@ body.mission #game:has(#line03:not([hidden])) #stamp04{visibility:hidden}
   #jornadaHUD #line03{animation:none}
   .qx-bajar:after{transition:none}
 }
+
+/* Cada tamaño modifica su propio texto y los elementos medidos en em.
+   Las coordenadas de proyección y las zonas táctiles siguen en píxeles. */
+#point04{--hud-part:var(--hud-target)}
+#tip03{--hud-part:var(--hud-coach)}
+#use,#carrying,#finish03{--hud-part:var(--hud-action)}
+#toast,#critical:not(.compact),#offline03,#stamp04,.thanks13{--hud-part:var(--hud-notice)}
+#beacon04 svg{width:calc(39px * var(--hud-target));height:calc(33px * var(--hud-target))}
+#game #use kbd{min-width:calc(37px * var(--hud-action,1));height:calc(37px * var(--hud-action,1))}
+.split19 #game #use kbd{min-width:calc(33px * var(--hud-action,1))}
+@media(max-width:750px),(max-height:610px){
+  body.mission #game #hud.tactile #use{font-size:calc(14px * var(--hud-action,1))}
+}
+@media(max-width:700px),(max-height:580px){
+  #beacon04 svg{width:calc(28px * var(--hud-target));height:calc(24px * var(--hud-target))}
+}
+#game.qx-wide-top #jornadaHUD{
+  --room:calc(100vw - 2 * var(--qx-borde) - 9.5 * var(--qx-unidad) * var(--hud-clock) - 6px);
+  max-width:min(30em,var(--room));min-width:min(20em,var(--room))
+}
+#game.qx-wide-top .qx-sede{min-width:0;overflow-wrap:anywhere}
+#game.qx-wide-top #line03{min-width:min(20em,calc(100vw - 2 * var(--qx-borde)))}
+@media(min-width:741px){
+  body.touch03.mission #game.qx-wide-top #quick{
+    max-width:calc(100vw - var(--qx-ancho,45vw) - 2 * var(--qx-borde) - 8px);
+    flex-wrap:wrap;justify-content:flex-end
+  }
+  body.touch03.mission #game.qx-wide-top .qx-reloj{
+    top:calc(var(--gut) + var(--qx-atajos,43px) + 8px)
+  }
+}
+@media(max-width:740px){
+  #game.qx-wide-top #jornadaHUD{--room:calc(100vw - 2 * var(--qx-borde) - 7.4 * var(--qx-unidad) * var(--hud-clock) - 6px)}
+  body.mission.touch03 #game.qx-wide-top #quick{top:max(calc(var(--qx-tope) + 4.3 * var(--qx-unidad) * var(--hud-clock) + 5px),calc(var(--qx-tope) + var(--qx-cabecera,4em) + 6px))}
+}
+@media(max-width:480px){
+  #game.qx-wide-top #jornadaHUD{--room:calc(100vw - 2 * var(--qx-borde))}
+  #game.qx-wide-top .qx-reloj{top:calc(var(--qx-cabecera,5em) + var(--qx-tope) + 6px)}
+  body.mission.touch03 #game.qx-wide-top #quick{
+    top:calc(var(--qx-tope) + var(--qx-cabecera,4em) + 6px);
+    right:calc(var(--qx-borde) + 7.6 * var(--qx-unidad) * var(--hud-clock))
+  }
+  #game.qx-wide-top:has(#line03:not([hidden])) .qx-reloj{visibility:hidden}
+  #game.qx-wide-top .qx-premio{top:calc(var(--qx-cabecera,4em) + max(var(--qx-atajos,42px),4.3 * var(--qx-unidad) * var(--hud-clock)) + 22px)}
+  body.mission #game.qx-wide-bottom #vitals05.qx-personal{font-size:min(calc(var(--qx-unidad) * var(--hud-player)),5.95vw)}
+}
+@media(min-width:1001px){
+  body.mission #game.qx-wide-bottom #ui03 #tip03{
+    max-width:clamp(250px,calc(100vw - 2 * var(--qx-borde) - 34 * var(--qx-unidad) * var(--hud-player) - 28px),65vw)
+  }
+}
+@media(max-width:1000px) and (min-height:511px){
+  body.mission #game.qx-wide-bottom #ui03 #tip03{
+    width:94vw;max-width:94vw;bottom:calc(var(--qx-pie) + 6.4 * var(--qx-unidad) * var(--hud-player))
+  }
+  body.mission:is(:not(.inShop05),.touring11) #game.qx-wide-bottom:has(#tip03) #hud #use{
+    bottom:calc(var(--helpHeight,100px) + var(--qx-pie) + 6.4 * var(--qx-unidad) * var(--hud-player) + 9px)
+  }
+}
+@media(max-height:510px) and (orientation:landscape){
+  body.mission #game.qx-wide-bottom #hud #use{bottom:calc(var(--qx-pie) + 5.7 * var(--qx-unidad) * var(--hud-player))}
+  body.touch03.mission #game.qx-wide-top #jornadaHUD{--room:min(57vw,calc(100vw - 190px))}
+  body.touch03.mission #game.qx-wide-top #line03{min-width:0}
+  body.touch03.mission #game.qx-wide-bottom #ui03 #tip03{bottom:108px;left:10px;width:calc(100vw - 132px);transform:none}
+  body.touch03.mission #game.qx-wide-bottom:has(#tip03) #hud #use{bottom:calc(110px + var(--helpHeight,74px))}
+}
+
+@media(max-height:510px) and (min-width:481px) and (max-width:740px){
+  body.touch03.mission #game.qx-wide-top #quick{top:calc(12px + 4.2 * var(--qx-unidad) * var(--hud-clock))}
+}
+
+/* Documento aislado de la tablilla. Solo se centra la muestra, sin cambiar su escala. */
+html.qx-sample,html.qx-sample body{background:transparent}
+.qx-sample #beacon04{will-change:auto}
+.qx-sample #game :is(#vitals05,#jornadaHUD,.qx-reloj,.qx-premio,#beacon04>div,#use,#tip03,#toast){
+  position:fixed!important;inset:50% auto auto 50%!important;
+  transform:translate(-50%,-50%)!important;animation:none!important
+}
+.qx-sample body.mission #game #ui03 #tip03{width:max-content;max-width:90vw}
+.qx-sample #game #hud #use{max-width:90vw}
+.qx-sample #game #toast{max-width:90vw}
+.qx-sample #game .qx-premio{rotate:-3deg;transform-origin:0 0}

@@ -28,7 +28,16 @@
  const levels={};
  let data;
  try{data=JSON.parse(localStorage.getItem(storage))}catch{}
- const ui={hideHints:data?.ui?.hideHints===true};
+ const hud={
+   labels:{player:'Jugador y saldo',shift:'Sucursal y jornada',clock:'Reloj y día',target:'Objetivo',
+     action:'Acciones y carga',coach:'Consejos de Vero',notice:'Avisos',reward:'Recompensas'},
+   min:80,max:150,step:5
+ };
+ const ui={hideHints:data?.ui?.hideHints===true,hud:{}};
+ for(const key of Object.keys(hud.labels)){
+   const n=data?.ui?.hud?.[key];
+   ui.hud[key]=Number.isInteger(n)&&n>=hud.min&&n<=hud.max&&n%hud.step===0?n:100
+ }
  for(const [k,[min,max]] of Object.entries(limits)){
    const v=data?.levels?.[k];
    levels[k]=Number.isInteger(v)&&v>=min&&v<=max?v:100
@@ -65,5 +74,5 @@
    if(name==='left'||name==='right'){reset('left');reset('right')}else reset(name)
  }
  const code=(name,value)=>inverse[name][value];
- QX.ajustes={levels,limits,profiles,ui,code,labels,display,assign,restore,save}
+ QX.ajustes={levels,limits,profiles,ui,hud,code,labels,display,assign,restore,save}
 })();

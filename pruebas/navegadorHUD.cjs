@@ -4,6 +4,77 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 
+// Usar la misma jornada y sus cámaras. La muestra nunca debe escribir en ella.
+async function escalas(p,tactil){
+ const qp=k=>p.locator('[data-qp="'+k+'"]');
+ const elegir=k=>tactil?qp(k).tap():qp(k).click();
+ const abrir=async()=>{
+   if(tactil)await p.locator('#quick [data-c="pause"]').tap();else await p.keyboard.press('F1');
+   await elegir('interface');await elegir('hud')
+ };
+ const config=()=>p.evaluate(()=>({...QX.ajustes.ui.hud}));
+ const antes=await config();
+ await abrir();
+ const muestra=p.frameLocator('.qp-view iframe');
+ await muestra.locator('#vitals05 canvas').waitFor();
+ if(!tactil){
+   await p.keyboard.press('ArrowRight');
+   assert.equal(await qp('player').inputValue(),'105');
+   await p.keyboard.press('Escape');assert(await qp('hud').isVisible());
+   await elegir('hud');assert.equal(await qp('player').inputValue(),'100')
+ }else{
+   const slider=await qp('action').boundingBox();
+   await p.touchscreen.tap(slider.x+slider.width-3,slider.y+slider.height/2);
+   assert.equal(await qp('action').inputValue(),'150');
+   assert.equal(await p.locator('.qp-caption-hud strong').textContent(),'Acciones y carga');
+   await elegir('resetHud')
+ }
+ const parts={player:'#vitals05',shift:'#jornadaHUD',clock:'.qx-reloj',target:'#point04',action:'#use',coach:'#tip03',notice:'#toast',reward:'.qx-premio'};
+ for(const [key,selector] of Object.entries(parts)){
+   const slider=qp(key),sample=muestra.locator(selector);
+   await slider.focus();
+   const medir=()=>sample.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     if(!r.width||!r.height||Math.abs(r.left+r.width/2-innerWidth/2)>innerWidth*.2)
+       throw Error('Muestra fuera del recuadro '+el.id);
+     return parseFloat(getComputedStyle(el).fontSize)
+   });
+   const inicial=await medir();
+   await slider.evaluate(el=>{el.value=150;el.dispatchEvent(new Event('input',{bubbles:true}))});
+   assert(await medir()>inicial*1.4,'Escala de '+key);
+   assert.equal(await p.locator('.qp-caption-hud output').textContent(),'150%')
+ }
+ assert.deepEqual(await config(),antes);
+ await elegir('saveHud');
+ assert(await qp('play').isVisible());
+ assert.equal(await p.locator('.qp-preview iframe').count(),0);
+ const guardado=await config();
+ assert(Object.values(guardado).every(n=>n===150));
+ await elegir('interface');await elegir('hud');await elegir('resetHud');
+ assert.equal(await qp('player').inputValue(),'100');
+ await elegir('back');await elegir('back');await elegir('play');
+ assert.deepEqual(await config(),guardado);
+ if(tactil){
+   for(const viewport of [{width:390,height:844},{width:667,height:375},{width:844,height:390}]){
+     await p.setViewportSize(viewport);
+     await p.waitForFunction(()=>{
+       const box=s=>document.querySelector(s).getBoundingClientRect();
+       const aparte=(a,b)=>a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;
+       return aparte(box('#use'),box('#vitals05'))&&aparte(box('#quick'),box('.qx-reloj'))&&aparte(box('#staff'),box('#quick'))
+     },null,{timeout:8000})
+   }
+   await p.setViewportSize({width:390,height:844})
+ }else{
+   await p.reload();
+   await p.waitForFunction(()=>document.querySelector('#staff')?.offsetWidth&&!document.getElementById('llegada'));
+   assert.deepEqual(await config(),guardado);
+   assert.equal(await p.locator('#game').evaluate(g=>g.style.getPropertyValue('--hud-player')),'1.5')
+ }
+ await abrir();await elegir('resetHud');await elegir('saveHud');await elegir('play');
+ assert.deepEqual(await config(),antes);
+ console.log('OK · Ocho muestras, borrador, cancelar, guardar y volver, restablecer y '+(tactil?'tacto en las dos orientaciones':'persistencia tras recargar'))
+}
+
 async function jornada(browser,url,tactil){
  const viewport=tactil?{width:390,height:844}:{width:1280,height:720};
  const p=await browser.newPage({viewport,hasTouch:tactil,isMobile:tactil,reducedMotion:'reduce'});
@@ -17,6 +88,7 @@ async function jornada(browser,url,tactil){
    assert.match(await q.innerText(),/Cordillera · Día 1 de 7 · 1 jugador[\s\S]*1.er piso[\s\S]*Normal[\s\S]*Cerrado/);
    assert.equal(await menu.isVisible(),false);
    assert.equal(await p.locator('#quick').count(),Number(tactil));
+   await escalas(p,tactil);
    if(tactil){
      await q.tap();
      for(const viewport of [{width:390,height:844},{width:667,height:375}]){
@@ -117,6 +189,12 @@ async function run(){
    await page.waitForFunction(()=>QX.sala19[0].frame.offsetLeft>QX.sala19[1].frame.offsetLeft);
    await page.keyboard.press('F1');await page.locator('#pausa').waitFor();
    assert.deepEqual(await visibles(),[[false,false,false],[false,false,false]]);
+   for(const cmd of ['interface','hud'])await page.locator('[data-qp="'+cmd+'"]').click();
+   await page.keyboard.press('ArrowRight');await page.keyboard.press('Enter');
+   assert.deepEqual(await page.evaluate(()=>QX.sala19.map(({frame})=>{
+     const g=frame.contentDocument.querySelector('#game');
+     return [g.style.getPropertyValue('--hud-player'),g.style.getPropertyValue('--hud-clock')]
+   })),[['1.05','1'],['1.05','1']]);
    await page.keyboard.press('F1');await page.locator('#pausa').waitFor({state:'hidden'});
    assert.deepEqual(await visibles(),[[true,true,true],[true,true,true]]);
    assert(await page.evaluate(()=>QX.sala19.every(({frame,input},i)=>{

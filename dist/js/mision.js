@@ -643,7 +643,8 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      (s.phase==='close'&&!notice?'<div id="finish03">'+btn('info',closingHint)+'</div>':'');
    if(out!==prevHelp){
      measureHelp?.disconnect();ui.innerHTML=prevHelp=out;
-     if(coarse){measureHelp?.observe($('staff'));measureHelp?.observe($('quick'))}
+     measureHelp?.observe($('staff'));
+     if(coarse)measureHelp?.observe($('quick'));
      if(farewell)tickInk('thanks13');
      if(showCoach()){guideInk('helpText09',helper);measureHelp?.observe($('tip03'))}
      else $('game').style?.removeProperty?.('--helpHeight');
