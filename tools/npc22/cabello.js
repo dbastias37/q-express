@@ -5,8 +5,9 @@ import {gorraEmpresa} from './gorra.js';
 const lados=[-1,1],oro='#ffbd39',crema='#fff1d7';
 export function cabello(g,id,pelo,acento,p,nivel){
   const {n,lejos,fino,bola,tira,hilo,aro,tono}=nivel;
-  const v=p.variante??0, lado=v%2?-1:1;
-  const operador=p.oficio==='operador';
+  const ficha=p.apariencia, v=ficha?.detalle??p.variante??0, lado=v%2?-1:1;
+  const operador=p.oficio==='operador'&&(!ficha||!!ficha.gorro);
+  const sinPelo=ficha&&id===31;
   const cambio=[2,5,8].includes(v);
   const detalle=v%3===1?p.colores?.coat??acento:v%3===2?p.colores?.shoe??acento:acento;
   const luz=tono(pelo,'#ffb67d',.14),reflejo=tono(pelo,'#ffd0a0',.29);
@@ -32,7 +33,7 @@ export function cabello(g,id,pelo,acento,p,nivel){
     const onda=1+.014*cos(a*14+.9*t)*sin(theta)-.16*(1-smooth(t*8));
     return [r*onda*sin(theta)*s,.019+altura*cos(theta)*onda,-.013+.213*onda*sin(theta)*f+.034*max(0,-f)*(1-smooth(t*7))]
   });
-  mesh(g,cupula,corto?oscuro:pelo);
+  if(!sinPelo)mesh(g,cupula,corto?oscuro:pelo);
   function patillas(longitud=.003){
     for(const d of lados)reflejar(d,pelo,[[.136,.14,.079,.02],[.175,.087,.086,.033],[.19,.033,.069,.024],[.184,-longitud,.057,.006]],[.6,0,1])
   }
@@ -212,6 +213,8 @@ export function cabello(g,id,pelo,acento,p,nivel){
         bola(tag,oro,.013,.012,.005,.005,.005,.002,8)
       }
     }
+    // El personal usa su propio pelo debajo del tejido.
+    if(ficha)return;
     patillas(.046);
     if(!lejos)for(const d of lados){
       for(let k=0;k<4;k++)bola(g,k%2?oscuro:pelo,d*(.169-.042*k),-.027-.009*k,-.093-.035*k,.044,.068,.043,11)
@@ -232,7 +235,7 @@ export function cabello(g,id,pelo,acento,p,nivel){
       hilo(o,tono(color,crema,.21),[[.239*sin(a),-.034,.225*cos(a)],[.232*sin(a),.055,.212*cos(a)],[.184*sin(a),.14,.172*cos(a)],[.088*sin(a),.19,.102*cos(a)],[0,.2,0]],.0026,6,4)
     }
     if(invertida){
-      bola(o,pelo,0,-.015,-.212,.087,.071,.018,16);
+      if(!sinPelo)bola(o,pelo,0,-.015,-.212,.087,.071,.018,16);
       box(o,detalle,0,-.026,-.229,.184,.028,.014,lejos?0:.006);
       if(!lejos)for(let j=-2;j<=2;j++)bola(o,color,.018*j,-.026,-.238,.004,.004,.003,8)
     }else{
@@ -263,7 +266,11 @@ export function cabello(g,id,pelo,acento,p,nivel){
   // Para el uniforme los recogidos nacen en la nuca y las melenas se
   // estrechan a la altura de las sienes, bajo la banda de la gorra.
   function peinadoTrabajo(){
-    gorraEmpresa(g,nivel);
+    const tocado=ficha?.gorro??'empresa';
+    if(tocado==='empresa')gorraEmpresa(g,nivel);
+    else if(tocado==='visera'||tocado==='invertida')gorra(tocado==='invertida');
+    else gorro(tocado);
+    if(sinPelo)return;
     const rizado=[1,5,13,23,25,29].includes(id);
     const largo=({6:.18,7:.12,8:.22,10:.30,11:.269,20:.15,26:.21,28:.18})[id];
     const onda=([7,8,11,28].includes(id)?.016:.005)*lado;
@@ -281,7 +288,7 @@ export function cabello(g,id,pelo,acento,p,nivel){
         const a=1.25+3.78*j/(m-1),r=(id===29?.068:id===5?.052:.042)*(1+.13*sin(j*3.4));
         bola(g,j%4===1?luz:pelo,.186*sin(a),.021+.043*cos(a)-.68*r+.008*sin(j*5),.177*cos(a)-.01,r,1.1*r,r,12)
       }
-    }else if(id===4){
+    }else if(id===4||id===30){
       for(const d of lados)rizos(g,.195*d,-.073,-.135,.092,.085,.098,10)
     }else if(id===12||id===24){
       for(const d of lados)trenzas(d,false)
@@ -299,7 +306,7 @@ export function cabello(g,id,pelo,acento,p,nivel){
         if(!lejos)tira(o,dosTonos?detalle:luz,[[.032*d,-.018,-.009,.001],[.082*d,-.077,.006,.017,.008],[.099*d,-.169,-.012,.014,.007],[.12*d,-.238,-.044,.001]],[0,0,1],9,3)
       }
     }
-    const suelto=[0,2,4,12,16,18,22].includes(id);
+    const suelto=[0,2,4,12,16,18,22,30].includes(id);
     if(suelto)mechones(id===16?1.18:.95);
     else if(!largo)patillas([14,17,21,27].includes(id)?.046:.015);
     if([4,10,16,20].includes(id)&&!cambio){
@@ -319,10 +326,10 @@ export function cabello(g,id,pelo,acento,p,nivel){
       hilo(g,h?detalle:crema,[[.148*lado,.043+h,.129],[.17*lado,.033+h,.121],[.187*lado,.023+h,.109]],.004,7,2)
   }
   if(operador)peinadoTrabajo();
-  else if(p.oficio==='libreria')librera();
+  else if(p.oficio==='libreria'||id===30)librera();
   else switch(id){
     case 0: moño(); lateral(); if(v===4||v===7)flor(lado);else pinzas(); mechones(); break;
-    case 1: gorro('lana'); break;
+    case 1: if(ficha){bucles(.131,.043);patillas(.04)}else gorro('lana'); break;
     case 2: coleta(lado,true); if(cambio){lateral(-lado);pinzas(-lado)}else{centro(.018);flor(-lado)} mechones(1.13);break;
     case 3: patillas(.01); if(cambio){onda(-lado);break} cresta(-lado,.014);
       for(let j=0;j<3;j++)reflejar(lado,j===1?luz:pelo,[[.071-.053*j,.186,.097,.022],[.107-.06*j,.17,.171,.045],[.157-.068*j,.112,.154+.021*j,.034],[.202-.072*j,.097-.011*j,.13+.025*j,.001]]);break;
@@ -332,7 +339,7 @@ export function cabello(g,id,pelo,acento,p,nivel){
       mechones(.92);break;
     case 5: bucles(.158,.071);patillas(.03);break;
     case 6: melena(.188,.26);cortina(-lado);pinzas(lado);break;
-    case 7: melena(.121,.56);gorro('caído');break;
+    case 7: melena(.121,.56);if(ficha)centro();else gorro('caído');break;
     case 8: melena(.239,.92);cresta(lado,.024);
       reflejar(lado,detalle,[[.092,.179,.07,.002],[.082,.14,.206,.02],[-.011,.103,.201,.016],[-.092,.061,.177,.001]]);break;
     case 9: if(cambio)cresta();else onda();break;
@@ -369,9 +376,9 @@ export function cabello(g,id,pelo,acento,p,nivel){
         rombo.rotation.order='YXZ';rombo.rotation.y=a;rombo.rotation.z=PI/4
       }
       break;
-    case 25: gorro('andino');break;
-    case 26: melena(.237,.32);gorra(false);break;
-    case 27: patillas(.029);gorra(true);break;
+    case 25: if(ficha){bucles(.105,.054);lateral()}else gorro('andino');break;
+    case 26: melena(.237,.32);if(ficha)lateral();else gorra(false);break;
+    case 27: patillas(.029);if(ficha)centro();else gorra(true);break;
     case 28: melena(.184,-.9);onda(-lado);lazo(lado,lado*.178,.207,.174);break;
     case 29: rizos(g,0,.132,-.051,cambio?.242:.259,cambio?.185:.219,.207,20);break;
   }

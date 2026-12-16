@@ -93,7 +93,11 @@ async function run(){
    // El mismo perfil y la misma tablilla deben seguir funcionando dentro del turno.
    await p.evaluate(()=>localStorage.setItem('qx3:soloRound11','1'));
    await cmd('solo').click();await cmd('config16').click();await cmd('clock').click();await cmd('start:0').click();
+   await p.locator('#pjNombre').fill('Sofía Ríos');
+   await p.locator('[data-pj="revisar"]').click();await p.locator('[data-pj="aceptar"]').click();
    await p.waitForFunction(()=>window.black&&getComputedStyle(document.getElementById('curtain12')).pointerEvents==='none');
+   assert.match(await p.locator('#speech').getAttribute('aria-label'),/Sofía Ríos/);
+   await cmd('skip').click();
    assert.equal(await p.locator('#crew').count(),0);
    assert(!await p.locator('body').evaluate(el=>el.classList.contains('qxVidrio')));
    await p.locator('.pauseQuick').waitFor();await key('F1');await qp('play').waitFor();

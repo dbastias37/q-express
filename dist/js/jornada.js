@@ -88,7 +88,7 @@ QX.planTurnos=(config,i,level,actual=true)=>{
  const extra=level.enviosExtra.map((d,j)=>({...d,tipo:'envio',codigo:'Q'+(i+2)+'0'+(3+j)}));
  return {...base,solicitudes:[...base.solicitudes,...extra].sort((a,b)=>a.enS-b.enS)}
 };
-function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null,apagones=false,nowMs=Date.now,emotes}={}){
+function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null,apagones=false,nowMs=Date.now,emotes,trabajador=null}={}){
  const gestures=QX.gestos.session(nowMs,emotes);
  // Ambos jugadores operan sobre la misma jornada. Solo las manos y el bolsillo son personales.
  one=state?!!state.one:!!(solo&&one);
@@ -101,6 +101,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  if(config.version>=16){
    s.nombres22??=QX.clientes22.crearNombres(!!state);
    const equipo=QX.clientes22.crearEquipo(s.nombres22);
+   // El perfil pertenece al guardado. Reanudar o reiniciar recupera la
+   // elección de esa campaña aunque se haya probado otra en el estudio.
+   const ficha=state?s.players[0].trabajador22:trabajador;
+   if(one&&!test&&!arranque&&ficha?.apariencia&&QX.apariencia){
+     const elegido=QX.apariencia.trabajador(ficha.apariencia,ficha.nombre);
+     s.players[0].trabajador22=elegido;
+     if(s.inicio16?.players?.[0])s.inicio16.players[0].trabajador22=copy(elegido)
+   }
    // El mismo compañero en la sala, en cada vista y al reintentar un día.
    for(const p of s.players)p.trabajador22??=equipo[p.id];
    for(const p of s.inicio16?.players||[])p.trabajador22??=s.players[p.id].trabajador22

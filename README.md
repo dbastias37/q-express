@@ -2,6 +2,14 @@
 
 Recibe el camión, atiende a los clientes y organiza los despachos a lo largo de 42 jornadas en seis sucursales. Puedes jugar en solitario, en [pantalla dividida](#dos-personas-en-un-computador) o [en red](#jugar-en-red).
 
+## Crea tu personaje
+
+En **Campaña → Cordillera → Iniciar campaña**, escribe el nombre de tu credencial. Combina cualquiera de los 30 modelos con un uniforme de trabajo y personaliza el rostro, el pelo y los accesorios. La opción **Sin gorro** deja ver todo el peinado. Arrastra para girar o usa las flechas y el botón de encuadre. Puedes probar la marcha a velocidad normal, ver la animación de conversación y ensayar los cinco gestos.
+
+**Guardar personaje** muestra tu credencial y el modelo de frente. Elige **Seguir editando** para corregir algo o **Sí, comenzar** para guardar. Vero te llamará por tu nombre antes de entrar en Cordillera. Si aún no completaste la práctica, te guiará en una ronda sin reloj. En las siguientes campañas, la llamada da paso al día 1.
+
+La última elección queda en este navegador. La partida conserva su propio personaje al continuar, reintentar o cambiar de sucursal. Crear un borrador y volver al menú conserva la partida anterior. El tutorial independiente, el banco y los modos en dúo mantienen sus propios personajes.
+
 ## Clientes especiales
 
 En la segunda jornada de la campaña llega el primer invitado con un envío listo para recibir. La tercera mantiene el aprendizaje de embalaje. Desde la cuarta, los invitados traen un objeto para empacar. Se presenta como máximo uno al día y nunca hay dos jornadas seguidas sin visita. La inducción y los turnos de los vecinos con historias propias se conservan.
@@ -148,11 +156,11 @@ Pulsa un botón del control para que el navegador lo detecte. J2 puede volver al
 
 ## Portada y configuración
 
-El camión avanza sobre la barra «Enviando su pedido.» mientras se prepara la primera escena. Cuando aparece el letrero 3D de la sucursal, pulsa una tecla, haz clic o toca la pantalla. La cámara se desplaza a la vitrina. Elige una banda con ↑ y ↓, confirma con Enter o A y vuelve con Esc o B. Usa ← y → o los botones − y + para ajustar los valores. Con **F** o **Ver vitrina** puedes ocultar el menú temporalmente. Al iniciar la jornada la imagen se funde a negro. El mensaje de bienvenida queda en **Tutorial → Mensaje de Vero**. La opción del sistema para reducir movimiento detiene el camión y la cámara y omite la espera de carga simulada.
+El camión avanza sobre la barra «Enviando su pedido.» mientras se prepara la primera escena. Cuando aparece el letrero 3D de la sucursal, pulsa una tecla, haz clic o toca la pantalla. La cámara se desplaza a la vitrina. Elige una banda con ↑ y ↓, confirma con Enter o A y vuelve con Esc o B. Usa ← y → o los botones − y + para ajustar los valores. Con **F** o **Ver vitrina** puedes ocultar el menú temporalmente. Al confirmar tu personaje, la imagen se funde a negro y Vero te da la bienvenida. Puedes volver a ver el relato del tutorial en **Tutorial → Mensaje de Vero**. La opción del sistema para reducir movimiento detiene el camión y la cámara y omite la espera de carga simulada.
 
 La última banda del menú es **Configuración**. También puedes pulsar **Tab** y **Enter** al entrar. Los controles, la sensibilidad, las pistas y los volúmenes se comparten con la tablilla de pausa. **Movimiento** permite reducir las animaciones del menú. Los cambios se guardan en el navegador. Usa **Esc** para volver sin iniciar una partida.
 
-Con Playwright instalado, ejecuta `node pruebas/navegadorInicio.cjs` para comprobar el recorrido. Añade `Q-Express.html` como argumento para probar la versión sin conexión.
+Con Playwright instalado, ejecuta `node pruebas/navegadorInicio.cjs` para comprobar el menú y `node pruebas/navegadorPersonaje.cjs` para probar la creación, la bienvenida y la continuación de la campaña. Añade `Q-Express.html` como argumento para probar la versión sin conexión.
 
 Lía comparte el modelo articulado de los NPC del barrio. Tiene moños rosados, delantal verde y credencial. Al entrar te saluda con la mano y, si activaste la reducción de movimiento, conserva el saludo escrito con las manos apoyadas en el mesón.
 

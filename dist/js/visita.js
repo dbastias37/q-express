@@ -385,6 +385,8 @@
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
    if(!seat&&!document.hidden){menu.update();inputs.update(t)}
    if(!document.hidden&&!sim.paused()){
+    // El probador ocupa toda la pantalla y todavía no hay una jornada activa.
+    if(panel.creando){panel.update(d);requestAnimationFrame(frame);return}
     if(panel.jornada?.abierto&&(shop.active||gestures?.active))panel.jornada.cerrar();
     panel.update(d);shop.update(d);gestures?.poll();updatePour();acc+=d;
     while(acc+1e-9>=sim.dt){

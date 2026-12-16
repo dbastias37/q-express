@@ -506,7 +506,7 @@
    const oficio=staff?'operador':key===librera?'libreria':undefined;
    a[key].npc22={x,y,z,r,time,cycle:phase/(2*PI),walk:m,sit,manos,oficio,
      forward:p.forward,side:p.side,run:p.run,carga:grip,pitch:p.pitch,look:p.lookYaw,
-     emote:staff?state.emote:null,
+     emote:staff?state.emote:null,apariencia:state.apariencia,
      ...state.especial22&&{especial22:state.especial22,prop22:state.prop22,elapsed22:state.elapsed22},
      base:state.base,variante:state.variante,talk:state.hablando||state.angry?1:0,
      mood:state.angry||state.molesto?[0,1,0]:state.receipt!=null?[1,0,0]:[.18,0,0]};

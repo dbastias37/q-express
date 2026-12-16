@@ -16,6 +16,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  let lastSound=0,prevHelp='',helper='',prevTilt=0,dest=-1,busy=false,lobbyCode='',warning='',tv='';
  // mode y win indican dónde está el jugador. Cambiar de aplicación no mueve su cámara.
  let desktop=null;
+ let personal=null;
  let weight='',soloSpeed=.5,replay=false,changingDay=false,receiptCode='',restShown=false;
  const trained=()=>getPref('soloRound11');
  const soloSaved=()=>connection.saved&&connection.saved!=='end';
@@ -223,7 +224,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    try{
      events.clear();stampUntil=0;lastStage='';prevHelp='';prevCaption='';tip=null;helper='';help=true;
      for(const key of Object.keys(inks))delete inks[key];
-     await connection.local(soloSpeed,false,false,true,difficulty,null,null,inc16);
+     await connection.local(soloSpeed,false,false,true,difficulty,null,null,inc16,personal);
      $('toast').hidden=true;close();curtain(badge16());stamp(badge16(),'07:00 · Marca tu entrada en Personal');
    }catch(error){warning=error.message;open('offline')}
    finally{changingDay=false}
@@ -394,7 +395,9 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    status()
  }
  function story(ids,next,mandatory=false){
-   pages=ids.flatMap(id=>scenes[id].paginas.map((text,j)=>({text,cold:id==='llamada',marca:scenes[id].gestos?.[j],exp:scenes[id].expresion,mandatory})));
+   pages=ids.flatMap(id=>scenes[id].paginas.map((text,j)=>({
+     text:id==='primer_turno'?text.replace('{nombre}',personal.nombre):text,
+     cold:scenes[id].formato==='radio',campana:id==='primer_turno',marca:scenes[id].gestos?.[j],exp:scenes[id].expresion,mandatory})));
    if(s?.one&&!s.shift&&ids[0]==='inicio_costa')pages[0].text='Hoy llegan dos retiros con quince segundos de diferencia. Tenlos listos en la mesa si la compraste.';
    if(s?.shift&&['inicio_costa','inicio_regular'].includes(ids[0])){
      const plan=QX.volumen13(s.day);
@@ -434,11 +437,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    QX.vero.dibujar(foto,{t:tiempoVero,exp:guion.gesto||v.exp,gesto:guion.gesto,edad,
      hablando:elapsed>=entrada&&lectura<guion.duracion,quiet:movimientoReducido});
    paintInk('speech',v.text,revealed);
-   const label=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Volver al tutorial  ›':u.avanzar+'  ›';
+   const label=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?(v.campana?'Comenzar  ›':'Volver al tutorial  ›'):u.avanzar+'  ›';
    const boton=$('next03');if(boton.textContent!==label)boton.textContent=label;
    if(v.cold&&lectura>guion.duracion+1.8)next()
  }
  function next(){
+   if(busy)return;
    if(elapsed<entrada)elapsed=entrada;
    if(revealed<pages[page].text.length){revealed=pages[page].text.length;write(0)}
    else{if(page+1<pages.length){page++;startPage()}else after()}
@@ -695,7 +699,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }
    return result
  }
- async function click(cmd){
+ async function click(cmd,ficha){
    if(!cmd||starting)return;
    if(reading()){
      if(guia.command(cmd))return;
@@ -764,6 +768,10 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    }
    if(['label16','fix16','rectify16','answer'].includes(k)){await send({op:k,k:win,code:x,x:y},k==='label16'?'close':null);return}
    if(k==='begin'){playIntro();return}
+   if(k==='bienvenida'&&mode==='solo'&&ficha){
+     personal=ficha;
+     story(['primer_turno'],()=>click('start:'+x));return
+   }
    if(k==='introVero'&&mode==='tutorial'){
      story(['llamada'],()=>open('tutorial'));return
    }
@@ -797,7 +805,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      render();write(0);return
    }
    if(k==='next'){next();return}
-   if(k==='skip'){if(!pages[page].cold)skip=true;after();return}
+   if(k==='skip'){if(busy)return;if(!pages[page].cold)skip=true;after();return}
    if(k==='libreria18'){link16({sede:pick16,banco:1,libreria:1});return}
    if(k==='sandbox'){const url=new URL(location.href);for(const key of ['sala','tutorial','tienda','dopamine','laboratorio','mapa','sede','volver'])url.searchParams.delete(key);url.searchParams.set('banco','');location.href=url.href;return}
    if(k==='duo19'||k==='practice2'){trainingRoom=k==='practice2';warning='';lobbyCode='';open('duo19');return}
@@ -824,7 +832,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
          const practice=k==='practice'||(k==='start'&&!trained());
          replay=!!(k==='practice'&&soloSaved());
          soloSpeed=k==='practice'?.5:r.velocidadesEnsayo[+x]||1;
-         await connection.local(practice?1:soloSpeed,k==='resume',practice,true,difficulty,null,null,inc16);if(connection.relocating)return;
+         await connection.local(practice?1:soloSpeed,k==='resume',practice,true,difficulty,null,null,inc16,k==='start'?personal:null);if(connection.relocating)return;
          if(practice){restShown=false;open('guide11');return}
        }else if(k==='shared'||k==='sharedResume'){
          await connection.local(trainingRoom?1:.5,k==='sharedResume',trainingRoom,false,difficulty,null,null,inc16);if(connection.relocating)return;
@@ -838,7 +846,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
        if(s.phase==='prep'&&!connection.solo)open('room');
        else if(k==='shared')story(['practica'],close);
        else if(['prep','live','close'].includes(s.phase)){close();if(s.camp)header16()}
-     }catch(e){warning=e.message;if(mode==='modes'||mode==='solo'||mode==='tutorial')avisar('No se pudo iniciar · '+warning,'aviso');render()}finally{busy=false}
+     }catch(e){warning=e.message;if(k==='start'&&!s)open('solo');if(mode==='modes'||mode==='solo'||mode==='tutorial')avisar('No se pudo iniciar · '+warning,'aviso');render()}finally{busy=false}
      return
    }
    if(k==='enterRoom'){close();return}
@@ -931,6 +939,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    return [eye.map((v,j)=>v+u*(focus[j]-v)),a.yaw,pitch]
  }
  function update(dt){
+   if(bandas?.creador){bandas.creador.actualizar(dt);return}
    jornada?.revisar();
    electricity?.update(dt);leanOver(dt);
    if(talk&&talk.t<1){talk.t=Math.min(1,talk.t+dt/.42);draw()}
@@ -1011,7 +1020,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    else if(mode==='coop')render()
  }).catch(()=>{});
  return {key,update,view,open,close,audioChanged,jornada,
-  get enBandas(){return !!bandas?.active},
+  get creando(){return !!bandas?.creador},get enBandas(){return !!bandas?.active},
   capturarControl:button=>bandas?.capturePad(button),
   get turn(){return s},get onlineRoom(){return !!connection.code},
   pause:v=>connection.pause(v),restart:()=>connection.restart(),vote:v=>connection.vote(v),

@@ -132,7 +132,7 @@ function menu(){
     {copy:closed?'Completa las siete jornadas de '+QX.sedes[site-1].nombre+' para desbloquear esta sucursal.':branch.detalle})
  }
  case 'solo':return page('Cordillera',0,[
-   row('start:'+clockIndex,'Iniciar jornada','play',t.trained?'Día 1 · Marca la entrada en Personal.':'Día 1 · Primero practicarás con Vero sin reloj.'),
+   row('start:'+clockIndex,'Iniciar campaña','play','Crea tu personaje y conoce a Vero en Cordillera.'),
    diff,row('clock','Reloj','clock','Juega a ritmo normal o a la mitad de velocidad.',clockValue,d=>clockIndex=cycle(clockIndex+d,rules.velocidadesEnsayo.length)),
    cases,backRow
  ]);
@@ -320,6 +320,7 @@ function paint(fade=true){
  const {warning}=estado();if(warning)say(warning,4500)
 }
 function show(next){
+ if(creador&&next===mode)return;
  const t=estado(),changed=next!==mode;
  if(next==='room'&&!changed&&roomStatus===t.ready)return;
  roomStatus=t.ready;
@@ -345,6 +346,7 @@ function show(next){
 }
 function hide(){
  if(!mode)return;
+ cerrarCreador();
  clearTimeout(timer);serial++;portrait='';crew=null;mode=sub=binding='';glass=false;
  cached.length=0;
  body.classList.remove('qxVidrio','qxFrente','qxQuieto');
@@ -380,8 +382,25 @@ function song(dir){
  sonido.music(on);guardar('noMusic',!on);
  sonido.start();ajustar('audio');paint(false)
 }
-async function start(cmd){
+let creador;
+function cerrarCreador(){
+ if(!creador)return;
+ creador.cerrar();creador=null;
+ desk.classList.remove('qxPersonaje');desk.replaceChildren()
+}
+async function start(cmd,ficha){
  if(locked)return;
+ if(cmd.startsWith('start:')){
+   // No tocar el progreso ni el reloj de la campaña hasta confirmar el personaje.
+   serial++;portrait='';crew=null;
+   body.classList.remove('qxVidrio','qxFrente');
+   desk.className='qxPersonaje';desk.dataset.view='personaje';
+   creador=QX.creador({desk,quiet,efecto,asset,
+     volver(){cerrarCreador();show('solo')},
+     aceptar:perfil=>start('bienvenida:'+cmd.split(':')[1],perfil)
+   });
+   return
+ }
  locked=true;
  const layer=document.getElementById('curtain12'),fade=!quiet()&&layer?.animate;
  let out,reveal;
@@ -391,7 +410,7 @@ async function start(cmd){
      out=layer.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-in',fill:'forwards'});
      await out.finished.catch(()=>{})
    }else layer.style.opacity='1';
-   await ejecutar(cmd);
+   await ejecutar(cmd,ficha);
    if(estado().relocating)return;
    if(fade){
      reveal=layer.animate([{opacity:1},{opacity:0}],{duration:460,delay:110,easing:'ease-out',fill:'both'});
@@ -439,6 +458,7 @@ function key(e){
  const k=e.code;
  if(locked){e.preventDefault();return true}
  if(!mode||mode==='menu')return false;
+ if(creador){creador.tecla(e);return true}
  if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return true;
  const fromPad=!e.isTrusted&&estado().pad;
  if(pad!==fromPad){pad=fromPad;controls()}
@@ -473,6 +493,7 @@ function key(e){
 function pointer(e){
  if(!mode||mode==='menu')return false;
  if(locked||estado().busy)return true;
+ if(creador){creador.pulsar(e);return true}
  const btn=e.target.closest('button');
  if(!btn||btn.closest('.outgoing'))return true;
  if(binding){back();return true}
@@ -482,7 +503,7 @@ function pointer(e){
  return true
 }
 desk.addEventListener('pointermove',e=>{
- if(!mode||mode==='menu'||e.pointerType!=='mouse'||performance.now()<ignorePointer)return;
+ if(creador||!mode||mode==='menu'||e.pointerType!=='mouse'||performance.now()<ignorePointer)return;
  if(pad){pad=false;controls()}
  const line=e.target.closest('.rows .line');
  if(line&&+line.dataset.item!==index)select(+line.dataset.item)
@@ -498,5 +519,5 @@ function capturePad(button){
  else if(button>=0&&profile==='pad')bind(button);
  return true
 }
-return {show,hide,key,pointer,capturePad,get active(){return !!mode},get locked(){return locked}};
+return {show,hide,key,pointer,capturePad,get creador(){return creador},get active(){return !!mode},get locked(){return locked}};
 };

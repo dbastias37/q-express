@@ -69,18 +69,19 @@ function detalle(p){
 }
 
 export function rostro(parent,b,skin,p={}){
-  const id=p.base??+b, variante=p.variante??0;
-  const [ancho,alto,mandibula,mirada,separa,ceja,boca,lentes,barba,joya]=rasgos[id];
+  const id=p.base??+b, ficha=p.apariencia, variante=ficha?0:p.variante??0;
+  const [ancho,alto,mandibula,mirada,separa,grosor,amplitud,lentes,barba,pendiente]=rasgos[id];
+  const ceja=ficha?.ceja??grosor,boca=ficha?.boca??amplitud,joya=ficha?.joya??pendiente;
   const pivot=group(parent,'Cuello'),head=group(pivot,'Cabeza',0,.14,.004);
   head.scale.set(ancho,alto,1);
   const nivel=detalle(p),{n,lejos,fino,bola,tira,hilo,aro,tono}=nivel;
   const librera=p.oficio==='libreria';
   const hair=librera?'#ed72a4':p.pelo??(b?'#30232d':'#712f25'), accent=p.acento??(b?'#ec642f':gold);
   const metal=[6,7,8,10,11,14,16,17,19].includes(id)?silver:gold;
-  const gafas=p.special?'':librera?'redonda':lentes?(variante===4?'fina':variante===7?'recta':lentes)
+  const gafas=ficha?ficha.gafas:p.special?'':librera?'redonda':lentes?(variante===4?'fina':variante===7?'recta':lentes)
     :variante===7&&mirada!=='ala'?'fina':'';
   const monturaColor=gafas==='fina'?tono(hair,metal,.42):tono('#292438',accent,[2,5,8].includes(variante)?.42:0);
-  const tipo=variante===3?(mirada==='óvalo'?'punto':'óvalo')
+  const tipo=ficha?ficha.tipo:variante===3?(mirada==='óvalo'?'punto':'óvalo')
     :variante===5?'punto':variante===8?(b?'seda':'ojal'):mirada;
   const dx=separa*.001+(variante===2?.003:variante===6?-.003:0),dy=-.012+(id%4-1.5)*.002;
   const prof=[[-.194,.001,.001,.033],[-.183,.071*mandibula,.074,.032],[-.155,.131*mandibula,.118,.019],[-.112,.17*(1+(mandibula-1)*.45),.149,.008],[-.06,.195,.172,0],[.001,.202,.182,-.003],[.063,.20,.186,-.008],[.119,.188,.18,-.011],[.171,.157,.148,-.013],[.208,.099,.1,-.014],[.225,.001,.001,-.013]];
@@ -106,7 +107,7 @@ export function rostro(parent,b,skin,p={}){
     const heat=gauss(abs(x)-.111,y+.06,.049,.03)+gauss(x,y+.054,.029,.022)*.49;
     return base.clone().lerp(rose,z>0?heat:0).multiplyScalar(1-.13*smooth((-y-.125)/.065))
   });
-  const vello=p.special?(p.special.beard||''):variante===9&&b&&!barba?'sombra'
+  const vello=ficha?ficha.vello:p.special?(p.special.beard||''):variante===9&&b&&!barba?'sombra'
     :variante===4&&barba==='sombra'?'corta'
     :variante===6&&barba==='chivo'?'mosca':barba;
   const dark=tono(hair,'#251925',.33);
@@ -171,7 +172,7 @@ export function rostro(parent,b,skin,p={}){
     const brow=group(head,'Ceja'+d,x,.046,front(x,.046)+.006);brow.rotation.y=.39*d;
     const r=.001*ceja,arch=tipo==='punto'?.009:tipo==='ala'?.004:.006;
     tira(brow,tintCeja,[[-d*.035,-.003,-.003,.001],[-d*.026,.001,-.001,r*.82],[d*.002,arch,0,r],[.024*d,arch*.65,-.002,r*.74],[.039*d,-.004,-.004,.0004]],[0,0,1],9,3);brows.push({d,brow});
-    if(!lejos&&([0,2,6,20,22,25,26].includes(id)||variante===4)){
+    if(!lejos&&(ficha?ficha.pecas:[0,2,6,20,22,25,26].includes(id)||variante===4)){
       const pecas=tono(skin,'#703532',.6);
       for(const [xx,yy,r] of [[.101,-.055,.0026],[.118,-.063,.0023],[.134,-.054,.0021],[.087,-.064,.0018],[.061,-.055,.0017]]){
         const y1=yy+.002*d;bola(head,pecas,xx*d,y1,front(xx*d,y1)+.0003,r,r,r,6)
@@ -207,7 +208,7 @@ export function rostro(parent,b,skin,p={}){
     hilo(radio,tinta,[[.238,-.047,.068],[.214,-.088,.102],[.162,-.108,.149],[.091,-.114,.19]],.0065,9,4);
     bola(radio,tinta,.082,-.114,.193,.029,.016,.016,16).rotation.y=.3
   }
-  const peinar=p.special?(p.special.head(head,p)||(()=>{})):cabello(head,id,hair,accent,p,nivel);
+  const peinar=p.special?(p.special.head(head,p)||(()=>{})):cabello(head,ficha?.peinado??id,hair,accent,p,nivel);
   // Boca deformable. Las tres superficies siguen la misma sonrisa al hablar.
   const lips=[],cols=n(26,16,10),rows=n(4,3,2);
   for(let i=0;i<(lejos?2:3);i++){
@@ -243,7 +244,7 @@ export function rostro(parent,b,skin,p={}){
     // Reutilizar la boca en reposo mientras el resto del cuerpo sigue animado.
     if(anterior[0]===happy&&anterior[1]===mad&&anterior[2]===wow&&anterior[3]===o&&anterior[4]===a)return;
     anterior=[happy,mad,wow,o,a];
-    const smile=(.013+.01*happy-.029*mad-.013*wow)*(1-.84*a);
+    const smile=((ficha?.sonrisa??.013)+.01*happy-.029*mad-.013*wow)*(1-.84*a);
     const w=mix(boca*.001+.014*happy-.004*mad,.015+.004*o,a);
     const h=.0074+(labiosConVello?.029:.034)*o;
     const tooth=.31*max(.0005,clamp((o-.12)*1.95)*(1-.94*a));

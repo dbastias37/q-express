@@ -36,6 +36,16 @@ export function cliente(base=0,op={}){
   const guia=op.oficio==='vero';
   if(guia)op={...op,oficio:'operador'};
   const profile={...perfil(+base,op.variante||0),oficio:op.oficio,medio:op.medio,lejano:op.lejano};
+  if(op.apariencia&&op.oficio==='operador'&&!guia&&globalThis.QX?.apariencia){
+    const a=profile.apariencia=QX.apariencia.perfil(op.apariencia);
+    profile.piel=profile.colores.skin=a.piel;
+    profile.pelo=a.pelo;
+    // El peinado y sus adornos mantienen sus colores al cambiar de uniforme.
+    const peinado=perfil(a.peinado%30,a.detalle);
+    profile.acento=peinado.acento;
+    profile.colores.coat=peinado.colores.coat;
+    profile.colores.shoe=peinado.colores.shoe
+  }
   const spec=op.special;
   if(spec){
     profile.special=spec;profile.colores.skin=profile.piel=spec.skin;profile.pelo=spec.hair;

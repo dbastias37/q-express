@@ -120,12 +120,14 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
   },
   get solo(){return !!local},get id(){return player},get code(){return auth?.code},
   get campaign(){return guardado()?.s},get relocating(){return going},mapExit(){writing=true},get saved(){return guardado()?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
-  async local(speed,resume=false,practice=false,one=true,difficulty='normal',sample=null,test=null,incidencias=true){
+  async local(speed,resume=false,practice=false,one=true,difficulty='normal',sample=null,test=null,incidencias=true,trabajador=null){
     if(!config.jornadas)Object.assign(config,await(await fetch('datos/jornadas.json')).json());
     transient=!!sample||!!test;
     const old=sample?{s:sample}:resume?one?guardado():read('qx3:partida'):null;
     force=true;steps=[];
-    local=QX.partida(config,{sim,nowMs:()=>(paused?pausedAt:Date.now())-pausedMs,apagones:true,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias});player=old?.player||0;base=old?.base||Date.now();
+    local=QX.partida(config,{sim,nowMs:()=>(paused?pausedAt:Date.now())-pausedMs,apagones:true,state:old?.arranque?null:old?.s,arranque:old?.arranque,speed,solo:true,practice,one,difficulty,test,incidencias,
+      trabajador:one&&!resume&&!transient?trabajador:null});
+    player=old?.player||0;base=old?.base||Date.now();
     // La campaña individual se congela al volver al menú. Una práctica
     // aparte no consume el tiempo guardado de quienes esperan en la fila.
     if(old)base=Date.now()-local.state.clock/local.state.speed;

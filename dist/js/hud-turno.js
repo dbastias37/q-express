@@ -35,12 +35,14 @@
    let firma='',saldo;
    return (s,estado)=>{
      const p=s.players[s.i],t=p.trabajador22,l=p.life;
-     const nombre=s.facility?.names?.[s.i]||t?.nombre||'';
-     const id=[s.i,t?.base,t?.variante,nombre].join('/');
+     const personal=!!(s.one&&t?.apariencia);
+     const nombre=personal?t.nombre:s.facility?.names?.[s.i]||t?.nombre||'';
+     const id=JSON.stringify([s.i,t?.base,t?.variante,t?.apariencia,nombre]);
      if(firma!==id){
        firma=id;
-       texto(puesto,QX.catalogo22.bases[t?.base]?.hombre===false?'OPERADORA':'OPERADOR');
-       texto(num,dos(s.i+1));
+       puesto.classList.toggle('qx-alias',personal);
+       texto(puesto,personal?nombre:QX.catalogo22.bases[t?.base]?.hombre===false?'OPERADORA':'OPERADOR');
+       texto(num,personal&&nombre.endsWith(' '+dos(s.i+1))?'':dos(s.i+1));
        foto.setAttribute('aria-label',nombre||puesto.textContent+' '+num.textContent);
        QX.retratoHUD(foto,s)
      }

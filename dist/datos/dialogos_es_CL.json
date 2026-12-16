@@ -16,6 +16,26 @@
   },
   "escenas": [
     {
+      "id": "primer_turno",
+      "para": "individual",
+      "formato": "radio",
+      "expresion": "complice",
+      "gestos": [
+        ["saludo", "¡Hola"],
+        ["no", "entregada"],
+        ["estres", "una estrella"],
+        ["apuntar", "etiqueta"],
+        ["saludo", "acompañar"]
+      ],
+      "paginas": [
+        "¡Hola, {nombre}! Soy la Vero. Qué bueno que llegaste. Te cuento lo que pasó ayer en Cordillera.",
+        "Una señora vino a buscar su caja y figuraba como entregada. Hasta teníamos su firma… en el reclamo de que nunca la recibió.",
+        "La caja estaba en la repisa de al lado. Nos dejó una estrella y Gerencia me escribió en MAYÚSCULAS.",
+        "Por eso te necesitamos. Hay que revisar cada etiqueta y asegurarse de que el pedido llegue a las manos correctas.",
+        "Hoy es tu primer día. Te voy a acompañar en la primera ronda, desde que llegue el camión hasta que cerremos. ¿Vamos?"
+      ]
+    },
+    {
       "id": "llamada",
       "para": "ambos",
       "formato": "radio",

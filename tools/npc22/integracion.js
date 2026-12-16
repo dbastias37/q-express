@@ -4,6 +4,7 @@ import {v,nivel} from './forma.js';
 import {specs} from './especiales/trajes.js';
 import {crearArticulo,montar,actuar,notas} from './especiales/visita.js';
 import {cliente} from './persona.js';
+import {probador} from './probador.js';
 import {firstPerson} from './gestos.js';
 import {guante} from './guantes.js';
 import {agregarManos} from './manosEstudio.js';
@@ -87,11 +88,12 @@ function prepare(scene,cam,fr,software=false){
     for(const bone of body.bones)hidden.add(bone);
     if(!fr.intersectsSphere(p.x,p.y+.91,p.z,1.21))continue;
     const dst=Math.hypot(p.x-cam[0],p.y+1.35-cam[1],p.z-cam[2]);
-    const tier=dst>6.2?2:dst>(software?1.5:2.85)?1:0;
+    const tier=p.estudio?0:dst>6.2?2:dst>(software?1.5:2.85)?1:0;
     const base=p.base??body.base,variante=p.variante??0;
-    const e=p.especial22,key=e?'vip/'+e.id+'/'+e.slot:(p.oficio||'p')+base+'/'+variante;
+    const apariencia=p.oficio==='operador'&&p.apariencia;
+    const e=p.especial22,key=e?'vip/'+e.id+'/'+e.slot:(p.oficio||'p')+base+'/'+variante+(apariencia?'/'+JSON.stringify(apariencia):'');
     const actor=remember(key+'/'+tier,()=>{
-      const rig=nivel([1,.51,.32][tier],()=>cliente(base,{variante,oficio:p.oficio,special:e&&specs[e.id],juego:true,medio:tier>0,lejano:tier===2}));
+      const rig=nivel([1,.51,.32][tier],()=>cliente(base,{variante,apariencia,oficio:p.oficio,special:e&&specs[e.id],juego:true,medio:tier>0,lejano:tier===2}));
       if(e)montar(rig,e);
       preparar(rig.root,rig.profile);
       return rig
@@ -171,4 +173,4 @@ function raster(frame,W,H,focus,cam,cy,sy,cp,sp,Z,out,luz,R,G,B,stats){
     }
   }
 }
-QX.figuras22={prepare,raster,estudio,notas};
+QX.figuras22={prepare,raster,estudio,notas,probador};

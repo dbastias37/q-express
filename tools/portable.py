@@ -48,8 +48,9 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
     html=html.replace('<link rel="stylesheet" href="pausa.css">','')
     css+='\n'+(root/'hud-turno.css').read_text(encoding='utf8')
     html=html.replace('<link rel="stylesheet" href="hud-turno.css">','')
-    css+='\n'+(root/'bandas.css').read_text(encoding='utf8')
-    html=html.replace('<link rel="stylesheet" href="bandas.css">','')
+    for hoja in ['bandas.css','personaje.css']:
+        css+='\n'+(root/hoja).read_text(encoding='utf8')
+        html=html.replace(f'<link rel="stylesheet" href="{hoja}">','')
     css=re.sub(r'url\(([^)]+)\)',lambda m:'url('+data(m[1],compacto and m[1]=='marca/equipo09.png')+')',css)
     html=html.replace('<link rel="stylesheet" href="interfaz.css">','<style>'+css+'</style>')
     barlow=(root/'font/barlow-condensed-OFL.txt').read_text(encoding='utf8').replace('-->', '-- >')
