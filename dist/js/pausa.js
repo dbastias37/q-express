@@ -2,6 +2,7 @@
 (()=>{
  'use strict';
  const iconos={
+   book:'M12 6Q7 3 2 5v14Q7 17 12 20q5-3 10-1V5Q17 3 12 6v14',
    play:'M6 3l14 9-14 9z',
    controls:'M7 6h10q3 0 4 6l1 5q0 4-3 3l-4-4H9l-4 4q-3 1-3-3l1-5q1-6 4-6ZM6 11h4m-2-2v4m7-1h.1m2.5-2h.1',
    audio:'M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-10q6 7 0 14',
@@ -125,7 +126,7 @@
        line('interface','Interfaz','eye')+line('back','Volver a los modos','back');
      switch(page){
        case 'main':return line('play','Volver al juego','play')+line('controls','Controles','controls')+line('sound','Sonido','audio')+
-         line('interface','Interfaz','eye')+line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
+         line('interface','Interfaz','eye')+line('manual','Ayuda','book')+line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
        case 'interface':return title('Interfaz')+
          row('hud','Tamaño del HUD<small>Ajusta cada sección con una vista previa.</small>','size')+
          row('hideHints','Esconder ayudas <small>(para jugadores avanzados)</small><small>Oculta el objetivo, la flecha y la distancia.</small>','eye','<b>'+(settings.ui.hideHints?'Sí':'No')+'</b>')+backRow();
@@ -237,6 +238,7 @@
      audio.fx('key');
      switch(cmd){
        case 'play':close();break;
+       case 'manual':manual();break;
        case 'back':back();break;
        case 'solo':case 'left':case 'right':case 'pad':profile=cmd;part=0;go('bindings','bind-'+actions()[0]);break;
        case 'prev':case 'next':part=(part+(cmd==='next'?1:-1)+pages())%pages();go('bindings',cmd);break;
@@ -353,8 +355,15 @@
      stage.inert=true;document.body.classList.toggle('qp-paused',!configuring);
      page=null;go('main');audio.start();audio.fx('paper')
    }
+   function manual(direct=false,seat=0){
+     if(direct)open();
+     if(!hold)return;
+     QX.manual.open({fx:name=>audio.fx(name),pad:usePad,split,seat,
+       online:online()?()=>!!see()?.pausedTogether:null,onClose:direct?close:null})
+   }
    function close(){
      if(!hold)return;
+     QX.manual?.close(false);
      if(demo)endPreview();
      hold=false;configuring=false;el.hidden=true;stage.inert=false;capture=null;
      document.body.classList.remove('qp-paused');
@@ -365,9 +374,10 @@
    function update(){
      if(!hold)return;
      if(!available()||see()?.attempt!==attempt||see()?.day!==day){close();return}
+     QX.manual?.update();
      if(page==='sound'&&sheet.querySelector('.qp-song strong').textContent!==audio.title)go('sound',selected.dataset.qp,false);
      help()
    }
-   return {open,configure:padMode=>open(padMode,true),update,key,pad,get active(){return hold},get available(){return available()}}
+   return {open,manual,configure:padMode=>open(padMode,true),update,key,pad,get active(){return hold},get available(){return available()}}
  }
 })();

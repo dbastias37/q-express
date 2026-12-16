@@ -111,7 +111,8 @@ function menu(){
    row('duo19','Dúo','duo','Pantalla dividida, online o por turnos.'),
    row('tutorial','Tutorial','book','Practica con Vero sin reloj, solo o en dúo.'),
    row('bank','Banco libre','box','Visita cualquier sucursal sin guardar progreso.'),
-   row('settings','Configuración','gear','Ajusta los controles, el sonido y la interfaz.')
+   row('settings','Configuración','gear','Ajusta los controles, el sonido y la interfaz.'),
+   row('manual','Ayuda','book','Manual del trabajador · Consulta los procedimientos y los controles.')
  ]);
  case 'map16':{
    const {index:next,cuenta,terminado}=QX.ruta16.posiciones(save);
@@ -264,7 +265,7 @@ function select(i,focus=false,force=false){
  if(changed&&!force)efecto('select');
  const help=desk.querySelector('.hint');help.textContent=selected().hint;
  if(!quiet()&&help.animate)help.animate([{opacity:.22,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:155});
- revealHero(id()==='modes'?i:model.hero);
+ revealHero(id()==='modes'?(selected().cmd==='manual'?1:i):model.hero);
  $('spokenBandas').textContent=[model.title,selected().label,selected().detail,selected().value,selected().hint].filter(Boolean).join('. ')
 }
 function markup(r,i){
@@ -430,6 +431,7 @@ function choose(i,dir=0){
  const r=selected(),cmd=r.cmd,[action,value]=cmd.split(':');
  efecto(r.change?'key':'select');
  if(r.change){r.change(dir||1);positions.set(id(),index);paint(false);return}
+ if(cmd==='manual')return QX.manual.open({fx:efecto,pad,quiet:quiet()});
  if(cmd==='close')return back();
  if(['settings','controls','profiles','reset','songs','audio','interface','extras','blackout'].includes(cmd))return open(cmd);
  if(action==='perfil'){part=0;profile=value;positions.delete('bindings');return open('bindings')}
@@ -481,7 +483,7 @@ function key(e){
  if(k==='Escape'||k==='Backspace')back();
  else if(k==='KeyF')vitrina();
  else if(k==='KeyM')song(e.shiftKey?1:0);
- else if(id()==='modes'&&/^Digit[1-5]$/.test(k))choose(+k.slice(-1)-1);
+ else if(id()==='modes'&&/^Digit[1-6]$/.test(k))choose(+k.slice(-1)-1);
  else if(['ArrowUp','ArrowDown','KeyW','KeyS','ArrowLeft','ArrowRight','KeyA','KeyD'].includes(k)){
    const d=['ArrowUp','ArrowLeft','KeyW','KeyA'].includes(k)?-1:1;
    if(selected().change&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(k))choose(index,d);

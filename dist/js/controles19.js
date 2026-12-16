@@ -134,6 +134,10 @@
      const down=e.type==='keydown',k=e.code;
      if(down&&(e.metaKey||e.ctrlKey||e.altKey))return;
      const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+     if(QX.manual?.active){
+       stop();if(down)QX.manual.key(e);else if(held.has(k))release(k);
+       return
+     }
      if(menu.active){
        stop();if(down)menu.key(e);return
      }
@@ -233,6 +237,9 @@
      const step=dir&&(dir!==lastDir||t>=repeatAt);
      if(step)repeatAt=t+(dir===lastDir?135:375);
      lastDir=dir;
+     if(QX.manual?.active){
+       QX.manual.pad(b.findIndex((on,n)=>on&&!was[n]),step?dir:'');return
+     }
      if(menu.active){menu.pad(b.findIndex((on,n)=>on&&!was[n]),step?dir:'');return}
      if(b[9]&&!was[9]&&menu.available){menu.open(true);return}
      const {panel,shop,gestures}=player.input,inPanel=panel.active||shop.active;

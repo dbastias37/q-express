@@ -28,6 +28,7 @@
    return '<svg class="t10bars" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 '+(x+9)+' 24">'+rects+'</svg>'
  }
  const quote=(o,esc)=>o.person?'<blockquote class="client12"><b>'+esc(o.person.name)+'</b>«'+esc(o.person.text)+'»</blockquote>':'';
+ QX.codigoBarras=barcode;
  QX.ingreso12=({s,code,btn,esc,arrived})=>{
    const o=s.list.find(o=>o.code===code&&o.waiting);
    if(!o)return '';

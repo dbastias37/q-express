@@ -2,6 +2,14 @@
 
 Recibe el camión, atiende a los clientes y organiza los despachos a lo largo de 42 jornadas en seis sucursales. Puedes jugar en solitario, en [pantalla dividida](#dos-personas-en-un-computador) o [en red](#jugar-en-red).
 
+## Manual del trabajador
+
+Abre **Ayuda** en el menú principal, en Pausa o en el acceso táctil del turno. En la bitácora también puedes abrir el libro. La lectura conserva la pausa local. En línea el reloj se detiene cuando ambos operadores están en pausa.
+
+El índice enlaza 16 capítulos. Usa ← y →, toca las flechas o desliza la hoja. **I** vuelve al índice, **Inicio** muestra la portada y **Fin** la contraportada. Pulsa sobre una foto para ampliarla. Con mando usa la cruceta para elegir o pasar hojas, A para confirmar, X para el índice y B para volver. El selector **Teclado / J1 / J2 / Mando** muestra las asignaciones locales sin modificarlas.
+
+Las fotografías de `dist/marca/manual/` muestran el escenario de Cordillera con un lote de ejemplo. Los retratos proceden del menú de campaña. El texto de los puestos y las balanzas sigue la sede activa. Se puede comprobar la navegación con `node pruebas/navegadorManual.cjs` o `node pruebas/navegadorManual.cjs Q-Express.html`.
+
 ## Crea tu personaje
 
 En **Campaña → Cordillera → Iniciar campaña**, escribe el nombre de tu credencial. Combina cualquiera de los 30 modelos con un uniforme de trabajo y personaliza el rostro, el pelo y los accesorios. La opción **Sin gorro** deja ver todo el peinado. Arrastra para girar o usa las flechas y el botón de encuadre. Puedes probar la marcha a velocidad normal, ver la animación de conversación y ensayar los cinco gestos.
@@ -196,7 +204,7 @@ Con Node.js 20 o posterior, desde la raíz del repositorio, ejecuta `npm start`.
 - [Ver el final](http://localhost:8080/?final=prueba) abre la página de prueba sin crear sala ni escribir en la partida. El botón **Ver el final** inicia la música. También puedes saltar a la carta, el homenaje, la fachada de Cordillera o los créditos.
 - [Banco libre](http://localhost:8080/?laboratorio=1) permite visitar cualquiera de las seis sucursales, probar un día específico y volver a ver el final. **Recorrido libre** empieza en la vereda. **Probar jornada completa** habilita el turno con o sin incidencias.
 - [Pudahuel, día 7](http://localhost:8080/?sede=5&visita=41&modo=full&casos=1&nivel=normal) abre una prueba independiente. Al marcar la salida verás la boleta de la prueba. El cierre narrativo se dispara al aprobar la última jornada de campaña.
-- Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. Conserva la carpeta `dist/audio/` junto al HTML para escuchar la música de la sucursal. El epílogo lleva su grabación integrada. Para llevar todo en un solo archivo, ejecuta `npm run portable -- --compacto` con Python 3 y FFmpeg. Esta opción comprime los mapas de luz a su resolución original e incluye los OGG sin recodificar. Con `npm run portable` basta Python 3 y se conservan además los mapas sin pérdida. El servidor y Render usan los archivos de `dist/`.
+- Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. Conserva la carpeta `dist/audio/` junto al HTML para escuchar la música de la sucursal. El epílogo lleva su grabación integrada. Para llevar todo en un solo archivo, ejecuta `npm run portable -- --compacto` con Python 3 y FFmpeg. Esta opción comprime los mapas de luz y el retrato del epílogo a su resolución original e incluye los OGG sin recodificar. Con `npm run portable` basta Python 3 y se conservan además los mapas sin pérdida. El servidor y Render usan los archivos de `dist/`.
 
 ## La ruta y los puestos
 
@@ -306,8 +314,8 @@ Si el puerto está ocupado, usa `node servidor.cjs --port 8090`. Si juegas por r
 | Cambiar jugador en Dúo por turnos | Tab con el panel cerrado | Cambiar jugador |
 | Subir o bajar la tablilla que llevas | T | Icono de tablilla o Bajar |
 | Ver el celular | ↓, ↓ y Enter, o R fuera del visor de objetos | Toca Reseñas o la calificación con la estrella |
-| Música | M para pausar o reanudar, Mayús + M para cambiar de pista | Ayuda y controles de audio |
-| Consultar ayudas | H muestra u oculta la flecha y los consejos de práctica | Ayuda o el retrato de Vero |
+| Música | M para pausar o reanudar, Mayús + M para cambiar de pista | Pausa → Sonido |
+| Consultar ayudas | H muestra u oculta la flecha y los consejos de práctica | Ojo o el retrato de Vero |
 | Abrir la pausa | F1, o Esc si no hay un panel abierto | Botón de pausa |
 | Salir de un panel | Esc | Cerrar o Levantarse |
 | Banco y diagnóstico | F2 solo en Banco libre. F3 muestra las mediciones de escena | Banco de pruebas en modo libre |

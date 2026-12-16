@@ -8,10 +8,10 @@ def data(name,compacto=False):
         mime='audio/ogg'
         raw=(root/name).read_bytes()
     elif compacto and name=='marca/equipo09.png':
-        # En el HTML compacto conservar la transparencia y los píxeles visibles del menú.
+        # WebP de alta calidad solo en la copia compacta. Conservar tamaño y canal alfa.
         mime='image/webp'
         raw=subprocess.check_output(['ffmpeg','-loglevel','error','-i',str(root/name),
-            '-c:v','libwebp','-lossless','1','-compression_level','6','-f','webp','pipe:1'])
+            '-c:v','libwebp','-quality','94','-compression_level','6','-f','webp','pipe:1'])
     elif compacto:
         # Sólo el paquete compacto. Mantener las UV y los tres canales de luz
         # a resolución completa, sin submuestreo de color en la oclusión.
@@ -32,6 +32,9 @@ def standalone(meson=False,final=False,libreria=False,compacto=False,audio_local
     (root/'datos/publico.json').write_text(json.dumps(campaign,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     pack={s:data(s) if not s.endswith('.json') else json.loads((root/s).read_text(encoding='utf8')) for s in ('marca/atlas.json','marca/atlas.png','marca/nota-luz.webp','marca/manga18.webp','marca/historias18.webp','marca/kiosco18.webp','datos/jornadas.json','datos/dialogos_es_CL.json')}
     for recurso in ['marca/logo_inverso.svg',*(f'marca/estudio-{i}.webp' for i in range(5))]:
+        pack[recurso]=data(recurso)
+    for foto in sorted((root/'marca/manual').glob('*.webp')):
+        recurso=foto.relative_to(root).as_posix()
         pack[recurso]=data(recurso)
     pack['marca/ambientes21.webp']=data('marca/ambientes21.webp')
     for k in range(1 if final or libreria else 6):
@@ -56,7 +59,7 @@ def standalone(meson=False,final=False,libreria=False,compacto=False,audio_local
     html=html.replace('<link rel="stylesheet" href="pausa.css">','')
     css+='\n'+(root/'hud-turno.css').read_text(encoding='utf8')
     html=html.replace('<link rel="stylesheet" href="hud-turno.css">','')
-    for hoja in ['bandas.css','personaje.css']:
+    for hoja in ['bandas.css','personaje.css','manual.css']:
         css+='\n'+(root/hoja).read_text(encoding='utf8')
         html=html.replace(f'<link rel="stylesheet" href="{hoja}">','')
     css=re.sub(r'url\(([^)]+)\)',lambda m:'url('+data(m[1],compacto and m[1]=='marca/equipo09.png')+')',css)

@@ -46,7 +46,7 @@ async function run(){
    await key('m');await key('Enter');await modes();
    assert.equal(await p.evaluate(()=>window.black),false);
    assert.notEqual(await p.evaluate(()=>localStorage.getItem('qx3:noMusic')),'1');
-   assert.equal(await p.locator('#desk03 .rows .command').count(),5);
+   assert.equal(await p.locator('#desk03 .rows .command').count(),6);
    assert.equal(await p.locator('#desk03 .line.on button').getAttribute('data-c'),'solo');
    assert.equal(await p.locator('#flecks i').count(),28);
    assert.equal(await p.locator('iframe').count(),0);
@@ -120,7 +120,8 @@ async function run(){
        for(let i=0;i<3;i++)await new Promise(requestAnimationFrame)
      },[n,pressed])
    };
-   await pad(0);await modes();await pad(12);await pad(0);await cmd('controls').waitFor();
+   await pad(0);await modes();await pad(12);await pad(0);await p.locator('#manualQX').waitFor();
+   await pad(1);await pad(12);await pad(0);await cmd('controls').waitFor();
    await pad(1);await modes();assert(await cmd('settings').isVisible());
    assert.deepEqual(errors,[]);
    console.log('OK · Control, acceso con A, configuración con la cruceta y regreso con B')

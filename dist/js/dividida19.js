@@ -151,7 +151,7 @@
    }
    const controls=QX.controles19;
    const seats=QX.sala19=[0,1].map(i=>({
-     i,sede:QX.local.i,audio,settings:QX.ajustes,pause:()=>menu.open(),get:getData,img:getImage,fail,
+     i,sede:QX.local.i,audio,settings:QX.ajustes,pause:()=>menu.open(),manual:()=>menu.manual(true,i),get:getData,img:getImage,fail,
      get paused(){return !!game?.paused||leaving||failed},
      link(sim,receive){
        this.sim=sim;this.receive=receive;

@@ -384,7 +384,7 @@
  function frame(t){
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
    if(!seat&&!document.hidden){menu.update();inputs.update(t)}
-   if(!document.hidden&&!sim.paused()){
+   if(!document.hidden&&!sim.paused()&&!QX.manual?.active){
     // El probador ocupa toda la pantalla y todavía no hay una jornada activa.
     if(panel.creando){panel.update(d);requestAnimationFrame(frame);return}
     if(panel.jornada?.abierto&&(shop.active||gestures?.active))panel.jornada.cerrar();
@@ -438,6 +438,7 @@
  let menu,inputs;
  sim.resetTurn=()=>{clear();shop.resetTurn();aim=null;dirty=true;lastStep=0;acc=0};
  sim.paused=()=>!!(seat?seat.paused:menu?.active);
+ sim.manual=()=>seat?seat.manual():menu.manual(true);
  sim.pause=()=>seat?seat.pause():menu.open();
  sim.configurar=()=>{if(!seat&&!panel.turn&&panel.mode==='modes')menu.configure(sim.hints?.usingPad)};
  if(seat)await seat.ready(input);

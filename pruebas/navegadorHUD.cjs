@@ -98,7 +98,7 @@ async function jornada(browser,url,tactil){
          const m=b('#line03'),a=b('#quick');
          return m.height>0&&m.bottom<=innerHeight&&m.right<=innerWidth&&(m.top>=a.bottom||m.right<=a.left)
        });
-       for(const cmd of ['reviews','pause','info','hints'])assert(await p.locator('#quick [data-c="'+cmd+'"]').isVisible());
+       for(const cmd of ['reviews','pause','manual','hints'])assert(await p.locator('#quick [data-c="'+cmd+'"]').isVisible());
      }
      await reviews.tap()
    }else{
