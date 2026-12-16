@@ -23,7 +23,7 @@ const cortes=[
   {tipo:'pista',   contraste:'#207783', pantalon:'#253648', manga:'larga', banda:.176}
 ];
 const librera={tipo:'delantal',contraste:verde,pantalon:'#29374a',manga:'vuelta'};
-const corte=c=>c.perfil.oficio==='libreria'?librera:cortes[c.perfil.variante]||cortes[0];
+export const corte=c=>c.perfil.oficio==='libreria'?librera:cortes[c.perfil.variante]||cortes[0];
 
 // Trazado del símbolo invertido de dist/marca/logo_inverso.svg, en metros
 // sobre la tela. Las dos caras se leen de izquierda a derecha desde afuera.

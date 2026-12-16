@@ -91,19 +91,26 @@ QX.animarJuguetes=function(project,basis,plus){
      Object.assign(a,{roll:roll+rot,pinch,size,lit});return a
    }
    const y0=open||f===1?0:-.018;
-   if(!open)part('box'+p.id);
+   // El anclaje vive una sola imagen, igual que la copia dibujada por la
+   // tienda. Usar el eje fijo del spinner evita girar la mano con las palas.
+   let base;
+   if(!open)base=part('box'+p.id);
    if(f===0){
-      part('rotor'+p.id,[0,y0,0],s.rot);part('pin'+p.id,[0,y0,0]);
+      part('rotor'+p.id,[0,y0,0],s.rot);
+      const eje=part('pin'+p.id,[0,y0,0]);
+      if(open)base=eje;
       if(g.broken)part('crack',[0,0,.009])
    }else if(f===1){
-     part('soft'+p.id,[0,0,0],0,s.pinch);
+     const cuerpo=part('soft'+p.id,[0,0,0],0,s.pinch);
+     if(open)base=cuerpo;
      if(p.id===14)for(const [k,b] of s.beads.entries()){
        const u=s.pinch,c=exp(-((b.y*57)**2));
        part('pearl'+k%J.perlas.length,[b.x*(1+u*(.196-.676*c)),b.y*(1+.36*u),b.z*(1+u*(.195-.306*c))],0,0,b.size*(1-.16*u*c))
      }
      if(g.broken)part('crack',[0,.003,.039])
    }else{
-     part('keys'+p.id,[0,y0,0]);
+     const teclado=part('keys'+p.id,[0,y0,0]);
+     if(open)base=teclado;
      const bend=open?-s.bend:-.18;
      part('clasp',[-.012,.046+y0,.002],bend,0,1,0,open?-.13:0);
      for(let j=0;j<4;j++){
@@ -113,7 +120,10 @@ QX.animarJuguetes=function(project,basis,plus){
      }
      if(g.broken)part('crack',[0,.011,.015],0,0,.69)
    }
-   if(hand)grip(xyz,yaw,pitch,roll,p,g,s)
+   if(hand){
+     if(kind==='world'&&QX.figuras22?.prepare)base.manoEstudio={p,s,open:!!open,broken:!!g.broken};
+     else grip(xyz,yaw,pitch,roll,p,g,s)
+   }
  }
  // Con la palma derecha detrás del objeto y mirando al jugador, el pulgar
  // nace a la derecha de la pantalla. Los cuatro dedos cierran por la izquierda.

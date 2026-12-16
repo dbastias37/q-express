@@ -341,7 +341,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  }
  function model(g,xyz,yaw,pitch,hand,dt,sip=0){
    if(Lib.is(g)){
-     project('book'+g.id,xyz,yaw,pitch,hand);
+     const book=project('book'+g.id,xyz,yaw,pitch,hand);
      if(!g.open)project('film18',xyz,yaw,pitch,hand);
      if(hand&&sleeve?.key===g.key&&g.open){
        const u=Math.min(1,(t-sleeve.start)/.86);
@@ -349,12 +349,13 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
        film.size=1-.36*Math.max(0,(u-.7)/.3);
        if(u>=1)sleeve=null
      }
-     return
+     return book
    }
    if(J.toy(g))return toys3D.draw(g,xyz,yaw,pitch,hand,dt,inspection?'studio':'world');
    const p=catalogo[g.id],type=ice(p)?(g.empty?'empty':g.open?'open':'pack'):g.empty?'empty':'pack';
-   project(type+p.id,xyz,yaw,pitch,hand);
-   if(p.id<3&&(!g.empty||sip>.01))fluid(p,g,xyz,yaw,pitch,hand,dt,g.empty?.887*sip:.887)
+   const item=project(type+p.id,xyz,yaw,pitch,hand);
+   if(p.id<3&&(!g.empty||sip>.01))fluid(p,g,xyz,yaw,pitch,hand,dt,g.empty?.887*sip:.887);
+   return item
  }
  function update(dt){
    t+=dt;reader.update();
@@ -444,8 +445,10 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
        const d=.455+p.h*.26,x=Math.min(.238,aspect*d/F*.52);
        const handPos=plus(cam,basis([x,-.156-.21*(1-progress)+.29*a.bob+.004*sin(t*2.2),-d],yaw,pitch));
        const y=yaw-.31+.016*sin(t*1.6),v=pitch-.21+.012*sin(t*2);
-       model(g,handPos,y,v,true,dt);previous.set(g.key,handPos);
-       project('grip18',plus(handPos,basis([p.w/2,-p.h*.325,0],y,v)),y,v,true)
+       const book=model(g,handPos,y,v,true,dt);previous.set(g.key,handPos);
+       const corner=plus(handPos,basis([p.w/2,-p.h*.325,0],y,v));
+       if(QX.figuras22?.prepare)book.manoEstudio={p,handPos:corner,open:!!g.open};
+       else project('grip18',corner,y,v,true)
      }else if(p.toy){
        const depth=g.open?.278:.43;
        const drift=.0046*sin(t*2.63)+.31*a.bob;
@@ -462,8 +465,9 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      const shown=flat&&animation.consumed&&progress<.57?{...g,empty:false}:g;
      const pos=plus(handPos,basis([0,flat?(shown.empty?.003:.044):p.h*.203,0],y,v));
      if(!g.empty&&progress<1)pos[1]-=.047*(1-progress);
-     model(shown,pos,y,v,true,dt,animation.consumed&&p.id<3?Math.max(0,1-progress*1.64):0);
-     toys3D.grip(handPos,y,v,0,p,shown);
+     const item=model(shown,pos,y,v,true,dt,animation.consumed&&p.id<3?Math.max(0,1-progress*1.64):0);
+     if(QX.figuras22?.prepare)item.manoEstudio={p,handPos,open:!!(shown.open||shown.empty)};
+     else toys3D.grip(handPos,y,v,0,p,shown);
      previous.set(g.key,pos)
      }
    }else if(!g)animation=null;

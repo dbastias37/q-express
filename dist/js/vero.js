@@ -44,19 +44,22 @@
       const s=gl.createShader(type);
       gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(program,s);gl.deleteShader(s)
     }
+    const acabado=QX.figuras22?.estudio;
+    const relieve=!!gl.getExtension('OES_standard_derivatives');
     shader(gl.VERTEX_SHADER,`
-      attribute vec3 pos, normal, color;
+      attribute vec3 pos, normal, color;attribute vec4 tejido;
       uniform vec3 eye;
       uniform float zoom;
-      varying vec3 N,C,P;
+      varying vec3 N,C,P;varying vec4 detalle;
       void main(){
         vec3 p=pos-eye;
         gl_Position=vec4(p.xy*zoom, -p.z*1.8-4.0,-p.z);
-        N=normal; C=color; P=pos;
+        N=normal; C=color; P=pos;detalle=tejido;
       }`);
-    shader(gl.FRAGMENT_SHADER,`
-      precision mediump float;
-      varying vec3 N,C,P;
+    shader(gl.FRAGMENT_SHADER,(relieve?'#extension GL_OES_standard_derivatives : enable\n':'')+`
+      precision highp float;
+      ${acabado?acabado.fragment(true,relieve):''}
+      varying vec3 N,C,P;varying vec4 detalle;
       void main(){
         vec3 n=normalize(N);
         float key=dot(n,vec3(-.54,.5,.68));
@@ -71,6 +74,9 @@
         vec3 lit=C*light;
         lit+=vec3(.99,.65,.29)*rim*(.64+.5*edge)+vec3(.52,.85,.94)*sky*.57;
         lit+=.046*pow(max(key,0.),12.);
+        
+        ${acabado?`vec3 estudio=qeLight(C,n,normalize(vec3(0.,1.36,1.65)-P),P,detalle.xyz,-detalle.w-2.,0.);
+        lit=mix(lit,estudio*(1.-.12*visor-.15*cuello),.68);`:''}
         gl_FragColor=vec4(lit,1.);
       }`);
     gl.linkProgram(program);
@@ -81,6 +87,11 @@
     for(const [j,name] of ['pos','normal','color'].entries()){
       const loc=gl.getAttribLocation(program,name);
       gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,56,j*12)
+    }
+    if(acabado){
+      const loc=gl.getAttribLocation(program,'tejido');
+      if(loc>=0){gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,4,gl.FLOAT,false,56,40)}
+      acabado.bind(gl,program,0)
     }
     const eye=gl.getUniformLocation(program,'eye'), zoom=gl.getUniformLocation(program,'zoom');
     return (frame,foco)=>{

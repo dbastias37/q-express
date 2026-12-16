@@ -6,8 +6,11 @@ import {palettes,jacket,sneaker,extremidad} from './vestuario.js';
 import {uniforme,esPersonal} from './uniforme.js';
 import {paquete,mano} from './carga.js';
 import {perfil} from './perfiles.js';
+import {detalles} from './detalles.js';
 import {articulo,asignado} from './articulos.js';
 
+// Valores fijados en el estudio 3D. El juego conserva su propio ciclo y zancada a 1×.
+const balanceo=.13,respiracion=1.22,gestos=1.73,suavidad=1.30;
 const phase=(t,period)=>t/period-Math.floor(t/period);
 function hinge(A,B,L1,L2,pole){
   const f=B.clone().sub(A),distance=max(.001,f.length());
@@ -52,24 +55,33 @@ export function cliente(base=0,op={}){
   pack(root);
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(op.juego?.957:1);
 
-  function pose({time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null,voz=null}={}){
+  const vestir=detalles(root,profile);
+  function pose({identidad=root,time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null,voz=null}={}){
     const action=op.oficio==='operador'&&!carga&&!box&&!own&&!apoyo&&!manos?.[1]&&!manos?.[-1]&&emote;
     const expr=action&&expression(action);
     const t=time*TAU/18,phi=TAU*cycle,weight=box+(b?.58:.83)*own,hold=box+own+carga;
     const [happy,angry,surprised]=mood;
     const [syll,round,beat]=voz||speak(b,time);
     const lift=sin(2*phi-PI*.5),step=sin(phi),breath=sin(t*(b?6:7));
-    const sway=(.025*step*walk+.01*(1-walk)*sin(4*t))*(b?1.16:1);
-    const hips=.795+walk*(-.014+.012*lift)-weight*.014-sit*.31;
-    const waistYaw=walk*.126*cos(phi-.09)*(1-.53*hold);
-    const lean=.038*walk-.056*weight+.012*breath+talk*.017*beat+angry*.068+(expr?.lean||0);
-    const twist=-(b?.105:.137)*walk*cos(phi-.28)*(1-.74*hold)+.033*sin(t*6)*(1-hold);
+    const sway=(.025*step*walk+.01*(1-walk)*sin(4*t))*(b?1.16:1)
+      +balanceo*(.012*sin(phi-.22)*walk+.015*sin(t*3-.72)*(1-walk));
+    const hips=.795+walk*(-.014+.012*lift)-weight*.014-sit*.31
+      +respiracion*.006*sin(t*5-.4)+walk*balanceo*(.005*sin(phi*2-2)+.002*sin(phi*4-.56));
+    const waistYaw=walk*.126*cos(phi-.09)*(1-.53*hold)+balanceo*walk*.058*cos(phi+.16);
+    const lean=.038*walk-.056*weight+.012*breath+talk*.017*beat+angry*.068+(expr?.lean||0)
+      +balanceo*(walk*.014*sin(2*phi-.8)+.014*weight)+respiracion*.009*sin(t*5);
+    const twist=-(b?.105:.137)*walk*cos(phi-.28)*(1-.74*hold)+.033*sin(t*6)*(1-hold)
+      +balanceo*(.043*walk*cos(phi-.77)*(1-.71*hold)+.027*sin(t*5-.29)*(1-walk));
     torso.position.set(sway,hips+.004*breath+(expr?.lift||0),-.008*weight);
     torso.rotation.set(lean,twist,-sway*.8+.013*beat*talk,'YXZ');
     torso.updateMatrix();
     face.pivot.position.set(0,.59+.004*breath,.013);
     face.pivot.rotation.set(-pitch*.48-lean*.63+.013*lift*walk+.018*sin(t*6)+.034*beat*talk+.067*angry-.045*surprised+.016*syll*talk,
       look+.071*sin(t*4)+.042*cos(t*6)-.74*twist+.079*beat*talk,-.022*sin(6*t)+.024*step*walk+.052*happy+.07*surprised);
+    const expresion=gestos*(1-(action?.w||0));
+    face.pivot.rotation.y+=expresion*(.095*sin(t*3-.18)+.027*sin(t*7)+.084*smooth((sin(t*4+.55)-.6)*3))*(1-.61*hold)-twist*.08;
+    face.pivot.rotation.x+=expresion*(.018*sin(t*7)+talk*(.038*sin(t*10-.42)+.018*sin(t*16)));
+    face.pivot.rotation.z+=expresion*.032*sin(t*4-.71);
     if(expr){
       face.pivot.rotation.x+=expr.nod+pitch*.48*action.w;
       face.pivot.rotation.y+=expr.yaw;
@@ -82,11 +94,15 @@ export function cliente(base=0,op={}){
     const P=v(sway*.72,1.045+bob,.375+lean*.24+.011*walk*sin(phi));
     const J=v((one?.136:0)+sway,.987+bob,.341+lean*.22);
     function cargo(g,position,w){
+      position.y+=.006*respiracion*sin(t*5+.6)+.006*walk*balanceo*sin(phi*2-1.88);
+      position.z-=.011*walk*balanceo*cos(phi*2-.83);
+      position.x+=.009*balanceo*sin(phi-.7)*walk;
       const pop=smooth((w-.48)/.52);
       g.visible=pop>.005;
       g.position.copy(position);
       g.position.y-=.15*(1-pop);
       g.rotation.set(.02*sin(t*5)+.019*walk*lift,twist*.52,.013*step*walk);
+      g.rotation.y+=balanceo*.023*sin(2*phi-.51)*walk;
       g.scale.setScalar(max(.0001,pop));
       g.updateMatrix()
     }
@@ -98,13 +114,16 @@ export function cliente(base=0,op={}){
       const p=phase(cycle+(d===1?0:.5),1),support=.58;
       const s=clamp((p-support)/(1-support));
       const stride=(op.juego?.311+run*.093:b?.232:.211)*(1-.15*weight);
-      const progress=p<=support?1-2*p/support:-1+2*smooth(s)-.22*sin(TAU*s);
+      // Retorno de Hermite. La tangente reproduce el avance del pie de apoyo.
+      const tangente=-2*(1-support)/support;
+      const progress=p<=support?1-2*p/support:-1+2*smooth(s)+mix(-.22*sin(TAU*s),tangente*s*(s-1)*(2*s-1),suavidad);
       const swing=sin(PI*s),heel=smooth((p-.39)/.19)*(1-smooth(s/.57));
       const toe=(1-smooth(p/.11))+smooth((s-.65)/.35);
-      const tilt=walk*(heel*.39+.225*sin(PI*s)*cos(PI*s)-.177*toe);
-      const footY=.096+walk*(swing*(.072+.024*(1-weight)))+
-        (.096*(cos(tilt)-1)+max(0,sin(tilt)*.176,-sin(tilt)*.091))*(b?1.06:1);
-      const footX=d*((b?.122:.107)+.012*swing*walk);
+      const arc=swing*swing*(1.04+.22*cos(PI*s));
+      const tilt=walk*mix(heel*.39+.225*swing*cos(PI*s)-.177*toe,.36*heel+.165*sin(TAU*s)-.15*toe,suavidad);
+      const footY=.096+walk*max(0,mix(swing,arc,suavidad))*(.077+.027*(1-weight))+
+        (.096*(cos(tilt)-1)+max(0,sin(tilt)*.178,-sin(tilt)*.09))*(b?1.06:1);
+      const footX=d*((b?.122:.107)+.012*swing*walk+.011*arc*walk*suavidad);
       ankle.position.set(footX-side*stride*progress*walk,footY,stride*progress*walk*forward+.016*d*(1-walk)+sit*.389);
       ankle.rotation.set(tilt,d*(.09+.053*(1-walk)),d*.02*swing*walk,'YXZ');
       const hip=v(sway+d*.102,hips-.006+d*.01*step*walk,waistYaw*d*.148);
@@ -114,6 +133,9 @@ export function cliente(base=0,op={}){
       const shoulder=v(d*(b?.231:.211),.398,.004).applyMatrix4(torso.matrix);
       const swingZ=-d*cos(phi-.36);
       const natural=v(sway+d*(b?.33:.307),hips-.068+.034*walk*swingZ*swingZ+.01*breath,.056+.183*walk*swingZ);
+      natural.x+=d*balanceo*(.018*walk*swingZ*swingZ+.007*sin(t*4+d));
+      natural.y+=balanceo*.046*walk*swingZ*swingZ+.012*respiracion*sin(t*5+d*.34);
+      natural.z+=balanceo*(walk*(-.040*d*cos(phi-.76)+.037)+.016*sin(t*4-.37+d));
       const cue=(.43+.33*sin(10*t)+.135*beat+.07*sin(t*7))*talk*(1-.56*walk);
       const gesture=clamp((d===-1?cue:.18*cue)+surprised*.52+.15*happy*talk+angry*(d===1?.51:.16));
       natural.lerp(v(sway+d*.327,1.158+.115*surprised+.052*beat,.351),gesture);
@@ -149,14 +171,17 @@ export function cliente(base=0,op={}){
       const angle=Math.atan2(elbow.y-target.y,target.z-elbow.z);
       wrist.rotation.set(angle*free-.046*box+use*(one?-.08:-.034),.015*d*free-d*.062*box-use*(one?.50:.078)*d,
         (-.17*d-.93*d*gesture)*free-d*1.47*use,'YXZ');
+      wrist.rotation.x+=.073*balanceo*swingZ*free*walk;
+      wrist.rotation.z+=d*(.061*walk*sin(phi-.6)+.017*sin(5*t))*balanceo*free;
       if(apoyo)wrist.rotation.set(-.035,-d*.095,-d*1.48,'YXZ');
       else if(manual)wrist.rotation.set(-(manual.pitch||0),manual.yaw||0,-(manual.roll||0),'YXZ');
       if(pose)wrist.quaternion.slerp(pose.q,action.w);
       grip(apoyo?0:manual?.45:free*(1-gesture*.91),apoyo?1:use,pose,pose?action.w:0)
     }
+    vestir?.(time,identidad,walk,hold,phi);
     root.updateMatrixWorld(true);
     return root
   }
   pose();
-  return {root,torso,face,parcel,item,sides,pose,name,b}
+  return {root,torso,face,parcel,item,sides,pose,name,b,profile}
 }

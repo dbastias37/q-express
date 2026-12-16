@@ -4,6 +4,9 @@ import {v,nivel} from './forma.js';
 import {cliente} from './persona.js';
 import {firstPerson} from './gestos.js';
 import {guante} from './guantes.js';
+import {agregarManos} from './manosEstudio.js';
+import {trimArticle} from './acabadoArticulos.js';
+import {superficie,preparar,estudio} from './superficies.js';
 import {articulo} from './articulos.js';
 
 const scenes=new WeakMap(), rgb=new WeakMap(), normal=new T.Matrix3();
@@ -26,13 +29,14 @@ class Stream{
     if(this.v.length<14*(base+count)){
       const fresh=new Float32Array(Math.max(14*4096,14*(base+count),this.v.length*2));fresh.set(this.v);this.v=fresh
     }
-    const V=this.v;
-    for(let j=0,k=base*14;j<a.length;j+=3,k+=14){
+    const V=this.v,D=superficie(obj);
+    for(let j=0,k=base*14,s=0;j<a.length;j+=3,k+=14,s+=4){
       const x=a[j],y=a[j+1],z=a[j+2];
       V[k]=m[0]*x+m[4]*y+m[8]*z+m[12];V[k+1]=m[1]*x+m[5]*y+m[9]*z+m[13];V[k+2]=m[2]*x+m[6]*y+m[10]*z+m[14];
       const u=b[j],w=b[j+1],l=b[j+2];
       V[k+3]=n[0]*u+n[3]*w+n[6]*l;V[k+4]=n[1]*u+n[4]*w+n[7]*l;V[k+5]=n[2]*u+n[5]*w+n[8]*l;
-      V[k+6]=c[j];V[k+7]=c[j+1];V[k+8]=c[j+2];V[k+9]=6;V[k+12]=V[k+13]=-1
+      V[k+6]=c[j];V[k+7]=c[j+1];V[k+8]=c[j+2];V[k+9]=6;
+      V[k+10]=D[s];V[k+11]=D[s+1];V[k+12]=D[s+2];V[k+13]=D[s+3]
     }
     for(let j=from;j<to;j++)this.i[this.used++]=base+idx[j];
     this.count+=count
@@ -83,17 +87,24 @@ function prepare(scene,cam,fr,software=false){
     const dst=Math.hypot(p.x-cam[0],p.y+1.35-cam[1],p.z-cam[2]);
     const tier=dst>6.2?2:dst>(software?1.5:2.85)?1:0;
     const base=p.base??body.base,variante=p.variante??0;
-    const actor=remember((p.oficio||'p')+base+'/'+variante+'/'+tier,()=>nivel([.79,.51,.32][tier],()=>cliente(base,{variante,oficio:p.oficio,juego:true,medio:tier>0,lejano:tier===2})));
+    const actor=remember((p.oficio||'p')+base+'/'+variante+'/'+tier,()=>{
+      const rig=nivel([1,.51,.32][tier],()=>cliente(base,{variante,oficio:p.oficio,juego:true,medio:tier>0,lejano:tier===2}));
+      preparar(rig.root,rig.profile);
+      return rig
+    });
     actor.root.position.set(p.x,p.y,p.z);
     actor.root.rotation.y=p.r+Math.PI;
-    actor.pose(p);add(actor.root)
+    actor.pose({...p,identidad:a});add(actor.root)
   }
   for(const group of goods)for(const a of group.copies||[]){
     const id=a.art22;if(!Number.isInteger(id)||a.visible===false||id<0||id>=200)continue;
     hidden.add(a);
     if(!a.hand&&!fr.intersectsSphere(a.tx,a.door.y,a.tz,.45))continue;
     const {h,w}=a.dim22;
-    const item=remember('a'+id+'/'+w+'/'+h,()=>nivel(.73,()=>articulo(id,w,Math.min(.215,Math.max(h,.136)*1.29),.255)));
+    const item=remember('a'+id+'/'+w+'/'+h,()=>{
+      const modelo=nivel(trimArticle.ids.includes(id)?1:.73,()=>articulo(id,w,Math.min(.215,Math.max(h,.136)*1.29),.255));
+      return preparar(modelo,null,id,trimArticle(modelo,id))
+    });
     item.position.set(a.tx,a.door.y,a.tz);
     item.rotation.set(a.pitch,Math.atan2(a.sin,a.cos),a.roll,'YXZ');
     add(item,!!a.hand)
@@ -112,6 +123,7 @@ function prepare(scene,cam,fr,software=false){
     hidden.add(a);
     add(glove,!!a.hand)
   }
+  agregarManos(scene,add,remember);
   return {hidden,streams:streams.slice(0,num)}
 }
 // Ruta CPU sin WebGL. Proyección con el mismo Z inverso y la misma prioridad de manos.
@@ -152,4 +164,4 @@ function raster(frame,W,H,focus,cam,cy,sy,cp,sp,Z,out,luz,R,G,B,stats){
     }
   }
 }
-QX.figuras22={prepare,raster};
+QX.figuras22={prepare,raster,estudio};

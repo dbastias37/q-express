@@ -19,7 +19,8 @@ for(const item of J.items){
  const key=l.held.key;
  ok(cmd(g,0,'equip',{key:0}));assert(!l.pocket[0].open);
  deny(cmd(g,0,'buy',{id}));deny(cmd(g,1,'equip',{key}));assert.equal(s.nextGood,1);
- s.box.R101.loc='mano0';deny(cmd(g,0,'equip',{key}));s.box.R101.loc='camion';
+ const box=Object.values(s.box).find(b=>b.loc==='camion');assert(box);
+ box.loc='mano0';deny(cmd(g,0,'equip',{key}));box.loc='camion';
  ok(cmd(g,0,'equip',{key}));deny(cmd(g,0,'use',{key:key+1}));
  ok(cmd(g,0,'use',{key}));assert(l.held.open&&!l.effect&&J.left(l.held)===uses);
  if(family===2)deny(cmd(g,0,'use',{key,finger:4}));

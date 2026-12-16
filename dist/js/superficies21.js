@@ -252,7 +252,7 @@ vec3 shadeSurface(vec3 base,float id,vec3 V,float ext){
  bool bareMetal=false;
  float micro=0.,f0=.009,rough=.84;
  vec3 albedo=base;
- vec2 uv=tc.xy;
+ vec2 uv=tc.xy/.84;
  // Fundir las vetas subpíxel antes del muestreo. No se aplica ruido de pantalla.
  float pixelSpan=length(fwidth(p));
  if(id==1.){
@@ -264,18 +264,18 @@ vec3 shadeSurface(vec3 base,float id,vec3 V,float ext){
      float gain=1.-smoothstep(1.,3.12,fwidth(phase));
      t*=.951+.038*sin(phase)*gain;
    }
-   micro=t.x-.831;
+   micro=(t.x-.831)*1.51;
    albedo*=clamp(t+vec3(1.09,.936,.77)*micro,0.,1.)*vec3(1.017,1.,.985);
    rough=clamp((woodFloor?.57:.74)-micro*.86,.46,.92);
    f0=woodFloor?.036:.018;
  }else if(id==2.){
    vec3 t=texture(concrete,uv).rgb;
-   micro=t.x-.71;
+   micro=(t.x-.71)*1.51;
    albedo*=t+micro*.83;
    if(pavement){
      // Árido rugoso. El poro se atenúa en los mipmaps al alejarse.
-     float stone=texture(detailMap,p.xz*(asphalt?1.22:.84)).r-.5;
-     albedo*=1.+stone*(asphalt?.46:.21);
+     float stone=texture(detailMap,p.xz*(asphalt?1.22:.84)/.84).r-.5;
+     albedo*=1.+stone*1.51*(asphalt?.46:.21);
      albedo*=asphalt?vec3(.83,.815,.804):vec3(.96,.954,.951);
    }
    f0=floorLike?.013:.005;
@@ -286,8 +286,8 @@ vec3 shadeSurface(vec3 base,float id,vec3 V,float ext){
    float high=max(base.r,max(base.g,base.b)),low=min(base.r,min(base.g,base.b));
    bareMetal=high>.42&&high<.855&&high-low<.158;
    float brush=texture(detailMap,vec2(uv.x*.43,uv.y*.94)).g-.5;
-   micro=t.x-.93;
-   albedo*=t*1.036+micro*.57+brush*(bareMetal?.056:.012);
+   micro=(t.x-.93)*1.51;
+   albedo*=t*1.036+micro*.57+brush*1.51*(bareMetal?.056:.012);
    f0=bareMetal?.165:(high<.36?.042:.025);
    rough=clamp((bareMetal?.34:(high<.36?.53:.666))+brush*(bareMetal?.205:.046)-micro,.24,.82);
  }else if(id==5.){
@@ -295,16 +295,24 @@ vec3 shadeSurface(vec3 base,float id,vec3 V,float ext){
    float m=texture(detailMap,uv).b-.5;
    bool tile=floorLike&&(p.y<.012||abs(p.y-2.883)<.009);
    f0=tile?.03:.06;rough=(tile?.64:.44)+m*.13;
-   albedo*=1.+.026*m;
+   micro=m;albedo*=1.+.026*m*1.51;
  }else if(id==6.){
    // La trama de las sillas y el felpudo no llevan barniz.
    if(p.y<1.&&p.z>=0.&&p.z<1.36){
      float weave=texture(detailMap,uv*2.45).a-.5;
-     albedo*=1.+weave*.19;
+     micro=weave;albedo*=1.+weave*.19*1.51;
    }
-   f0=.004;rough=.955;
+   f0=.004;rough=min(.99,.955+.07);
 
  }
+ // Pendiente local de las vetas. La geometría y las UV de los mapas de luz se conservan.
+ vec3 dpx=dFdx(p),dpy=dFdy(p);
+ vec3 a1=cross(dpy,N),a2=cross(N,dpx);
+ float determinant=dot(dpx,a1);
+ float height=micro*.00069*1.35*.84;
+ vec3 dh=sign(determinant)*(a1*dFdx(height)+a2*dFdy(height))/max(abs(determinant),1.e-10);
+ N=normalize(N-dh);
+ f0*=1.34;
  // El atlas original contiene un sol fijo. Eliminar la parte más luminosa
  // antes de sumar el iluminante que corresponde a esta hora.
  float facade=step(-.16-front,p.z)*step(p.z,4.01)*step(p.x,19.4);
@@ -326,8 +334,8 @@ vec3 shadeSurface(vec3 base,float id,vec3 V,float ext){
  float reach=sat(dot(N,sun));
  float intensity=visibility*(1.-night);
  float sunFactor=reach*intensity;
- vec3 sunlit=warm*sunFactor*mix(.68,1.47,dusk)*(1.-.33*ext);
- vec3 radiance=shading*ambient;
+ vec3 sunlit=warm*1.09*sunFactor*mix(.68,1.47,dusk)*(1.-.33*ext);
+ vec3 radiance=shading*ambient*sqrt(1.10);
  vec3 diffuse=sqrt(radiance*radiance+sunlit);
  vec3 c=albedo*diffuse+indirect*(1.-.45*ext);
  if(night>.005&&ext>.001){
@@ -356,7 +364,7 @@ vec3 shadeSurface(vec3 base,float id,vec3 V,float ext){
  float edge=sat(1.-dot(N,normalize(n)));
  float blur=clamp(rough+.23*smoothstep(.01,.08,pixelSpan),.12,1.);
  float polish=1.-blur;
- float shine=f0*(.64+.80*polish)+rim*.32*polish*polish;
+ float shine=f0*(.64+.80*polish)+rim*1.02*.32*polish*polish;
  float specMask=.44+.56*ao.g;
  if(f0>=.024){
    vec3 env=reflection(R,p+N*.022,clamp(.28+blur*4.57,.4,3.));
@@ -386,6 +394,7 @@ void main(){
    vec3 N=normalize(n);
    float rim=schlick(dot(N,V));
    vec3 rgb=glassColor(N,V,ext);
+   rgb+=max(rgb-.57,0.)*.34;
    float a=.144+.436*rim;
    if(id==12.){
      if(p.z< -15.4&&p.y>4.&&mod(floor(p.x/1.5)+floor(p.y/2.86),3.)<1.)

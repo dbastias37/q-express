@@ -10,8 +10,15 @@ QX.pintor=function(canvas,scene,assets){
  const batches=QX.lotes(scene,assets,map,calidad);
  if(!g)return QX.raster(canvas,scene,assets,batches,ok);
  const gradients=version===1&&g.getExtension('OES_standard_derivatives')&&g.getExtension('EXT_shader_texture_lod');
+ const estudio=QX.figuras22?.estudio;
+ const trama=!!estudio&&g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS)>=14;
+ const relieve=version===2||!!gradients;
  const frustum=QBitsCulling.createFrustum(),prog=g.createProgram();
  function compile(kind,src){
+   // WebGL 2 solo expone las derivadas en GLSL ES 3.00.
+   if(version===2)src='#version 300 es\n'+(kind===g.VERTEX_SHADER?
+     '#define attribute in\n#define varying out\n':
+     '#define varying in\n#define texture2D texture\nout highp vec4 qColor;\n#define gl_FragColor qColor\n')+src;
    let s=g.createShader(kind);g.shaderSource(s,src);g.compileShader(s);
    if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(prog,s)
  }
@@ -94,6 +101,7 @@ QX.pintor=function(canvas,scene,assets){
    vec3 b=max(k-.86,0.);
    return min(k,.86)+.14*b/(b+.14);
  }
+ ${estudio?estudio.fragment(trama,relieve):'vec3 qeLight(vec3 c,vec3 N,vec3 V,vec3 p,vec3 uv,float k,float t){return c;}'}
  void material(){
    float id=tone.w;
    vec3 N=normalize(n),V=normalize(uCamera-p),R=reflect(-V,N);
@@ -101,8 +109,13 @@ QX.pintor=function(canvas,scene,assets){
    vec3 base=tone.rgb;
    vec2 uv=tc.xy;
    float gloss=.007;
+   // En la malla articulada se reserva tc.w <= -2. Los atlas siguen usando sus UV originales.
+   if(id>5.5&&id<6.5&&tc.w< -1.5){
+     gl_FragColor=vec4(qeLight(base,N,V,p,tc.xyz,-tc.w-2.,turno.y),1.);
+     return;
+   }
    // La sombra de cada personaje ya está en el plano del suelo (XZ).
-   if(id>39.5){gl_FragColor=vec4(.035,.083,.10,.45*(1.-smoothstep(.03,.5,length(local.xz/vec2(1.08,.82)))));return;}
+   if(id>39.5){gl_FragColor=vec4(.035,.083,.10,.45*.74*(1.-smoothstep(.03,.5,length(local.xz/vec2(1.08,.82)))));return;}
    if(id>20.5){
      if(id>32.5){
        if(id<33.5){gl_FragColor=vec4(sheetColor(retail,uv,4.).rgb*(.94+.06*N.y),1.);return;}
@@ -110,15 +123,15 @@ QX.pintor=function(canvas,scene,assets){
        float spec=pow(max(0.,dot(R,normalize(vec3(-.51,.63,.62)))),55.);
        float area=smoothstep(.76,.92,dot(R,normalize(vec3(.71,.47,.52))));
        float line=pow(max(0.,1.-abs(R.x+.74)),24.)+pow(max(0.,1.-abs(R.x-.84)),32.);
-       float shine=.68*line+spec+.29*area;
+       float shine=1.34*(.68*line+spec+.29*area);
        if(id<35.5){
          float hard=step(34.5,id);
          float alpha=.121+.52*rim+.64*shine+hard*(.04-.07*rim);
-         gl_FragColor=vec4(mix(base,vec3(.95,1.,1.),min(1.,.19+shine+rim*.48)),alpha);return;
+         gl_FragColor=vec4(mix(qeLight(base,N,V,p,local,12.,turno.y),vec3(.95,1.,1.),min(1.,.19+shine+rim*.48)),alpha);return;
        }
        float light=.64+.24*v+.16*N.y-.09*N.x+.08*rim;
        if(id<36.5){
-         gl_FragColor=vec4(base*light+vec3(.31*shine+.097*rim),1.);return;
+         gl_FragColor=vec4(qeLight(base,N,V,p,local,7.,turno.y)+vec3(.13*shine+.062*rim),1.);return;
        }
        if(id<37.5||id>38.5){
          if(id>38.5){
@@ -127,7 +140,7 @@ QX.pintor=function(canvas,scene,assets){
            base=mix(base,vec3(.94,.48,.074),relief);
          }
          float fuzz=fract(sin(dot(floor(local.xy*2040.),vec2(11.8,22.3)))*5527.);
-         gl_FragColor=vec4(base*(light+.026*fuzz)+vec3(.065*rim+.054*shine),1.);return;
+         gl_FragColor=vec4(qeLight(base,N,V,p,local,4.,turno.y)+vec3(.016*fuzz+.052*rim+.042*shine),1.);return;
        }
        gl_FragColor=vec4(base*(light+.39+toyPose.w*.75)+vec3(.115+.14*shine+.17*toyPose.w),1.);return;
      }
@@ -172,7 +185,7 @@ QX.pintor=function(canvas,scene,assets){
        float rib=step(26.5,id);
        float edge=pow(1.-nv,1.54);
        float sky=clamp(.52+.54*R.y,.0,1.);
-       float streak=strip+spec1*.42+spec2;
+       float streak=1.34*(strip+spec1*.42+spec2);
        vec3 col=mix(vec3(.21,.42,.51),base,sky*.8+.13);
        col=mix(col,vec3(1.),min(1.,streak*2.));
        gl_FragColor=vec4(col,.088+.48*edge+.55*streak+.19*rib);return;
@@ -189,7 +202,9 @@ QX.pintor=function(canvas,scene,assets){
      if(id>29.5){shiny=.22;lux=.94+.14*N.y;}
      if(id>22.5&&id<23.5)shiny=.29;
      vec3 highlight=vec3(.96,.98,1.)*shiny*(spec1+.58*spec2+.85*strip+fres*.41);
-     gl_FragColor=vec4(base*lux+highlight,1.);return;
+     float kind=id<23.5?10.:id<24.5?11.:id>29.5?10.:7.;
+     vec3 shaded=qeLight(base,N,V,p,local,kind,turno.y);
+     gl_FragColor=vec4(softclip(mix(base*lux,shaded,.73)+highlight*.74*1.34),1.);return;
    }
    if(id>19.5){gl_FragColor=texture2D(info,uv);return;}
    // Acrílico opalino. La luz sigue el anochecer del turno y se mantiene
@@ -247,6 +262,10 @@ QX.pintor=function(canvas,scene,assets){
      else if(id<5.5){gloss=.089;}
      else if(id<6.5){gloss=.004;}
    }
+   if(id>3.5&&id<4.5){
+     base=mix(base,qeLight(base,N,V,p,local,10.,turno.y),.63);
+   }
+   gloss*=1.34;
    float outdoors=step(p.z,-.15);
    vec3 L=mix(vec3(.793,.813,.833),vec3(.92,.95,.999),outdoors)+N.y*.151+N.x*.041-N.z*.06;
    if(tc.z>=0.&&baked>.5)L=texture2D(lum,tc.zw).rgb*(255./175.);
@@ -322,6 +341,7 @@ QX.pintor=function(canvas,scene,assets){
  const U=n=>g.getUniformLocation(prog,n);
  const shiftLoc=U('shift'),camera=U('uCamera'),look=U('uLook'),aspect=U('uAspect'),focal=U('uFocal'),pose=U('pose'),lift=U('lift');
  g.useProgram(prog);
+ estudio?.bind(g,prog);
  const aniso=g.getExtension('EXT_texture_filter_anisotropic');
  function upload(unit,name,source,repeat=false,mipmap=true){
   // Las hojas de rótulos tienen calles estrechas entre dibujos.
