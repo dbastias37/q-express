@@ -1693,5 +1693,856 @@ QX.catalogo22={perfil,bases,nombresPorBase,objetos:[
    "Va un casco nuevo para la cicletada del domingo. Trae la hebilla abrochada."
   ]
  }
-]};
+],especiales:{
+ "link": {
+  "name": "Valiente Guerrero",
+  "base": 19,
+  "visits": [
+   {
+    "item": "Hierbas",
+    "lines": [
+     "¿Puedes enviarlo al castillo? Son hierbas del bosque. Ah, y la Trifuerza. Casi se me olvida.",
+     "Corté medio campo buscando rupias. Al menos tengo hierbas para toda la aldea.",
+     "Si el cofre empieza a sonar, déjalo terminar. La última nota es la mejor."
+    ],
+    "w": 0.3152,
+    "h": 0.217,
+    "big": true
+   },
+   {
+    "item": "Mermelada",
+    "lines": [
+     "Dicen que este frasco recupera tres corazones. Mi abuela dice que queda mejor con pan.",
+     "Para la princesa. Me pidió una conserva y terminé en otra mazmorra buscando la tapa.",
+     "¿Hay tarifa por objeto legendario? Pregunto por la mermelada."
+    ],
+    "w": 0.3152,
+    "h": 0.217,
+    "big": true
+   },
+   {
+    "item": "Manzanas",
+    "lines": [
+     "Van a la posta de los caballos. Si pasa Epona, esconde las manzanas.",
+     "Tres manzanas y tres triángulos. El del castillo sabrá qué hacer con cada cosa.",
+     "Ponle «frágil». Esta vez me gustaría que llegara algo entero dentro de un cofre."
+    ],
+    "w": 0.3152,
+    "h": 0.217,
+    "big": true
+   },
+   {
+    "item": "Peras",
+    "lines": [
+     "Llévalas a la aldea antes de que caiga la luna. Te quedan tres días.",
+     "El mercader me ofreció cinco rupias por las peras. Mejor se las mando a mi hermana.",
+     "¿La entrega incluye tocar el timbre? Dejé la ocarina en casa."
+    ],
+    "w": 0.3152,
+    "h": 0.2177,
+    "big": true
+   }
+  ]
+ },
+ "oli": {
+  "name": "Oli T.",
+  "base": 3,
+  "visits": [
+   {
+    "item": "Sintetizador",
+    "lines": [
+     "Mándalo al próximo estadio. Me bajé del bus a grabar un ruido y se fue toda la gira.",
+     "El botón rosa dispara los aplausos. El azul también. Estoy probando un show más íntimo.",
+     "Compuse un tema con el pitido de tu escáner. ¿Puedes pasar la caja otra vez?"
+    ],
+    "w": 0.36,
+    "h": 0.1926,
+    "big": true
+   },
+   {
+    "item": "Micrófono",
+    "lines": [
+     "La próxima fecha es acústica. Eso significa que voy a gritar en un micrófono más chico.",
+     "¿Puedes enviarlo con pedestal? El mío está haciendo de manubrio del scooter.",
+     "Que lo reciba el sonidista. Si pregunta por la abolladura, dile que es parte del espectáculo."
+    ],
+    "w": 0.1799,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Vinilo",
+    "lines": [
+     "Es la edición limitada de mi disco de despedida. Es el tercero que saco este año.",
+     "Envíalo plano, por favor. Ya tengo suficientes discos dando vueltas en la gira.",
+     "El lado B son veinte minutos arreglando el scooter. En Japón me piden el bis."
+    ],
+    "w": 0.3349,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Audífonos",
+    "lines": [
+     "Son para el baterista del tour. Dice que necesita dejar de escucharme un rato.",
+     "Pásalos por urgente. En la van llevan seis horas escuchando mi canción y ya me la sé.",
+     "¿Perdí unos audífonos acá? Ah, sí. Los tengo en la mano. A nombre del hotel, por favor."
+    ],
+    "w": 0.2956,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "charli": {
+  "name": "Charli G.",
+  "base": 15,
+  "visits": [
+   {
+    "item": "Teclado",
+    "lines": [
+     "Che, que llegue antes de la prueba de sonido. Ya probé el silencio y no me convenció.",
+     "Va a la sala de ensayo. Si suena en el camino, anotame los acordes.",
+     "La tecla de la izquierda se traba. Dejala así, que ahí empieza el tema."
+    ],
+    "w": 0.36,
+    "h": 0.1364,
+    "big": true
+   },
+   {
+    "item": "Casete",
+    "lines": [
+     "En la cara A hay una maqueta de la época de Serú. En la B, mi vieja pidiéndome que baje el volumen.",
+     "¿Ves que dice «final»? Bueno, hay otros siete iguales. Mandá este.",
+     "Es para un amigo de Sui Generis. Si te pide que lo rebobines, decile que ya esperó bastante."
+    ],
+    "w": 0.3503,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Vinilo",
+    "lines": [
+     "Mandalo a Buenos Aires. En la tapa está lloviendo y acá se me está mojando de verdad.",
+     "La mezcla la hice de madrugada. Si el disco llega despierto, ponelo a dormir.",
+     "Este va para el que me prestó el piano. ¿Puedo escribirle una dedicatoria en la caja?"
+    ],
+    "w": 0.3349,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Lentes de sol",
+    "lines": [
+     "La semana que viene vuelvo al hotel de la pileta. Esta vez voy por la reposera.",
+     "Me los olvidé en Mendoza. Ahora que los recuperé, resulta que tengo que volver.",
+     "Decile al del hotel que los deje abajo, junto a la pileta. Yo bajo por el ascensor."
+    ],
+    "w": 0.36,
+    "h": 0.1929,
+    "big": true
+   }
+  ]
+ },
+ "artur": {
+  "name": "Artur M.",
+  "base": 23,
+  "visits": [
+   {
+    "item": "Cartas",
+    "lines": [
+     "Estas son para Mary. Si llega la del lunes antes que la del domingo, voy a tener un problema.",
+     "Al campamento, junto al río. Si ya levantaron las carpas, pregunte por el hombre del plan.",
+     "La estampilla se mojó cruzando el vado. ¿Le sirve si le dibujo un caballo ahí mismo?"
+    ],
+    "w": 0.3497,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Mermelada",
+    "lines": [
+     "Es de arándanos. Si Pearson la ve antes que el chico, va a terminar en el guiso.",
+     "Marque el frasco como frágil. Ya pasó tres días en la alforja de un caballo bastante terco.",
+     "Una señora me pagó con esto por arreglar la cerca. Mándeselo a Jack, le gustan las cosas dulces."
+    ],
+    "w": 0.2042,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Manzanas",
+    "lines": [
+     "Dígale al muchacho del establo que la más roja es para mi yegua. Ella sabe cuál.",
+     "Van para el rancho de John. La última vez que le mandé semillas, me las devolvió en una sopa.",
+     "Una menos de las que dice la guía. Mi caballo cobró su parte del viaje."
+    ],
+    "w": 0.3132,
+    "h": 0.2019,
+    "big": true
+   },
+   {
+    "item": "Cuaderno",
+    "lines": [
+     "Se lo dejo a John. Todavía quedan unas cuantas páginas en blanco, si se anima.",
+     "Hay un ciervo dibujado en la última hoja. No sé por qué, pero últimamente lo veo bastante.",
+     "En la página doce dibujé el camino al campamento. Le va a servir más que la dirección."
+    ],
+    "w": 0.1664,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "leon": {
+  "name": "Leon K.",
+  "base": 3,
+  "visits": [
+   {
+    "item": "Hierba roja",
+    "lines": [
+     "La roja va por separado. La última vez que ordené el maletín, perdí media tarde.",
+     "Entré al pueblo buscando a una chica y salí con un vivero. Esta va al laboratorio.",
+     "Si viene un tipo con gabardina a comprarla, dile que ya tiene dueño."
+    ],
+    "w": 0.1799,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Hierba verde",
+    "lines": [
+     "Es para la comisaría de Raccoon City. Sí, yo también esperaba que tuvieran un botiquín.",
+     "Hay que entregarla en el salón principal. Si la puerta tiene una pica, es la de al lado.",
+     "Me queda un espacio en el maletín. La planta ocupa dos. Ya hice las cuentas."
+    ],
+    "w": 0.1799,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Hierba amarilla",
+    "lines": [
+     "Al castillo. Si el portero te pide tres emblemas para entrar, llama a la destinataria.",
+     "Ashley encontró esta junto al molino. Pídele al repartidor que evite la plaza.",
+     "Ponle la etiqueta amarilla. Tengo un contacto que clasifica las plantas por color."
+    ],
+    "w": 0.1799,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Máquina de escribir",
+    "lines": [
+     "Necesito guardar mis avances. Con que la dejen en la habitación de la luz cálida, basta.",
+     "Envíala con cinta, por favor. La última vez tuve que cruzar la comisaría para conseguir una.",
+     "¿Puedo usarla un segundo antes de que te la lleves? Tengo un mal presentimiento."
+    ],
+    "w": 0.2712,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "ash": {
+  "name": "Ash K.",
+  "base": 1,
+  "visits": [
+   {
+    "item": "Poké Balls",
+    "lines": [
+     "Me cansé de buscarlos a todos. Vendí las que me quedaban. ¡Tranquilo, están vacías!",
+     "Van al laboratorio del profesor Oak. Si alguna se mueve, me equivoqué de bolsillo.",
+     "¿Me cobras por las tres o por el equipo? Antes de venderlas quiero saber si salgo ganando."
+    ],
+    "w": 0.36,
+    "h": 0.1318,
+    "big": true
+   },
+   {
+    "item": "Consola",
+    "lines": [
+     "La vendí para pagar el pasaje de vuelta a Pueblo Paleta. Ya caminé suficiente.",
+     "El comprador me pidió que borrara la partida. ¿Me das un minuto para despedirme del equipo?",
+     "Mándala sin pilas. Mi compañero amarillo se encargó de la última carga."
+    ],
+    "w": 0.148,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Cartuchos",
+    "lines": [
+     "Compré las dos versiones para intercambiar conmigo mismo. Al final igual tuve que hacer amigos.",
+     "El rojo y el azul van juntos. Si los separo, el comprador me desafía a otro combate.",
+     "Son los últimos juegos que me quedaban. Ahora quiero probar uno donde me pueda quedar en casa."
+    ],
+    "w": 0.36,
+    "h": 0.1907,
+    "big": true
+   },
+   {
+    "item": "Medallas",
+    "lines": [
+     "Ocho gimnasios para llenar este estuche y ahora me piden otra credencial para enviarlo.",
+     "Mamá va a colgarlas en la pared. Ella todavía cree que vuelvo el domingo.",
+     "Vendí todo menos estas. ¿Puedes mandarlas a casa antes de que cambie de opinión?"
+    ],
+    "w": 0.3493,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "monkey": {
+  "name": "Monkey D.",
+  "base": 3,
+  "visits": [
+   {
+    "item": "Carrete",
+    "lines": [
+     "¡Es para el cocinero! Me dijo que si quiero comer entre comidas, tengo que pescar yo.",
+     "¿Llega al barco antes del almuerzo? Bueno, ¿antes del segundo almuerzo?",
+     "El último pez se llevó la caña. Este carrete es para cuando lo encontremos de nuevo."
+    ],
+    "w": 0.2806,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Brújula",
+    "lines": [
+     "Es para un amigo que se perdió entre la puerta y el mostrador. Hace dos horas.",
+     "¡La aguja se queda quieta! Nuestra navegante va a querer ver esto.",
+     "Mándala al puerto del norte. ¿El norte era donde vendían carne?"
+    ],
+    "w": 0.1799,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Mapa",
+    "lines": [
+     "El tesoro está donde se ve la mancha de salsa. La grande. La otra es de ayer.",
+     "Nuestra navegante dibujó cada isla a mano. Si se moja, voy a tener que saltar del barco.",
+     "¡Enrolla bien el mapa! Si el resto ve el atajo, nos vamos a perder la parte divertida."
+    ],
+    "w": 0.3051,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Velero",
+    "lines": [
+     "Es para un amigo del astillero. Dile que lo quiero igual, pero con una cocina enorme.",
+     "¿Puedes dejarlo en el muelle? Le prometí a un niño que un día tendría su propio barco.",
+     "¡Mira esa cubierta! Ahí caben el músico, el cocinero y por lo menos dos barriles de comida."
+    ],
+    "w": 0.36,
+    "h": 0.2207,
+    "big": true
+   }
+  ]
+ },
+ "daria": {
+  "name": "Daria",
+  "base": 22,
+  "visits": [
+   {
+    "item": "Cámara",
+    "lines": [
+     "Es para Jane. Quiere retratar el vacío de los suburbios. Le dije que empezara por el centro comercial.",
+     "El rollo tiene treinta y seis fotos del anuario. En una casi parezco contenta. Destrúyela.",
+     "¿Incluye seguro contra daños? Mi hermana acaba de descubrir el autorretrato."
+    ],
+    "w": 0.36,
+    "h": 0.2163,
+    "big": true
+   },
+   {
+    "item": "Vinilo",
+    "lines": [
+     "Un disco de cuarenta minutos. Con suerte, alcanza para toda la cena familiar.",
+     "La tienda lo clasificó como música alternativa. Supongo que la alternativa era hablar con alguien.",
+     "Es para mi amiga. En el lado B hay un silencio particularmente bien producido."
+    ],
+    "w": 0.335,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Libros",
+    "lines": [
+     "Filosofía para el club de lectura. Esta semana van a debatir si leyeron el libro.",
+     "¿Cobran por peso o por angustia existencial? Necesito saber si saco a Kafka.",
+     "Los devuelvo a la biblioteca del colegio. Me dijeron que por fin hay otro lector."
+    ],
+    "w": 0.3371,
+    "h": 0.2118,
+    "big": true
+   },
+   {
+    "item": "Audífonos",
+    "lines": [
+     "Los compré para aislarme del mundo. Funcionaron tan bien que no escuché cuando llamaron mi turno.",
+     "Van a mi hermana. Si los usa, voy a poder dejar de escuchar su música. Todos ganamos.",
+     "Son para las asambleas escolares. La cancelación de ruido tiene sus límites, pero conservo la esperanza."
+    ],
+    "w": 0.2259,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "morticia": {
+  "name": "Morticia Addams",
+  "base": 10,
+  "visits": [
+   {
+    "item": "Candelabro",
+    "lines": [
+     "Es para mi amado esposo. A la luz de tres velas, sus ojeras son absolutamente irresistibles.",
+     "¿Podrían entregarlo a medianoche? Quiero sorprender a Gómez antes de que despierte la casa.",
+     "El bronce está empezando a ennegrecerse. Por favor, tengan la delicadeza de dejarlo así."
+    ],
+    "w": 0.1893,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Calavera",
+    "lines": [
+     "Para el escritorio de mi marido. Le hacía falta alguien que supiera escuchar.",
+     "Es una pieza de familia. Si castañetea durante el viaje, es que está emocionada.",
+     "Mi amor colecciona sonrisas. Esta lleva intacta más de un siglo."
+    ],
+    "w": 0.1946,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Libro antiguo",
+    "lines": [
+     "Mi esposo y yo leemos una página cada aniversario. Aún nos quedan dos eternidades.",
+     "Es un poemario. El autor prometió firmarlo en cuanto logremos ponernos en contacto con él.",
+     "El libro suspira cuando lo abren. Gómez reconocerá enseguida nuestro poema."
+    ],
+    "w": 0.1652,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Rosas negras",
+    "lines": [
+     "Para mi querido Gómez. Dejé las espinas más hermosas a la vista.",
+     "Quisiera que llegaran un poco marchitas. ¿Tienen un servicio particularmente lento?",
+     "Corté las flores al amanecer. Mi marido adora los tallos, pero hoy me sentí extravagante."
+    ],
+    "w": 0.1799,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "mikasa": {
+  "name": "Mikasa",
+  "base": 10,
+  "visits": [
+   {
+    "item": "Bufanda",
+    "lines": [
+     "Va a hacer frío al otro lado del muro. Quiero que esta vez sea él quien la reciba.",
+     "La doblé como me enseñó. Si tienes que revisarla, déjame volver a guardarla.",
+     "Para Eren. Si no lo encuentras en casa, busca junto al árbol de la colina."
+    ],
+    "w": 0.3473,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Llave",
+    "lines": [
+     "Es la llave del sótano. Entrégala en mano. Hay gente que lleva años esperando saber qué abre.",
+     "El cordón es nuevo. No quería que se perdiera en el camino de regreso a Shiganshina.",
+     "Si la casa ya no está, busca los escalones. El sótano sigue ahí."
+    ],
+    "w": 0.1783,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Diario",
+    "lines": [
+     "Armin dibujó el mar en la primera página. Todavía no lo habíamos visto.",
+     "Lleva las alas de la Legión en la tapa. Dentro están los nombres de quienes salieron con nosotros.",
+     "Guárdalo lejos de la lluvia. Es lo único que pudimos rescatar de la expedición."
+    ],
+    "w": 0.1681,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Pan de campo",
+    "lines": [
+     "Es para Sasha. Si te pregunta cuántos panes había, dile que los conté.",
+     "Que llegue antes del relevo. A los de la muralla les toca otra noche larga.",
+     "Dejé tres panes en la cesta. Antes los compartíamos bajo el árbol, después del entrenamiento."
+    ],
+    "w": 0.3347,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "ozzy": {
+  "name": "Ozzy O.",
+  "base": 9,
+  "visits": [
+   {
+    "item": "Murciélago",
+    "lines": [
+     "Antes de que preguntes, sí, es de peluche. Esta vez lo comprobé con las manos.",
+     "Mándalo a casa. Sharon dice que ya hay suficientes murciélagos en el escenario.",
+     "Ponle un par de agujeros a la caja. Ya sé que es un muñeco, pero míralo a los ojos."
+    ],
+    "w": 0.36,
+    "h": 0.2136,
+    "big": true
+   },
+   {
+    "item": "Amplificador",
+    "lines": [
+     "Va a Birmingham. Si escuchas el ensayo desde aquí, dile a Tony que le baje un poquito.",
+     "¿Cómo que no suena? Ese es el ampli de las baladas. Hay que encender los otros doce.",
+     "Sharon me pidió algo pequeño para la sala. Este cabe perfectamente si sacamos el sofá."
+    ],
+    "w": 0.2715,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Locomotora",
+    "lines": [
+     "Es para mi nieta. Hice que la locomotora se riera como yo. Ahora nadie quiere dormir.",
+     "Puse a rodar el tren en la prueba de sonido y hasta el baterista se subió al ritmo.",
+     "¿Entrega por tren? Estupendo. El mío lleva media gira dando vueltas por el mismo túnel."
+    ],
+    "w": 0.36,
+    "h": 0.2174,
+    "big": true
+   },
+   {
+    "item": "Lentes",
+    "lines": [
+     "Son los de repuesto. Con los otros veo todo morado. Con estos también, por suerte.",
+     "Que lleguen antes de la prueba de luces. Ayer saludé a un perchero durante dos minutos.",
+     "Los pidió el Príncipe de las Tinieblas. Sí, soy yo. La reserva del hotel está a ese nombre."
+    ],
+    "w": 0.36,
+    "h": 0.1889,
+    "big": true
+   }
+  ]
+ },
+ "salvador": {
+  "name": "Salvador",
+  "base": 19,
+  "visits": [
+   {
+    "item": "Reloj blando",
+    "lines": [
+     "¿La hora de entrega? Un momento, se me está escurriendo por el borde del mostrador.",
+     "Envíelo a Portlligat. Gala sabe que estos relojes se guardan junto al queso.",
+     "¿Cobran por demora? Le advierto que este reloj lleva toda la tarde marcando ayer."
+    ],
+    "w": 0.249,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Paleta",
+    "lines": [
+     "A Figueres, por favor. Me falta el azul exacto de un sueño que tuve esta mañana.",
+     "Tenga cuidado con el pincel fino. Es el único capaz de pintar la sombra de mi bigote.",
+     "He mezclado el cielo con dos gotas de mar. Que el paquete viaje siempre en horizontal."
+    ],
+    "w": 0.2599,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Teléfono",
+    "lines": [
+     "Si llama Gala, conteste por la cola. Por las pinzas se escucha el Mediterráneo.",
+     "El destinatario pidió una langosta a domicilio. No precisó si deseaba hablar con ella.",
+     "No lo mande con los mariscos. La última vez lo sirvieron justo cuando iba a sonar."
+    ],
+    "w": 0.36,
+    "h": 0.2129,
+    "big": true
+   },
+   {
+    "item": "Huevo de oro",
+    "lines": [
+     "Va al teatro de Figueres. En el tejado encontrará a varios de sus parientes.",
+     "Ponga «frágil» de ambos lados. Ignoro de qué lado decidirá nacer el paisaje.",
+     "Gala me pidió un recuerdo de la costa. He conseguido encerrar dentro todo el amanecer."
+    ],
+    "w": 0.1832,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "jhon": {
+  "name": "Jhon L.",
+  "base": 15,
+  "visits": [
+   {
+    "item": "Piano",
+    "lines": [
+     "Va a Nueva York. Encontré un piano que cabe en el departamento y me combina con el traje.",
+     "Imagina que lo dejas junto a la ventana. Ahora imagina que el ascensor funciona.",
+     "La tecla que suena sola se queda así. Es la única del grupo que nunca llega tarde."
+    ],
+    "w": 0.2167,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Submarino",
+    "lines": [
+     "Mándaselo a Ringo. Esta vez le toca a él explicarle al cartero dónde queda el puerto.",
+     "¿Servicio marítimo? Fantástico. Lleva años en la bañera y ya se cree capitán.",
+     "Si te preguntan por el color, diles que probamos todos. Solo uno se podía cantar a coro."
+    ],
+    "w": 0.3116,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Abbey Road",
+    "lines": [
+     "Cuatro tipos cruzan la calle y el que más cartas de admiradores recibe es el auto blanco.",
+     "Déjalo en el estudio, al otro lado del paso de cebra. Yo ya crucé bastantes veces.",
+     "¿Puedo mandar también los zapatos de Paul? En la foto quedó claro que no los necesitaba."
+    ],
+    "w": 0.36,
+    "h": 0.1674,
+    "big": true
+   },
+   {
+    "item": "Partitura",
+    "lines": [
+     "Le mando a Paul la primera mitad. Él sabrá qué hacer con esos ocho compases en blanco.",
+     "En el sobre van mis lentes. Si la última estrofa parece escrita por un pulpo, ya sabes por qué.",
+     "Es para Yoko. Escribí la melodía en la cama del hotel mientras medio mundo nos hacía preguntas."
+    ],
+    "w": 0.3519,
+    "h": 0.1496,
+    "big": true
+   }
+  ]
+ },
+ "edgar": {
+  "name": "Edgar",
+  "base": 7,
+  "visits": [
+   {
+    "item": "Cuervo",
+    "lines": [
+     "Si al filo de la medianoche oye tres golpes, abra la puerta. Esta vez sí será el correo.",
+     "Diríjalo a Leonora. Mi huésped de plumas negras se niega a darme una dirección más precisa.",
+     "El busto de Palas va incluido. He intentado separar a los dos. Una vez."
+    ],
+    "w": 0.1488,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Tintero",
+    "lines": [
+     "La última página sigue húmeda. Ruego que ni una gota del desenlace llegue a la primera.",
+     "Envíelo a Dupin, en París. Confío en que sabrá distinguir qué letra falta en el manuscrito.",
+     "Pagué el franqueo con mi último cuento. Si sobra una moneda, necesitaré otra pluma."
+    ],
+    "w": 0.2266,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Corazón",
+    "lines": [
+     "¿También lo oye usted? Hace tres noches que le quité el resorte al reloj.",
+     "Pensé esconderlo bajo las tablas del piso. Ahora me parece más prudente enviarlo.",
+     "El relojero jura que está detenido. Entonces, dígame, ¿por qué late más deprisa cuando miento?"
+    ],
+    "w": 0.2128,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Gato negro",
+    "lines": [
+     "Le ruego que no lo deje junto a la pared del sótano. El albañil acaba de terminar.",
+     "Tenía dos ojos de oro cuando lo guardé. No me atrevo a buscar el otro entre las páginas.",
+     "El gato es de adorno. Eso me repito desde que comenzaron los maullidos dentro de la caja."
+    ],
+    "w": 0.2003,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "miranda": {
+  "name": "Miranda",
+  "base": 6,
+  "visits": [
+   {
+    "item": "Cartera",
+    "lines": [
+     "El desfile empieza en veinte minutos. La cartera tiene asiento en primera fila. Usted decide.",
+     "Va a París. Si el broche llega rayado, espero que su seguro cubra una portada completa.",
+     "Emily pidió que la enviara vacía. Saque el relleno y las ilusiones de Emily de ir a París."
+    ],
+    "w": 0.2491,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Suéter",
+    "lines": [
+     "Cerúleo. Tache «azul» de la guía. Si vamos a equivocarnos, prefiero que sea en el precio.",
+     "Para Andrea. Le pareció que dos cinturones eran iguales. Empecemos por algo más sencillo.",
+     "Lleva dos temporadas en las pasarelas y tres minutos en su balanza. Me preocupa más lo segundo."
+    ],
+    "w": 0.3354,
+    "h": 0.1415,
+    "big": true
+   },
+   {
+    "item": "Revistas",
+    "lines": [
+     "La edición de septiembre va a imprenta a las seis. Son las seis menos una. Sorpréndame.",
+     "Las gemelas quieren leer algo antes de que se publique. Por una vez, será mi revista.",
+     "Esa foto de flores en primavera es la que hay que quitar. La dejé marcada por si había dudas."
+    ],
+    "w": 0.2069,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Tacones",
+    "lines": [
+     "Son para la sesión de Milán. El fotógrafo puede esperar. La luz de las cinco, difícilmente.",
+     "Envíelos por separado si hace falta. Ya consiguieron dos vuelos más que mi asistente.",
+     "¿Entrega al día siguiente? Qué concepto tan interesante para una colección que sale hoy."
+    ],
+    "w": 0.36,
+    "h": 0.1841,
+    "big": true
+   }
+  ]
+ },
+ "beatrix": {
+  "name": "Beatrix K.",
+  "base": 18,
+  "visits": [
+   {
+    "item": "Casco",
+    "lines": [
+     "Entrégalo en la Casa de las Hojas Azules. Con un casco amarillo entre ochenta y ocho negros, me ubicarán.",
+     "El casco llegó de Okinawa sin un rasguño. Me gustaría que el viaje de vuelta fuera igual.",
+     "Puse la dirección en el visor. Si ven a una chica con uniforme de colegio, sigan de largo."
+    ],
+    "w": 0.2395,
+    "h": 0.2049,
+    "big": true
+   },
+   {
+    "item": "Ramo",
+    "lines": [
+     "Va a la capilla de El Paso. Esta vez quiero que las flores lleguen después del ensayo.",
+     "El pianista de la capilla sabrá dónde ponerlo. Díganle que todavía recuerdo su canción.",
+     "Son las mismas flores que elegí hace cuatro años. Esta vez las eligió mi hija."
+    ],
+    "w": 0.2417,
+    "h": 0.2087,
+    "big": true
+   },
+   {
+    "item": "Auto de juguete",
+    "lines": [
+     "Es para B. B. Me perdí cuatro cumpleaños. Voy a empezar por el regalo que tiene ruedas.",
+     "Ella quería un auto de verdad. Negociamos hasta que aceptó uno que cupiera en la mochila.",
+     "Deja la caja en la puerta. Si nos quedamos dormidas viendo dibujos, no toques el timbre."
+    ],
+    "w": 0.36,
+    "h": 0.1581,
+    "big": true
+   },
+   {
+    "item": "Pasajes",
+    "lines": [
+     "Primera parada, Okinawa. Busco a un hombre que ahora prepara sushi. Él sabrá por qué voy.",
+     "Tokio era el primer nombre de mi lista de destinos. Ahora solo quiero un pasaje de vuelta.",
+     "Revisa el pasaporte. En los pasajes viejos usé otro nombre. En este viajo como Beatrix."
+    ],
+    "w": 0.2846,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ },
+ "ramona": {
+  "name": "Ramona F.",
+  "base": 8,
+  "visits": [
+   {
+    "item": "Patines",
+    "lines": [
+     "Van a Toronto. Si te dicen que hay demasiada nieve para patinar, diles que ya probé.",
+     "La rueda izquierda chirría. Es incómodo cuando intentas pasar de puntillas por el sueño de alguien.",
+     "Voy a hacer las entregas a pie hasta que vuelvan. Espero que nadie pida nada muy lejos."
+    ],
+    "w": 0.3489,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "DVD",
+    "lines": [
+     "Para Scott. Pidió un DVD para que fuera a su casa. A ver qué hace cuando aparezcas tú.",
+     "Si encuentras una puerta en mitad del pasillo, úsala. Por el subespacio te ahorras tres calles.",
+     "Deja el paquete con Wallace. Scott está en la banda y todavía no aprende a escuchar el timbre."
+    ],
+    "w": 0.2412,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Tinturas",
+    "lines": [
+     "Hoy llevo el pelo rosa. Si el envío tarda una semana, pregunta por la chica de pelo azul.",
+     "Mándame los tres colores. No sé cómo me voy a sentir el jueves.",
+     "El verde es para cambiar de etapa. El azul, por si esa etapa dura menos de lo previsto."
+    ],
+    "w": 0.3189,
+    "h": 0.224,
+    "big": true
+   },
+   {
+    "item": "Bolso",
+    "lines": [
+     "Vaciarlo me tomó dos tardes. Encontré un par de botas y una puerta que daba a Canadá.",
+     "Si pasan siete personas distintas a buscarlo, pide identificación. En serio, a las siete.",
+     "El bolsillo con la estrella da al subespacio. Asegúrate de que el recibo vaya en el otro."
+    ],
+    "w": 0.215,
+    "h": 0.224,
+    "big": true
+   }
+  ]
+ }
+}};
 })();

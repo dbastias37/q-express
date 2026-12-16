@@ -507,6 +507,7 @@
    a[key].npc22={x,y,z,r,time,cycle:phase/(2*PI),walk:m,sit,manos,oficio,
      forward:p.forward,side:p.side,run:p.run,carga:grip,pitch:p.pitch,look:p.lookYaw,
      emote:staff?state.emote:null,
+     ...state.especial22&&{especial22:state.especial22,prop22:state.prop22,elapsed22:state.elapsed22},
      base:state.base,variante:state.variante,talk:state.hablando||state.angry?1:0,
      mood:state.angry||state.molesto?[0,1,0]:state.receipt!=null?[1,0,0]:[.18,0,0]};
    let center=[sway*.77,1.119+.71*(lift-.84)-.058*(1-grip)-.069*sit,-.414+.022*sin(phase)*m+.112*sit];
@@ -812,6 +813,13 @@
            if(Number.isInteger(pkg.articulos22?.[offset]))
              state.apoyo22={separacion:remaining.length===2?.094:Math.min(.085,state.box.w*.28),bajar:.076}
          }
+       }
+       if(p.especial22){
+         // El objeto del invitado se mueve con sus manos hasta que un operador lo toma.
+         state.especial22=p.especial22;
+         state.prop22=!!state.box;
+         state.elapsed22=p.presentado22==null?-1:(now-p.presentado22)/1000;
+         state.box=null;state.empty=!p.receipt
        }
        const key='publico'+p.style;
        human(key,p.x,p.z,p.yaw,p.sit,state,dt,p.style);

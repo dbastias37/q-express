@@ -24,6 +24,7 @@ const habituales={
          ['Pedro Z.',47],['Amparo J.',46],['Simón H.',51],['Rocío E.',52]]
 };
 function apariencia(o){
+ if(o.especial22)return {base:invitados[o.especial22.id].base,variante:0,especial22:o.especial22};
  if(o.base!=null)return {base:o.base,variante:o.variante};
  return modelo(o.npc22??vecinos[o.perfil?.nombre]??habituales[o.type]?.[o.person]?.[1]??0)
 }
@@ -99,6 +100,7 @@ function gruposDeNombres(datos){
  return grupos
 }
 function nombreVisita(s,o){
+ if(o.especial22)return invitados[o.especial22.id].name;
  const {semilla,recurrentes}=s.nombres22;
  if(o.perfil&&recurrentes[o.perfil.nombre])return recurrentes[o.perfil.nombre];
  const usados=new Set(Object.values(recurrentes).map(n=>n.split(' ')[0]));
@@ -228,5 +230,64 @@ function dialogo(o,p){
       'Despaché '+detalle+' y me explicaron el recibo.';
  return {nombre,entrada:saludos[voz%saludos.length]+texto,despedida:gracias[(voz+o.articulo22)%gracias.length],resena}
 }
-QX.clientes22={apariencia,repartir,dialogo,ficha,crearNombres,crearEquipo,nombreVisita};
+// Una bolsa por campaña. Reconstruirla desde la semilla permite abrir
+// directamente cualquier sede y reintentar sin alterar los sorteos del juego.
+const invitados=QX.catalogo22.especiales;
+const elenco=Object.keys(invitados);
+function calendarioEspecial(semilla,dia){
+ const cuando=azar(semilla^0x7a992012),quien=azar(semilla^0x5db37f09),que=azar(semilla^0x47b3659e);
+ const recientes=[],encargos={};
+ let bolsa=[],anterior=false;
+ for(let i=1;i<=dia;i++){
+   // El primer día es guiado. El tercero presenta el embalaje de dos piezas.
+   // Tras un día libre siempre toca visita. En otro caso hay un 40 % de opción.
+   if(i===2||(anterior&&!cuando([1,1,0,0,0]))){anterior=false;continue}
+   anterior=true;
+   if(!bolsa.length)bolsa=elenco.slice();
+   const id=quien(bolsa.filter(k=>!recientes.includes(k)));
+   bolsa.splice(bolsa.indexOf(id),1);
+   recientes.push(id);
+   if(recientes.length>5)recientes.shift();
+   const slot=que([0,1,2,3].filter(n=>n!==encargos[id]));
+   encargos[id]=slot;
+   const line=que([0,1,2]);
+   if(i===dia)return {id,slot,line}
+ }
+}
+function programarEspecial(plan,dia,semilla){
+ const e=calendarioEspecial(semilla,dia);
+ if(!e||plan.solicitudes.some(d=>d.especial22))return;
+ const elegir=azar(semilla^Math.imul(dia+1,0xb8cb2991));
+ // El sorteo solo sustituye la identidad de un envío común. Conservar
+ // su código, hora, peso y embalaje. No ocupar el turno de una historia.
+ const opciones=plan.solicitudes.filter(d=>d.tipo==='envio').map((d,i)=>({d,p:plan.pack[i]}))
+   .filter(({d,p})=>!d.perfil&&d.codigo!==plan.casos.G?.code&&(dia===1?!p:p?.items.length===1));
+ if(!opciones.length)return;
+ const {d,p}=elegir(opciones.slice(0,Math.ceil(opciones.length*.75)));
+ d.especial22=e;
+ delete d.articulo22;delete d.frase22;
+ if(p){
+   p.especial22=e;
+   delete p.articulos22;delete p.linea22
+ }
+}
+const encargoEspecial=e=>invitados[e.id].visits[e.slot];
+const nombreEspecial=e=>encargoEspecial(e).item+(e.id==='link'?' + Trifuerza':'');
+const despedidas={
+ link:'¡Gracias! Ahora sí puedo volver al bosque.',oli:'¡Guarda el recibo! Cuando sea famoso de nuevo, valdrá una fortuna.',
+ charli:'Gracias, che. Si me buscan, estoy en el piano.',artur:'Se lo agradezco. Me queda un buen trecho hasta el campamento.',
+ leon:'Gracias. Espero alcanzar la última extracción.',ash:'¡Listo! Me voy a pie. Esta vez sí traje la bici.',
+ monkey:'¡Gracias! ¿Por dónde queda el puerto? ¿Y el almuerzo?',daria:'Gracias. Una interacción social menos para hoy.',
+ morticia:'Qué servicio tan encantadoramente rápido. Mi esposo estará de luto por la espera tan breve.',
+ mikasa:'Gracias. Tengo que volver a la muralla.',ozzy:'¡Gracias! Ahora, ¿quién se llevó el bus de la gira?',
+ salvador:'Gracias. Llegará justo a tiempo, si el tiempo se deja.',jhon:'Gracias. Me esperan al otro lado del paso de cebra.',
+ edgar:'Gracias. Si algo llama a su puerta esta noche, ya sabe qué hacer.',
+ miranda:'Bien. Avísame cuando llegue. Eso es todo.',beatrix:'Gracias. Ya puedo tachar otra cosa de mi lista.',
+ ramona:'Gracias. Esta vez voy a tomar el camino largo.'
+};
+function dialogoEspecial({especial22:e}){
+ const nombre=invitados[e.id].name,entrada=encargoEspecial(e).lines[e.line];
+ return {nombre,entrada,despedida:despedidas[e.id],resena:'Me atendieron al primer llamado. Mi envío llegó impecable ('+nombreEspecial(e)+').'}
+}
+QX.clientes22={programarEspecial,encargoEspecial,nombreEspecial,dialogoEspecial,apariencia,repartir,dialogo,ficha,crearNombres,crearEquipo,nombreVisita};
 })();

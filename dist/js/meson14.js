@@ -338,6 +338,7 @@ QX.meson14=function(O,sim){
  };
  // El actor heredado conserva su trayectoria, escala física y prioridad en mano.
  function modelo(actor,p,i){
+   if(p.especial22)actor.especial22=p.especial22;
    actor.art22=p.articulos22?.[i];
    actor.dim22=QX.embalaje.goods[p.items[i]]
  }
@@ -440,7 +441,7 @@ QX.meson14=function(O,sim){
      const person=s.shift.people.find(h=>h.no===order.no);
      const holder=s.players.find(v=>v.bundle?.code===order.code),held=holder?.bundle;
      const actor=person&&O.actors['publico'+person.style],pose=actor?.payload;
-     if(actor?.visible&&pose)client(p,held?.what==='item',pose.world,pose.center,pose.r);
+     if(!p.especial22&&actor?.visible&&pose)client(p,held?.what==='item',pose.world,pose.center,pose.r);
      if(pose)actor.payload=null;
      if(p.agreedAt==null)continue;
      const spot=QX.sitios['pack'+order.win],x=spot.x,y=.958,z=spot.z;
@@ -471,7 +472,7 @@ QX.meson14=function(O,sim){
        cardboard(pos,null,t,r,local);
        if(local)for(const d of sides)glove(d,right(pos,d*.26,.116,.091),r,0,true)
      }else if(held.what==='item'){
-       const id=p.items[p.inside],g=E.goods[id];
+       const id=p.items[p.inside],g=p.especial22?QX.clientes22.encargoEspecial(p.especial22):E.goods[id];
        let pos=right(home,0,-g.h*.44,0);
        if(g.big&&local)pos=relative(.1,-.255,-.552);
        modelo(put(id,pos,r,0,0,local),p,p.inside);

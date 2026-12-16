@@ -118,8 +118,9 @@ export function extremidad(parent,arm,d,b,c){
   let rows=[];
   const fabric=arm?c.coat:c.pants,cuff=arm?c.rib:c.jeans;
   function row(t,w,col=fabric,ao=1,ratio=1){rows.push({t,w,col,ao,ratio})}
-  const trabajo=esPersonal(c),aMedida=!trabajo&&personalizado(c);
-  if(trabajo)anillosLaborales(arm,c,row);
+  const trabajo=esPersonal(c),aMedida=!c.perfil?.special&&!trabajo&&personalizado(c);
+  if(c.perfil?.special)rows=c.perfil.special.limb(arm,d,c.perfil);
+  else if(trabajo)anillosLaborales(arm,c,row);
   else if(aMedida)anillos(arm,d,c,row);
   else if(arm){
     row(-.169,.001,fabric,.9);row(-.158,.038);row(-.128,.066);row(-.082,.084);row(-.034,.093);row(.012,.096);row(.07,.095);
@@ -136,7 +137,8 @@ export function extremidad(parent,arm,d,b,c){
   }
   // El exportador conserva su retícula de 20 vértices por anillo. Solo los
   // personajes secundarios del juego reciben contornos simplificados.
-  const n=c.perfil?.lejano?7:c.perfil?.medio?10:20;
+  // Pliegues, flecos y franjas leen las filas originales de la extremidad.
+  const n=c.perfil?.special?.reticula?20:c.perfil?.lejano?7:c.perfil?.medio?10:20;
   if(n===7){
     let ultimo=-1;
     rows=rows.filter(({t,col,w},j)=>{

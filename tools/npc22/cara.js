@@ -77,7 +77,7 @@ export function rostro(parent,b,skin,p={}){
   const librera=p.oficio==='libreria';
   const hair=librera?'#ed72a4':p.pelo??(b?'#30232d':'#712f25'), accent=p.acento??(b?'#ec642f':gold);
   const metal=[6,7,8,10,11,14,16,17,19].includes(id)?silver:gold;
-  const gafas=librera?'redonda':lentes?(variante===4?'fina':variante===7?'recta':lentes)
+  const gafas=p.special?'':librera?'redonda':lentes?(variante===4?'fina':variante===7?'recta':lentes)
     :variante===7&&mirada!=='ala'?'fina':'';
   const monturaColor=gafas==='fina'?tono(hair,metal,.42):tono('#292438',accent,[2,5,8].includes(variante)?.42:0);
   const tipo=variante===3?(mirada==='óvalo'?'punto':'óvalo')
@@ -106,7 +106,7 @@ export function rostro(parent,b,skin,p={}){
     const heat=gauss(abs(x)-.111,y+.06,.049,.03)+gauss(x,y+.054,.029,.022)*.49;
     return base.clone().lerp(rose,z>0?heat:0).multiplyScalar(1-.13*smooth((-y-.125)/.065))
   });
-  const vello=variante===9&&b&&!barba?'sombra'
+  const vello=p.special?(p.special.beard||''):variante===9&&b&&!barba?'sombra'
     :variante===4&&barba==='sombra'?'corta'
     :variante===6&&barba==='chivo'?'mosca':barba;
   const dark=tono(hair,'#251925',.33);
@@ -139,7 +139,7 @@ export function rostro(parent,b,skin,p={}){
       bola(ear,tono(skin,'#9c3042',.45),d*.008,.002,.018,.022,.033,.014,10);
       if(fino)bola(ear,skin,-d*.002,-.004,.024,.013,.018,.009,8)
     }
-    if(joya){
+    if(!p.special&&joya){
       if(joya==='aro'||joya==='doble'||joya==='grande'){
         const grande=joya==='grande';
         aro(ear,metal,d*.011,-(grande?.07:.057),.02,grande?.039:.022,.005,20).rotation.y=d*.49;
@@ -207,12 +207,12 @@ export function rostro(parent,b,skin,p={}){
     hilo(radio,tinta,[[.238,-.047,.068],[.214,-.088,.102],[.162,-.108,.149],[.091,-.114,.19]],.0065,9,4);
     bola(radio,tinta,.082,-.114,.193,.029,.016,.016,16).rotation.y=.3
   }
-  const peinar=cabello(head,id,hair,accent,p,nivel);
+  const peinar=p.special?(p.special.head(head,p)||(()=>{})):cabello(head,id,hair,accent,p,nivel);
   // Boca deformable. Las tres superficies siguen la misma sonrisa al hablar.
   const lips=[],cols=n(26,16,10),rows=n(4,3,2);
   for(let i=0;i<(lejos?2:3);i++){
     const shape=shell(cols,rows,(u,t)=>[u,t,0],false);
-    const lip=flex(head,shape,['#481929','#fff6e4','#ed716f'][i],'Labio'+i);lips.push(lip)
+    const lip=flex(head,shape,[p.special?.lip||'#481929','#fff6e4','#ed716f'][i],'Labio'+i);lips.push(lip)
   }
   const labiosConVello=['bigote','larga','chivo'].includes(vello);
   const comisura=labiosConVello?-.113:-.104;

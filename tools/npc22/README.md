@@ -17,6 +17,12 @@ node pruebas/gestos.cjs
 npm test
 ```
 
+## Clientes especiales
+
+Los módulos de `especiales/` adaptan las dos tandas del estudio al esqueleto de cliente. Los atuendos están registrados en `trajes.js`. Las encomiendas de `objetos.js` se usan en la fila, en la mano del operador y dentro del embalaje. `visita.js` ajusta el volumen y sincroniza las presentaciones y notas con la llegada al mesón. Los pliegues de Daria y Morticia y las franjas de Beatrix necesitan la retícula completa de las extremidades en las tres distancias de dibujo.
+
+`catalogo.js` reúne los diálogos. El compilador también obtiene las medidas con la geometría real. El plan de la jornada guarda solo los índices del encargo y la frase junto al identificador del cliente. El sorteo de `dist/js/clientes22.js` es independiente del resto de la simulación. Para comprobar los turnos, los encargos y el dibujo, ejecuta `npm run test:especiales` desde la raíz del proyecto.
+
 ## Qué se edita
 
 - perfiles.js define las 30 bases, sus proporciones, sus colores y sus nombres de muestra. Cada base usa diez nombres de pila distintos para clientes y otros diez para personal. El par base y variante identifica a una persona independientemente del número de actor libre en la fila.

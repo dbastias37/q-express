@@ -1,6 +1,8 @@
 // Adaptador de dibujo del juego. No interviene en física, turnos ni inventario.
 import * as T from 'three';
 import {v,nivel} from './forma.js';
+import {specs} from './especiales/trajes.js';
+import {crearArticulo,montar,actuar,notas} from './especiales/visita.js';
 import {cliente} from './persona.js';
 import {firstPerson} from './gestos.js';
 import {guante} from './guantes.js';
@@ -87,21 +89,25 @@ function prepare(scene,cam,fr,software=false){
     const dst=Math.hypot(p.x-cam[0],p.y+1.35-cam[1],p.z-cam[2]);
     const tier=dst>6.2?2:dst>(software?1.5:2.85)?1:0;
     const base=p.base??body.base,variante=p.variante??0;
-    const actor=remember((p.oficio||'p')+base+'/'+variante+'/'+tier,()=>{
-      const rig=nivel([1,.51,.32][tier],()=>cliente(base,{variante,oficio:p.oficio,juego:true,medio:tier>0,lejano:tier===2}));
+    const e=p.especial22,key=e?'vip/'+e.id+'/'+e.slot:(p.oficio||'p')+base+'/'+variante;
+    const actor=remember(key+'/'+tier,()=>{
+      const rig=nivel([1,.51,.32][tier],()=>cliente(base,{variante,oficio:p.oficio,special:e&&specs[e.id],juego:true,medio:tier>0,lejano:tier===2}));
+      if(e)montar(rig,e);
       preparar(rig.root,rig.profile);
       return rig
     });
     actor.root.position.set(p.x,p.y,p.z);
     actor.root.rotation.y=p.r+Math.PI;
-    actor.pose({...p,identidad:a});add(actor.root)
+    if(e)actuar(actor,p,a);else actor.pose({...p,identidad:a});
+    add(actor.root)
   }
   for(const group of goods)for(const a of group.copies||[]){
-    const id=a.art22;if(!Number.isInteger(id)||a.visible===false||id<0||id>=200)continue;
+    const id=a.art22,e=a.especial22;
+    if(a.visible===false||(!e&&(!Number.isInteger(id)||id<0||id>=200)))continue;
     hidden.add(a);
     if(!a.hand&&!fr.intersectsSphere(a.tx,a.door.y,a.tz,.45))continue;
     const {h,w}=a.dim22;
-    const item=remember('a'+id+'/'+w+'/'+h,()=>{
+    const item=e?remember('envio/'+e.id+'/'+e.slot,()=>preparar(crearArticulo(e).bundle,null,200)):remember('a'+id+'/'+w+'/'+h,()=>{
       const modelo=nivel(trimArticle.ids.includes(id)?1:.73,()=>articulo(id,w,Math.min(.215,Math.max(h,.136)*1.29),.255));
       return preparar(modelo,null,id,trimArticle(modelo,id))
     });
@@ -165,4 +171,4 @@ function raster(frame,W,H,focus,cam,cy,sy,cp,sp,Z,out,luz,R,G,B,stats){
     }
   }
 }
-QX.figuras22={prepare,raster,estudio};
+QX.figuras22={prepare,raster,estudio,notas};

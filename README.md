@@ -2,6 +2,12 @@
 
 Recibe el camión, atiende a los clientes y organiza los despachos a lo largo de 42 jornadas en seis sucursales. Puedes jugar en solitario, en [pantalla dividida](#dos-personas-en-un-computador) o [en red](#jugar-en-red).
 
+## Clientes especiales
+
+En la segunda jornada de la campaña llega el primer invitado con un envío listo para recibir. La tercera mantiene el aprendizaje de embalaje. Desde la cuarta, los invitados traen un objeto para empacar. Se presenta como máximo uno al día y nunca hay dos jornadas seguidas sin visita. La inducción y los turnos de los vecinos con historias propias se conservan.
+
+El orden cambia en cada partida. Los 17 pasan una vez antes de repetir. Cada cliente tiene cuatro encargos y tres frases por encargo. Al llamar su turno en el PC, mira hacia el mesón para ver la presentación. Los dos operadores comparten la visita, incluso después de reconectar. Reiniciar la jornada conserva el sorteo y los guardados anteriores mantienen el plan del día que ya estaba en curso.
+
 ## Mensaje de Vero
 
 En **Tutorial → Mensaje de Vero**, Verónica saluda desde un retrato circular. Los cinco gestos del personal siguen las frases del relato. Pulsa **E** para completar la línea y otra vez para avanzar. También puedes silenciar el sonido u omitir el mensaje con **Esc**. El ajuste de movimiento reducido deja el retrato fijo.

@@ -173,6 +173,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  let current=plan();end=ms(current.duracion??r.duracionAtencionS);
  const customer=o=>{
    const ficha=o.perfil||config.clientes?.[o.type]?.[o.person],b=s.box[o.code];
+   if(o.especial22){
+     const quien=QX.clientes22.dialogoEspecial(o);
+     if(b?.pack)quien.entrada+=' ¿Me lo embalas para {ciudad}?';
+     return quien
+   }
    if(o.articulo22!=null)return QX.clientes22.dialogo(o,b?.pack);
    const who=ficha&&o.nombre22?{...ficha,nombre:o.nombre22}:ficha;
    if(o.perfil)return {...who,entrada:who.entrada+(b?.pack?' '+QX.embalaje.text(b.pack,'{ciudad}'):o.type==='envio'?' Va a {ciudad}.':'')};
@@ -220,6 +225,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    s.plan16=null;s.cases=null;s.pendingLabel=null;s.observed16=false;
    if(campaña()){
      s.plan16=start?.plan||QX.semana16.crear(config,s.day,level,s.incidencias!==false);
+     if(!start?.plan)QX.clientes22.programarEspecial(s.plan16,s.day,s.nombres22.semilla);
      s.cases=copy(s.plan16.casos);delete s.reason;s.attempt=(s.attempt||0)+1
    }
    if(s.edition>=14&&!training&&s.day>=2){
@@ -341,6 +347,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const no='A'+String(r.primerNumero+s.orders.length).padStart(3,'0');
    const {npc22,articulo22,frase22}=d;
    const orden={id:day().lote+'-'+no,no,person,...d.perfil&&{perfil:d.perfil},
+     ...d.especial22&&{especial22:d.especial22},
      ...npc22!=null&&{npc22},...articulo22!=null&&{articulo22},...frase22!=null&&{frase22},
      code:d.codigo,type:d.tipo,at:ms(d.enS),hits:0,level:0,win:0,state:'fila'};
    if(s.edition>=16&&s.nombres22)orden.nombre22=QX.clientes22.nombreVisita(s,orden);

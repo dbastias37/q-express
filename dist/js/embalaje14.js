@@ -58,14 +58,14 @@ function generate(day,total,random=Math.random){
  }
  return plan
 }
-function create({items,phrase,articulos22,linea22}){
- return {items,phrase,...articulos22&&{articulos22:[...articulos22]},...linea22!=null&&{linea22},
+function create({items,phrase,articulos22,linea22,especial22}){
+ return {items,phrase,...especial22&&{especial22},...articulos22&&{articulos22:[...articulos22]},...linea22!=null&&{linea22},
    inside:0,pours:[],tare:215,net:items.reduce((n,id)=>n+goods[id].g,0)}
 }
 // items conserva las masas, los puntos de apoyo y el tamaño de la pieza.
 // Los pedidos antiguos siguen usando la etiqueta de la geometría original.
 const articulo=(p,j=0)=>QX.catalogo22.objetos[p.articulos22?.[j]];
-const nombre=(p,j)=>articulo(p,j)?.nombre||goods[p.items[j]].name;
+const nombre=(p,j)=>p.especial22?QX.clientes22.nombreEspecial(p.especial22):articulo(p,j)?.nombre||goods[p.items[j]].name;
 const minuscula=s=>s.replace(/^([A-ZÁÉÍÓÚÑ])(?=[a-záéíóúñ])/,l=>l.toLowerCase());
 const contents=p=>p.items.map((_,j)=>nombre(p,j)).join(' + ');
 // Las etiquetas se imprimen sin artículo. Al hablar distinguimos, por
@@ -83,8 +83,9 @@ function describir(s){
  const prefijo=envases[sustantivo]||(femenino.has(sustantivo)?'una ':plural.has(sustantivo)?'unos ':pluralesF.has(sustantivo)?'unas ':'un ');
  return pares[sustantivo]||prefijo+minuscula(s)
 }
-const detalle=p=>p.items.map((k,j)=>articulo(p,j)?describir(nombre(p,j)):goods[k].text).join(' y ');
+const detalle=p=>p.especial22?nombre(p,0):p.items.map((k,j)=>articulo(p,j)?describir(nombre(p,j)):goods[k].text).join(' y ');
 function text(p,city){
+ if(p.especial22)return QX.clientes22.dialogoEspecial(p).entrada;
  const primero=articulo(p);
  if(primero){
    // Las historias de la campaña ya incluyen el motivo de la visita.

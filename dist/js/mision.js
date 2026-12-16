@@ -67,12 +67,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  QX.enlazarTerminal10?.(desk);
  const portal=QX.intranet21?.({state:()=>s,desk,send,esc,btn,render,config,station:()=>win?'pc'+win:'pc'});
  const connection=seat?seat.link(sim,receive):QX.conexion({sim,config,onView:receive,onDisconnect(v){netError=v;$('offline03').hidden=!v;clear()},onError(msg){warning=msg;open('offline')}});
- function beep(n=1,hz=900,volume=.035,len=.115,world=null,wave='sine'){
+ function beep(n=1,hz=900,volume=.035,len=.115,world=null,wave='sine',delay=0){
    if(muted)return;
    try{
     audio=audio||new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{});
     for(let k=0;k<n;k++){
-      const v=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+k*(len+.073);
+      const v=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+delay+k*(len+.073);
       v.type=wave;v.frequency.value=hz;v.connect(gain);let output=gain,amp=volume;
       if(world){
         const dx=world.x-a.x,dz=world.z-a.z,d=Math.hypot(dx,dz,world.y-a.y-1.62)||1;
@@ -318,9 +318,28 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      const sala=connection.code;connection.stop();link16({final:'historia',regreso:volver,...(sala?{sala}:{})})
    },1220)
  }
+ // Escuchar la presentación una vez por turno. En pantalla dividida los
+ // dos operadores comparten los altavoces y el reloj de la partida.
+ let ultimaPresentacion=null;
+ function sonidoEspecial(){
+   if(seat?.i)return;
+   const p=s.shift?.people?.find(h=>h.especial22&&h.step==='atencion');
+   if(p?.presentado22==null){ultimaPresentacion=null;return}
+   const key=[s.day,s.attempt,p.no,p.presentado22].join('/');
+   if(key===ultimaPresentacion)return;
+   ultimaPresentacion=key;
+   const age=(s.clock-p.presentado22)/1000;
+   if(age>1.3)return;
+   const pos={x:p.x,y:1.15,z:p.z},speed=s.speed||1;
+   for(const [m,at,len,wave,amp] of QX.figuras22?.notas?.(p.especial22)||[]){
+     if(at<age-.08)continue;
+     beep(1,440*2**((m-69)/12),amp*.60,(len+.10)/speed,pos,wave,Math.max(0,at-age)/speed)
+   }
+ }
  function receive(v){
    const oldDay=s?.day,first=!s,change=first||s.day!==v.day||s.attempt!==v.attempt,phase=first||s.phase!==v.phase,swap=!first&&s.i!==v.i;
    s=v;i=s.i;me=s.players[i];D=me.y>2.1;
+   sonidoEspecial();
    document.body.classList.toggle('touring11',!!touring());
    projections.sync(s,!connection.solo);electricity?.receive(s);draw();
    if(QX.energia?.off(s)){stampUntil=0;farewell=null}

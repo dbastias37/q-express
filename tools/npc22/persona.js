@@ -9,6 +9,7 @@ import {perfil} from './perfiles.js';
 import {detalles} from './detalles.js';
 import {articulo,asignado} from './articulos.js';
 
+
 // Valores fijados en el estudio 3D. El juego conserva su propio ciclo y zancada a 1×.
 const balanceo=.13,respiracion=1.22,gestos=1.73,suavidad=1.30;
 const phase=(t,period)=>t/period-Math.floor(t/period);
@@ -35,28 +36,35 @@ export function cliente(base=0,op={}){
   const guia=op.oficio==='vero';
   if(guia)op={...op,oficio:'operador'};
   const profile={...perfil(+base,op.variante||0),oficio:op.oficio,medio:op.medio,lejano:op.lejano};
+  const spec=op.special;
+  if(spec){
+    profile.special=spec;profile.colores.skin=profile.piel=spec.skin;profile.pelo=spec.hair;
+    profile.ancho=spec.width||1;profile.alto=spec.height||1;
+  }
   if(guia){
     profile.guia=true;profile.pelo='#432926';profile.colores.skin='#e9a576'
   }
   const name=guia?'Verónica Soto':op.oficio==='libreria'?'Lía':op.oficio==='operador'?profile.nombrePersonal:profile.nombre;
   const b=profile.hombre,root=group(null,name),c={...profile.colores,perfil:profile};
   const torso=group(root,'Torso'),face=rostro(torso,b,c.skin,profile);
-  if(esPersonal(c))uniforme(torso,b,c);
+  if(spec)spec.body(torso,profile);
+  else if(esPersonal(c))uniforme(torso,b,c);
   else jacket(torso,b,c);
   const sides=[-1,1].map(d=>{
-    const ankle=group(root,'Tobillo'+d);sneaker(ankle,d,b,c);
+    const ankle=group(root,'Tobillo'+d);spec?spec.shoe(ankle,d,profile):sneaker(ankle,d,b,c);
     return {d,ankle,leg:extremidad(root,false,d,b,c),arm:extremidad(root,true,d,b,c),...mano(root,d,op.oficio==='operador'?'#1f3649':c.skin,op.oficio==='operador')}
   });
+  for(const {wrist,d} of sides)spec?.hands?.(wrist,d,profile);
   const parcel=op.juego?group(root):paquete(root);
-  const item=op.juego?group(root):articulo(op.id??asignado(+base,profile.variante));
-  if(!op.juego)root.add(item);
-  const medidas=item.userData.medidas||v(), one=medidas.x<.22;
+  const item=spec?group(root,'Envío especial'):op.juego?group(root):articulo(op.id??asignado(+base,profile.variante));
+  if(!spec&&!op.juego)root.add(item);
+  const medidas=spec?(item.userData.medidas=v(.35,.3,.25)):(item.userData.medidas||v());
 
   pack(root);
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(op.juego?.957:1);
 
-  const vestir=detalles(root,profile);
-  function pose({identidad=root,time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null}={}){
+  const vestir=spec?null:detalles(root,profile);
+  function pose({identidad=root,time=0,cycle=0,present=0,reveal=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null}={}){
     const action=op.oficio==='operador'&&!carga&&!box&&!own&&!apoyo&&!manos?.[1]&&!manos?.[-1]&&emote;
     const expr=action&&expression(action);
     const t=time*TAU/18,phi=TAU*cycle,weight=box+(b?.58:.83)*own,hold=box+own+carga;
@@ -92,7 +100,16 @@ export function cliente(base=0,op={}){
     }else face.act(time,mood,talk,beat,syll,round,look);
     const bob=(hips-.787)*.82+.004*breath+.006*sin(2*phi-.84)*walk;
     const P=v(sway*.72,1.045+bob,.375+lean*.24+.011*walk*sin(phi));
+    const one=spec?medidas.x<.19&&!item.userData.pair:medidas.x<.22;
     const J=v((one?.136:0)+sway,.987+bob,.341+lean*.22);
+    if(spec){
+      // El borde del mesón queda a la misma altura con todos los trajes.
+      J.y=(1.029+.072*present)/root.scale.y+bob-.024*reveal;
+      J.z=.38+lean*.22+.09*present-.068*reveal;
+      J.x-=reveal*.139;
+      face.pivot.rotation.x+=present*.101-reveal*.067;
+      face.pivot.rotation.y+=.39*reveal;
+    }
     function cargo(g,position,w){
       position.y+=.006*respiracion*sin(t*5+.6)+.006*walk*balanceo*sin(phi*2-1.88);
       position.z-=.011*walk*balanceo*cos(phi*2-.83);
@@ -140,8 +157,10 @@ export function cliente(base=0,op={}){
       const gesture=clamp((d===-1?cue:.18*cue)+surprised*.52+.15*happy*talk+angry*(d===1?.51:.16));
       natural.lerp(v(sway+d*.327,1.158+.115*surprised+.052*beat,.351),gesture);
       const carton=v(d*.271,-.026,-.076).applyMatrix4(parcel.matrix);
-      const personal=one?v(-.007,-.04,-.051):v(d*medidas.x*.353,-.035,-.071);
+      const personal=one?v(-.007,-.04,-.051):spec?v(d*min(.178,medidas.x*.316),-.038,-.063):v(d*medidas.x*.353,-.035,-.071);
+      if(reveal&&d<0)personal.x*=1-.93*reveal;
       personal.applyMatrix4(item.matrix);
+      if(d>0&&reveal)personal.lerp(v(.375+sway,1.248+.027*sin(7*t),.299),reveal);
       const itemWeight=own*(one&&d<0?0:1);
       const competing=box>0&&itemWeight>0;
       const gripBox=competing?box:smooth(box/.93),use=competing?itemWeight:smooth(itemWeight/.93);
@@ -161,7 +180,7 @@ export function cliente(base=0,op={}){
           const [x,y,z]=apoyo.center;
           target.set((-x+d*apoyo.separacion)/root.scale.x,(y-apoyo.bajar)/root.scale.y-.036,-z/root.scale.z-.068)
         }
-      }else if(sit)target.lerp(v(.21*d,.59,.302),sit);
+      }else if(sit&&!own)target.lerp(v(.21*d,.59,.302),sit);
       const pole=v(d*(.42+hold*.22),-.87,-.88);
       const upper=b?.269:.26,lower=b?.266:.259;
       const pose=action&&reach(action,d,torso,face,pitch,shoulder,target,pole,upper+lower-.001);
@@ -179,6 +198,7 @@ export function cliente(base=0,op={}){
       grip(apoyo?0:manual?.45:free*(1-gesture*.91),apoyo?1:use,pose,pose?action.w:0)
     }
     vestir?.(time,identidad,walk,hold,phi);
+    spec?.animate?.({root,torso,sides,walk,phi,time,profile});
     root.updateMatrixWorld(true);
     return root
   }

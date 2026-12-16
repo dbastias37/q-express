@@ -72,7 +72,10 @@ function update(s,p,t){
    if(go(QX.sitios['v'+p.win].x,desk))p.step='meson';
    break;
  case 'meson':
-   if(go(QX.sitios['v'+p.win].x,3.20)){p.yaw=PI;p.step='atencion'}
+   if(go(QX.sitios['v'+p.win].x,3.20)){
+     p.yaw=PI;p.step='atencion';
+     if(p.especial22)p.presentado22=t
+   }
    break;
  case 'entrega':
    if(t>=p.until&&free())p.step=p.x>16?'despejar':'salir';
