@@ -75,7 +75,15 @@ async function run(){
    await key('Escape');await key('Escape');await modes();
    assert.equal(await p.locator('.rows .on .command').getAttribute('data-c'),'settings');
    assert.equal(await p.locator('#game').evaluate(g=>g.inert),false);
-   await cmd('tutorial').click();await cmd('introVero').click();await cmd('skip').click();
+   await cmd('tutorial').click();await cmd('introVero').click();
+   await p.waitForFunction(()=>document.querySelector('#speech span')?.textContent.startsWith('¡Hola!'));
+   const cara=p.locator('.rec04 .foto canvas');
+   assert(await cara.isVisible());
+   assert.equal(await p.locator('.rec04 .foto').evaluate(el=>getComputedStyle(el).borderRadius),'50%');
+   await cmd('mute').click();assert.equal(await cmd('mute').textContent(),'Activar sonido');
+   await cmd('mute').click();assert.equal(await cmd('mute').textContent(),'Silenciar');
+   assert(await cara.isVisible());
+   await cmd('skip').click();
    await cmd('practice').waitFor();await key('Escape');await modes();
    await cmd('duo19').click();await p.locator('#desk03.duo19').waitFor();await key('Escape');await modes();
    await cmd('bank').click();await cmd('blackout').click();await cmd('corte22').waitFor();

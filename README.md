@@ -2,6 +2,10 @@
 
 Recibe el camión, atiende a los clientes y organiza los despachos a lo largo de 42 jornadas en seis sucursales. Puedes jugar en solitario, en [pantalla dividida](#dos-personas-en-un-computador) o [en red](#jugar-en-red).
 
+## Mensaje de Vero
+
+En **Tutorial → Mensaje de Vero**, Verónica saluda desde un retrato circular. Los cinco gestos del personal siguen las frases del relato. Pulsa **E** para completar la línea y otra vez para avanzar. También puedes silenciar el sonido u omitir el mensaje con **Esc**. El ajuste de movimiento reducido deja el retrato fijo.
+
 ## Novedades del 15 de diciembre de 2026
 
 - **Menú de bandas.** La cámara pasa del letrero de Cordillera a la entrada. Los cinco retratos de Estudio acompañan la opción seleccionada y los clientes continúan entrando y saliendo del local.

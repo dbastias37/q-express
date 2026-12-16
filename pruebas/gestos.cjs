@@ -98,3 +98,23 @@ const now=()=>t,make=opts=>q.partida(config,{sim,nowMs:now,apagones:true,...opts
  b.loc='mano1';frame();assert(!a.colega.npc22.emote);assert(a.colega.npc22.manos[1]&&a.colega.npc22.manos[-1]);
  console.log('OK · Cinco poses en ambas vistas, guantes, clientes sin gestos y prioridad de la caja')
 }
+{
+ // Los gestos de la llamada usan el mismo reloj de pose, sin comandos de jugador.
+ require('../dist/js/vero.js');
+ const llamada=require('../dist/datos/dialogos_es_CL.json').escenas.find(s=>s.id==='llamada');
+ const {paginas,gestos}=llamada;
+ assert.equal(paginas.length,gestos.length);
+ assert.deepEqual(new Set(gestos.map(([k])=>k)),new Set(kinds));
+ for(const [i,text] of paginas.entries()){
+   const [kind,clave]=gestos[i],g=q.vero.guion(text,gestos[i]);
+   assert(text.includes(clave));assert.equal(g.gesto,kind);
+   assert.equal(g.letras(0),1);assert.equal(g.letras(g.duracion),text.length);
+   assert(Math.abs(g.letras(g.inicio)-text.indexOf(clave))<6);
+   assert(g.inicio+q.gestos.duration[kind]<g.duracion+1.8);
+   assert(!q.gestos.samplePose(kind,-.1));assert(!q.gestos.samplePose(kind,q.gestos.duration[kind]));
+   assert.equal(q.gestos.samplePose(kind,.87).w,1);
+ }
+ const guion=q.vero.guion('Hola. Vero');
+ assert.equal(guion.letras(.17),guion.letras(.38));
+ console.log('OK · Cinco gestos de Vero sincronizados con sus frases y pausa al llegar al punto')
+}

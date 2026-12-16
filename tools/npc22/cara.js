@@ -196,6 +196,17 @@ export function rostro(parent,b,skin,p={}){
     const x=-.107,y=-.057;
     bola(head,dark,x,y,front(x,y),.0036,.0036,.0036,8)
   }
+  // El auricular se une a la cabeza de la guía y acompaña sus gestos.
+  if(p.guia){
+    const radio=group(head,'Auricular');
+    const tinta='#152534';
+    hilo(radio,tinta,[[.197,.09,-.016],[.22,.038,-.009],[.227,-.028,.024]],.011,10,4);
+    bola(radio,tinta,.223,-.038,.029,.037,.058,.053,20);
+    bola(radio,'#294454',.245,-.038,.04,.022,.045,.041,18);
+    bola(radio,gold,.257,-.035,.051,.011,.025,.022,16);
+    hilo(radio,tinta,[[.238,-.047,.068],[.214,-.088,.102],[.162,-.108,.149],[.091,-.114,.19]],.0065,9,4);
+    bola(radio,tinta,.082,-.114,.193,.029,.016,.016,16).rotation.y=.3
+  }
   const peinar=cabello(head,id,hair,accent,p,nivel);
   // Boca deformable. Las tres superficies siguen la misma sonrisa al hablar.
   const lips=[],cols=n(26,16,10),rows=n(4,3,2);

@@ -219,8 +219,9 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #desk03.story{background:linear-gradient(0deg,#092a35ca,#092a352a);align-items:flex-end;padding-bottom:8vh}
 .phone{flex-direction:row;width:min(835px,96vw);background:#f7f6f0}
 .credential{background:var(--ink);color:white;padding:21px;display:flex;flex-direction:column;align-items:start;justify-content:center;flex:none;width:29%}
-.foto{background:#f7f6f0 var(--veroFinal) 0 center/300% 100% no-repeat;aspect-ratio:1;border-radius:8px;width:100%;flex-shrink:0}
-.foto.complice{background-position:50% center}.foto.alerta{background-position:100% center}
+.foto{display:block;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#72b8b0,#286472 64%,#103744);aspect-ratio:1;border-radius:50%;width:100%;flex-shrink:0}
+.foto canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.foto.alerta{background:#cc8c53}
 .credential .stripe{width:33%;height:6px;background:var(--sun);margin:0 0 12px}
 .credential b{font-size:20px}.credential small{color:#cae2df}
 .speecharea{padding:24px 30px 18px;display:flex;flex-direction:column;flex:1}
@@ -329,23 +330,35 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #desk03:is(.solo,.coop,.tutorial,.room) .choices button{font-size:clamp(18px,3vh,29px);padding:4px 0}
 #desk03:is(.solo,.coop,.tutorial,.room) :is(.quiet,.warn){color:#ffc35b}#desk03 .share,#desk03.coop input{color:var(--ink);text-shadow:none}
 #desk03 .done04{gap:2.7vh;font-size:clamp(15px,2.4vh,21px);text-shadow:0 1px 6px black}
-.done04 small,.rec04 header{letter-spacing:.16em;color:#ffc357;font-weight:bold}.done04 h2{font-size:clamp(27px,5vh,54px);line-height:1.08}
-/* Prólogo telefónico sobre negro, con texto completo aun sin voz instalada. */
-#desk03.radio04{background:#000;color:white;cursor:pointer}
-.rec04{text-align:center;width:min(780px,90vw);min-height:42vh;pointer-events:none}
-.rec04 header{font-size:clamp(11px,1.8vh,17px);display:flex;align-items:center;justify-content:center;gap:12px}
-.rec04 header small{color:#a9b5b6}
-.pulse04{background:var(--sun);width:.57em;height:.57em;border-radius:50%;box-shadow:0 0 18px var(--sun);animation:pulse04 .8s infinite}
-.rec04 h2{font-size:clamp(19px,3.85vh,40px);letter-spacing:-.028em;margin:.5em 0}
-.wav04{display:flex;align-items:center;justify-content:center;gap:4px;height:6.4vh;margin:3.5vh auto 4vh}
-.wav04 i{width:3px;height:var(--h);border-radius:3px;background:#ffc457;animation:talk04 .82s infinite ease-in-out alternate;animation-delay:calc(-.332s * var(--i))}
-@keyframes talk04{0%{transform:scaleY(.22)}22%{transform:scaleY(1.09)}45%{transform:scaleY(.41)}86%{transform:scaleY(1.17)}100%{transform:scaleY(.36)}}
-#desk03.radio04 .page09{font-size:clamp(20px,min(3.8vh,4vw),37px);line-height:1.4;font-weight:400;color:#fbf8ed;min-height:4.4em;text-wrap:balance}
-.track04{display:flex;justify-content:center;gap:5px;margin-top:4vh}
-.track04 i{width:23px;height:2px;background:#444}.track04 i.read{background:var(--sun)}
-#desk03.radio04 footer{position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));left:5vw;right:5vw;display:flex;align-items:center;gap:12px}
-#desk03.radio04 button{background:none;font-size:clamp(12px,2vh,18px);color:#bad0d1;padding:6px;box-shadow:none}
-#desk03.radio04 button:hover{color:white}#desk03.radio04 #next03{margin-left:auto;color:#ffbf40}
+.done04 small{letter-spacing:.16em;color:#ffc357;font-weight:bold}.done04 h2{font-size:clamp(27px,5vh,54px);line-height:1.08}
+/* Mensaje de Vero. Se reserva el diálogo completo mientras se abre el círculo. */
+#desk03.radio04{--dialogo:0;--diametro:min(43dvh,72vw,560px);background:#000;color:#fff9eb;cursor:pointer;padding:0}
+.rec04{width:min(91vw,95dvh,1040px);height:100%;text-align:center;pointer-events:none}
+.rec04 .llamada{position:absolute;top:calc(31dvh - var(--diametro)/2);left:calc(50% - var(--diametro)/2);width:var(--diametro);border:clamp(3px,.48dvh,6px) solid var(--sun);box-shadow:0 0 0 .7dvh #000,0 0 0 calc(.7dvh + 1px) #ffbc474d,0 0 7dvh #ffb83614}
+.rec04 .llamada:after{content:"";position:absolute;inset:0;background:var(--sun);opacity:calc(1 - var(--retrato))}
+.voz04{position:absolute;top:calc(34.7dvh + var(--diametro)/2);width:inherit;opacity:var(--dialogo)}
+.rec04 h2{font:700 clamp(21px,4.1dvh,52px)/1 Bandas,Plex,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--sun)}
+#desk03.radio04 .page09{margin:1.7dvh auto 0;font-size:clamp(17px,min(3.35dvh,5.05vw),36px);line-height:1.32;font-weight:400;letter-spacing:-.012em}
+.rec04 .page09>*{text-align:center;text-wrap:balance}
+.track04{display:flex;justify-content:center;gap:.7dvh;margin-top:3.3dvh}
+.track04 i{width:clamp(15px,3.3dvh,42px);height:clamp(2px,.32dvh,4px);background:#343b3a;border-radius:5px}
+.track04 i.read{background:var(--sun)}
+#desk03.radio04 footer{position:absolute;bottom:max(2.5dvh,env(safe-area-inset-bottom));left:4.4vw;right:4.4vw;display:flex;align-items:center;gap:2.5vw;opacity:var(--dialogo)}
+#desk03.radio04 button{background:none;font-size:clamp(13px,2.13dvh,21px);color:#b1c0bf;padding:5px;box-shadow:none;min-height:38px}
+#desk03.radio04 button:hover{color:white}
+#desk03.radio04 #next03{margin-left:auto;color:#ffbf40;min-width:0}
+@media(max-width:610px){
+ #desk03.radio04 footer{left:2vw;right:2vw;gap:1vw}
+ #desk03.radio04 button{font-size:clamp(11px,3.4vw,16px);padding-inline:3px}
+ #desk03.radio04 .page09{font-size:min(5.15vw,3.18dvh)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #desk03.radio04{--diametro:40dvh}
+ .rec04{width:min(88vw,129dvh)}
+ #desk03.radio04 .page09{font-size:clamp(13px,3.82dvh,19px);line-height:1.19}
+ .track04{margin-top:1.6dvh}
+ #desk03.radio04 footer{bottom:.5dvh}
+}
 /* Flecha junto al blanco, giro al borde del campo visual y foco de la tablilla. */
 #beacon04{position:fixed;top:0;left:0;z-index:1;pointer-events:none;will-change:transform}
 #beacon04>div{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;left:0;bottom:14px;transform:translateX(-50%);filter:drop-shadow(0 2px 3px #00151880)}
@@ -369,17 +382,14 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
  #point04{font-size:11px;padding:3px 6px}#beacon04 svg{width:28px;height:24px}
  #beacon04>div{bottom:11px;gap:2px}
  .coach04{padding:7px;gap:7px}.coach04 .foto{width:32px}
- #desk03.radio04 footer{gap:6px;bottom:1.5vh}
 }
 @media(max-width:620px) and (orientation:portrait){
  .start04{bottom:12vh;gap:8px;letter-spacing:.08em;font-size:min(3.5vw,20px)}
  #ui03 #tip03{max-width:95vw}
  #desk03:is(.modes,.room,.coop,.solo,.tutorial){background:linear-gradient(90deg,#06171be6,#03131899)}
- #desk03.radio04 footer{left:3vw;right:3vw;bottom:6vh}
- #desk03.radio04 button{font-size:12px}
  #desk03:is(.solo,.coop,.tutorial,.room) .card03{width:84vw}
 }
-@media(prefers-reduced-motion:reduce){.start04,.wav04 i,#beacon04 svg{animation:none}}
+@media(prefers-reduced-motion:reduce){.start04,#beacon04 svg{animation:none}}
 #stamp04{position:fixed;top:15%;left:50%;transform:translateX(-50%) rotate(-2deg);background:#f6f6ec;color:#145752;box-shadow:0 5px 16px #021b2855;pointer-events:none;display:flex;gap:.6em;align-items:center;z-index:2;border:3px double;padding:8px 16px;animation:seal04 .29s ease-out both}
 #stamp04 strong{letter-spacing:.02em}#stamp04 span{border-left:1px dashed;padding-left:.65em}
 @keyframes seal04{from{opacity:.25;scale:1.25}70%{scale:.96}to{opacity:1;scale:1}}
@@ -524,8 +534,6 @@ body.mission:has(#carrying) #pocket06{bottom:96px}
 }
 
 
-.rec04 .caller07{display:flex;align-items:center;justify-content:center;gap:.52em}
-.caller07 .foto{width:clamp(44px,10vh,112px);border-radius:50%;border:3px solid #ffba39}
 #line03 .prestige07{padding:6px 9px;background:#103b46f0;color:#f8f6ef;border-radius:6px;font-weight:500}
 .prestige07 b{color:#ffba39}
 
@@ -535,7 +543,6 @@ body.mission:has(#carrying) #pocket06{bottom:96px}
 .page09>*{grid-area:1 / 1;min-width:0}
 .measure09{visibility:hidden;pointer-events:none}
 .measure09:before{content:attr(data-paragraph)}
-#desk03.radio04 .page09{margin:0 auto;text-align:left;text-wrap:wrap;min-height:4.4em}
 #desk03 .speecharea{min-width:0}
 #desk03 .phone .page09{min-height:6.65em}
 #desk03.info .row{flex-wrap:wrap}
@@ -555,20 +562,12 @@ body.mission:has(#carrying) #pocket06{bottom:96px}
 }
 @media(max-height:510px) and (orientation:landscape){
  #desk03.story{padding-bottom:2vh}
- #desk03.radio04{padding-bottom:14vh}
- .wav04{margin:1.7vh 0}
- .rec04 h2{margin:.24em 0}
- .track04{margin-top:1vh}
- #desk03.radio04 .page09{font-size:clamp(16px,4.7vh,22px);min-height:3.9em;line-height:1.24}
  #desk03 .phone .page09{font-size:clamp(15px,4.5vh,19px)}
  #ui03 #tip03{width:56vw;font-size:clamp(14px,3.8vh,17px);line-height:1.21}
 }
 @media(max-width:680px) and (orientation:portrait){
  #ui03 #tip03{font-size:clamp(16px,4.3vw,20px);width:94vw;max-width:none;bottom:123px;left:50%;gap:.52em;padding:.55em}
  #ui03 #tip03 .foto{width:2.55em}
- #desk03.radio04 .page09{font-size:clamp(19px,5.5vw,25px)}
- #desk03.radio04 button{padding:4px 2px}
- #desk03.radio04 #next03{min-width:0;text-align:right}
  #desk03 .phone .page09{min-height:6em}
  #desk03.story{padding:2vh 3vw}
  .phone .credential{padding:10px 15px}.phone .credential b{font-size:16px}
@@ -1348,7 +1347,6 @@ body.mission:has(.pack14) #use{touch-action:none}
 @media (max-width:540px){#desk03 .closing12>footer>button{flex:1 1 135px;padding:6px 8px;font-size:14px}}
 
 /* Banco de seis sucursales y sala de proyección */
-:root{--veroFinal:url(marca/vero.webp)}
 #desk03 .bank16{width:min(925px,96vw)}
 #desk03 .pick16{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 #desk03 .pick16 button{font-size:clamp(14px,1.6vw,18px);min-width:0;flex-direction:column;gap:0}
@@ -1389,7 +1387,8 @@ body.cine17,html:has(>body.cine17){background:#020507}
 #carta17{background:radial-gradient(ellipse at 50% 29%,#10212877,transparent 62%)}
 .conf17{display:flex;flex-direction:column;align-items:center;gap:2.1vh;padding-top:5vh}
 .foto17{width:clamp(112px,min(21vw,29vh),318px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#d6dfdc,#91b7ba);box-shadow:0 0 0 3px #051013,0 0 0 4px #ffdda671,0 15px 58px #0009;overflow:hidden}
-.foto17>div{width:100%;height:100%;background:var(--veroFinal) left center/300% 100% no-repeat}
+.foto17>div,.operador17 .foto17>.foto{display:none}
+.operador17 .foto17>div{display:block;width:100%;height:100%}
 .operador17 .foto17>div{background:left top/342% auto no-repeat}
 .team09,.operador17 .foto17>div{background-image:url(marca/equipo09.png)}
 #peli17 #autor17{font:700 clamp(14px,min(1.52vw,2.66vh),30px)/1.23 Plex,Arial,sans-serif;text-transform:uppercase;letter-spacing:.18em;color:var(--oro)}

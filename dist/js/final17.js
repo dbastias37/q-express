@@ -109,7 +109,8 @@ QX.despedida17=async function({canvas,get,img,params}){
  placa(live,team);
  const render=QX.pintor(canvas,scene,{json,im:QX.imprenta16(json,im),meta,luz,live,cine:true});
  scene.caras.length=0;
- const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ try{quiet||=localStorage.getItem('qx3:movimientoReducido')==='1'}catch{}
  const music=new Audio(window.PACK?PACK['audio/invierno.mp3']:'audio/invierno.mp3');
  music.preload='auto';music.volume=.91*(QX.ajustes?.levels.master??100)*(QX.ajustes?.levels.music??100)/10000;
  try{music.muted=!preview&&(localStorage.getItem('qx3:mute')==='1'||localStorage.getItem('qx3:noMusic')==='1')}catch{}
@@ -125,7 +126,7 @@ QX.despedida17=async function({canvas,get,img,params}){
   <nav aria-label="Ver una escena">${chapters.map(([a,n])=>`<button data-escena="${a}">${n}</button>`).join('')}</nav>
  </div>
  <section id="carta17">
-  <div class="conf17"><div class="foto17"><div></div></div><h2 id="autor17"></h2></div>
+  <div class="conf17"><div class="foto17"><div></div><span class="foto"></span></div><h2 id="autor17"></h2></div>
   <div class="texto17"><p id="frase17" aria-live="polite"></p></div>
  </section>
  <section id="gracias17"><h2>Gracias por jugar.</h2><i></i></section>
@@ -165,6 +166,12 @@ QX.despedida17=async function({canvas,get,img,params}){
    if(op!==person){
      $('autor17').textContent=op?operator:'Verónica Soto';
      letter.classList.toggle('operador17',op);person=op
+   }
+   if(!poster&&!op){
+     const [a,b,frase]=mensajes[j]||[0,1,''];
+     const n=Math.max(0,Math.ceil((t-a)/(b-a)*frase.length));
+     QX.vero.dibujar(letter.querySelector('.foto'),{t,exp:t<5.25?'complice':'atenta',
+       gesto:'saludo',edad:t-.94,texto:frase,n,quiet})
    }
    if(j!==lastPage){
      text.textContent=j>=0?mensajes[j][2]:'';lastPage=j

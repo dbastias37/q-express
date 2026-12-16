@@ -20,6 +20,13 @@
       "para": "ambos",
       "formato": "radio",
       "expresion": "complice",
+      "gestos": [
+        ["saludo", "¡Hola!"],
+        ["no", "reclamo"],
+        ["estres", "pésima reseña"],
+        ["apuntar", "Revisa el celular"],
+        ["risa", "Ojalá"]
+      ],
       "paginas": [
         "¡Hola! Soy la Vero. Ayer una señora vino a buscar su caja. Según el sistema, ya se la habíamos entregado.",
         "Hasta teníamos su firma. Le hicimos firmar el reclamo de que nunca la recibió.",

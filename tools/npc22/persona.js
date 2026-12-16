@@ -29,8 +29,13 @@ export function speak(b,time){
   return [mix(a[1],p[1],s),mix(a[2],p[2],s),sin(t*7+.3)*smooth(t*6)*smooth((4.27-t)*3)]
 }
 export function cliente(base=0,op={}){
+  const guia=op.oficio==='vero';
+  if(guia)op={...op,oficio:'operador'};
   const profile={...perfil(+base,op.variante||0),oficio:op.oficio,medio:op.medio,lejano:op.lejano};
-  const name=op.oficio==='libreria'?'Lía':op.oficio==='operador'?profile.nombrePersonal:profile.nombre;
+  if(guia){
+    profile.guia=true;profile.pelo='#432926';profile.colores.skin='#e9a576'
+  }
+  const name=guia?'Verónica Soto':op.oficio==='libreria'?'Lía':op.oficio==='operador'?profile.nombrePersonal:profile.nombre;
   const b=profile.hombre,root=group(null,name),c={...profile.colores,perfil:profile};
   const torso=group(root,'Torso'),face=rostro(torso,b,c.skin,profile);
   if(esPersonal(c))uniforme(torso,b,c);
@@ -47,12 +52,12 @@ export function cliente(base=0,op={}){
   pack(root);
   root.scale.set(profile.ancho,profile.alto,profile.ancho).multiplyScalar(op.juego?.957:1);
 
-  function pose({time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null}={}){
+  function pose({time=0,cycle=0,walk=1,box=0,own=0,talk=0,mood=[0,0,0],look=0,sit=0,pitch=0,manos=null,apoyo=null,run=0,forward=1,side=0,carga=0,emote=null,voz=null}={}){
     const action=op.oficio==='operador'&&!carga&&!box&&!own&&!apoyo&&!manos?.[1]&&!manos?.[-1]&&emote;
     const expr=action&&expression(action);
     const t=time*TAU/18,phi=TAU*cycle,weight=box+(b?.58:.83)*own,hold=box+own+carga;
     const [happy,angry,surprised]=mood;
-    const [syll,round,beat]=speak(b,time);
+    const [syll,round,beat]=voz||speak(b,time);
     const lift=sin(2*phi-PI*.5),step=sin(phi),breath=sin(t*(b?6:7));
     const sway=(.025*step*walk+.01*(1-walk)*sin(4*t))*(b?1.16:1);
     const hips=.795+walk*(-.014+.012*lift)-weight*.014-sit*.31;

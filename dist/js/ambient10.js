@@ -641,7 +641,7 @@ function connect(ctx){
  const cache=new Map(),last=new Map();let keyNo=0;
  function sample(id){
    if(cache.has(id))return cache.get(id);
-   const times={type:.073,key:.118,step:.23,door:.51,paper:.35,open:.23,cash:.23};
+   const times={type:.073,vero:.083,key:.118,step:.23,door:.51,paper:.35,open:.23,cash:.23};
    const buffer=ctx.createBuffer(1,Math.ceil(sr*times[id]),sr),wave=buffer.getChannelData(0);
    function hit(start,duration,freq,volume,ring=0,bend=0){
      let a=0,b=0,pos=0;
@@ -657,6 +657,17 @@ function connect(ctx){
    switch(id){
      case 'type':
        hit(0,.027,3230,.19,.15);hit(.002,.041,736,.136,.54,-.42);hit(.033,.038,2180,.085,.12);break;
+     case 'vero':{
+       // Pulso de tecla amortiguado. El filtro se aplica una vez, al crear la muestra.
+       hit(0,.079,295,.052,.61,-.58);hit(.003,.047,840,.039,.09);
+       const k=1-Math.exp(-2*Math.PI*940/sr);
+       let low=0;
+       for(let n=0;n<wave.length;n++){
+         low+=k*(wave[n]-low);
+         wave[n]=low*Math.min(1,n/(sr*.0045))
+       }
+       break
+     }
      case 'key':
        hit(0,.038,2310,.18,.24);hit(.002,.074,478,.15,.55,-.24);hit(.067,.045,1510,.104,.25);break;
      case 'step': {
@@ -685,7 +696,7 @@ function connect(ctx){
  }
  function fx(id){
    const t=now()+.005;
-   const gap=id==='type'?.064:id==='step'?.175:.036;
+   const gap=id==='vero'?.075:id==='type'?.064:id==='step'?.175:.036;
    if(t-(last.get(id)??-1)<gap)return;
    last.set(id,t);
    const tone=(offset,freq,amp,len,fall=1)=>{
@@ -696,7 +707,7 @@ function connect(ctx){
      g.gain.exponentialRampToValueAtTime(.00001,start+len);
      o.onended=()=>{o.disconnect();g.disconnect()};o.start(start);o.stop(start+len+.01)
    };
-   if(['type','key','step','door','open','cash','paper'].includes(id)){
+   if(['vero','type','key','step','door','open','cash','paper'].includes(id)){
      const v=ctx.createBufferSource();v.buffer=sample(id);
      v.playbackRate.value=1+noise()*(id==='type'?.12:.065);
      if(id==='type')v.playbackRate.value+=[-.06,.04,.08,0][keyNo++%4];

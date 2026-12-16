@@ -8,7 +8,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  const line=(id,p={})=>scenes[id].paginas[0].replace(/\{(\w+)\}/g,(_,k)=>p[k]??'');
  const floor=p=>p.y>2.1?'2.º piso':'1.er piso';
  const btn=(code,text,cl='',off=false)=>'<button type="button" class="'+cl+'" data-c="'+code+'" '+(off?'disabled':'')+'>'+text+'</button>';
- const portrait=h=>'<div class="foto '+h+'" aria-label="Retrato de Vero"></div>';
+ const portrait=h=>'<span class="foto '+h+'" role="img" aria-label="Retrato de Vero"></span>';
  const getPref=key=>{try{return localStorage.getItem('qx3:'+key)==='1'}catch{return false}};
  const savePref=(k,v)=>{try{localStorage.setItem('qx3:'+k,v?'1':'0')}catch{}};
  let s,me,D=false,i=0,mode='',win=0,zoom=0,camera=null,prev='',pages=[],page=0,revealed=0,after,skip=false;
@@ -137,9 +137,16 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function paintInk(id,text,n){
    const el=$(id);if(!el?.firstElementChild)return;
    const count=Math.min(text.length,Math.max(1,Math.floor(n)));
+   if(id==='helpText09'||id==='coachText09'){
+     const host=el.closest('#tip03,.coach04')?.querySelector('.foto');
+     QX.vero?.mini(host,'atenta',text,quietMotion||movimientoReducido?text.length:count)
+   }
    if(el._shown===count)return;
    if(!instant&&count>1&&count<text.length&&performance.now()-lastSound>44){
-     fx('type');lastSound=performance.now()
+     const vero=id==='speech'||id==='helpText09'||id==='coachText09';
+     if(!vero||/[\p{L}\d]/u.test(text[count-1])){
+       fx(vero?'vero':'type');lastSound=performance.now()
+     }
    }
    el._shown=count;
    el.firstElementChild.textContent=text.slice(0,count);
@@ -156,7 +163,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    paintInk(id,job.text,n);job.done=n>=job.text.length
  }
  function radio(){
-   return '<article class="rec04"><header><span class="pulse04"></span> MENSAJE DE VERO <small>06:58</small></header><h2 class="caller07">'+portrait(page===1?'alerta':page===4?'complice':'atenta')+'Verónica Soto</h2><div class="wav04" aria-hidden="true">'+Array.from({length:47},(_,n)=>'<i style="--h:'+Math.round(20+68*Math.abs(Math.sin(n*.39)*Math.cos(n*.16)))+'%;--i:'+n+'"></i>').join('')+'</div>'+paragraph()+'<div class="track04">'+pages.map((v,j)=>'<i class="'+(j<=page?'read':'')+'"></i>').join('')+'</div></article><footer>'+btn('skip','Omitir mensaje')+btn('mute',muted?'Activar sonido':'Silenciar')+'<button id="next03" data-c="next">Siguiente</button></footer>'
+   return '<article class="rec04">'+portrait('llamada')+
+     '<div class="voz04"><h2>'+esc(words.guia.nombre)+'</h2>'+paragraph()+
+     '<div class="track04" aria-label="Mensaje '+(page+1)+' de '+pages.length+'">'+
+     pages.map((v,j)=>'<i class="'+(j<=page?'read':'')+'"></i>').join('')+'</div></div></article>'+
+     '<footer>'+btn('skip','Omitir mensaje')+btn('mute',muted?'Activar sonido':'Silenciar')+'<button id="next03" data-c="next">Siguiente</button></footer>'
  }
  function showPoint(view){
    if(QX.ajustes?.ui.hideHints){beacon.hidden=true;return}
@@ -360,7 +371,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    status()
  }
  function story(ids,next,mandatory=false){
-   pages=ids.flatMap(id=>scenes[id].paginas.map(text=>({text,cold:id==='llamada',exp:scenes[id].expresion,mandatory})));
+   pages=ids.flatMap(id=>scenes[id].paginas.map((text,j)=>({text,cold:id==='llamada',marca:scenes[id].gestos?.[j],exp:scenes[id].expresion,mandatory})));
    if(s?.one&&!s.shift&&ids[0]==='inicio_costa')pages[0].text='Hoy llegan dos retiros con quince segundos de diferencia. Tenlos listos en la mesa si la compraste.';
    if(s?.shift&&['inicio_costa','inicio_regular'].includes(ids[0])){
      const plan=QX.volumen13(s.day);
@@ -369,16 +380,43 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(ids[0]==='inicio_descarga')pages[0].text='Hay una segunda descarga a los '+s.descarga.enS+' segundos. Sigue atendiendo y ordena '+s.descarga.codigo+' cuando llegue a '+s.descarga.canal+'. Actualiza la lista y el inventario.';
    page=0;after=next;startPage()
  }
- function startPage(){elapsed=0;revealed=instant?pages[page].text.length:1;open('story');write(0)}
+ let guion,tiempoVero=0,entrada=0;
+ function startPage(){
+   const v=pages[page];
+   if(!page)tiempoVero=0;
+   guion=QX.vero.guion(v.text,v.marca,v.cold?26:u.caracteresPorSegundo);
+   entrada=v.cold&&!page&&!movimientoReducido?1.18:0;
+   elapsed=0;revealed=instant?v.text.length:1;
+   open('story');write(0)
+ }
  function write(dt){
    if(mode!=='story')return;
    const v=pages[page];
-   elapsed+=dt;
-   revealed=Math.min(v.text.length,revealed+dt*(v.cold?26:u.caracteresPorSegundo));
-   paintInk('speech',v.text,revealed);$('next03').textContent=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Volver al tutorial  ›':u.avanzar+'  ›';
-   if(v.cold&&elapsed>1.68+v.text.length/20)next();
+   elapsed+=dt;tiempoVero+=dt;
+   const lectura=Math.max(0,elapsed-entrada);
+   revealed=Math.max(revealed,guion.letras(lectura));
+   const foto=desk.querySelector('.foto');
+   if(v.cold&&(elapsed<=entrada+dt||!foto.style.transform)){
+     // Un único iris durante toda la llamada, incluso al silenciar o cambiar de página.
+     const avance=entrada?Math.min(1,elapsed/entrada):1;
+     const fase=Math.max(0,Math.min(1,(avance-.21)/.57));
+     const crece=fase*fase*(3-2*fase);
+     const copia=Math.max(0,Math.min(1,(avance-.73)/.26));
+     foto.style.opacity=String(Math.max(0,Math.min(1,(avance-.08)*14)));
+     foto.style.transform='translateY('+(19*(1-crece))+'dvh) scale('+(.015+.985*crece)+')';
+     foto.style.setProperty('--retrato',Math.min(1,crece*3));
+     desk.style.setProperty('--dialogo',copia)
+   }
+   const edad=elapsed-entrada-guion.inicio+(guion.gesto==='saludo'?.33:0);
+   QX.vero.dibujar(foto,{t:tiempoVero,exp:guion.gesto||v.exp,gesto:guion.gesto,edad,
+     texto:v.text,n:revealed,quiet:movimientoReducido});
+   paintInk('speech',v.text,revealed);
+   const label=revealed<v.text.length?u.completar:page===pages.length-1&&v.cold?'Volver al tutorial  ›':u.avanzar+'  ›';
+   const boton=$('next03');if(boton.textContent!==label)boton.textContent=label;
+   if(v.cold&&lectura>guion.duracion+1.8)next()
  }
  function next(){
+   if(elapsed<entrada)elapsed=entrada;
    if(revealed<pages[page].text.length){revealed=pages[page].text.length;write(0)}
    else{if(page+1<pages.length){page++;startPage()}else after()}
  }
@@ -545,7 +583,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    const danger=s.shift?[]:s.list.filter(o=>o.red||o.level===1);
    critical.classList.toggle('compact',!!mode);
    const criticalText=(alarm?'<div class="network03">'+alarm+'</div>':'')+danger.map(o=>'<div class="urgent '+(o.red?'red':'orange')+'">'+(showCoach()?portrait('alerta'):'')+'<b>'+line(o.red?'rojo':'naranjo',{codigo:o.code,segundos:o.seconds,limite:o.limit})+'</b></div>').join('');
-   if(criticalText!==tv){critical.innerHTML=tv=criticalText}desk.classList.toggle('withAlerts',!!criticalText);
+   if(criticalText!==tv){
+     critical.innerHTML=tv=criticalText;
+     if(danger.length&&showCoach())critical.querySelectorAll('.foto').forEach(f=>QX.vero.mini(f,'alerta'))
+   }
+   desk.classList.toggle('withAlerts',!!criticalText);
    if(mode)return;
    tip=QX.consejo(s,connection.solo,coarse);helper=sim.hints?.keys?.(tip.text)??tip.text;
    if(s.practice&&lastStage!==lesson()){if(lastStage)beep(1,820,.02,.1);lastStage=lesson()}
@@ -683,7 +725,6 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(['label16','fix16','rectify16','answer'].includes(k)){await send({op:k,k:win,code:x,x:y},k==='label16'?'close':null);return}
    if(k==='begin'){playIntro();return}
    if(k==='introVero'&&mode==='tutorial'){
-     beep(2,640,.038,.13);beep(2,805,.019,.13);
      story(['llamada'],()=>open('tutorial'));return
    }
    if(k==='guideGo'||k==='restNext'){fx('select');close();return}
@@ -851,8 +892,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  function update(dt){
    electricity?.update(dt);leanOver(dt);
    if(talk&&talk.t<1){talk.t=Math.min(1,talk.t+dt/.42);draw()}
-   if(front()&&(!movimientoReducido||recorrido?.travelling)){cinema+=dt;draw()}
+   if(front()&&mode!=='story'&&(!movimientoReducido||recorrido?.travelling)){cinema+=dt;draw()}
    if(mode==='story')write(dt);
+   if(mode==='guide11'||mode==='rest11'){
+     tiempoVero+=dt;
+     QX.vero.dibujar(desk.querySelector('.tour11 .foto'),{t:tiempoVero,exp:mode==='rest11'?'complice':'atenta',quiet:movimientoReducido})
+   }
    if(mode==='info'&&soundscape&&desk.querySelector('.album10 strong')?.textContent!==soundscape.title)render();
    const id=mode?'coachText09':'helpText09';
    if(inks[id]&&!inks[id].done)tickInk(id);

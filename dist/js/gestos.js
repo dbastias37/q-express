@@ -40,6 +40,13 @@
    }
    return {events,start,sample}
  }
+ const fade=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ function samplePose(kind,t){
+   const end=duration[kind];
+   if(!end||t<0||t>=end)return null;
+   const slow=kind==='estres';
+   return {kind,t,w:fade(t/(slow?.53:.32))*fade((end-t)/(slow?.55:.36))}
+ }
  // Interpolar entre dos envíos de la sala. Un paquete tardío no rebobina los brazos.
  function playback(O){
    let playing=[];
@@ -50,15 +57,11 @@
        return {...e,at:!reset&&last?.start===e.start?Math.min(last.at,at):at}
      })
    }
-   const fade=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
    function pose(i){
      const e=playing[i];if(!e)return null;
-     const t=(O.frame-e.at)/60,end=duration[e.kind];
-     if(t<0||t>=end)return null;
-     const slow=e.kind==='estres';
-     return {kind:e.kind,t,w:fade(t/(slow?.53:.32))*fade((end-t)/(slow?.55:.36))}
+     return samplePose(e.kind,(O.frame-e.at)/60)
    }
    return {sync,pose}
  }
- QX.gestos={duration,free,session,playback}
+ QX.gestos={duration,free,session,playback,samplePose}
 })();
