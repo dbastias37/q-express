@@ -35,38 +35,59 @@ async function run(){
    assert.equal(await cmd('begin').textContent(),'Presiona una tecla para comenzar');
    assert.equal(await p.locator('#desk03.menu :is(.brand04,.title04,em)').count(),0);
    await p.evaluate(()=>{
-       const desk=document.querySelector('#desk03');
-       new MutationObserver(()=>{
-         if(desk.classList.contains('modes')&&window.black==null){
-           window.black=getComputedStyle(document.getElementById('curtain12')).opacity
-         }
-       }).observe(desk,{attributes:true,attributeFilter:['class']})
+     window.black=false;
+     const layer=document.getElementById('curtain12');
+     function sample(){
+       if(Number(getComputedStyle(layer).opacity)>.99){window.black=true;return}
+       requestAnimationFrame(sample)
+     }
+     sample()
    });
    await key('m');await key('Enter');await modes();
-   assert.equal(await p.evaluate(()=>window.black),'1');
+   assert.equal(await p.evaluate(()=>window.black),false);
    assert.notEqual(await p.evaluate(()=>localStorage.getItem('qx3:noMusic')),'1');
-   console.log('OK · Camión, portada, tecla de música, fundido a negro y doble pulsación');
-   await key('Tab');assert.equal(await p.evaluate(()=>document.activeElement.dataset.c),'settings');
-   await key('Enter');await qp('controls').waitFor();
-   assert.equal(await p.locator('#qpTitle').textContent(),'CONFIGURACIÓN');
-   for(const c of ['play','restart','exit'])assert.equal(await qp(c).count(),0);
-   await qp('controls').click();await key('ArrowRight');await key('ArrowDown');await key('ArrowLeft');
-   for(const c of ['solo','left','right','pad'])assert(await qp(c).isVisible());
-   await qp('solo').click();await qp('bind-KeyE').click();await key('k');
-   assert.equal(await qp('bind-KeyE').locator('b').innerText(),'K');
-   await key('Escape');await key('Escape');await qp('sound').click();
-   await qp('nextSong').click();await qp('music').focus();await key('ArrowLeft');
-   await key('Escape');await qp('back').click();await modes();
-   assert.equal(await p.evaluate(()=>document.activeElement.dataset.c),'settings');
+   assert.equal(await p.locator('#desk03 .rows .command').count(),5);
+   assert.equal(await p.locator('#desk03 .line.on button').getAttribute('data-c'),'solo');
+   assert.equal(await p.locator('#flecks i').count(),28);
+   assert.equal(await p.locator('iframe').count(),0);
+   const pose=async n=>{
+     await p.waitForFunction(n=>{
+       const hero=document.querySelector('#crew img:last-child');
+       return hero?.classList.contains('p'+n)&&hero.naturalWidth>0&&
+         getComputedStyle(hero).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(hero).boxShadow==='none'
+     },n)
+   };
+   await pose(0);
+   await key('f');assert(await p.locator('#stage').evaluate(el=>el.inert));
+   await key('Escape');assert(!await p.locator('#stage').evaluate(el=>el.inert));
+   for(const n of [1,2,3,4]){await key('ArrowDown');await pose(n)}
+   console.log('OK · Portada en movimiento, doble pulsación, vitrina y cinco retratos transparentes');
+   await key('Enter');await cmd('controls').click();
+   await key('ArrowRight');await key('ArrowDown');await key('ArrowLeft');
+   await cmd('profiles').click();
+   for(const c of ['solo','left','right','pad'])assert(await cmd('perfil:'+c).isVisible());
+   await cmd('perfil:solo').click();
+   await cmd('pagina').click();await cmd('bind:KeyE').click();await key('k');
+   assert.equal(await cmd('bind:KeyE').locator('.val').innerText(),'K');
+   for(let i=0;i<3;i++)await key('Escape');
+   await cmd('audio').click();await cmd('songs').click();await cmd('nextSong').click();await key('Escape');
+   await cmd('music').focus();await key('ArrowLeft');
+   await key('Escape');await key('Escape');await modes();
+   assert.equal(await p.locator('.rows .on .command').getAttribute('data-c'),'settings');
    assert.equal(await p.locator('#game').evaluate(g=>g.inert),false);
    await cmd('tutorial').click();await cmd('introVero').click();await cmd('skip').click();
    await cmd('practice').waitFor();await key('Escape');await modes();
    await cmd('duo19').click();await p.locator('#desk03.duo19').waitFor();await key('Escape');await modes();
-   await cmd('bank').click();await cmd('corte22').waitFor();await key('Escape');await modes();
-   console.log('OK · Configuración, perfiles, controles, sonido, mensaje opcional y los tres modos');
+   await cmd('bank').click();await cmd('blackout').click();await cmd('corte22').waitFor();
+   await key('Escape');await cmd('extras').click();await cmd('libreria18').waitFor();await key('Escape');
+   await key('Escape');await modes();
+   console.log('OK · Ajustes guardados, mensaje de Vero, Dúo y pruebas del banco');
    // El mismo perfil y la misma tablilla deben seguir funcionando dentro del turno.
    await p.evaluate(()=>localStorage.setItem('qx3:soloRound11','1'));
-   await cmd('solo').click();await cmd('config16').click();await cmd('start:0').click();
+   await cmd('solo').click();await cmd('config16').click();await cmd('clock').click();await cmd('start:0').click();
+   await p.waitForFunction(()=>window.black&&getComputedStyle(document.getElementById('curtain12')).pointerEvents==='none');
+   assert.equal(await p.locator('#crew').count(),0);
+   assert(!await p.locator('body').evaluate(el=>el.classList.contains('qxVidrio')));
    await p.locator('.pauseQuick').waitFor();await key('F1');await qp('play').waitFor();
    assert.equal(await p.locator('#qpTitle').textContent(),'PAUSA');
    await qp('controls').click();assert.equal(await qp('mouse').inputValue(),'105');
@@ -77,7 +98,7 @@ async function run(){
    await p.reload();await title();
    assert.deepEqual(await p.evaluate(()=>[QX.ajustes.code('solo','KeyK'),QX.ajustes.levels.mouse,
      QX.ajustes.levels.stick,QX.ajustes.levels.music,localStorage.getItem('qx3:track')]),['KeyE',105,95,95,'1']);
-   await cmd('begin').tap();await modes();await cmd('settings').tap();await qp('back').tap();
+   await cmd('begin').tap();await modes();await cmd('settings').tap();await cmd('close').tap();
    await key('Escape');await title();
    console.log('OK · Guardado, pantalla vertical, toque y movimiento reducido');
    await p.evaluate(()=>pads.push({connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));
@@ -87,8 +108,8 @@ async function run(){
        for(let i=0;i<3;i++)await new Promise(requestAnimationFrame)
      },[n,pressed])
    };
-   await pad(0);await modes();await pad(12);await pad(0);await qp('controls').waitFor();
-   await pad(1);assert(!await p.locator('#pausa').isVisible());await modes();
+   await pad(0);await modes();await pad(12);await pad(0);await cmd('controls').waitFor();
+   await pad(1);await modes();assert(await cmd('settings').isVisible());
    assert.deepEqual(errors,[]);
    console.log('OK · Control, acceso con A, configuración con la cruceta y regreso con B')
  }finally{await browser?.close();server?.close();fs.rmSync(dir,{recursive:true,force:true})}

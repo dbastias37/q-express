@@ -22,6 +22,8 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
     campaign.pop('clientes',None)
     (root/'datos/publico.json').write_text(json.dumps(campaign,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     pack={s:data(s) if not s.endswith('.json') else json.loads((root/s).read_text(encoding='utf8')) for s in ('marca/atlas.json','marca/atlas.png','marca/nota-luz.webp','marca/manga18.webp','marca/historias18.webp','marca/kiosco18.webp','datos/jornadas.json','datos/dialogos_es_CL.json')}
+    for recurso in ['marca/logo_inverso.svg',*(f'marca/estudio-{i}.webp' for i in range(5))]:
+        pack[recurso]=data(recurso)
     for k in range(1 if final or libreria else 6):
         luz='luz'+str(k or '')
         pack[luz+'.json']=json.loads((root/(luz+'.json')).read_text(encoding='utf8'))
@@ -37,6 +39,8 @@ def standalone(meson=False,final=False,libreria=False,compacto=False):
     html=html.replace('<link rel="stylesheet" href="pausa.css">','')
     css+='\n'+(root/'hud-turno.css').read_text(encoding='utf8')
     html=html.replace('<link rel="stylesheet" href="hud-turno.css">','')
+    css+='\n'+(root/'bandas.css').read_text(encoding='utf8')
+    html=html.replace('<link rel="stylesheet" href="bandas.css">','')
     css=re.sub(r'url\(([^)]+)\)',lambda m:'url('+data(m[1],compacto and m[1]=='marca/equipo09.png')+')',css)
     html=html.replace('<link rel="stylesheet" href="interfaz.css">','<style>'+css+'</style>')
     barlow=(root/'font/barlow-condensed-OFL.txt').read_text(encoding='utf8').replace('-->', '-- >')

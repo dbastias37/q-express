@@ -120,7 +120,7 @@
      const {panel,shop}=seat.input;
      if(down&&(shop.active||panel.active)&&(split||fromPad)){
        const alt=moves[code]||code;
-       if(!shop.active&&!panel.powerActive&&cursors[i].press(alt))return;
+       if(!shop.active&&!panel.powerActive&&!panel.enBandas&&cursors[i].press(alt))return;
        code=alt
      }
      const w=seat.frame.contentWindow;
@@ -235,6 +235,15 @@
      if(menu.active){menu.pad(b.findIndex((on,n)=>on&&!was[n]),step?dir:'');return}
      if(b[9]&&!was[9]&&menu.available){menu.open(true);return}
      const {panel,shop,gestures}=player.input,inPanel=panel.active||shop.active;
+     if(panel.enBandas){
+       // Una acción por pulsación. Al capturar un botón no se activa su acción anterior.
+       const pressed=b.findIndex((on,n)=>on&&!was[n]);
+       if(panel.capturarControl(pressed))return;
+       const confirm=pressed===0||pressed===7||pressed===9;
+       const cmd=confirm?'KeyE':pressed===1?'Escape':pressed===3?'KeyF':step?dir:'';
+       if(cmd&&(panel.mode!=='menu'||confirm)){send(j,cmd,true,false,false,true);send(j,cmd,false)}
+       return
+     }
      const choosing=gestures?.pad(b,h,v),blockLook=gestures?.blockLook;
      if(inPanel){
        if(step){send(j,dir,true,false,false,true);send(j,dir,false)}

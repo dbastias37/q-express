@@ -94,6 +94,7 @@ QX.escaparate15=function(O,sim,m,persona,rig){
  }
  const parcelState=center=>({box:{w:.45},center,prop:(pos,r)=>put('carton',[pos[0],pos[1]-.135,pos[2]],r),empty:false});
  const outside=[
+   [9,-1,-2.94,15],[12,1,-2.92,43],
    [13,1,-2.31,0],[15,-1,-1.57,5],[16,1,-2.31,22],[17,-1,-1.57,28],[20,1,-2.31,34],[18,-1,-1.57,51]
  ];
  // La pala descansa junto a la caja. Primero se levanta para salvar la
@@ -162,6 +163,23 @@ QX.escaparate15=function(O,sim,m,persona,rig){
      if(pack&&u>=23.42&&u<24.22)state.receipt=ramp(u,23.42,24.22);
      if(pack&&u>=24.22)state.empty=false;
      person(pack?(j?4:22):(j?21:1),p,state)
+   }
+   // Tres visitas cortas entre los clientes que vienen a embalar.
+   // Todos usan los mismos vanos y la misma apertura de hoja que el juego.
+   const paso=[...enter,[10.35,9.05,1.57,PI],[11.29,9.05,3.05,PI],
+     [12.87,9.05,3.05,0],[13.54,9.05,2.28,PI/2],
+     [18.44,1.39,2.28,0],[20.94,1.39,-1.68,PI/2],[26.82,-8.13,-1.68]];
+   // Una visita se devuelve en el vestíbulo mientras la puerta sigue
+   // abierta. También se ve en el encuadre vertical, que sólo abarca la entrada.
+   const vuelta=[...enter.slice(0,2),[5.17,16.84,1.56,0],[5.72,16.84,1.56,0],
+     [8.15,16.84,-1.86,PI/2],[24.86,-8.19,-1.86]];
+   for(const [style,offset] of [[5,6.2],[8,13.3],[11,20.35]]){
+     const u=wrap(t-offset,28),p=follow(style===5?vuelta:paso,u,style);
+     if(!p)continue;
+     person(style,p,u>=12.82&&style===11?{box:{w:.392}}:{empty:true});
+     entry=Math.max(entry,pulse(u,2.81,3.93,5.23,6.12));
+     if(style===5)entry=Math.max(entry,pulse(u,4.62,5.18,7.75,8.65));
+     else exit=Math.max(exit,pulse(u,18.4,19.22,20.43,21.32))
    }
    for(const door of doors)gate(door,door.id==='entrada'?entry:exit);
    const right=follow(staffA,work,101),left=follow(staffB,accept,102);

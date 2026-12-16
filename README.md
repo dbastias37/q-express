@@ -4,6 +4,7 @@ Recibe el camión, atiende a los clientes y organiza los despachos a lo largo de
 
 ## Novedades del 15 de diciembre de 2026
 
+- **Menú de bandas.** La cámara pasa del letrero de Cordillera a la entrada. Los cinco retratos de Estudio acompañan la opción seleccionada y los clientes continúan entrando y saliendo del local.
 - **HUD de jornada.** La foto corresponde al modelo y al uniforme de cada operario. El rayo amarillo indica energía y el pulso coral indica estrés. Al abrir, el reloj muestra los minutos y segundos restantes. Late desde 1:30 y acelera a los 30 segundos. Con movimiento reducido solo cambia de color.
 - **Entregas.** El visto bueno muestra el prestigio del pedido y el bono individual en pesos chilenos. El retiro se acredita al entregar la caja y el envío al llegar al camión. El total de prestigio de la sucursal incluye los descuentos de la jornada.
 
@@ -38,7 +39,7 @@ En pantalla dividida, J1 usa el mouse y J2 usa el control. Si J2 juega con el te
 
 Los ensayos rápidos de Cordillera no guardan resultados ni reemplazan partidas. La sucursal ya está abierta y hay un operador frente a cada gabinete en el ensayo de dos jugadores.
 
-- En la portada, pulsa una tecla y elige **Banco libre → Probar corte de luz** para ensayar solo. Si juegan en el mismo equipo, elijan **Corte en pantalla dividida**. Esperen la entrada del primer cliente y la caída de la red.
+- En la portada, pulsa una tecla y elige **Banco libre → Corte de luz → 1 jugador** para ensayar solo. Si juegan en el mismo equipo, elijan **Pantalla dividida**. Esperen la entrada del primer cliente y la caída de la red.
 - Para jugar desde dos equipos con Node.js 20 o posterior, ejecuta **Iniciar_cooperativo.cmd** en Windows o `npm start` en la carpeta del servidor. Abre la dirección que imprime el servidor. El segundo jugador usa la dirección de red local desde el otro equipo. Entren en **Dúo → Jugar online** y compartan el código de sala. En una sala normal, el corte llega durante la atención al público con las incidencias activadas.
 - Para volver a generar la versión autónoma desde el código, ejecuta `npm run portable` con Python 3. El archivo resultante es `Q-Express.html`.
 
@@ -131,9 +132,9 @@ Pulsa un botón del control para que el navegador lo detecte. J2 puede volver al
 
 ## Portada y configuración
 
-El camión avanza sobre la barra «Enviando su pedido.» mientras se prepara la primera escena. Cuando aparece el letrero 3D de la sucursal, pulsa una tecla, haz clic o toca la pantalla. Tras un breve fundido a negro podrás elegir el modo. El mensaje de bienvenida queda en **Tutorial → Ver mensaje de Vero**. La opción del sistema para reducir movimiento detiene el camión y la cámara y omite la espera de carga simulada.
+El camión avanza sobre la barra «Enviando su pedido.» mientras se prepara la primera escena. Cuando aparece el letrero 3D de la sucursal, pulsa una tecla, haz clic o toca la pantalla. La cámara se desplaza a la vitrina. Elige una banda con ↑ y ↓, confirma con Enter o A y vuelve con Esc o B. Usa ← y → o los botones − y + para ajustar los valores. Con **F** o **Ver vitrina** puedes ocultar el menú temporalmente. Al iniciar la jornada la imagen se funde a negro. El mensaje de bienvenida queda en **Tutorial → Mensaje de Vero**. La opción del sistema para reducir movimiento detiene el camión y la cámara y omite la espera de carga simulada.
 
-Abre **Configuración** en la esquina superior derecha del selector de modos. También puedes pulsar **Tab** y **Enter** al entrar. La tablilla comparte con la pausa la sensibilidad, las teclas de cada jugador, los botones del control, las pistas y los volúmenes. Los cambios se guardan en el navegador. Usa **Esc** para volver sin iniciar una partida.
+La última banda del menú es **Configuración**. También puedes pulsar **Tab** y **Enter** al entrar. Los controles, la sensibilidad, las pistas y los volúmenes se comparten con la tablilla de pausa. **Movimiento** permite reducir las animaciones del menú. Los cambios se guardan en el navegador. Usa **Esc** para volver sin iniciar una partida.
 
 Con Playwright instalado, ejecuta `node pruebas/navegadorInicio.cjs` para comprobar el recorrido. Añade `Q-Express.html` como argumento para probar la versión sin conexión.
 
@@ -143,7 +144,7 @@ Las seis sucursales mantienen las tres tiendas de la versión 18. Puedes visitar
 
 ## Una visita a la librería
 
-En **Banco libre**, elige una sucursal y pulsa **Librería**. Aparecerás en la vereda con $40.000 de prueba. También puedes abrir la [visita directa a Cordillera](http://localhost:8080/?banco=1&libreria=1) al ejecutar el servidor. En Cordillera encontrarás el local a la derecha de OCHO. En las demás sucursales busca el letrero verde con un libro abierto en la galería de enfrente.
+En **Banco libre**, elige una sucursal y pulsa **Más pruebas → Librería**. Aparecerás en la vereda con $40.000 de prueba. También puedes abrir la [visita directa a Cordillera](http://localhost:8080/?banco=1&libreria=1) al ejecutar el servidor. En Cordillera encontrarás el local a la derecha de OCHO. En las demás sucursales busca el letrero verde con un libro abierto en la galería de enfrente.
 
 Lía te recibe al entrar. Los nueve títulos a la venta están al fondo, con los mangas a la izquierda, los libros al centro y las revistas a la derecha. Acércate y apunta a la portada que te interesa. Pulsa **E** para revisar el ejemplar. Puedes girarlo, acercarlo y leer la reseña del reverso. **Volver** cancela sin cobro. **Comprar** o una segunda pulsación de **E** confirma el pago.
 
@@ -167,7 +168,7 @@ Con Node.js 20 o posterior, desde la raíz del repositorio, ejecuta `npm start`.
 
 - [Jugar](http://localhost:8080/) permite iniciar la campaña, hacer la inducción o entrar en Dúo.
 - [Ver el final](http://localhost:8080/?final=prueba) abre la página de prueba sin crear sala ni escribir en la partida. El botón **Ver el final** inicia la música. También puedes saltar a la carta, el homenaje, la fachada de Cordillera o los créditos.
-- [Banco libre](http://localhost:8080/?laboratorio=1) permite visitar cualquiera de las seis sucursales, probar un día específico y volver a ver el final. **Recorrer sin reloj** empieza en la vereda. **Probar jornada completa** habilita el turno con o sin incidencias.
+- [Banco libre](http://localhost:8080/?laboratorio=1) permite visitar cualquiera de las seis sucursales, probar un día específico y volver a ver el final. **Recorrido libre** empieza en la vereda. **Probar jornada completa** habilita el turno con o sin incidencias.
 - [Pudahuel, día 7](http://localhost:8080/?sede=5&visita=41&modo=full&casos=1&nivel=normal) abre una prueba independiente. Al marcar la salida verás la boleta de la prueba. El cierre narrativo se dispara al aprobar la última jornada de campaña.
 - Para jugar sin conexión, abre **Q-Express.html** en un navegador con WebGL. La copia del repositorio comprime los mapas de luz de las seis sucursales a su resolución original. Puedes regenerarla con Python 3 y FFmpeg mediante `npm run portable -- --compacto`. Para crear la copia con los mapas sin pérdida, basta con Python 3 y `npm run portable`. El servidor y Render utilizan directamente los archivos originales de `dist/`.
 

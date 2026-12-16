@@ -88,3 +88,7 @@ Los [modelos de clientes y personal](tools/npc22/README.md), sus gestos y los 20
 La nota manuscrita de la puerta del tablero se creó con la herramienta de generación de imágenes de ChatGPT. La versión optimizada se guarda en `dist/marca/nota-luz.webp`. El motor 3D dibuja la caja, los ocho fusibles, la mano, la palanca y los indicadores. Para que la etiqueta coincida con el cálculo del circuito, `dist/js/tablero.js` toma los colores y símbolos de `dist/js/energia.js`.
 
 Las diez composiciones nuevas se suman a las cuatro originales de `dist/js/ambient10.js`. El navegador sintetiza los catorce temas durante la partida. El epílogo conserva su propia grabación, `dist/audio/invierno.mp3`.
+
+## Portada de Cordillera y menú de bandas
+
+Las cinco imágenes transparentes de Estudio, de `dist/marca/estudio-0.webp` a `dist/marca/estudio-4.webp`, son renders en Blender de los operarios de Q-Express. Se conservan las mallas y las poses articuladas del juego. La tipografía de las bandas se distribuye en `dist/font/bandas.woff` con la licencia de Barlow Condensed incluida en la carpeta de fuentes. La sucursal se dibuja con el motor de juego y los recorridos de `dist/js/vitrina15.js`. El menú comparte el lienzo de la partida.

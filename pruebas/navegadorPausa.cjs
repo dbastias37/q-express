@@ -30,7 +30,7 @@ async function run(){
      await p.evaluate(n=>pads[0].buttons[n].pressed=false,n);await frames()
    };
    await p.goto(url+'?inicio=1&escala=.45');await ready();
-   await menu('solo');await menu('config16');await menu('start:0');await p.locator('.pauseQuick').waitFor();
+   await menu('solo');await menu('config16');await menu('start:1');await p.locator('.pauseQuick').waitFor();
    await frames();await key('Escape');await p.locator('#pausa').waitFor();
    assert.equal(await qp('play').evaluate(b=>b.classList.contains('qp-on')),true);
    await qp('controls').hover();assert(await qp('controls').evaluate(b=>b.classList.contains('qp-on')));
