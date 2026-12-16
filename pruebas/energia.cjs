@@ -34,6 +34,38 @@ function solution(e,ids=[],value=10){
  console.log('OK · 1000 retos resolubles y cronología de las cuatro operaciones')
 }
 {
+ const nums=[4,2,5,7],empty=Object.freeze(E.bank().slots);
+ for(const [id,expected] of [[0,14],[2,6],[4,2.5],[6,40]]){
+   const reading=E.meter(nums,empty,0,id);
+   assert.equal(reading.current,10);
+   assert.equal(reading.preview,expected)
+ }
+ const ids=[0,4,6,2],steps=[10,14,7,35,28],b=E.bank(),e={nums,goal:28};
+ for(const [at,id] of ids.entries()){
+   const before=E.meter(nums,b.slots,at,id);
+   assert.equal(before.current,steps[at]);
+   assert.equal(before.preview,steps[at+1]);
+   assert.equal(E.result(nums,b.slots),null);
+   assert(!E.valid(e,b));
+   b.slots[at]=id;
+   assert.equal(E.meter(nums,b.slots).current,before.preview)
+ }
+ assert(E.valid(e,b));assert.equal(E.meter(nums,b.slots,0,1).preview,null);
+ b.slots[1]=null;
+ const bridge=E.meter(nums,b.slots,1,4);
+ assert.equal(bridge.current,14);assert.equal(bridge.preview,28);
+ assert.deepEqual(b.slots,[0,null,6,2]);assert(!E.valid(e,b));
+ for(const [at,id] of [[1,0],[1,undefined],[2,4],[1,8]])assert.equal(E.meter(nums,b.slots,at,id).preview,null);
+ b.slots[0]=null;
+ assert.equal(E.meter(nums,b.slots,1,4).preview,null);
+ assert.equal(E.meter(nums,b.slots,0,0).preview,14);
+ const third=E.meter([3,9,4,7],[4,null,null,null],1,6);
+ assert.equal(E.display(third.current),'3.33');assert.equal(third.preview,30);
+ assert.equal(E.meter([6,4,5,7],[2,null,null,null],1,3).preview,0);
+ assert.equal(E.meter([9,8,5,7],[2,null,null,null],1,3).preview,-7);
+ console.log('OK · Acumulado, cuatro colores, huecos, piezas agotadas y previa sin redondeo intermedio')
+}
+{
  const g=make(),s=g.state,e=s.power;
  const send=(k,x,data,pass=true)=>{
    const r=g.command(k,act(e,k,x,data));assert.equal(r.ok,pass,x+' · '+r.msg);return r

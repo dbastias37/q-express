@@ -18,9 +18,9 @@ const seconds=(s,end)=>Math.max(0,Math.ceil((end-s.clock)/(1000*s.speed)));
 const bank=()=>({slots:[null,null,null,null],user:null,pulled:null,latched:false});
 // Fracciones exactas. Una coincidencia por redondeo nunca activa el relé.
 // El ID físico de cada cartucho (0 a 7) determina su operación.
-function result(nums,ids){
+function calculate(nums,ids,end){
  let n=10,d=1;
- for(let j=0;j<4;j++){
+ for(let j=0;j<end;j++){
    const a=nums[j],id=ids[j];
    if(id==null)return null;
    switch(id>>1){
@@ -32,6 +32,21 @@ function result(nums,ids){
  }
  return n/d
 }
+// Sólo un circuito completo puede activar el relé. El visor puede leer un tramo.
+function result(nums,ids){return calculate(nums,ids,4)}
+function meter(nums,ids,at,id){
+ const gap=ids.indexOf(null);
+ const current=calculate(nums,ids,gap<0?4:gap);
+ const reading={current,gap,at,id,preview:null};
+ if(gap<0||at!==gap||!Number.isInteger(id)||id<0||id>7||ids.includes(id))return reading;
+ // Una pieza intermedia puede volver a conectar varias operaciones ya instaladas.
+ const trial=ids.slice();
+ trial[at]=id;
+ const next=trial.indexOf(null);
+ reading.preview=calculate(nums,trial,next<0?4:next);
+ return reading
+}
+const display=n=>n==null?'-':String(Number.isInteger(n)?n:+n.toFixed(2));
 function valid(e,b){return result(e.nums,b.slots)===e.goal}
 function puzzle(previous,random=Math.random){
  // Construir por recorrido. Al menos una división exacta y un producto.
@@ -198,5 +213,5 @@ function spawn(k){
  const m=sites[k];
  return {x:m.x+Math.sin(m.rot)*1.17,y:k?2.88:0,z:m.z+Math.cos(m.rot)*1.17,yaw:m.rot,pitch:0}
 }
-QX.energia={spawn,sites,colors,symbols,names,verbs,openMs,syncMs,off,boot,stunned,duration,seconds,bank,result,valid,puzzle,fresh,tick,boundary,nearFace,panel,sequential,action,block}
+QX.energia={spawn,sites,colors,symbols,names,verbs,openMs,syncMs,off,boot,stunned,duration,seconds,bank,result,meter,display,valid,puzzle,fresh,tick,boundary,nearFace,panel,sequential,action,block}
 })();

@@ -9,6 +9,8 @@ const rx=i=>-.291+.083*i;
 const indicador={dx:(xs[1]-xs[0])/2,luzY:.209,baseZ:-.0625,visorY:.272,frenteZ:-.0425};
 const panel='#dc872d',cream='#e5e1ce',edge='#b0aca0',metal='#b3c1c4',ink='#1e2b30',black='#11181b';
 const amber='#ffbb35',green='#64ff9c',red='#ff493e',ivory='#fff8dc';
+const tones=[green,red,black,'#e1f7ff',amber];
+const gauges={x:.219,actual:.241,previa:.139,meta:.037};
 const area=(key,...box)=>QX.regiones['elec'+key]=box;
 function paper(c,x,y,w,h,color){
  c.fillStyle=color;c.fillRect(x,y,w,h)
@@ -71,7 +73,13 @@ QX.rotulosEnergia=img=>{
    label(c,'T A B L E R O   G E N E R A L',863,49,'bold 26px Arial',ivory,'right');
    label(c,'S E R I E   /   Q X – 0 4',863,91,'bold 26px monospace',amber,'right')
  });
- for(let j=0;j<3;j++)for(let i=0;i<12;i++)draw('d'+j+'_'+i,i*74,1060+j*116,64,106,c=>digit(c,i,[green,red,black][j],j===2?green:black));
+ // Los dos juegos de dígitos nuevos caben bajo los símbolos en el mismo atlas.
+ tones.forEach((col,j)=>{
+   for(let i=0;i<12;i++){
+     const x=j<3?i*74:1504+i%6*74,y=j<3?1060+j*116:714+(j-3)*224+Math.floor(i/6)*112;
+     draw('d'+j+'_'+i,x,y,64,106,c=>digit(c,i,col,j===2?green:black))
+   }
+ });
  for(let i=0;i<4;i++){
    draw('op'+i,1504+i*133,501,124,124,c=>{
      paper(c,0,0,124,124,E.colors[i]);
@@ -81,9 +89,11 @@ QX.rotulosEnergia=img=>{
      paper(c,0,0,124,72,'#f3eed7');label(c,'F0'+(i+1),62,39,'bold 53px monospace',ink,'center')
    })
  }
- const words=['RED','CIRCUITO','RESULTADO','META','REARME','PASO A PASO','ENTRADA   10','FUSIBLES DE REPUESTO','BODEGA    /    01','DESPACHO    /    02','SINCRONÍA','OTRO PISO'];
+ const words=['PREVIA','CIRCUITO','ACTUAL','META','REARME','PASO A PASO','ENTRADA   10','FUSIBLES DE REPUESTO','BODEGA    /    01','DESPACHO    /    02','SINCRONÍA','OTRO PISO'];
  words.forEach((word,i)=>draw('w'+i,(i%3)*675,1420+Math.floor(i/3)*107,663,97,c=>{
-    paper(c,0,0,663,97,ink);label(c,word,332,53,'bold 65px Arial','#f5f1df','center',618)
+    const gauge=i===0||i===2||i===3;
+    paper(c,0,0,663,97,ink);
+    label(c,word,332,gauge?52:53,gauge?'bold 88px Arial':'bold 65px Arial',i===0?amber:'#f5f1df','center',618)
  }));
  draw('tag',909,1166,973,214,c=>{
    paper(c,0,0,973,214,'#eeeddb');paper(c,6,6,961,8,ink);paper(c,6,200,961,8,ink);
@@ -150,13 +160,13 @@ QX.partes.push(o=>{
      art('f'+j,x,.0,-.048,.061,.028);
      if(j<3)box(cx,.116,-.053,.041,.009,.012,'#c99356','metal')
    }
-   // Un mismo instrumento muestra el resultado y la referencia invertida.
+   // Tres lecturas simultáneas fuera del recorrido del guante.
    box(.222,.151,-.072,.201,.325,.057,ink,'metal',.009);
-   box(.222,.198,-.04,.185,.095,.016,black,'mat',.003);
-   text(2,.222,.276,-.041,.154,.029);
-   text(3,.222,.115,-.04,.091,.026);
-   box(.222,.049,-.034,.162,.076,.01,green,'light',.004);
-   for(const x of [.137,.307])for(const y of [.299,.003])stud(x,y,-.043,.005);
+   for(const [y,label] of [[gauges.actual,2],[gauges.previa,0],[gauges.meta,3]]){
+     text(label,.222,y+.051,-.041,.155,.030);
+     box(gauges.x,y,-.041,.175,.066,.008,label===3?green:black,label===3?'light':'mat',.003)
+   }
+   for(const x of [.137,.307])for(const y of [.299,-.002])stud(x,y,-.043,.005);
    // Señalización y bornes.
    box(-.12,-.132,-.077,.424,.197,.047,'#333e3e','metal',.008);
    art('tag',-.12,-.081,-.052,.387,.080);
@@ -246,8 +256,10 @@ QX.partes.push(o=>{
    for(const [k,w,h] of [['spare',.078,.144],['pull',.207,.292]])
      make(k+tone,()=>trim(0,0,0,w,h,.0045,.005,col,'light'))
  }
- for(let j=0;j<3;j++)for(let i=0;i<12;i++)make('d'+j+'_'+i,()=>art('d'+j+'_'+i,0,0,0,.031,.052));
- make('dot',()=>tube([0,0,0],[0,0,.001],.0036,red,'light',8));
+ tones.forEach((col,j)=>{
+   for(let i=0;i<12;i++)make('d'+j+'_'+i,()=>art('d'+j+'_'+i,0,0,0,.031,.052));
+   make('dot'+j,()=>tube([0,0,0],[0,0,.001],.0036,col,'light',8))
+ });
  // La malla articulada comparte el molde del personaje con libros y cajas.
  if(QX.figuras22?.prepare)make('glove',()=>{}).articulado=true;
  else grip(o,make)
@@ -375,7 +387,7 @@ QX.cajaElectrica=(O,sim)=>{
      }
      if(!power)return;
      const b2=power.boards[1-k],ok=E.valid(power,b);
-     const missing=b.slots.indexOf(null);
+     const reading=(local&&live&&ui.meter)||E.meter(power.nums,b.slots);
      const ready=E.valid(power,b2);
      const sync=latched||b.pulled!=null;
      const pulling=local&&ui.motion?.kind==='pull'&&ui.frame-ui.motion.start>100;
@@ -391,7 +403,7 @@ QX.cajaElectrica=(O,sim)=>{
        const w=.034*scale,len=str.length-(str.includes('.')?.64:0);
        let start=x-len*w*.5;
        for(const d of str){
-         if(d==='.'){put('dot',start+w*.18,y-.023*scale,z);start+=w*.36;continue}
+         if(d==='.'){put('dot'+style,start+w*.18,y-.023*scale,z,0,0,scale);start+=w*.36;continue}
          put('d'+style+'_'+(d==='-'?10:Number(d)),start+w/2,y,z,0,0,scale);
          start+=w
        }
@@ -406,10 +418,13 @@ QX.cajaElectrica=(O,sim)=>{
        led(cx,indicador.luzY,indicador.baseZ,color);
        if(warn&&color==='red')put('slotWarn',x)
      }
-     const value=E.result(power.nums,b.slots);
-     const str=value==null?'---':Number.isInteger(value)?String(value):String(+value.toFixed(2));
-     number(str,.222,.197,-.030,ok?0:1,Math.min(1.18,4.6/str.length));
-     number(String(power.goal),.222,.049,-.027,2,1.12);
+     const gauge=(value,y,style)=>{
+       const str=E.display(value);
+       number(str,gauges.x,y,-.035,style,Math.min(1,4.65/(str.length-(str.includes('.')?.64:0))))
+     };
+     gauge(reading.current,gauges.actual,reading.gap>=0?3:ok?0:1);
+     gauge(reading.preview,gauges.previa,4);
+     gauge(power.goal,gauges.meta,2);
      for(let j=0;j<8;j++){
        if(gestureNow?.id===j||local&&ui.held===j)continue;
        const index=b.slots.indexOf(j);
@@ -418,7 +433,8 @@ QX.cajaElectrica=(O,sim)=>{
      if(!local||!live||open<.79)return;
      const fade=sim.reducirMovimiento||Math.sin(ui.frame/201)>.06?'':'Low';
      if(ui.row===0){
-       for(const j of [2*ui.pick,2*ui.pick+1])if(!b.slots.includes(j))put('spare'+fade,rx(j),-.365,.015)
+       for(const j of [2*ui.pick,2*ui.pick+1])if(!b.slots.includes(j))put('spare'+fade,rx(j),-.365,.015);
+       if(reading.preview!=null)put('slotLow',xs[reading.at])
      }else if(ui.cursor===4)put('pull'+fade,.222,-.158,-.011);
      else if(ui.warn!==ui.cursor||ui.frame>=ui.until)put('slot'+fade,xs[ui.cursor]);
      if(gestureNow){

@@ -60,7 +60,11 @@ Busca el gabinete con el triángulo amarillo. En Bodega está junto al lugar del
 | Volver a la bandeja | ↓ | S | ↓ |
 | Devolver lo que tienes en la mano o salir | Esc | Esc | Retroceso |
 
-Parte de **10** y avanza de izquierda a derecha. Cada fusible aplica su operación al valor acumulado usando **la cifra que está sobre la luz a su derecha**. Al seleccionar una ranura se resaltan juntos la ranura y su visor. Los rojos suman, los negros restan, los celestes dividen y los naranjos multiplican. Hay dos de cada color. Puedes retirar una pieza y volver a colocarla. Las divisiones conservan la precisión interna aunque la pantalla acorte los decimales.
+Parte de **10** y avanza de izquierda a derecha. Cada fusible aplica su operación usando **la cifra que está sobre la luz a su derecha**. La ranura y su cifra se resaltan juntas. Los rojos suman, los negros restan, los celestes dividen y los naranjos multiplican. Hay dos de cada color.
+
+El visor **Actual** muestra el acumulado hasta la primera ranura vacía. Recorre los colores de la bandeja para ver en **Previa** cuánto te quedaría antes de tomar la pieza. Si la primera cifra es 4, con el rojo verás **10 + 4 → 14** y con el negro **10 − 4 → 6**. Al colocar el fusible se actualiza el acumulado. Intenta llegar a la **Meta** con las cuatro piezas.
+
+Si retiras un fusible del medio, la previa incluye las piezas que volverían a conectarse al llenar el hueco. Una raya indica que no hay una operación disponible para esa selección. Las divisiones conservan su precisión aunque el visor muestre solo dos decimales.
 
 Al llenar las cuatro ranuras se selecciona la palanca. Si quieres probarla antes, sube a las ranuras y avanza hasta el extremo derecho. Si falta una pieza, su ranura parpadea. El resultado se pone verde cuando coincide con la meta del recuadro invertido. El testigo **Otro piso** muestra si tu compañero lo logró.
 

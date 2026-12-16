@@ -1,5 +1,5 @@
-// La interfaz de emergencia sólo muestra el tiempo y las teclas. El tablero
-// existe en el mundo y la cámara viaja hasta él sin mover al personaje.
+// El tablero existe en el mundo. Cada cámara conserva su propia selección y
+// sólo envía la colocación al confirmar, nunca al recorrer la bandeja.
 (()=>{
 'use strict';
 const E=QX.energia;
@@ -107,7 +107,29 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  const heldAt=()=>[QX.ranurasTablero[ui.cursor],-.091,.135];
  const motion=(kind,id,at,length,origin)=>ui.motion={kind,id,at,length:sim.reducirMovimiento?1:length,start:ui.frame,from:origin};
  const trigger=(x,data={})=>send({op:'power',x,serial:s.power.serial,k:ui.index,...data});
- const available=type=>[type*2,type*2+1].find(v=>!board().slots.includes(v));
+ function trayChoice(slots){
+   const id=[2*ui.pick,2*ui.pick+1].find(v=>!slots.includes(v));
+   const at=slots[ui.cursor]===null?ui.cursor:slots.indexOf(null);
+   return {id,at}
+ }
+ function readMeter(){
+   const {slots}=board();
+   const choice=ui.row===0?trayChoice(slots):ui.motion?.kind==='place'?ui.motion:{at:ui.cursor,id:ui.held};
+   return E.meter(s.power.nums,slots,choice.at,choice.id)
+ }
+ function operation(){
+   const {current,preview,at,id,gap}=ui.meter;
+   const symbol=E.symbols[id>>1];
+   if(preview==null){
+     if(board().slots[at]!=null)return symbol+' · Ocupada';
+     return symbol+' · Falta F0'+(gap+1)
+   }
+   const step=symbol+' '+s.power.nums[at];
+   const format=n=>E.display(n).replace('.',',');
+   // Al cerrar un hueco, la previa incluye el resto del tramo, no sólo este paso.
+   if(board().slots[at+1]!=null)return step+' en F0'+(at+1)+' · Quedaría en '+format(preview);
+   return format(current)+' '+step+' → '+format(preview)
+ }
  function notice(text,ms=1800){ui.notice=text;ui.until=ui.frame+ms}
  function reset(){
    ui.motion=null;ui.held=null;ui.warn=null;ui.pick=0;ui.cursor=0;ui.row=0;ui.until=0;
@@ -158,8 +180,13 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    if(ui.frame<ui.until)return ui.notice;
    if(b.pulled!=null)return 'Palanca abajo · Falta el otro piso';
    if(!e.sequential&&partner.pulled!=null)return '¡Ahora! Baja tu palanca';
-   if(ui.held!=null)return E.names[ui.held>>1]+'  '+E.symbols[ui.held>>1]+'   ·   Ranura '+(ui.cursor+1)+'   ·   '+keyName('E')+' colocar';
-   if(ui.row===0)return (seat&&seat.i===0?'A D   ':'← →   ')+E.names[ui.pick]+'   '+E.symbols[ui.pick]+'   ·   '+keyName('E')+' tomar   ·   ↑ ranuras';
+   if(ui.held!=null)return E.names[ui.held>>1]+' · '+operation()+' · Ranura '+(ui.cursor+1)+(b.slots[ui.cursor]==null?' · '+keyName('E')+' colocar':'');
+   if(ui.row===0){
+     const keys=(seat&&seat.i===0?'A D   ':'← →   ')+E.names[ui.pick]+' · ';
+     if(ui.meter.gap<0)return 'Tablero lleno · ↑ ranuras para retirar';
+     if(ui.meter.id==null)return keys+'Sin repuestos · ↑ ranuras';
+     return keys+operation()+' · '+keyName('E')+' tomar · ↑ ranuras'
+   }
    if(ui.cursor===4)return (ok&&!e.sequential?(E.valid(e,partner)?'Ambos listos · ¡Juntos!':'Falta el otro piso'):'Palanca')+'   ·   '+keyName('E')+' bajar   ·   ↓ bandeja';
    return 'Ranura '+(ui.cursor+1)+'   ·   '+(b.slots[ui.cursor]!=null?keyName('E')+' retirar   ·   ':'')+'↓ bandeja   ·   → palanca'
  }
@@ -184,6 +211,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
      }
    }
    let message='';
+   ui.meter=focused&&outage?readMeter():null;
    if(focused)message=hint()+'   ·   '+keyName('Esc')+(ui.held!=null?' devolver':' salir');
    else if(pc||film)message=keyName('Esc')+' volver al trabajo';
    else if(outage&&!mode()){
@@ -232,11 +260,10 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
      ui.row=up?1:0;fx('key')
    }else if(confirm){
      if(!ui.row){
-       const id=available(ui.pick);
+       const {id,at}=trayChoice(b.slots);
        if(id===undefined){notice('No quedan fusibles de ese color');fx('error');return}
-       const empty=b.slots.indexOf(null);
-       if(empty<0){ui.row=1;ui.cursor=0;notice('Retira una pieza para cambiarla');return}
-       if(ui.cursor>3||b.slots[ui.cursor]!=null)ui.cursor=empty;
+       if(at<0){ui.row=1;ui.cursor=0;notice('Retira una pieza para cambiarla');return}
+       ui.cursor=at;
        ui.held=id;ui.row=1;motion('pick',id,ui.cursor,485);fx('key')
      }else if(ui.cursor===4){
        const missing=b.slots.indexOf(null);
