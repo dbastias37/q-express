@@ -21,11 +21,13 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    document.body.classList.add('demo05')
  }
  const drawables=scene.actores.filter(t=>t.copies&&t.key.startsWith("o5"));
+ const hands=[null,null];
  const samples=new Map(),previous=new Map(),falls=new Map();
  const base=(p,g)=>p.toy?(g.open?(p.family===0?.094:p.h*1.13):p.tall):!ice(p)?p.h:g.empty?.104:g.open?.155:p.h;
+ let lockerParts=null;
  const project=(key,xyz,yaw=0,pitch=0,hand=false)=>{
    const [x,y,z]=xyz,j={tx:x,tz:z,door:{y},cos:cos(yaw),sin:sin(yaw),pitch,hand,visible:true,radius:.43};
-   O.actors['o5'+key].copies.push(j);return j
+   lockerParts?.push(j);O.actors['o5'+key].copies.push(j);return j
  };
  const basis=(v,yaw,pitch)=>{
    const [x,y,z]=v,w=z*cos(pitch)+y*sin(pitch);
@@ -85,7 +87,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    }
    Object.assign(sample,{xyz,yaw,pitch,velocity})
  }
- let inspection=null,drag=null,card='',hud='',t=0,prevTime=0,animation=null,redrawAt=0;
+ let inspection=null,drag=null,card='',hud='',t=0,prevTime=0,redrawAt=0;
  const game=$('game');
  game.insertAdjacentHTML('beforeend',`<section id="vitals05" hidden></section>
  <aside id="lia18" hidden><b>Lía · Para el que lee</b><span>¡Hola! Recién llegamos al barrio. Pasa a mirar lo que trajimos. ¡Ojalá encuentres algo que te guste!</span></aside>
@@ -105,6 +107,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  const librera=QX.libreraNPC(O,sim);
  const reader=QX.lector18({game,life,state,sim,clear,dirty,foley,avisar,inhibited,send});
  const pocket=()=>{const l=life();if(!l||inhibited()||wheel.active||inspection||reader.active)return;
+   if(l.offhand)return send('swap',l.held,null,{otherKey:l.offhand.key});
    if(l.held&&!Lib.is(l.held)||busy())return avisar('Deja primero lo que llevas en la mano');
    if(l.book||Lib.is(l.held))send('bag',l.held||l.book)
  };
@@ -123,14 +126,16 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  }
  const aim=()=>{
    if(inhibited())return;
-   const g=life()?.held;
-   if(g)return {g,kind:'hand'};
-   if(busy())return;
-   const found=T.nearby(sim,a,state().goods);
-   if(found)return {g:found,kind:'pick'};
+   const s=state(),l=life(),g=l?.held;
+   if(!s||busy())return;
+   const hand=g&&{g,kind:'hand'};
+   if(g&&(g.empty||g.broken||s.boardOwner===s.i||T.nearby(sim,a,T.bins,true)))return hand;
+   const found=T.nearby(sim,a,s.goods);
+   if(found&&!l.offhand)return {g:found,kind:'pick'};
    const id=T.aim(sim,a);
-   if(id!=null&&state()?.frenzy&&state().clock>=state().frenzy.prep)return;
-   if(id!=null)return {g:{id,open:false,empty:false,...catalogo[id].readable&&Lib.fresh(catalogo[id])},kind:'buy'}
+   if(id==null||s.frenzy&&s.clock>=s.frenzy.prep||g&&(chosen(catalogo[id])!=null||g.id===id&&J.toy(g)))return hand;
+   if(l.offhand)return {...hand,full:true};
+   return {g:{id,open:false,empty:false,...catalogo[id].readable&&Lib.fresh(catalogo[id])},kind:'buy'}
  };
  function pieceName(g){
    const p=catalogo[g.id];
@@ -140,6 +145,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  async function send(k,g,finger,extra={}){
    if(k==='buy'&&chosen(catalogo[g.id])!=null){avisar(giftNote(catalogo[g.id]));return}
    const cmd={op:'shop',k,id:g.id,key:g.key,finger,...extra};
+   if(k==='buy'||k==='pick')cmd.otherKey=life()?.held?.key;
    const unwrap=k==='use'&&J.toy(g)&&!g.open;
    if(mission){const r=await panel.shop(cmd);dirty();return r}
    else{
@@ -150,7 +156,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
        else if(['page','ink','read'].includes(k)){if(msg)avisar(msg,'ok')}
        else if(k==='discard'){foley('apoyo',0);avisar(msg)}
        else if(k==='place')foley('apoyo',catalogo[g.id].grams*.001);
-       else if(k==='pick'||k==='equip')foley('tomar');
+       else if(k==='pick'||k==='equip'||k==='swap')foley('tomar');
        else if(J.toy(g)){if(msg)avisar(msg);foley(unwrap?'papel':catalogo[g.id].type,g.finger||0)}
        else{avisar(msg);foley(ice(catalogo[g.id])?(g.empty?'helado':'papel'):catalogo[g.id].type)}
      dirty();return {ok:true,msg}
@@ -167,14 +173,16 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  }
  function select(fallback){
    if(inhibited()||inspection||wheel.active||reader.active)return null;
-   if(fallback?.kind?.startsWith('locker')||fallback?.kind==='cierre'||fallback?.kind==='confirm'){holdKey=null;return fallback}
+   if(fallback?.kind?.startsWith('locker')||fallback?.kind==='cartel'||fallback?.kind==='cierre'||fallback?.kind==='confirm'){holdKey=null;return fallback}
    const v=aim();
    if(!v)return fallback;
    const {kind,g}=v,p=catalogo[g.id],make=(k,label,detail='')=>({kind:'shop',label,detail,run:()=>send(k,g)});
+   const swap=life().offhand?(coarse?'Toca Cambiar de mano':'B para cambiar de mano'):null;
+   if(v.full)return {kind:'shop',label:'Ambas manos ocupadas',detail:'Aparta la vista del estante para usar la compra',run:()=>avisar('Guarda o deja una compra para tomar otra')};
    if(kind==='pick')return make('pick','Recoger '+pieceName(g),gifts()?'Tu muestra gratis':'Ya pagado');
    if(kind==='buy'){
      if(p.readable)return {kind:'shop',label:'Ver '+p.name,detail:gifts()?giftNote(p):QX.clp(p.price)+' · Confirma en la ficha',run:inspect};
-     if(!gifts())return make('buy','Comprar '+p.name+' · '+QX.clp(p.price),'Se descuenta al tomar');
+     if(!gifts())return make('buy','Comprar '+p.name+' · '+QX.clp(p.price),life().held?'Tomar en la mano izquierda':'Se descuenta al tomar');
      if(chosen(p)!=null)return {kind:'shop',label:'Inspeccionar '+p.name,detail:giftNote(p),run:inspect};
      return make('buy','Elegir '+p.name+' gratis','Uno por tienda')
    }
@@ -183,12 +191,12 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    if(place)return make('place',place.floor?'Soltar en el suelo':'Dejar en el mesón','Puedes recogerlo después');
    if((fallback?.kind==='door'||/^(Abrir|Cerrar) (entrada|salida|personal|despacho|baño)/.test(fallback?.label))&&Math.abs(a.pitch)<.64)return fallback;
    if(a.pitch<-.66&&T.aim(sim,a)==null)return {kind:'shop',label:'Busca un espacio libre',detail:'Apunta más lejos de tus pies',run:()=>avisar('Apunta a un mesón o al suelo despejado')};
-   if(p.readable)return {kind:'shop',label:verbs(g),detail:'B para guardar · Mira abajo para dejarlo',run:()=>read(g)};
+   if(p.readable)return {kind:'shop',label:verbs(g),detail:swap||'B para guardar · Mira abajo para dejarlo',run:()=>read(g)};
    if(g.broken)return {kind:'shop',label:'Se rompió',detail:'Apunta a un basurero o déjalo',run:()=>avisar('El juguete ya no tiene usos')};
-   if(p.toy)return make('use',verbs(g),gifts()?(coarse?'Bolsillo y centro para guardar':'Q y centro para guardar'):!g.open?'Q para guardar el paquete':p.family===2?'1 a 4 para elegir dedo · Q para guardar':'Mantén E para repetir · Q para guardar');
-   if(g.empty)return {kind:'shop',label:'Envase vacío',detail:'Apunta al mesón, al suelo o al basurero',run:()=>avisar('Mira hacia abajo para soltar o apunta a un basurero')};
+   if(p.toy)return make('use',verbs(g),swap||(gifts()?(coarse?'Bolsillo y centro para guardar':'Q y centro para guardar'):!g.open?'Q para guardar el paquete':p.family===2?'1 a 4 para elegir dedo · Q para guardar':'Mantén E para repetir · Q para guardar'));
+   if(g.empty)return {kind:'shop',label:'Envase vacío',detail:swap||'Apunta al mesón, al suelo o al basurero',run:()=>avisar('Mira hacia abajo para soltar o apunta a un basurero')};
    const lock=life().rest>0&&(!ice(p)||g.open);
-   return make('use',lock?'Próximo beneficio en '+Math.ceil(life().rest)+' s':verbs(g),lock?'Puedes dejarlo en un mesón':'Mira hacia abajo para dejarlo')
+   return make('use',lock?'Próximo beneficio en '+Math.ceil(life().rest)+' s':verbs(g),swap||(lock?'Puedes dejarlo en un mesón':'Mira hacia abajo para dejarlo'))
  }
  function prices(p,g,kind){
    const cost=gifts()?(kind!=='buy'?'Gratis':chosen(p)==null?'1 gratis':'Solo mirar'):(kind==='buy'?QX.clp(p.price):'Pagado');
@@ -292,7 +300,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      if(e.code==='Equal'||e.code==='Minus')zoom(e.code==='Equal'?.1:-.1);
      dirty();return true
    }
-   if(e.code==='KeyB'&&!inhibited()&&!wheel.active&&(Lib.is(life()?.held)||life()?.book)){
+   if(e.code==='KeyB'&&!inhibited()&&!wheel.active&&(life()?.offhand||Lib.is(life()?.held)||life()?.book)){
      e.preventDefault();if(!e.repeat)pocket();return true
    }
    if(wheel.key(e)){holdKey=null;return true}
@@ -312,9 +320,9 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
  function display(){
    const l=life(),hide=!l||inhibited()||!!inspection||wheel.active||reader.active||$('hud').classList.contains('minimal');
    const carrying=Lib.is(l?.held);
-   bag.hidden=hide||(!carrying&&!l?.book)||!!l.held&&!carrying||!!busy();
+   bag.hidden=hide||!!busy()||!l.offhand&&((!carrying&&!l.book)||!!l.held&&!carrying);
    if(!bag.hidden){
-     const caption=carrying?(l.book?'Cambiar lectura':'Guardar lectura'):'Sacar '+catalogo[l.book.id].name;
+     const caption=l.offhand?'Cambiar de mano':carrying?(l.book?'Cambiar lectura':'Guardar lectura'):'Sacar '+catalogo[l.book.id].name;
      if(bag.dataset.title!==caption){bag.dataset.title=caption;bag.innerHTML='<kbd>B</kbd> '+caption}
    }
    welcome.hidden=hide||t>=until||!Lib.inside(a)||!!aim();
@@ -340,7 +348,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    card=sig;side.classList.toggle('print18',!!p.readable);side.classList.toggle('held18',!!p.readable&&kind==='hand');side.style.setProperty('--flavour',p.accent);
    side.innerHTML=prices(p,g,kind)+'<button><kbd>I</kbd> Inspeccionar en 3D</button>'
  }
- function model(g,xyz,yaw,pitch,hand,dt,sip=0){
+ function model(g,xyz,yaw,pitch,hand,dt,sip=0,left=false){
    if(Lib.is(g)){
      const book=project('book'+g.id,xyz,yaw,pitch,hand);
      if(!g.open)project('film18',xyz,yaw,pitch,hand);
@@ -352,7 +360,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      }
      return book
    }
-   if(J.toy(g))return toys3D.draw(g,xyz,yaw,pitch,hand,dt,inspection?'studio':'world');
+   if(J.toy(g))return toys3D.draw(g,xyz,yaw,pitch,hand,dt,inspection?'studio':'world',left);
    const p=catalogo[g.id],type=ice(p)?(g.empty?'empty':g.open?'open':'pack'):g.empty?'empty':'pack';
    const item=project(type+p.id,xyz,yaw,pitch,hand);
    if(p.id<3&&(!g.empty||sip>.01))fluid(p,g,xyz,yaw,pitch,hand,dt,g.empty?.887*sip:.887);
@@ -380,7 +388,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      }
    }
    const g=life()?.held;
-   if(g||inspection||falls.size||animation||toys3D.moving())dirty()
+   if(g||inspection||falls.size||hands[0]||toys3D.moving())dirty()
  }
  function render(view){
    const dt=minmax(t-prevTime,1/240,.12);prevTime=t;
@@ -401,12 +409,13 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      model(obj,[0,0,-depth],inspection.yaw,inspection.pitch,false,dt);toys3D.end();
      return [[0,0,0],0,0,scale]
    }
-   const [cam,yaw,pitch]=view,g=l.held,other=s.players[1-s.i];
+   const [cam,yaw,pitch]=view,other=s.players[1-s.i];
    const visible=new Set();
    for(const q of s.facility?.locker?[...s.goods,...QX.mejoras.displayed(s.facility)]:s.goods){
      const p=catalogo[q.id],flat=ice(p)||p.toy||p.readable,key=q.key;
      visible.add(key);
-     const dest=[q.x,q.y+(p.readable?p.deep/2:p.toy?J.half(q):flat?.016:p.h/2)+.002,q.z];
+     const height=q.lockerScale?base(p,q)*q.lockerScale/2:p.readable?p.deep/2:p.toy?J.half(q):flat?.016:p.h/2;
+     const dest=[q.x,q.y+height+.002,q.z];
      let drop=falls.get(key);
      if(!drop&&previous.has(key)){
        const from=previous.get(key);
@@ -425,54 +434,71 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
          if(bounce>.16)falls.delete(key)
        }
      }
-     if(Math.hypot(cam[0]-pos[0],cam[2]-pos[2])<11)model(q,pos,q.rot,flat?-pi*.5:0,false,dt)
+     if(Math.hypot(cam[0]-pos[0],cam[2]-pos[2])<11){
+       // Las botellas altas y los blísteres caben sin atravesar el piso siguiente.
+       const k=q.lockerScale;
+       if(k&&k<1)lockerParts=[];
+       model(q,pos,q.rot,flat&&!k?-pi*.5:0,false,dt);
+       if(lockerParts){
+         for(const part of lockerParts){
+           part.tx=pos[0]+(part.tx-pos[0])*k;part.tz=pos[2]+(part.tz-pos[2])*k;
+           part.door.y=pos[1]+(part.door.y-pos[1])*k;part.size=(part.size||1)*k
+         }
+         lockerParts=null
+       }
+     }
    }
    for(let k of falls.keys())if(!visible.has(k))falls.delete(k);
-   if(other?.life.held&&s.online?.[other.id]!==false){
-     const q=other.life.held;visible.add(q.key);
-     const wrist=O.actors.colegamano1;
+   if(other?.life.held&&s.online?.[other.id]!==false)for(const side of [1,-1]){
+     const q=side===1?other.life.held:other.life.offhand;if(!q)continue;
+     visible.add(q.key);
+     const wrist=O.actors['colegamano'+side];
      const d=wrist?.visible?Math.atan2(wrist.sin,wrist.cos):other.yaw;
      const h=J.toy(q)&&q.open?.082:.109;
-     const pos=wrist?.visible?[wrist.tx-.059*sin(d),wrist.door.y+h,wrist.tz-.059*cos(d)]:[other.x-.42*sin(d)+.224*cos(d),other.y+1.08+h,other.z-.42*cos(d)-.224*sin(d)];
+     const pos=wrist?.visible?[wrist.tx-.059*sin(d),wrist.door.y+h,wrist.tz-.059*cos(d)]:[other.x-.42*sin(d)+side*.224*cos(d),other.y+1.08+h,other.z-.42*cos(d)-side*.224*sin(d)];
      model(q,pos,d+pi,0,false,dt)
    }
-   if(g&&!panel.active&&!reader.active){
+   for(let index=0;index<2;index++){
+     const left=index===1,g=left?l.offhand:l.held,sign=left?-1:1;
+     if(!g){hands[index]=null;continue}
+     if(panel.active||reader.active)continue;
+     let animation=hands[index];
      visible.add(g.key);
      const p=catalogo[g.id],flat=ice(p),id=g.key+':'+g.open+':'+g.empty;
-     if(animation?.id!==id)animation={id,key:g.key,empty:g.empty,start:t,
+     if(animation?.id!==id)hands[index]=animation={id,key:g.key,empty:g.empty,start:t,
        consumed:g.empty&&animation?.key===g.key&&!animation.empty};
      const progress=Math.min(1,(t-animation.start)/(animation.consumed?.86:.32));
      if(p.readable){
        // Dejar espacio al guante en cada mitad de la pantalla dividida.
-       const d=.455+p.h*.26,x=Math.min(.238,aspect*d/F*.394);
+       const d=.455+p.h*.26,x=sign*Math.min(.238,aspect*d/F*.394);
        const handPos=plus(cam,basis([x,-.115-.21*(1-progress)+.29*a.bob+.004*sin(t*2.2),-d],yaw,pitch));
-       const y=yaw-.31+.016*sin(t*1.6),v=pitch-.21+.012*sin(t*2);
+       const y=yaw-sign*.31+.016*sin(t*1.6),v=pitch-.21+.012*sin(t*2);
        const book=model(g,handPos,y,v,true,dt);previous.set(g.key,handPos);
-       const corner=plus(handPos,basis([p.w/2,-p.h*.276,0],y,v));
-       if(QX.figuras22?.prepare)book.manoEstudio={p,handPos:corner,open:!!g.open};
+       const corner=plus(handPos,basis([sign*p.w/2,-p.h*.276,0],y,v));
+       if(QX.figuras22?.prepare)book.manoEstudio={p,left,handPos:corner,open:!!g.open};
        else project('grip18',corner,y,v,true)
      }else if(p.toy){
        const depth=g.open?.278:.43;
        const drift=.0046*sin(t*2.63)+.31*a.bob;
-       const side=Math.min(g.open?.121:.174,aspect*depth/F*.51);
+       const side=sign*Math.min(g.open?.121:.174,aspect*depth/F*.51);
        const up=(g.open?-.078:-.104)+drift-.112*(1-progress);
        const pos=plus(cam,basis([side,up,-depth],yaw,pitch));
-       const turn=yaw-.27+(g.open&&p.family===2?-.23:0)+.021*sin(t*2);
-       model(g,pos,turn,pitch+.126+.031*sin(t*2.31),true,dt);previous.set(g.key,pos)
+       const turn=yaw-sign*(.27+(g.open&&p.family===2?.23:0))+.021*sin(t*2);
+       model(g,pos,turn,pitch+.126+.031*sin(t*2.31),true,dt,0,left);previous.set(g.key,pos)
      }else{
      const bite=animation.consumed?sin(pi*progress):0;
      const d=.427+p.h*.273-.165*bite,up=(-.266+.025*sin(a.phase*1.7)*Math.min(1,Math.abs(a.bob)*103)-.103*(1-progress)+bite*(flat?.191:.219))*Math.min(1,1/F*1.456);
-     const side=Math.min(.246,aspect*d/F*.57)*(1-.59*bite),handPos=plus(cam,basis([side,up,-d],yaw,pitch));
-     const y=yaw-.341+.013*sin(t*2),v=pitch*.85+.098+.024*sin(t*1.8)+bite*(flat?.49:1.31);
+     const side=sign*Math.min(.246,aspect*d/F*.57)*(1-.59*bite),handPos=plus(cam,basis([side,up,-d],yaw,pitch));
+     const y=yaw-sign*.341+.013*sin(t*2),v=pitch*.85+.098+.024*sin(t*1.8)+bite*(flat?.49:1.31);
      const shown=flat&&animation.consumed&&progress<.57?{...g,empty:false}:g;
      const pos=plus(handPos,basis([0,flat?(shown.empty?.003:.044):p.h*.203,0],y,v));
      if(!g.empty&&progress<1)pos[1]-=.047*(1-progress);
      const item=model(shown,pos,y,v,true,dt,animation.consumed&&p.id<3?Math.max(0,1-progress*1.64):0);
-     if(QX.figuras22?.prepare)item.manoEstudio={p,handPos,open:!!(shown.open||shown.empty)};
-     else toys3D.grip(handPos,y,v,0,p,shown);
+     if(QX.figuras22?.prepare)item.manoEstudio={p,left,handPos,open:!!(shown.open||shown.empty)};
+     else toys3D.grip(handPos,y,v,0,p,shown,null,left);
      previous.set(g.key,pos)
      }
-   }else if(!g)animation=null;
+   }
    for(const map of [previous,samples])for(const k of map.keys())if(!visible.has(k))map.delete(k);
    toys3D.end();return view
  }
@@ -481,7 +507,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    get reading(){return reader.active},
    release(){holdKey=null;if(wheel.active)wheel.close()},
    resetTurn(){
-     holdKey=null;animation=sleeve=null;previous.clear();samples.clear();falls.clear();
+     holdKey=null;hands.fill(null);sleeve=null;previous.clear();samples.clear();falls.clear();
      if(inspection)back();if(reader.active)reader.close(true);if(wheel.active)wheel.close()
    },
    get active(){return !!inspection||wheel.active||reader.active},get sample(){return samples},get state(){return state()}};

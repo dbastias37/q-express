@@ -141,20 +141,20 @@ QX.capitulosManual=function(){
   ],'Avanzas al completar siete días por sucursal. Las seis sucursales suman **42 jornadas**, aunque llegues antes a cinco estrellas.')],
  ['Equipamiento','Intranet y mejoras',
   hoja('Pide por Intranet',foto('inicio',null,'Inicio · Intranet'),[
-    'Tras fichar en campaña, abre cualquier PC con [E]. Pulsa **Inicio → Intranet**. En **Operador** escribe tu nombre y en **Clave** el nombre de esta sucursal, **'+sede+'**.',
+    'Tras fichar, abre el PC con [E], incluso con una caja en las manos. Pulsa **Inicio → Intranet**. En **Operador** escribe tu nombre y en **Clave** el nombre de esta sucursal, **'+sede+'**.',
     'Pulsa **Ingresar → Mejoras**. Revisa el costo en Prestigio y dónde irá el equipo. Selecciona **Pedir → Confirmar pedido**.',
     'Anota el código **M** y el canal B asignado. Al día siguiente toma la orden en D1, pide la caja por ese B y bájala por A.'
   ],'Usa [F8] para abrir Intranet desde el PC. Tu sueldo de $4.500 y el bono de $1.000 por trámite son para la calle. En dúo se reparten por mitades.'),
   hoja('Instala el equipo','equipo',[
     'En bodega, con la caja M en mano, pulsa [E] para abrir el plano. Apunta al área azul despejada y pulsa [E] para instalar. [Shift]+[E] cierra el plano.',
-    'La **balanza** va en un mesón libre. El **locker** va junto al baño. Con [E] registra una puerta y guarda compras en sus repisas. [Shift]+[E] cambia el permiso.',
+    'La **balanza** va en un mesón libre. El **locker** va junto al baño. Usa [E] para registrar una puerta y guardar hasta **4 compras por repisa**. [Shift]+[E] cambia el permiso.',
     'Instala el **robot** junto a la escalera. Pulsa [E] para que ordene las llegadas de A en L o para detenerlo. [Shift]+[E] lo manda a cargar.'
   ],'Si el plano aparece en rojo, despeja la zona. También puedes dar órdenes al robot desde la Intranet.')],
  ['Bienestar','Compras y descanso',
   hoja('Cruza la calle',foto('calle',4,'Comercio del barrio'),[
     'Cruza por el paso de cebra. **OCHO** vende comida, **Dopamine Maxxing** ofrece juguetes y **Para el que lee** tiene libros y pasatiempos.',
     'Pulsa [I] para comparar precio, efecto y duración. Usa [E] para comprar comida o juguetes. Confirma las lecturas en su ficha.',
-    'En **OCHO** mira al frente y pulsa [E] para abrir o consumir. Para un helado, pulsa otra vez. Usa [E] en el basurero para botar el envase.'
+    'Lleva una compra en cada mano. Cambia de mano con [B]. Aparta la vista del estante y usa [E] para consumir la de la derecha. Bota el envase con [E] en el basurero.'
   ],'Con estrés alto o poca energía caminas más lento. Una compra pequeña puede bajar el estrés y recuperar energía.'),
   hoja('Haz una pausa',foto('libreria',null,'Para el que lee'),[
     'En la ficha de un juguete usa [F] para probarlo gratis. Al comprarlo, úsalo con [E]. Con [Q] abres el bolsillo y en el centro lo guardas.',

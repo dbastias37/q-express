@@ -25,7 +25,7 @@ for(const item of J.items){
  ok(cmd(g,0,'use',{key}));assert(l.held.open&&!l.effect&&J.left(l.held)===uses);
  if(family===2)deny(cmd(g,0,'use',{key,finger:4}));
  ok(cmd(g,0,'use',{key},'uso'));ok(cmd(g,0,'use',{key},'uso'));
- assert.equal(J.left(l.held),uses-1);assert.equal(l.rest,T.cooldown);assert(!b.life.effect);
+ assert.equal(J.left(l.held),uses-1);assert.equal(l.rest,Math.max(T.cooldown,item.seconds));assert(!b.life.effect);
  if(!family){
    T.peak(s,4);assert(l.effect.shield);T.peak(s,12);near(l.stress,10);near(b.life.stress,16);
    T.peak(s,12);near(l.stress,22);assert(!l.effect.shield)
@@ -35,7 +35,8 @@ for(const item of J.items){
  T.tick(l,item.seconds,false);
  for(let t=0;t<item.seconds*60;t++)T.tick(split,1/60,false);
  near(l.energy,30+item.power);near(l.stress,60-item.relief);near(l.stress,split.stress);near(l.energy,split.energy);
- assert(!l.effect);ok(cmd(g,0,'use',{key}));assert(!l.effect&&l.rest>0);
+ assert(!l.effect);ok(cmd(g,0,'use',{key}));
+ assert.equal(!!l.effect,item.seconds>=T.cooldown);assert(l.rest>0);
  if(family===2)assert.equal(l.held.finger,1);
  ok(cmd(g,0,'equip',{key:0}));assert.equal(l.pocket[0].used,2);T.tick(l,95,false);
  const saved=q.partida(config,{sim,state:JSON.parse(JSON.stringify(s))});

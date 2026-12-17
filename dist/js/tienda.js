@@ -5,9 +5,9 @@
 const pesos=new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0});
 QX.clp=value=>pesos.format(value);
 const familias={
- agua:{title:'Agua',price:1000,relief:6,power:5,seconds:72,accent:'#177c83',speed:'Suave y duradera'},
- helado:{title:'Helado',price:1500,relief:13,power:12,seconds:38,accent:'#d45c26',speed:'Alivio gradual'},
- lata:{title:'Energética',price:2250,relief:19,power:29,seconds:10,accent:'#7350ad',speed:'Impulso rápido'}
+ agua:{title:'Agua',price:1000,relief:6,power:26,seconds:72,accent:'#177c83',speed:'Suave y duradera'},
+ helado:{title:'Helado',price:1500,relief:13,power:36,seconds:38,accent:'#d45c26',speed:'Alivio gradual'},
+ lata:{title:'Energética',price:2250,relief:19,power:55,seconds:10,accent:'#7350ad',speed:'Impulso rápido'}
 };
 const catalogo=[
  ['agua','Cachacún','Mineral con gas','600 ml','Lo único con burbujas que te dejan abrir en horario laboral.',.228,.034,638,'#eefaff'],
@@ -33,8 +33,8 @@ const counters=[
 ];
 for(const a of counters.slice(0,2)){a[0]+=QX.local.ocho;a[1]+=QX.local.ocho}
 const clamp=(x,min=0,max=100)=>Math.max(min,Math.min(max,x));
-const salary=4500,bonus=1000,cooldown=90;
-const stats=(balance=salary)=>({balance,pocket:[],stress:0,energy:100,held:null,effect:null,rest:0,spent:0,earned:balance});
+const salary=4500,bonus=1000,cooldown=45;
+const stats=(balance=salary)=>({balance,pocket:[],stress:0,energy:100,held:null,offhand:null,effect:null,rest:0,spent:0,earned:balance});
 function reset(s){
  s.goods=[];s.nextGood=0;
  QX.dopamine.reset(s);
@@ -42,7 +42,7 @@ function reset(s){
    const prev=p.life,share=salary/s.players.length;
    p.life=stats(share+(prev?.balance||0));p.life.earned=share;
    p.life.pocket=prev?.pocket||[];
-   const edition=prev?.book||(QX.libreria.is(prev?.held)?prev.held:null);
+   const edition=prev?.book||(QX.libreria.is(prev?.held)?prev.held:QX.libreria.is(prev?.offhand)?prev.offhand:null);
    if(edition){p.life.book=edition;s.nextGood=Math.max(s.nextGood,edition.key)}
  }
 }
@@ -64,7 +64,7 @@ function tick(l,dt,onShift=true){
  // El último intervalo se integra por separado. No se multiplica el beneficio
  // al variar la tasa de sondeo, recargar una sala o saltar varios eventos.
  const dose=e?Math.min(e.left,dt):0,prod=e?catalogo[e.id]:null;
- let force=onShift?.22:0,drain=onShift?.218:0;
+ let force=onShift?.22:0,drain=onShift?.12:0;
  // Integrar los efectos simultáneos antes de acotar ambos medidores a 0–100.
  for(const b of pulses||[]){
    force-=b.relief/b.duration;drain-=b.power/b.duration
@@ -91,7 +91,8 @@ function tick(l,dt,onShift=true){
 }
 function pace(l,run){
  if(!l)return 1;
- const load=l.held&&!l.held.empty?catalogo[l.held.id].grams*.000016:0;
+ const grams=g=>g&&!g.empty?catalogo[g.id].grams:0;
+ const load=(grams(l.held)+grams(l.offhand))*.000016;
  return 1-load-(run?.16:.06)*clamp((l.stress-65)/35,0,1)-(run?.24:.07)*clamp((60-l.energy)/60,0,1)
 }
 function ray(p){
@@ -166,39 +167,63 @@ function freeHandHint(g){
  if(g.empty)return 'Apunta al basurero o a un mesón libre y pulsa E para dejar el envase';
  return 'Apunta a un mesón libre o al suelo y pulsa E para dejar el producto'
 }
+// La mano principal conserva las acciones del juego. Al dejar su contenido,
+// el objeto de la izquierda pasa a la derecha sin cambiar su identidad.
+function release(l){
+ l.held=l.offhand||null;l.offhand=null
+}
+function receive(l,g){
+ if(l.held)l.offhand=g;else l.held=g
+}
+function checkHand(s,p,c,occupied){
+ const l=p.life;
+ if(occupied)throw Error('Deja primero lo que llevas en la mano');
+ if(l.offhand)throw Error('Ambas manos ocupadas');
+ if(l.held&&s.boardOwner!=null&&s.boardOwner===s.players.indexOf(p))throw Error('Devuelve la tablilla en D1 para liberar la otra mano');
+ if((l.held?.key??null)!==(c.otherKey??null))throw Error('Cambió lo que llevas en la mano')
+}
 function action(sim,s,p,c,occupied){
  const l=p.life,g=l.held,item=g&&catalogo[g.id],fail=m=>{throw Error(m)};
  const samples=s.one&&s.practice?s.samples:null;
  switch(c.k){
- case 'bag':return QX.libreria.bag(l,occupied);
- case 'equip':return QX.dopamine.equip(l,c.key,occupied);
+ case 'swap':
+   if(!l.offhand||!g||g.key!==c.key||l.offhand.key!==c.otherKey)fail('Necesitas una compra en cada mano');
+   [l.held,l.offhand]=[l.offhand,g];return catalogo[l.held.id].name+' en la mano derecha';
+ case 'bag':
+   if(l.offhand)fail('Deja primero una de las compras');
+   return QX.libreria.bag(l,occupied);
+ case 'equip':{
+   const result=QX.dopamine.equip(l,c.key,occupied);
+   if(!l.held)release(l);
+   return result
+ }
  case 'buy':{
-   if(g||occupied)fail(freeHandHint(g));
+   checkHand(s,p,c,occupied);
    const id=aim(sim,p),prod=catalogo[id];
    if(!prod||id!==c.id)fail('Acércate al producto y apunta al estante');
    const store=prod.readable?'libreria':prod.toy?'dopamine':'ocho';
    if(samples&&samples[store]!=null)fail('Ya elegiste tu muestra de '+(prod.readable?'Para el que lee':prod.toy?'DOPAMINE MAXXING':'OCHO'));
    if(prod.toy)QX.dopamine.reserve(l,id);
    if(!samples&&l.balance<prod.price)fail('Sueldo insuficiente · Te faltan '+QX.clp(prod.price-l.balance));
-   l.held={id,key:++s.nextGood,open:false,empty:false,...prod.toy&&{used:0},...prod.readable&&QX.libreria.fresh(prod)};
+   receive(l,{id,key:++s.nextGood,open:false,empty:false,...prod.toy&&{used:0},...prod.readable&&QX.libreria.fresh(prod)});
    if(samples){samples[store]=id;return prod.name+' · Muestra gratis'}
    l.balance-=prod.price;l.spent+=prod.price;
    return prod.name+' · −'+QX.clp(prod.price)
  }
  case 'pick':{
-   if(g||occupied)fail(freeHandHint(g));
+   checkHand(s,p,c,occupied);
    const q=s.goods.find(x=>x.key===c.key);
    if(!q||nearby(sim,p,[q])!==q)fail('El producto ya no está al alcance');
    if(QX.dopamine.toy(q))QX.dopamine.reserve(l,q.id);
    s.goods.splice(s.goods.indexOf(q),1);
-   const {x,y,z,rot,ignore,floor,...clean}=q;l.held=clean;
+   const {x,y,z,rot,ignore,floor,...clean}=q;receive(l,clean);
    return samples?'Muestra recuperada':'Recogido · Ya estaba pagado'
  }
  }
  if(!g||g.key!==c.key)fail('No tienes ese producto');
  if(c.k==='discard'){
    if(!nearby(sim,p,bins,true))fail('Apunta a un basurero');
-   l.held=null;return 'Depositado en el basurero'
+   release(l);return 'Depositado en el basurero'
  }
  if(c.k==='place'){
    const q=support(sim,p,g);
@@ -210,7 +235,7 @@ function action(sim,s,p,c,occupied){
      const m=b.floor||QX.sitios?.[b.loc];
      return m&&Math.abs(m.y-q.y)<.14&&Math.abs(m.x-q.x)<.39&&Math.abs(m.z-q.z)<.32
    }))fail('Hay una caja en ese lugar');
-   s.goods.push({...g,...q,rot:p.yaw});l.held=null;return q.floor?'En el suelo':'Sobre el mesón'
+   s.goods.push({...g,...q,rot:p.yaw});release(l);return q.floor?'En el suelo':'Sobre el mesón'
  }
  if(item.readable)return QX.libreria.apply(l,s,g,c);
  if(c.k!=='use'||g.empty)fail('El envase está vacío');
@@ -224,8 +249,8 @@ function action(sim,s,p,c,occupied){
  }
  if(ice(item)&&!g.open){g.open=true;return 'Helado abierto · I para verlo de cerca'}
  if(!samples&&l.rest>1e-6)fail('Espera '+Math.ceil(l.rest)+' s antes de consumir otro producto');
- g.open=g.empty=true;l.effect={id:item.id,left:item.seconds};l.rest=samples?0:s.demo?item.seconds:cooldown;
+ g.open=g.empty=true;l.effect={id:item.id,left:item.seconds};l.rest=samples?0:s.demo?item.seconds:Math.max(cooldown,item.seconds);
  return item.name+(s.phase==='prep'?' · El efecto empieza al abrir':' · '+item.speed)
 }
-QX.tienda={catalogo,familias,center,front,back,wallZ,freezer,bays,shelves,bins,counters,ice,salary,bonus,cooldown,stats,reset,peak,tick,pace,aim,nearby,support,freeHandHint,action};
+QX.tienda={checkHand,receive,release,catalogo,familias,center,front,back,wallZ,freezer,bays,shelves,bins,counters,ice,salary,bonus,cooldown,stats,reset,peak,tick,pace,aim,nearby,support,freeHandHint,action};
 })();

@@ -148,7 +148,7 @@ La numeración y los beneficios de jornada siguen disponibles en el cierre. En *
 | Equipo | Prestigio | Cómo usarlo |
 | --- | ---: | --- |
 | Balanza B-30 | 80 | Instala hasta tres adicionales donde haya espacio en el mesón. Pesa el envío y emite la guía en el PC que lo recibió. |
-| Locker L-04 | 120 | Junto al baño. Apunta a una de las cuatro puertas y pulsa **E** para registrarla. Usa **E** en la manilla para abrir o cerrar. Con la puerta abierta, apunta al interior con una compra en la mano para guardarla en la primera repisa libre. Apunta al producto con la mano vacía para sacarlo. **Mayús + E** concede o retira el permiso al compañero. |
+| Locker L-04 | 120 | Junto al baño. Apunta a una de las cuatro puertas y pulsa **E** para registrarla. Usa **E** en la manilla para abrir o cerrar. Cada puerta tiene tres repisas con cuatro espacios por repisa. Con la puerta abierta, apunta a un espacio de la repisa y pulsa **E** para guardar tu compra. Apunta a un producto y pulsa **E** con una mano libre para sacarlo. **Mayús + E** concede o retira el permiso al compañero. |
 | Robot Q-01 | 380 | Instala la base junto a la escalera. **E** inicia o detiene el orden automático. También puedes controlarlo desde la intranet. Lleva cada retiro de A1 a L1, de A2 a L2 y así sucesivamente. Apunta a una caja de esas repisas y usa **Mayús + E** para pedir el trayecto inverso con el canal libre. |
 
 La antena del Q-01 está verde durante el funcionamiento normal. En rojo, el robot se detiene y pita hasta que le dejen paso. Con luz amarilla intermitente termina el traslado en curso y vuelve a cargar. También puedes apuntarle con **Mayús + E** para enviarlo a la base.
@@ -185,7 +185,7 @@ En **Dúo → Pantalla dividida**, elijan la dificultad y pulsen **Empezar en d�
 | Inspeccionar | C | U | Y / △ |
 | Bolsillo | Q | Y | LB / L1 |
 | Reseñas o envase | R | P | RB / R1 |
-| Guardar lectura | B | N | Cruceta abajo |
+| Cambiar de mano con dos compras o guardar una lectura | B | N | Cruceta abajo |
 
 Pulsa un botón del control para que el navegador lo detecte. J2 puede volver al teclado en cualquier momento. En los paneles usa las teclas de movimiento o la cruceta y confirma con la acción. En el PC de inventario usa arriba y abajo para recorrer filas e izquierda y derecha para elegir una repisa. Si el teclado bloquea combinaciones simultáneas, usa un control para J2.
 
@@ -203,6 +203,12 @@ Lía comparte el modelo articulado de los NPC del barrio. Tiene moños rosados, 
 
 Las seis sucursales mantienen las tres tiendas de la versión 18. Puedes visitar OCHO, DOPAMINE MAXXING y Para el que lee. Se conservan las 42 jornadas, la numeración de ventanillas y el epílogo de Verónica.
 
+## Provisiones y energía
+
+Puedes llevar dos compras de las tres tiendas, una en cada mano. Compra la segunda como de costumbre. Con **B** (J2 usa **N**), la cruceta abajo o el botón **Cambiar de mano**, eliges cuál queda en la derecha. Mira fuera del estante y pulsa **E** para usarla. Al guardar o soltar un producto, el otro pasa a la derecha. Las cajas ocupan ambas manos, pero puedes abrir el PC con **E** sin soltarlas.
+
+Durante el turno gastas 0,12 puntos de energía por segundo. El agua recupera 26 puntos en 72 s, el helado 36 en 38 s y la energética 55 en 10 s. La recuperación es gradual y el desgaste del turno sigue activo. En una jornada normal, espera 45 s para activar otro beneficio de consumo, lectura o juguete. Si el efecto dura más, espera a que termine. Los pasatiempos se premian por página.
+
 ## Una visita a la librería
 
 En **Banco libre**, elige una sucursal y pulsa **Más pruebas → Librería**. Aparecerás en la vereda con $40.000 de prueba. También puedes abrir la [visita directa a Cordillera](http://localhost:8080/?banco=1&libreria=1) al ejecutar el servidor. En Cordillera encontrarás el local a la derecha de OCHO. En las demás sucursales busca el letrero verde con un libro abierto en la galería de enfrente.
@@ -211,9 +217,9 @@ Lía te recibe al entrar. Los nueve títulos a la venta están al fondo, con los
 
 | Colección | Precio por ejemplar | Alivio de estrés | Energía | Duración |
 | --- | ---: | ---: | ---: | ---: |
-| Revistas | $2.800 | 8 por página, más 3 por cada par consecutivo | +2 por página | 5 s |
-| Manga | $3.600 | 30 | +8 | 56 s |
-| Libros | $4.400 | 46 | +10 | 108 s |
+| Revistas | $2.800 | 8 por página, más 3 por cada par consecutivo | +6 por página | 5 s |
+| Manga | $3.600 | 30 | +26 | 56 s |
+| Libros | $4.400 | 46 | +42 | 108 s |
 
 Los efectos se aplican gradualmente. Durante la atención, la jornada sigue acumulando estrés y consumiendo energía. La lectura de un manga o de un libro activa una pausa por ejemplar. Si tienes otro beneficio en curso, puedes hojearlo y volver a abrirlo después del descanso para activar la pausa. Los pasatiempos se premian en cuanto completas cada página por primera vez. En la práctica guiada puedes elegir gratis un ejemplar opcional además de las muestras de OCHO y DOPAMINE MAXXING.
 
@@ -221,7 +227,7 @@ Los efectos se aplican gradualmente. Durante la atención, la jornada sigue acum
 - **Cómo llegar a la meditación**, **Sé tu propio jefe sin fracasar** y **Cocina internacional** se abren directamente. Cada libro tiene seis capítulos breves o recetas. Usa las flechas para avanzar y retroceder. En pantalla ancha puedes alternar entre una y dos páginas.
 - **Barrio**, **Viajes** y **Sabores** tienen dos sopas de letras y dos crucigramas cada una. En las sopas arrastra el lápiz entre los extremos de cada palabra o toca ambos extremos. En los crucigramas selecciona la pista o una casilla y escribe sin tildes. Toca otra vez una casilla compartida para cambiar la dirección. Usa Retroceso o la tecla de borrado en pantalla para corregir. Si hay errores al llenar la cuadrícula, aparecerán en rojo.
 
-Cierra con **Esc** o **Cerrar**. Guarda el ejemplar con **B** para dejar la mano libre. El mismo botón permite recuperarlo o cambiarlo por el que llevas en la mano. Para dejarlo sobre un mesón o en el suelo, mira hacia un espacio libre cercano y pulsa **E**. Cada ejemplar conserva el plástico, el marcapáginas, la tinta y los beneficios ya utilizados, incluso si lo recoge tu compañero. Entre jornadas se conserva una lectura por persona. Tiene prioridad la guardada con **B**. Si el compartimento está vacío, se guarda la de la mano. Los objetos que quedan en el suelo y los mesones se retiran al cambiar de día.
+Cierra con **Esc** o **Cerrar**. Si solo llevas una compra en las manos, guarda el ejemplar con **B** para dejar la mano libre. El mismo botón permite recuperarlo o cambiarlo por el que llevas en la mano. Para dejarlo sobre un mesón o en el suelo, mira hacia un espacio libre cercano y pulsa **E**. Cada ejemplar conserva el plástico, el marcapáginas, la tinta y los beneficios ya utilizados, incluso si lo recoge tu compañero. Entre jornadas se conserva una lectura por persona. Tiene prioridad la guardada con **B**. Si el compartimento está vacío, se guarda la de la mano. Los objetos que quedan en el suelo y los mesones se retiran al cambiar de día.
 
 ## Probar en dos minutos
 

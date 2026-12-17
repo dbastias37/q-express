@@ -83,6 +83,7 @@ function suggest(s,solo=false,touch=false){
  function descanso(){
    const g=me.life?.held,T=QX.tienda;
    if(g){
+     if(me.life.offhand)return pause('Dos compras',touch?'Toca Cambiar de mano. Usa o guarda primero la compra de la derecha.':'Pulsa B para cambiar de mano. Usa o guarda primero la compra de la derecha.');
      if(QX.libreria.is(g))return pause('Pausa de lectura','Pulsa E para leer o quitar la funda. Guarda el ejemplar con B o déjalo en un mesón.');
      if(g.broken||g.empty){
        const dist=p=>Math.hypot(me.x-p.x,me.y+1.62-p.y,me.z-p.z);

@@ -6,9 +6,9 @@ const T=QX.tienda,i=QX.local.i;
 const X=i?13.25:23.98,Z=-21.22,door=[23.62,11.46,15.07,11.46,15.07,15.07][i];
 const W=i?3.22:1.99,desk=X+(door<X?1:-1)*(i?1.46:1.12);
 const categories=[
- {type:'manga',title:'Manga',price:3600,relief:30,power:8,seconds:56,speed:'Lectura de duración media',w:.121,h:.189,deep:.018,grams:213,accent:'#bb3660'},
- {type:'libro',title:'Libro',price:4400,relief:46,power:10,seconds:108,speed:'Lectura prolongada',w:.147,h:.218,deep:.026,grams:394,accent:'#13645a'},
- {type:'revista',title:'Pasatiempos',price:2800,relief:8,power:2,seconds:5,speed:'Por página resuelta',w:.158,h:.232,deep:.007,grams:102,accent:'#9d461d'}
+ {type:'manga',title:'Manga',price:3600,relief:30,power:26,seconds:56,speed:'Lectura de duración media',w:.121,h:.189,deep:.018,grams:213,accent:'#bb3660'},
+ {type:'libro',title:'Libro',price:4400,relief:46,power:42,seconds:108,speed:'Lectura prolongada',w:.147,h:.218,deep:.026,grams:394,accent:'#13645a'},
+ {type:'revista',title:'Pasatiempos',price:2800,relief:8,power:6,seconds:5,speed:'Por página resuelta',w:.158,h:.232,deep:.007,grams:102,accent:'#9d461d'}
 ];
 const items=[
  ['El regreso de los gigantes','Fantasía · Tomo 1','Mara descubre que los faros de su puerto llevan siglos esperando la señal para volver a caminar.','Nara Sur','#952537'],

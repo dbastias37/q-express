@@ -265,6 +265,13 @@
    }
    O.view(...view);if(mission)panel.scene(view);
    else O.guiaD1?.draw(view,panel.active||shop.active);
+   // Conservar la caja en la simulación y a la vista del compañero.
+   // Ocultar únicamente el bulto y los guantes de la cámara que usa el PC.
+   if(O.hand&&['pc','win','sheet','boot22'].includes(panel.mode)){
+     for(const id of ['c'+O.hand.j,'e'+O.hand.j,'primera1','primera-1']){
+       if(O.actors[id])O.actors[id].visible=false
+     }
+   }
    const frameView=shop.render(view);render.draw(frameView[0],frameView[1],frameView[2],frameView[3]||1,still);
  }
 

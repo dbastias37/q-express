@@ -4,7 +4,7 @@
 const point=QX.sitios,dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z),all=s=>s.boxes||Object.values(s.box);
 const catalog={
  scale:{name:'Balanza digital',price:80,zone:'Mesón libre',ref:'B-30',g:3200,desc:'Pesa hasta 30 kg. El PC del turno recibe la lectura.'},
- locker:{name:'Locker metálico',price:120,zone:'Junto al baño',ref:'L-04',g:16500,desc:'Cuatro puertas con llave y tres repisas por persona.'},
+ locker:{name:'Locker metálico',price:120,zone:'Junto al baño',ref:'L-04',g:16500,desc:'Cuatro puertas con llave. Tres repisas de cuatro productos por persona.'},
  bot:{name:'Robot de bodega',price:380,zone:'Base junto a la escalera',ref:'Q-01',g:22000,desc:'Ordena las llegadas de cada canal A en su repisa L.'}
 };
 const cabinet={id:'locker',x:7.735,y:0,z:13.24,rot:-Math.PI/2,r:.64};
@@ -25,7 +25,16 @@ for(let k=40;k<=1885;k+=5){
 }
 const cap=3,spacing=.78;
 const blank=()=>({orders:[],serial:0,scales:[],locker:null,bot:null,names:[],sessions:[]});
-const emptySlot=()=>({owner:null,guest:null,open:false,at:-1000,items:[null,null,null]});
+// Posiciones 0, 1 y 2 conservan las repisas de las partidas antiguas.
+const placeIndex=(level,col)=>level+3*col;
+const lockerSpot=(n,level,col)=>{
+ const m=door(n,level);
+ return {...m,x:cabinet.x-.119,z:m.z+(col-1.5)*.111,y:m.y-.034,r:.059}
+};
+const newLocker=()=>Array.from({length:4},()=>({owner:null,guest:null,open:false,at:-1000,items:Array(12).fill(null)}));
+function expand(f){
+ for(const d of f?.locker||[])while(d.items.length<12)d.items.push(null)
+}
 const freshBot=()=>({x:dock.x,z:dock.z,yaw:dock.rot,height:.24,battery:100,enabled:false,phase:'idle',last:0,job:null,blocked:false,low:false,drive:0});
 const atScale=(s,b,w)=>!!b&&(b.loc===QX.balanza(w)||s.facility?.scales.includes(b.loc));
 const reading=(s,w)=>s.boxes.find(b=>atScale(s,b,w)&&(!b.window||b.window===w));
@@ -51,7 +60,7 @@ function crates(s,item){
 }
 function reset(s,item){
  const f=s.facility??=blank();
- f.sessions=[];
+ expand(f);f.sessions=[];
  for(const p of s.players)delete p.plan;
  for(const c of f.locker||[]){
    c.open=false;c.at=-1000;
@@ -71,6 +80,7 @@ function reset(s,item){
 }
 function ensure(s,item){
  const f=s.facility??=blank();
+ for(const turn of [s,s.inicio16,s.powerCheckpoint])expand(turn?.facility);
  if(f.site!==QX.local.i&&s.phase==='prep')reset(s,item);
  if(s.inicio16&&(!s.inicio16.facility||s.phase==='prep'&&s.inicio16.facility.site!==f.site))
    s.inicio16.facility=JSON.parse(JSON.stringify(f));
@@ -161,7 +171,7 @@ function command({s,p,i,c,sim,h,near,check,free,item,log}){
    if(h.sku==='scale'){check(validSlot(s,m.spot)&&f.scales.length<cap,'Mesón ocupado');f.scales.push(x)}
    else{
      check(!f[h.sku],'El equipo ya está instalado');
-     f[h.sku]=h.sku==='locker'?Array.from({length:4},emptySlot):{...freshBot(),last:s.clock}
+     f[h.sku]=h.sku==='locker'?newLocker():{...freshBot(),last:s.clock}
    }
    delete p.plan;delete s.box[h.id];f.orders=f.orders.filter(o=>o.code!==h.id);
    log('instalar21',h.id);return catalog[h.sku].name+' · Instalación lista'
@@ -186,15 +196,22 @@ function command({s,p,i,c,sim,h,near,check,free,item,log}){
      check(typeof c.open==='boolean'&&d.open!==c.open,'La puerta ya cambió');d.open=c.open===true;d.at=s.clock;return ''
    }
    check(d.open&&s.clock>=d.at+320,'Abre la puerta y espera que termine de girar');
+   const level=c.level??1,col=c.col??0;
+   check(Number.isInteger(col)&&col>=0&&col<4,'Espacio inválido');
    if(x==='store'){
-     const g=p.life.held,j=d.items.indexOf(null);
-     check(g&&g.key===c.key&&!g.empty,'Toma un producto en la mano');check(j>=0,'No quedan repisas libres');
-     d.items[j]=g;p.life.held=null;log('apoyo');return 'Guardado en la repisa '+(j+1)
+     const g=p.life.held;
+     check(g&&g.key===c.key&&!g.empty,'Toma un producto en la mano');
+     const index=[0,1,2,3].map(j=>placeIndex(level,(j+col)%4)).find(j=>!d.items[j]);
+     check(index!=null,'Repisa llena · Apunta a otro nivel');
+     d.items[index]=g;QX.tienda.release(p.life);log('apoyo');
+     return 'Repisa '+(level+1)+' · '+d.items.filter((v,j)=>v&&j%3===level).length+' / 4'
    }
-   check(x==='get'&&Number.isInteger(c.level)&&d.items[c.level]?.key===c.key&&c.key!=null,'La repisa está vacía');
-   free();
-   if(QX.dopamine.toy(d.items[c.level]))QX.dopamine.reserve(p.life,d.items[c.level].id);
-   p.life.held=d.items[c.level];d.items[c.level]=null;log('tomar');return QX.tienda.catalogo[p.life.held.id].name+' en mano'
+   const index=placeIndex(level,col),g=d.items[index];
+   check(x==='get'&&g&&g.key===c.key,'El producto ya no está en esa repisa');
+   if(!p.life.held)free();
+   QX.tienda.checkHand(s,p,c,h||p.receipt||p.bundle||p.label16);
+   if(QX.dopamine.toy(g))QX.dopamine.reserve(p.life,g.id);
+   QX.tienda.receive(p.life,g);d.items[index]=null;log('tomar');return QX.tienda.catalogo[g.id].name+' en mano'
  }
  if(k==='robot'||k==='control'||k==='retrieve'){
    const b=f.bot;check(b,'Todavía no hay un robot instalado');
@@ -215,11 +232,15 @@ function command({s,p,i,c,sim,h,near,check,free,item,log}){
 function displayed(f){
  const list=[];
  f?.locker?.forEach((d,n)=>{if(d.open)d.items.forEach((g,j)=>{
-   if(g){const m=door(n,j);list.push({...g,x:cabinet.x-.025,y:m.y-.127,z:m.z,rot:cabinet.rot})}
+   if(g){
+     const m=lockerSpot(n,j%3,Math.floor(j/3)),p=QX.tienda.catalogo[g.id];
+     const scale=Math.min(1,.24/(p.tall||p.h),.099/(p.toy?p.wide:p.readable?p.deep:p.r*2));
+     list.push({...g,x:m.x+.031,y:m.y-.093,z:m.z,rot:p.readable?0:cabinet.rot,lockerScale:scale})
+   }
  })});
  return list
 }
-QX.mejoras={freshBot,catalog,cabinet,dock,door,slots,dist,available,reset,ensure,command,atScale,reading,plan,collision,scaleNear,inStore,displayed};
+QX.mejoras={newLocker,lockerSpot,placeIndex,freshBot,catalog,cabinet,dock,door,slots,dist,available,reset,ensure,command,atScale,reading,plan,collision,scaleNear,inStore,displayed};
 })();
 // Puntos interactivos en el mundo. El servidor vuelve a validar cada operación.
 QX.mejoras.focus=function({p,s,h,t,send,offer,shift}){
@@ -258,12 +279,19 @@ QX.mejoras.focus=function({p,s,h,t,send,offer,shift}){
      offer({...center,r:.237},label,hint,action,d.open?.24:-.15);
      offer(handle,label,hint,action,-.38);
      for(let level=0;level<3;level++){
-       const m=M.door(n,level),g=d.items[level];
+       const m=M.door(n,level);
        if(!d.open||!owned||shift){offer(m,label,hint,action,-.16);continue}
-       if(me.life.held){
-         offer(m,'Guardar '+QX.tienda.catalogo[me.life.held.id].name,'Locker '+(n+1)+' · '+name,act('store',{level,key:me.life.held.key}),-.28)
-       }else if(g)offer(m,'Sacar '+QX.tienda.catalogo[g.id].name,'Repisa '+(level+1)+' · '+name,act('get',{level,key:g.key}),-.32);
-       else offer(m,label,hint,action,.06)
+       const held=me.life.held,cols=[0,1,2,3],count=cols.filter(j=>d.items[M.placeIndex(level,j)]).length;
+       const info='Repisa '+(level+1)+' · '+count+' / 4';
+       if(held)offer(m,count<4?'Guardar '+QX.tienda.catalogo[held.id].name:'Repisa llena',info,act('store',{level,key:held.key}),-.18);
+       else if(!count)offer(m,label,hint,action,.06);
+       for(const col of cols){
+         const spot=M.lockerSpot(n,level,col),g=d.items[M.placeIndex(level,col)];
+         if(g&&!me.life.offhand&&(!held||s.boardOwner!==i)){
+           // Con una mano libre hay que apuntar directamente al producto para retirarlo.
+           offer(spot,'Sacar '+QX.tienda.catalogo[g.id].name,info,act('get',{level,col,key:g.key,otherKey:held?.key}),held?-.22:-.37)
+         }else if(held&&!g)offer(spot,'Guardar '+QX.tienda.catalogo[held.id].name,info,act('store',{level,col,key:held.key}),-.25)
+       }
      }
    });
    const b=f.bot;

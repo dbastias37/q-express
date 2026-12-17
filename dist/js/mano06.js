@@ -43,7 +43,7 @@ QX.animarJuguetes=function(project,basis,plus){
      }
    }
  }
- function draw(g,xyz,yaw,pitch,hand,dt,kind='world'){
+ function draw(g,xyz,yaw,pitch,hand,dt,kind='world',left=false){
    const p=QX.tienda.catalogo[g.id],f=p.family;
    const id=kind==='studio'?'studio'+p.id:g.key;
    const s=cache.get(id)||make(kind==='studio'?{}:g);cache.set(id,s);s.alive=true;
@@ -121,17 +121,18 @@ QX.animarJuguetes=function(project,basis,plus){
      if(g.broken)part('crack',[0,.011,.015],0,0,.69)
    }
    if(hand){
-     if(kind==='world'&&QX.figuras22?.prepare)base.manoEstudio={p,s,open:!!open,broken:!!g.broken};
-     else grip(xyz,yaw,pitch,roll,p,g,s)
+     if(kind==='world'&&QX.figuras22?.prepare)base.manoEstudio={p,s,left,open:!!open,broken:!!g.broken};
+     else grip(xyz,yaw,pitch,roll,p,g,s,left)
    }
  }
  // Con la palma derecha detrás del objeto y mirando al jugador, el pulgar
  // nace a la derecha de la pantalla. Los cuatro dedos cierran por la izquierda.
  // X, Y y Z locales del objeto apuntan a la derecha, arriba y hacia los ojos.
- function grip(xyz,yaw,pitch,roll,p,g,s){
-   const point=([x,y,z])=>plus(xyz,basis([x*cos(roll)-y*sin(roll),x*sin(roll)+y*cos(roll),z],yaw,pitch));
+ function grip(xyz,yaw,pitch,roll,p,g,s,left=false){
+   const sign=left?-1:1;
+   const point=([x,y,z])=>plus(xyz,basis([sign*x*cos(roll)-y*sin(roll),sign*x*sin(roll)+y*cos(roll),z],yaw,pitch));
    function part(k,v,r=0,size=1){
-     const a=project('j'+k,point(v),yaw,pitch,true);a.roll=roll+r;a.size=size
+     const a=project('j'+k,point(v),yaw,pitch,true);a.roll=roll+sign*r;a.size=size
    }
    // Orientar el eje Z de cada falange entre articulaciones. Elegir una
    // longitud cercana evita que el grosor dependa del tamaño del producto.

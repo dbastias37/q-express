@@ -276,7 +276,7 @@
        // demás casos navega por la jornada sin consumir el stick de caminar.
        if(!inPanel&&panel.jornada){
          const l=panel.turn?.players[panel.turn.i]?.life;
-         const lectura=l?.book||QX.libreria.is(l?.held);
+         const lectura=l?.offhand||l?.book||QX.libreria.is(l?.held);
          const abrir=n===13&&settings.code('pad',n)==='KeyB'&&!lectura;
          const tecla=panel.jornada.abierto?({12:'ArrowUp',13:'ArrowDown',0:'KeyE',1:'Escape'})[n]:abrir?'ArrowDown':null;
          if(tecla){press('pad'+n,j,tecla);return}

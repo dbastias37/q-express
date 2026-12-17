@@ -81,7 +81,7 @@ for(const product of L.items){
    for(const u of [quick,slow]){u.stress=100;u.energy=0;u.effect={id:21,left:108}}
    T.tick(quick,7,true);for(let j=0;j<420;j++)T.tick(slow,1/60,true);
    same(quick.stress,slow.stress);same(quick.energy,slow.energy);
-   T.tick(l,5,false);same(l.stress,42);same(l.energy,53)
+   T.tick(l,5,false);same(l.stress,42);same(l.energy,45+4*product.power)
  }
  const edition=structuredClone(l.held);
  Object.assign(p,{x:L.X,z:-19.25,y:0,yaw:0,pitch:-1.15});

@@ -92,16 +92,16 @@ export function agregarManos(scene,add,remember){
    continue
   }
   if(!a.hand||!a.manoEstudio)continue;
-  const {p,s,broken,open,handPos}=a.manoEstudio;
+  const {p,s,broken,open,handPos,left=false}=a.manoEstudio;
   if(handPos){
    const clave=p.readable?'libro/'+p.group+'/'+open:p.type==='helado'?'helado/'+open+'/'+p.r:'bebida/'+p.id;
-   const mano=remember('guanteTienda/'+clave,()=>manoProducto(p,open));
+   const mano=remember('guanteTienda/'+left+'/'+clave,()=>manoProducto(p,open,left));
    mano.position.set(...handPos);
    mano.rotation.set(a.pitch,Math.atan2(a.sin,a.cos),0,'YXZ');
    add(mano,true);
    continue
   }
-  const rig=remember('guanteJuguete/'+p.id+'/'+open,()=>controlar(new T.Group(),p,open));
+  const rig=remember('guanteJuguete/'+left+'/'+p.id+'/'+open,()=>controlar(new T.Group(),p,open,left));
   rig.update(s,broken);
   rig.root.position.set(a.tx,a.door.y,a.tz);
   rig.root.rotation.set(a.pitch,Math.atan2(a.sin,a.cos),a.roll,'YXZ');
@@ -160,14 +160,14 @@ export function manoTablero(palanca){
  const rig=mano20({electric:true});
  return {root:rig.root,update(u,a=0,reach=[0,0,0]){rig.update(brazo20(palanca?palanca20(u,a,reach):pinza20(u,false,reach),reach))}}
 }
-export function controlar(root,p,open){
- const rig=mano20();root.add(rig.root);
+export function controlar(root,p,open,mirror=false){
+ const rig=mano20({mirror});root.add(rig.root);
  if(!open)rig.update(papel20(0,p.wide*50,p.family===1?p.deep*50:.11,-3.39));
  if(!open&&p.family!==1)rig.root.position.z=-p.deep*.5+.001;
  return {root,update(s,broken){if(open)rig.update(juguete20(p.family,s,broken,p))}}
 }
-export function manoProducto(p,open){
- const rig=mano20({electric:!!p.readable});
+export function manoProducto(p,open,mirror=false){
+ const rig=mano20({electric:!!p.readable,mirror});
  if(p.readable)rig.update(papel20(0,0,p.deep*50+(p.group===0&&!open?.1:0),0));
  else if(p.type==='helado'&&open)rig.update(palito20());
  else rig.update(juguete20(1,{},false,{square:p.id===1||p.type==='helado',radius:p.r*100,depth:p.type==='helado'?1.42:p.r*100}));

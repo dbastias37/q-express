@@ -792,7 +792,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      if(c.k==='bag')foley('tomar');
      else if(c.k==='unwrap')foley('papel');
      else if(c.k==='ink'||c.k==='page'||c.k==='read'){}
-     else if(c.k==='equip')foley('tomar');
+     else if(c.k==='equip'||c.k==='swap')foley('tomar');
      else if(c.k==='use'&&p.toy)foley(me.life.held?.used?p.type:'papel',me.life.held?.finger||0);
      else if(c.k==='use')foley(p.type==='helado'&&!me.life.held?.empty?'papel':p.type);
      else if(c.k==='buy'||c.k==='pick')foley('tomar');

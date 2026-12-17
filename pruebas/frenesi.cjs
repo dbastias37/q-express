@@ -37,7 +37,7 @@ const make=(one=true)=>q.partida(config,{sim,solo:true,one,apagones:true,difficu
  command({op:'shop',k:'buy',id});
  const key=p.life.held.key;
  assert.equal(p.life.balance,T.salary-T.catalogo[id].price);
- const locker=()=>hit(6.46,13.04,q.mejoras.door(0));
+ const locker=()=>hit(6.46,13.04,q.mejoras.door(0,0));
  assert.match(locker().label,/Registrar/);locker().run();g.advance(500);
  assert.match(locker().label,/Guardar/);locker().run();
  assert.equal(s.facility.locker[0].items[0].key,key);

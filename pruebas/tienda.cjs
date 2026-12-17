@@ -30,7 +30,7 @@ for(const prod of T.catalogo.slice(0,9)){
  ok(shop(g,1,'pick',{key}));denied(shop(g,0,'pick',{key}));assert.equal(s.goods.length,0);
  assert.equal(b.life.balance,T.salary/2);assert.equal(b.life.held.open,T.ice(prod));
  ok(shop(g,1,'use',{key}));assert(b.life.held.empty);denied(shop(g,1,'use',{key}));
- const u=b.life;assert.equal(u.rest,90);
+ const u=b.life;const recovery=Math.max(T.cooldown,prod.seconds);assert.equal(u.rest,recovery);
  assert.equal(u.effect.left,prod.seconds);assert(!p.life.effect);
  const restored=q.partida(config,{sim,state:JSON.parse(JSON.stringify(s))});
  assert.deepEqual(restored.view(1).players[1].life,u);
@@ -44,8 +44,8 @@ for(const prod of T.catalogo.slice(0,9)){
  near(u.stress,54-prod.relief);near(u.energy,40+prod.power);
  assert.equal(u.effect,null);
  const next=u.held.key;
- denied(shop(g,1,'use',{key:next}));assert(!u.held.empty);
- T.tick(u,90-prod.seconds,false);ok(shop(g,1,'use',{key:next}));
+ if(recovery>prod.seconds){denied(shop(g,1,'use',{key:next}));assert(!u.held.empty)}
+ T.tick(u,recovery-prod.seconds,false);ok(shop(g,1,'use',{key:next}));
 }
 console.log('OK · Nueve productos, doble cobro, puestos, recolección cruzada, persistencia, suelo y basurero');
 {

@@ -543,17 +543,17 @@
        hand=[-.18,.99+.147*reach,-.30-.323*reach]
      }else if(!staff&&d===-1&&!cargo&&!state.empty){
        hand=[-.208,1.143+.033*sin(time*4)-sit*.381,-.371];put('ticket',[hand[0],hand[1]+.074,hand[2]],-.25,-.12)
-     }else if(staff&&state.held&&d===1)hand=[.217,1.184+.017*sin(time*4),-.394];
+     }else if(staff&&(d===1?state.held:state.offhand))hand=[d*.217,1.184+.017*sin(time*4),-.394];
      if(grip>0)hand=mix(hand,[center[0]+d*((cargo?.w||.392)*.5+.040),center[1]-.037,center[2]+.014],grip);
      if(state.reach&&d===1)hand=mix(hand,state.reach,state.extend);
      const gesture=state.hands?.(d);
      if(gesture)hand=gesture.pos;
      const mid=bend(arm,hand,.303,.31,[.42*d,-.82,1]);
      bone('brazo'+d,arm,mid,.303);bone('codo'+d,mid,hand,.31);
-     const relaxed=staff?!(state.held&&d===1):state.empty||d===1&&!state.angry;
+     const relaxed=staff?!(d===1?state.held:state.offhand):state.empty||d===1&&!state.angry;
      const palm=(relaxed?fore-PI/2:.21)*(1-grip)-.054*grip;
      put('mano'+d,hand,gesture?.pitch??palm,gesture?.roll||0,gesture?.yaw||0);
-     if(grip||gesture||d===1&&(state.reach||state.angry||staff&&state.held)||
+     if(grip||gesture||staff&&d===-1&&state.offhand||d===1&&(state.reach||state.angry||staff&&state.held)||
         !staff&&d===-1&&(state.receipt!=null||!cargo&&!state.empty))
        manos[d]={pos:hand,pitch:gesture?.pitch??palm,roll:gesture?.roll,yaw:gesture?.yaw}
    }
@@ -1135,7 +1135,7 @@
        persona(O,'colega',other,{
          hands:board&&!emote?d=>d<0?{pos:left,pitch:-.52,roll:1.12}:null:null,
          center:board&&cargo?[.17,1.135,-.38]:null,
-         ...w.trabajador22,hablando,box:cargo,held:w.life?.held||remoteLabel||w.receipt||w.label16||w.bundle,
+         ...w.trabajador22,hablando,box:cargo,offhand:w.life?.offhand,held:w.life?.held||remoteLabel||w.receipt||w.label16||w.bundle,
          emote
        },dt)
      }

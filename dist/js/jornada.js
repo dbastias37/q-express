@@ -291,7 +291,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      p.punched=!onlineFrenzy;
      p.life.balance=p.life.earned=QX.tienda.salary
    }
-   s.facility.locker=Array.from({length:4},()=>({owner:null,guest:null,open:false,at:-1000,items:[null,null,null]}));
+   s.facility.locker=QX.mejoras.newLocker();
    manifest(true)
  }
  function parcel(out){
@@ -450,7 +450,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      const key='L'+(1+n%3);place(b,key+'.'+Math.floor(n++/3));b.received=true;b.inStore=true;
      s.list[b.id]=s.docs[b.id]='Conforme';s.sent[b.id]=s.draft[b.id]=key
    }
-   s.facility.locker=Array.from({length:4},()=>({owner:null,guest:null,open:false,at:-1000,items:[null,null,null]}));
+   s.facility.locker=QX.mejoras.newLocker();
    s.facility.bot={...QX.mejoras.freshBot(),x:6.7,z:7.6,enabled:true};
    for(const p of s.players)Object.assign(p,{punched:true},power.spawn(p.id));
    admit()
@@ -1054,12 +1054,14 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    // Una única tablilla en la otra mano. No ocupa manoN, el bolsillo ni
    // el lugar de etiquetas y recibos. El acuse se emite sólo al presentar.
    if(op==='order'){
+     check(!p.life.offhand,'Deja una compra para tomar la tablilla');
      near('D1');check(s.truck==='listo','Espera la bocina');check(!s.order,'Ya recibieron la orden');
      s.order=true;s.boardOwner=i;log('orden');return 'Chofer · Devuélveme la tablilla con la guía en D1.'
    }
    if(op==='boardTake'||op==='boardPut'){
      near('D1');check(s.order&&s.truck==='listo','Recibe la orden en D1');
      if(op==='boardTake'){
+       check(!p.life.offhand,'Deja una compra para tomar la tablilla');
        check(s.boardOwner==null,'Tu compañero lleva la tablilla');
        s.boardOwner=i;return 'Tablilla en mano'
      }
@@ -1067,6 +1069,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      s.boardOwner=null;return 'Tablilla en D1 · Marcas guardadas'
    }
    if(op==='boardPass'){
+     check(!p.life.offhand,'Deja una compra para tomar la tablilla');
      check(other&&s.boardOwner===other.id,'Tu compañero no lleva la tablilla');
      near(QX.puntoEntrega(other));check(Math.abs(p.y-other.y)<.5,'Recibe en el mismo piso');
      s.boardOwner=i;return 'Tablilla recibida de J'+(other.id+1)

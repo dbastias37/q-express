@@ -66,6 +66,7 @@ interact(/Registrar/);advance(500);
 assert.equal(f.locker[0].owner,0);assert.equal(f.locker[0].name,'Diego');
 equipment('locker',{x:'door',n:0,open:false},false,1);
 for(let n=0;n<3;n++){
+ go(6.46,13.04,M.door(0,n));
  s.players[0].life.held={id:n,key:100+n,open:false,empty:false};
  interact(/Guardar/);assert.equal(f.locker[0].items[n].key,100+n);assert(!s.players[0].life.held)
 }
@@ -73,12 +74,12 @@ assert.equal(M.displayed(f).length,3);
 go(6.48,13.04,{...M.door(0),x:M.door(0).x-.48,z:M.door(0).z-.24});interact(/Cerrar/);advance(500);
 go(6.46,13.04,M.door(0));interact(/Abrir/);advance(500);
 interact(/Dar acceso/,0,true);assert.equal(f.locker[0].guest,1);
-go(6.46,13.04,M.door(0,1),1);interact(/Sacar/,1);assert.equal(s.players[1].life.held.key,101);
+go(6.46,13.04,M.lockerSpot(0,1,0),1);interact(/Sacar/,1);assert.equal(s.players[1].life.held.key,101);
 interact(/Quitar acceso/,0,true);
 equipment('locker',{x:'store',n:0,key:101},false,1);
 go(6.46,13.04,M.door(0,1));interact(/Cerrar/);advance(500);reload();
 assert.equal(M.displayed(f).length,0);assert.equal(f.locker[0].items[2].key,102);
-interact(/Abrir/);advance(500);go(6.46,13.04,M.door(0,2));interact(/Sacar/);
+interact(/Abrir/);advance(500);go(6.46,13.04,M.lockerSpot(0,2,0));interact(/Sacar/);
 console.log('OK · Locker con 4 puertas, repisas, permisos reversibles, persistencia y retiro manual');
 const original=structuredClone(f),saved=s;
 g=load(stages.client);s=g.state;f=s.facility;f.scales=original.scales;

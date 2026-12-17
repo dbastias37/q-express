@@ -44,7 +44,7 @@ QX.accion=function(sim,O,open){
  if(Z>4.07&&X<19.31){
   if(a.y<.05&&Z>4.98){
    for(let m of O.pc){
-     if(!u&&!t){
+     if(!t){
        const d=aim(m.x,m.y,m.z,.29,2.50);
        if(d!=null)offer(d,'Usar PC '+QX.numero((m.i+1)),'Atención y guías · Inventario · Intranet',()=>open('pc',m),'pc')
      }
@@ -82,7 +82,7 @@ QX.accion=function(sim,O,open){
      }
    }
   }
-  if(!u&&!t&&a.y>2.85){
+  if(!t&&a.y>2.85){
    let m=QX.escritorio;
    let d=aim(m.x,m.y,m.z,.465,2.58);
    if(d!=null)offer(d,'Usar computador','Inventario · Intranet',()=>open('sheet',m),'pc')
@@ -155,6 +155,15 @@ QX.accion03=function(sim,s,send,open,shift=false){
  if(s.phase==='prep'){
    if(!me.punched)offer('ficha','Marcar entrada','Lector de huella · J'+(i+1),{op:'punch'},-.38);
    return best
+ }
+ // Al apuntar al monitor con un bulto, dar prioridad al PC sobre
+ // la balanza, el mesón y el plano de una compra de Intranet.
+ if(h&&!me.plan&&!QX.energia?.boot(s)&&!(s.frenzy&&s.shift.morning)){
+   const pc=(k,w)=>offer({...spots[k],r:.155},w?'Usar PC '+QX.numero(w):'Usar PC de Despacho',
+     'Conservas '+h.id+' en la mano',()=>open(w?'win':'pc',w),-.29);
+   if(D)pc('pc',0);
+   else for(let w=1;w<=QX.local.ventanas;w++)pc('pc'+w,w);
+   if(best?.kind?.startsWith('pc'))return best
  }
  const focus=QX.mejoras?.focus({p,s,h,t,send,offer,shift});if(focus)return focus;
  if(s.frenzy&&s.shift.morning)return best;

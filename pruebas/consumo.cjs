@@ -51,6 +51,7 @@ for(const p of q.tienda.catalogo.slice(0,9)){
  assert(!shop.active);assert.equal(l.balance,expected);
  key('KeyI');key('KeyE');draw();assert.equal(l.held.id,k);assert.equal(l.balance,expected-=p.price);
  draw(.48);assert.equal(copies('pack'+k)[0].hand,true);derecha();
+ a.yaw=Math.PI;a.pitch=0; // Apartar la mira de la estantería para usar la compra.
  if(k>=6){use();assert(!l.effect&&l.held.open);assert(copies('open'+k).length)}
  if(k===2){pose(19.32,-16.48,-.475);use();assert.equal(l.held,null);draw(.74);use();assert.equal(l.balance,expected);a.pitch=0}
  use();assert(l.held.empty&&l.effect);draw(1);
@@ -64,3 +65,16 @@ assert.equal(shop.state.goods.length,0);assert.equal(l.balance,15750);
 assert.equal(shop.sample.size,0);
 console.log('OK · Inspección 3D, giro, envoltorios, información lateral, guantes, vaciado y 23 cubitos de aloe');
 console.log('OK · Compras con E, recogida sin cobro, consumo, eliminación y atlas de iluminación '+baked.hash);
+pose(q.tienda.bays[0].x,-20.615,-.22);use();use();draw(.5);
+const pair=[l.held.key,l.offhand.key];
+assert.notEqual(pair[0],pair[1]);assert.equal(copies('pack0').length,2);
+assert.equal(copies('jthumb').length,2);assert.equal(copies('jtip').length,8);
+assert.equal(l.balance,13750);use();assert.equal(l.balance,13750);
+a.yaw=Math.PI;a.pitch=0;draw();assert.match(shop.select().detail,/cambiar de mano/i);
+assert.equal(element('bag18').hidden,false);element('bag18').onclick();draw();
+assert.deepEqual([l.held.key,l.offhand.key],[pair[1],pair[0]]);
+key('KeyB');draw();assert.deepEqual([l.held.key,l.offhand.key],pair);
+use();assert(l.held.empty&&!l.offhand.empty);
+pose(19.86,-16.24,-.67,-Math.PI/2);use();assert.equal(l.held.key,pair[1]);assert(!l.offhand);
+use();assert(!l.held);assert(element('bag18').hidden);
+console.log('OK · Dos botellas independientes, guantes, cambio por botón y teclado, liberación de las manos');
