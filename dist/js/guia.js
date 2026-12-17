@@ -141,6 +141,11 @@ function suggest(s,solo=false,touch=false){
  const sign=(start)=>choose(start?'Abrir al público':'Cerrar el local',
    (me.y>2?'Baja a Atención. ':'')+'Pasa por Personal y gira con E el cartel junto a la entrada. '+(start?'ABIERTO debe mirar a la calle.':'CERRADO debe mirar a la calle.'),
    'cartel',start?'Abrir · Entrada':'Cerrar · Entrada');
+ if(s.frenzy){
+   if(s.shift.morning)return next('Provisiones','Compra antes de abrir. Guarda tus provisiones en el locker junto al baño.');
+   if(s.truck==='listo'&&!s.tasks.length)return down('Liberar camión','Despídelo en D1. El próximo llega en cuatro minutos.');
+   if(h?.accepted&&s.truck!=='listo')return next('Envío para Central','Guarda la caja en Salidas hasta que vuelva el camión.')
+ }
  if(phase==='prep'){
    if(me.punched)return waitForPartner('Entrada registrada','Falta que J'+(other.id+1)+' marque su entrada.');
    return choose('Marcar entrada',(touch?'Desliza para mirar.':'Mira hacia el lector de huella.')+' Pulsa E junto a la puerta de Personal.','ficha','Marcar entrada')

@@ -129,6 +129,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    const found=T.nearby(sim,a,state().goods);
    if(found)return {g:found,kind:'pick'};
    const id=T.aim(sim,a);
+   if(id!=null&&state()?.frenzy&&state().clock>=state().frenzy.prep)return;
    if(id!=null)return {g:{id,open:false,empty:false,...catalogo[id].readable&&Lib.fresh(catalogo[id])},kind:'buy'}
  };
  function pieceName(g){

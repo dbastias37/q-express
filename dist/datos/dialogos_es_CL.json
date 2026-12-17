@@ -16,6 +16,20 @@
   },
   "escenas": [
     {
+      "id": "frenesi",
+      "para": "ambos",
+      "formato": "radio",
+      "expresion": "complice",
+      "gestos": [["saludo", "¡Llegaste!"], ["apuntar", "locker"], ["apuntar", "45 segundos"], ["estres", "camión"], ["saludo", "¿Vamos?"]],
+      "paginas": [
+        "¡Llegaste! Estamos en plenas fiestas. Todo el mundo manda regalos y, por lo visto, todos se acordaron hoy. Bienvenido a Frenesí.",
+        "Tienes dos minutos para comprar provisiones y dejarlas en el locker junto al baño. Cuando abramos, se acabaron las compras. Si terminas antes, gira el cartel.",
+        "Ya cargué las repisas. Abrimos con tres minutos y la sala llena. Cada retiro entregado y cada envío con su recibo suman 45 segundos al reloj.",
+        "El camión vuelve cuatro minutos después de salir. Recibe la guía en D1, descarga, completa la tablilla y el inventario, carga los envíos y despídelo en D1.",
+        "Hoy no cerramos. Aguanta hasta que se acabe el tiempo o te rompan la vitrina. El récord es por tiempo, sin prestigio ni avance de campaña. ¿Vamos?"
+      ]
+    },
+    {
       "id": "primer_turno",
       "para": "individual",
       "formato": "radio",

@@ -891,7 +891,7 @@
  function lamp(o,s){
    const {pose,actors}=o,up=s?.truck==='listo',dur=o.rules.maniobraS*1000,open=o.rules.portonS*1000;
    const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>x*x*(3-2*x);
-   const t=up?dur:s?.truck==='entrando'?o.visualMs:s?.truck==='saliendo'?dur-o.visualMs+s.truckAt:0;
+   const t=up?dur:s?.truck==='entrando'?o.visualMs-s.truckAt:s?.truck==='saliendo'?dur-o.visualMs+s.truckAt:0;
    pose(actors.porton,0,4.4*ease(clamp(t/open)),0);actors.porton.visible=t<open;
    pose(actors.camion,0,0,-16*(1-ease(clamp((t-open)/(dur-open)))));actors.camion.visible=t>=open;
    actors.tablilla.visible=up&&s.boardOwner==null;
@@ -902,7 +902,7 @@
  QX.luzTurno=(s,rules)=>{
    if(!s||s.practice||s.phase==='prep')return [0,0,0];
    if(s.shift?.morning)return [0,0,0];
-   const e=s.shift?s.t/s.shift.end+Math.max(0,s.clock-s.shift.openAt-s.t)/8000:s.clock/(rules.finAdmisionS*1000);
+   const e=s.frenzy?Math.min(1,s.t/900000):s.shift?s.t/s.shift.end+Math.max(0,s.clock-s.shift.openAt-s.t)/8000:s.clock/(rules.finAdmisionS*1000);
    const smooth=x=>{const v=clamp(x);return v*v*(3-2*v)};
    const night=smooth((e-.78)/.24);
    return [smooth((e-.46)/.32)*(1-night),night,s.locked?1:0]

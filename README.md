@@ -2,6 +2,14 @@
 
 Recibe el camión, atiende a los clientes y organiza los despachos a lo largo de 42 jornadas en seis sucursales. Puedes jugar en solitario, en [pantalla dividida](#dos-personas-en-un-computador) o [en red](#jugar-en-red).
 
+## Frenesí
+
+En **1 jugador** o **Dúo → Frenesí**, acepta la ficha de Verónica. En línea, ambos deben aceptar. Dispones de dos minutos para comprar y guardar provisiones en el locker. Gira el cartel si quieres adelantar la apertura. La sala se llena y la atención comienza tras la cuenta atrás, con tres minutos en el reloj y nueve cajas en las repisas.
+
+Cada retiro entregado y cada envío que completas al entregar el recibo suman 45 segundos. El camión vuelve cuatro minutos después de partir. Recibe su guía en D1, descarga por B, entrega la tablilla, concilia el inventario en el PC, carga los envíos a Central y despide al chofer. La paciencia es la de dificultad normal. La jornada termina al agotarse el reloj o romperse la vitrina. El prestigio y los guardados de campaña quedan intactos.
+
+La clasificación usa el tiempo de atención, con los pedidos completados como desempate. Al terminar puedes anotar un alias. En dúo firma J1 por el equipo. El servidor Node conserva diez marcas por modalidad en `QX_DATA/frenesi.json` (por defecto, `partidas/frenesi.json`). El directorio necesita almacenamiento persistente para conservar los récords al reemplazar el servidor. En el HTML descargable y sin conexión la lista se guarda en el navegador. Prueba el flujo con `node pruebas/frenesi.cjs`.
+
 ## Manual del trabajador
 
 Abre **Ayuda** en el menú principal, en Pausa o en el acceso táctil del turno. En la bitácora también puedes abrir el libro. La lectura conserva la pausa local. En línea el reloj se detiene cuando ambos operadores están en pausa.

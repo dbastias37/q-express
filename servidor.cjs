@@ -18,11 +18,51 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
    fs.renameSync(file(code)+'.tmp',file(code));o.lastSave=now()
  }
  const {api:dispatch,advance,init}=motor({config,sim,secret,now,save,mundo:require('./tools/sedes.cjs').mundo});
+ // La tabla comparte el directorio privado de las salas. El cliente publica
+ // sólo si el jugador confirma un alias. Un intento admite una sola firma.
+ const rankingFile=path.join(dir,'frenesi.json'),tickets=new Map();
+ const rankings=fs.existsSync(rankingFile)?JSON.parse(fs.readFileSync(rankingFile,'utf8')):{solo:[],duo:[]};
+ function scores(b){
+   const team=b.mode==='duo'?'duo':'solo',rows=rankings[team];
+   if(b.type==='scores')return {rows};
+   if(b.type==='startScore'){
+     if(tickets.size>=4096)tickets.delete(tickets.keys().next().value);
+     const ticket=secret();tickets.set(ticket,{team,at:now()});
+     return {ticket}
+   }
+   const name=typeof b.name==='string'?b.name.trim().replace(/\s+/g,' '):'';
+   check(/^[\p{L}\p{N} ._'-]{1,16}$/u.test(name),'Usa hasta 16 letras o números');
+   let {time,count,reason}=b,room;
+   if(b.code){
+     room=rooms.get(b.code);
+     check(room&&team==='duo'&&room.tokens[0]===b.token&&room.sessions[0]===b.session,'Solo puede firmar el anfitrión',403);
+     const s=room.game.state;
+     check(s.phase==='lost'&&s.frenzy&&s.attempt===b.attempt&&!s.frenzy.signed,'Resultado no disponible',409);
+     time=s.t;count=s.frenzy.accepted+s.frenzy.delivered;reason=s.reason
+   }else{
+     const ticket=tickets.get(b.ticket);
+     check(ticket&&ticket.team===team,'Partida no disponible',409);
+     check(Number.isSafeInteger(time)&&time>=75000&&time<=now()-ticket.at+2500&&
+       Number.isSafeInteger(count)&&count>=0&&count<=Math.floor(time/900),'Tiempo o pedidos inválidos');
+     const limit=180000+45000*count;
+     check(reason==='tiempo'?time===limit:reason==='ventana'&&time<limit,'Resultado inválido')
+   }
+   const score={name,time,count},sorted=[...rows,score].sort((a,b)=>b.time-a.time||b.count-a.count);
+   const rank=sorted.indexOf(score)+1;
+   const updated={...rankings,[team]:sorted.slice(0,10)};
+   fs.writeFileSync(rankingFile+'.tmp',JSON.stringify(updated),{mode:0o600});
+   fs.renameSync(rankingFile+'.tmp',rankingFile);
+   rankings[team]=updated[team];
+   if(room){room.game.state.frenzy.signed=name;save(room)}
+   else tickets.delete(b.ticket);
+   return {rank,rows:rankings[team]}
+ }
  function api(b){
+   if(['startScore','scores','score'].includes(b.type))return scores(b);
    let code=b.code,o;
    if(b.type==='create'){
      do{code=roomId()}while(rooms.has(code)||fs.existsSync(file(code)));
-     o=init(code,{practice:b.practice===true,difficulty:b.difficulty,incidencias:b.incidencias!==false});rooms.set(code,o)
+     o=init(code,{frenzy:b.frenzy===true,practice:b.practice===true,difficulty:b.difficulty,incidencias:b.incidencias!==false});rooms.set(code,o)
    }else{
      check(typeof code==='string'&&/^[A-Z2-9]{6}$/.test(code),'Revisa el código de seis caracteres');
      o=rooms.get(code);

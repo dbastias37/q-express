@@ -89,7 +89,7 @@
    if(!o)return '<article class="slip11"><h2>Turno finalizado</h2>'+btn('close','Volver','gold')+'</article>';
    const row=s.rows.find(v=>v.codigo===code),b=s.boxes.find(v=>v.id===code);
    const weight=row?.gramos??b?.g;
-   const place=row?.first?'Primera repisa · '+QX.sector(s.scene,row.first):b?.loc==='mano'+s.i?'En tus manos':/^a[0-3]$/.test(b?.loc)?'Llegadas · A'+(+b.loc[1]+1):'Ventanilla '+pad(o.win);
+   const place=s.frenzy&&/^L[1-9]\./.test(b?.loc)?'Repisa · '+QX.sector(s.scene,b.loc.split('.')[0]):row?.first?'Primera repisa · '+QX.sector(s.scene,row.first):b?.loc==='mano'+s.i?'En tus manos':/^a[0-3]$/.test(b?.loc)?'Llegadas · A'+(+b.loc[1]+1):'Ventanilla '+pad(o.win);
    const help=s.practice&&!s.shift?'Busca la caja con este código y entrégala en la '+QX.numero(1)+'. Si ya llegó, puedes llevarla directo desde A. Las repisas sirven para esperar.':'Comprueba que el código coincida con la caja antes de entregarla.';
    return '<article class="slip11" role="dialog" aria-labelledby="slipTitle11">'+
      '<header><span class="inlineLogo"></span>Q-Express <small>VENTANILLA '+pad(o.win)+'</small></header>'+

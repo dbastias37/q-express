@@ -6,7 +6,7 @@
  function saved(){
    try{
      const data=JSON.parse(sessionStorage.getItem(slot));
-     if(data?.s?.players?.length===2&&!data.s.one&&!data.s.practice&&QX.planes[data.s.day]&&data.id)return data
+     if(data?.s?.players?.length===2&&!data.s.one&&!data.s.frenzy&&!data.s.practice&&QX.planes[data.s.day]&&data.id)return data
    }catch{}
  }
  function navigate(params){
@@ -14,11 +14,11 @@
    url.search=new URLSearchParams(params);
    location.replace(url.href)
  }
- function start({resume,practice,difficulty,incidencias,reverse}){
+ function start({resume,practice,frenzy,difficulty,incidencias,reverse}){
    const old=resume&&saved();
    if(resume&&!old)return false;
    const id=old?.id||Date.now().toString(36);
-   navigate({dividida:id,sede:old?QX.mapa(old.s.day).i:0,...practice&&{practica:1},
+   navigate({dividida:id,sede:old?QX.mapa(old.s.day).i:0,...practice&&{practica:1},...frenzy&&{frenesi:1},
      nivel:difficulty,casos:+incidencias,lados:+!!(old?old.reverse:reverse)});
    return true
  }
@@ -42,9 +42,9 @@
      btn('start19',practice?'Iniciar práctica':prior?'Nueva partida':'Empezar en dúo',prior?'':'gold')+'</div>'
  }
  // Las cámaras solo envían su pose. La jornada resuelve cada operación una vez.
- function session({drill=false,apagones=false,qx,config,seats,state,practice,difficulty,incidencias,onSave,onMove,now}){
+ function session({frenzy=false,drill=false,apagones=false,qx,config,seats,state,practice,difficulty,incidencias,onSave,onMove,now}){
    let pausedMs=0,pausedAt=0;
-   const game=qx.partida(config,{nowMs:()=>now()-pausedMs,sim:seats[0].sim,apagones,test:drill?{day:0,power:true}:null,state,duoPractice:practice,difficulty,incidencias,speed:config.reglas.velocidadCooperativo});
+   const game=qx.partida(config,{nowMs:()=>now()-pausedMs,sim:seats[0].sim,apagones,frenzy,test:drill?{day:0,power:true}:null,state,duoPractice:practice,difficulty,incidencias,speed:config.reglas.velocidadCooperativo});
    const s=game.state;
    let stamp='',epoch=now(),offset=s.clock,lastSave=0,moving=false,paused=false;
    const running=()=>s.phase==='live'||s.phase==='close';
@@ -56,7 +56,7 @@
      }
    }
    function save(){
-     if(!s.practice&&!s.test){lastSave=now();onSave(s)}
+     if(!s.frenzy&&!s.practice&&!s.test){lastSave=now();onSave(s)}
    }
    function publish(force){
      const next=s.day+'/'+s.attempt;
@@ -110,7 +110,7 @@
  }
  function host(params,get,img,done){
    const id=params.get('dividida'),practice=params.has('practica'),prior=saved();
-   const old=!practice&&prior?.id===id?prior:null;
+   const old=!params.has("frenesi")&&!practice&&prior?.id===id?prior:null;
    const getData=memo(get),getImage=memo(img),audio=QX.ambient10();
    const page=template(),byId=k=>document.getElementById(k);
    const board=document.createElement('main');
@@ -158,6 +158,7 @@
        return {id:i,solo:false,step(){},command:c=>game.command(i,c)}
      },
      syncAudio:()=>seats[1-i].audioChanged?.(),
+     shareScore:(...args)=>seats[1-i].showTeamScore?.(...args),
      exit:()=>leave(),final:()=>leave({final:'historia',regreso:'dividida',divididaFinal:id}),
      ready(input){
        this.input=input;
@@ -191,7 +192,7 @@
    async function launch(){
      const config=await getData('datos/jornadas.json');
      const qx=seats[0].frame.contentWindow.QX;
-     game=session({apagones:true,drill:params.has("corte"),qx,config,seats,state:old?.s,practice,difficulty:params.get('nivel')||'normal',
+     game=session({apagones:true,frenzy:params.has("frenesi"),drill:params.has("corte"),qx,config,seats,state:old?.s,practice,difficulty:params.get('nivel')||'normal',
         incidencias:params.get('casos')!=='0',
         now:()=>performance.now(),onSave,onMove:relocate});
      if(leaving)return;

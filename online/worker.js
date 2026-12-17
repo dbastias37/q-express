@@ -20,7 +20,7 @@ async function commandDB(db,b){
    const id=create?code():b.code;
    const row=create?null:await db.prepare('SELECT version,estado FROM salas WHERE codigo=?').bind(id).first();
    check(row||create,'Sala inexistente',404);
-   const o=service.init(id,row?JSON.parse(row.estado):{practice:b.practice===true,difficulty:b.difficulty,incidencias:b.incidencias!==false});
+   const o=service.init(id,row?JSON.parse(row.estado):{frenzy:b.frenzy===true,practice:b.practice===true,difficulty:b.difficulty,incidencias:b.incidencias!==false});
    const {seq,phase,players}=o.game.state,last=o.last.slice(),coords=players.map(({x,z,yaw,pitch})=>[x,z,yaw,pitch]);
    const previousBreaks=o.breaks.slice();
    const reply=service.api(o,b),i=reply.i,p=players[i],a=coords[i];

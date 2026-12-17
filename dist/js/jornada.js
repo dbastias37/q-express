@@ -88,7 +88,7 @@ QX.planTurnos=(config,i,level,actual=true)=>{
  const extra=level.enviosExtra.map((d,j)=>({...d,tipo:'envio',codigo:'Q'+(i+2)+'0'+(3+j)}));
  return {...base,solicitudes:[...base.solicitudes,...extra].sort((a,b)=>a.enS-b.enS)}
 };
-function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null,apagones=false,nowMs=Date.now,emotes,trabajador=null}={}){
+function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practice=false,duoPractice=false,difficulty='normal',test=null,incidencias=true,arranque=null,apagones=false,nowMs=Date.now,emotes,trabajador=null,frenzy=false,onlineFrenzy=false}={}){
  const gestures=QX.gestos.session(nowMs,emotes);
  // Ambos jugadores operan sobre la misma jornada. Solo las manos y el bolsillo son personales.
  one=state?!!state.one:!!(solo&&one);
@@ -98,6 +98,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  // Los cierres de la edición anterior pasan a ser traslados normales.
  if(config.version>=17&&s.day===20&&s.completed16)delete s.completed16;
  const training=!!s.practice;
+ frenzy=state?!!state.frenzy:!!frenzy&&!training&&!test&&!arranque;
+ if(frenzy){
+   s.speed=1;s.difficulty=difficulty='normal';incidencias=apagones=false;
+   onlineFrenzy=state?!!state.frenzy.online:onlineFrenzy
+ }
  if(config.version>=16){
    s.nombres22??=QX.clientes22.crearNombres(!!state);
    const equipo=QX.clientes22.crearEquipo(s.nombres22);
@@ -203,7 +208,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  const qAt=loc=>boxes().find(b=>b.loc===loc),paper=i=>boxes().find(b=>b.guide?.loc==='papel'+i),hand=i=>qAt('mano'+i);
  const declared=()=>day().descarga&&s.t<ms(day().descarga.enS)?day().cargaDeclarada.slice(0,2):day().cargaDeclarada;
  const loaded=()=>declared().every(d=>!s.box[d.codigo]||s.box[d.codigo].received);
- const stage=o=>modern()?(o.calledAt!=null&&s.t-o.calledAt>=red+(campaña()?sede().i*5500+(s.box[o.code].pack?22000:0):0)?1:0):s.t-o.at>=red?2:s.t-o.at>=orange?1:0;
+ const stage=o=>frenzy?o.level:modern()?(o.calledAt!=null&&s.t-o.calledAt>=red+(campaña()?sede().i*5500+(s.box[o.code].pack?22000:0):0)?1:0):s.t-o.at>=red?2:s.t-o.at>=orange?1:0;
  const ready=()=>!!(s.order&&s.boardOwner==null&&s.truck==='listo'&&s.list&&s.sent&&compare().every(a=>a.ok)&&
    declared().every(d=>!s.box[d.codigo]||/^L[1-9]\./.test(s.box[d.codigo].loc)));
  const log=(kind,code='',v=0,priv=null,reward=null)=>{
@@ -234,7 +239,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    s.plan16=null;s.cases=null;s.pendingLabel=null;s.observed16=false;
    if(campaña()){
      s.plan16=start?.plan||QX.semana16.crear(config,s.day,level,s.incidencias!==false);
-     if(!start?.plan)QX.clientes22.programarEspecial(s.plan16,s.day,s.nombres22.semilla);
+     if(!frenzy&&!start?.plan)QX.clientes22.programarEspecial(s.plan16,s.day,s.nombres22.semilla);
      s.cases=copy(s.plan16.casos);delete s.reason;s.attempt=(s.attempt||0)+1
    }
    if(s.edition>=14&&!training&&s.day>=2){
@@ -255,7 +260,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(start)Object.assign(s,start.saldo);
    else QX.tienda.reset(s);
    if(training&&one)s.samples={ocho:null,dopamine:null};
-   for(let [i,d] of declared().entries())if(day().cargaReal.includes(d.codigo)){
+   if(!frenzy)for(let [i,d] of declared().entries())if(day().cargaReal.includes(d.codigo)){
       const b=item(d,(modern()?[1,2,0]:[1,2,1])[i%3],'R');
       if(s.cases?.R?.code===b.id)b.rotulo=s.cases.R.falso;
       if(campaña()&&s.day===6&&i<3){b.wrap='Foto de curso';b.size=1}
@@ -272,7 +277,123 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      if(s.test?.power)drill()
    }
    if(training)s.attempt=(s.attempt||0)+1;
+   if(frenzy)setupFrenzy();
    if(campaña()||training)s.inicio16=copy(saldo())
+ }
+ // Frenesí mantiene las mismas cajas y ventanillas durante los viajes.
+ // Solo el manifiesto, las marcas y la planilla son propios de cada camión.
+ function setupFrenzy(){
+   const f=s.frenzy={online:onlineFrenzy,prep:120000,limit:180000,ready:s.players.map(()=>!onlineFrenzy),
+     serial:0,round:0,delivered:0,accepted:0,loaded:0,returnsAt:null};
+   end=f.limit;
+   Object.assign(s,{phase:onlineFrenzy?'prep':'live',doors:{despacho:true,personal:true},numbers:true});
+   for(const p of s.players){
+     p.punched=!onlineFrenzy;
+     p.life.balance=p.life.earned=QX.tienda.salary
+   }
+   s.facility.locker=Array.from({length:4},()=>({owner:null,guest:null,open:false,at:-1000,items:[null,null,null]}));
+   manifest(true)
+ }
+ function parcel(out){
+   const n=++s.frenzy.serial,k=(n-1)%config.rutas.length;
+   const sizes=['pequeña','mediana','grande'];
+   return {codigo:config.rutas[k].sigla+'-'+String(n).padStart(2,'0'),canal:'B'+(k+1),
+     gramos:560+10*((97*n+(out?179:116))%502),...(out?{formato:sizes[(n+1)%3]}:{})}
+ }
+ function manifest(initial){
+   const f=s.frenzy;
+   // No serializar todo el historial de la sesión en cada sincronización.
+   // Conservar al cliente hasta el final de su animación de salida.
+   const present=new Set(s.people.map(p=>p.no));
+   s.orders=s.orders.filter(o=>o.out==null||present.has(o.no));
+   const visible=new Set(s.orders.map(o=>o.code));
+   for(const b of boxes())if(done(b)&&!visible.has(b.id))delete s.box[b.id];
+   s.costs=[];
+   const stock=boxes().filter(b=>b.kind==='R'&&!done(b)).length;
+   // Reservar espacio para los envíos y no acumular retiros sin cliente.
+   const n=initial?9:Math.min(3,Math.max(0,12-stock));
+   const rows=Array.from({length:n},()=>parcel(false));
+   current=s.plan16={nombre:'Frenesí',lote:String(++f.round).padStart(3,'0'),
+     cargaDeclarada:rows,cargaReal:rows.map(d=>d.codigo),solicitudes:[],casos:{},asignado:true};
+   Object.assign(s,{docs:{},draft:{},list:initial?{}:null,sent:initial?{}:null,
+     saved:initial,boardOwner:null,order:initial,logbook:[],truck:initial?'listo':'entrando',truckAt:s.clock});
+   rows.forEach((d,j)=>{
+     const b=item(d,[1,2,0][(j+f.round)%3],'R');
+     if(!initial)return;
+     const key='L'+(b.center+1);
+     place(b,key+'.'+[5,6,4][Math.floor(j/3)]);
+     b.received=b.inStore=true;
+     s.list[b.id]=s.docs[b.id]='Conforme';
+     s.sent[b.id]=s.draft[b.id]=key
+   });
+   if(!n){s.list={};s.sent={};s.saved=true}
+ }
+ function startCountdown(){
+   const f=s.frenzy;
+   f.prep=s.clock;
+   for(let j=0;j<QX.planta.turnos.length;j++)admitFrenzy(true);
+   s.flip={at:s.clock,open:true,i:0};
+   log('cuenta')
+ }
+ function depart(){
+   s.truck='saliendo';s.truckAt=s.clock;
+   s.frenzy.returnsAt=s.clock+240000;
+   log('salida')
+ }
+ function admitFrenzy(seated=false){
+   if(!seated&&(s.t<s.nextArrival||!QX.fila13.available(s)))return;
+   const waiting=active().filter(o=>!o.win);
+   const pickup=boxes().find(b=>b.kind==='R'&&b.inStore&&!b.assigned&&!done(b)&&
+     (b.first||b.direct)&&(!declared().some(d=>d.codigo===b.id)||s.sent&&compare().every(a=>a.ok)));
+   const rCount=waiting.filter(o=>o.type==='retiro').length;
+   // Mantener sitio para las llegadas del siguiente viaje.
+   const take=pickup&&rCount<=waiting.length-rCount;
+   if(!take&&waiting.length-rCount>=4)return;
+   if(take)pickup.assigned=true;
+   const d=take?{tipo:'retiro',codigo:pickup.id}:{tipo:'envio',...parcel(true)};
+   issue({...d,enS:s.t/1000});s.issued++;
+   if(seated){
+     const p=s.people.at(-1),[x,z]=QX.planta.turnos[p.seat];
+     Object.assign(p,{step:'sentado',x,z:z+.04,sit:1,yaw:Math.PI})
+   }
+   s.nextArrival=s.t+6000
+ }
+ function tickFrenzy(){
+   const f=s.frenzy;
+   if(morning()&&s.clock>=f.prep&&!s.people.length)startCountdown();
+   if(morning()&&s.clock>=f.prep+3000){
+     s.openAt=s.clock;s.t=0;
+     log('apertura');depart()
+   }
+   if(f.returnsAt!=null&&s.truck==='salio'&&s.clock>=f.returnsAt-ms(r.maniobraS))manifest(false);
+   if(s.truck==='listo'&&f.returnsAt!=null)f.returnsAt=null
+ }
+ function pressure(){
+   if(s.t>=end){lose('tiempo');return}
+   for(const o of active()){
+     if(o.calledAt==null)continue;
+     const age=s.t-o.calledAt;
+     const level=age>=red?2:age>=orange?1:0;
+     if(level>o.level){
+       o.level=level;log(levels[level].estado,o.code,levels[level].pitidosPrivados);
+       if(level===2)log('protesta',o.code,o.win)
+     }
+     // La espera sentada no rompe el vidrio. Una llamada repetida no reinicia el plazo.
+     const hit=r.golpesDesdeRojoS[o.hits];
+     if(hit!=null&&age>=red+ms(hit)){
+       o.hits++;s.damage.push(o.win);QX.tienda.peak(s,3);log('golpe',o.code,o.win);
+       if(s.damage.length>=r.resistenciaVentana){lose('ventana');return}
+     }
+   }
+ }
+ function truckTasks(){
+   if(!s.order)return ['Recibir orden en D1'];
+   const tasks=[];
+   for(const a of compare())if(!a.ok)tasks.push(a.code+' · '+a.why);
+   if(s.boardOwner!=null)tasks.push('Devolver la tablilla en D1');
+   for(const b of boxes())if(b.kind==='Q'&&b.accepted&&!done(b))tasks.push(b.id+' · Cargar por '+b.channel);
+   if(s.trip.length)tasks.push('Tránsito en curso');
+   return tasks
  }
  // El historial y el inicio de jornada no cambian durante el corte. La copia
  // vive en el guardado de la autoridad, nunca en las vistas de los clientes.
@@ -304,7 +425,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const inicial=copy(s.inicio16);
    if(inicial.previous?.status==='reclamo'&&s.history.at(-1)?.cases?.G?.id===inicial.previous.id)
      s.history.at(-1).cases.G.status='reclamo';
-   prepare({saldo:inicial,plan:copy(s.plan16)});
+   if(frenzy){
+     // En una sala ya estamos los dos. Volver al inicio sin esperar otra invitación.
+     const online=onlineFrenzy;
+     onlineFrenzy=false;prepare({saldo:inicial});onlineFrenzy=online;s.frenzy.online=online
+   }else prepare({saldo:inicial,plan:copy(s.plan16)});
    return true
  }
  // En plena partida sólo el anfitrión o el acuerdo de la sala permite reiniciar.
@@ -349,6 +474,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    s.events=(s.events||[]).filter(e=>!['relevo','caida','permiso','encuentro','activo'].includes(e.kind))
  }
  if(!state)prepare();else if(!s.players[0].life)QX.tienda.reset(s);
+ if(frenzy)end=s.frenzy.limit;
  // Las salas anteriores guardaban la orden y sus marcas, sin portador.
  // Su tablilla queda disponible en D1 y el acuse se conserva.
  if(!s.order||s.truck!=='listo'||!Number.isInteger(s.boardOwner)||!s.players[s.boardOwner])s.boardOwner=null;
@@ -383,7 +509,8 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function issue(d){
    if(d.tipo==='retiro'&&!s.box[d.codigo])return;
-   const index=s.orders.filter(o=>o.type===d.tipo).length;
+   const index=frenzy?(d.tipo==='retiro'?s.frenzy.delivered:s.frenzy.accepted)+
+     active().filter(o=>o.type===d.tipo).length:s.orders.filter(o=>o.type===d.tipo).length;
    const count=config.clientes?.[d.tipo]?.length||1;
    // El primer turno de la campaña no repite a la persona de la inducción.
    let person=training?count-1:d.persona??((index+s.day*(d.tipo==='retiro'?3:level.enviosExtra?4:2))%count);
@@ -401,7 +528,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      const delta=[-180,260,-90,140][(s.day+Math.floor(index/2))%4];
      b.declared=b.g+(!training&&(index+s.day)%2?delta:0)
    }
-   const no='A'+String(r.primerNumero+s.orders.length).padStart(3,'0');
+   const no='A'+String(r.primerNumero+(frenzy?s.issued:s.orders.length)).padStart(3,'0');
    const {npc22,articulo22,frase22}=d;
    const orden={id:day().lote+'-'+no,no,person,...d.perfil&&{perfil:d.perfil},
      ...d.especial22&&{especial22:d.especial22},
@@ -430,6 +557,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(!s.costs.some(c=>c.code===code&&c.cause===cause))s.costs.push({code,cause,cost})
  }
  function award(b){
+   if(frenzy)return;
    if(s.bill.some(a=>a.code===b.id))return;
    const value=b.kind==='R'?r.creditosPorRetiroEntregado:r.creditosPorEnvioCargado;
    s.bill.push({code:b.id,value});
@@ -443,7 +571,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  function serve(o){
    check(o&&o.out==null&&(modern()||s.t-o.at<leave),'El turno ya terminó');
    o.color=levels[stage(o)].estado;o.points=levels[stage(o)].puntos;o.state='atendido';o.out=o.served=s.t;
-   clientReview(o);
+   if(!frenzy)clientReview(o);
    const b=s.box[o.code];
    let reward;
    if(b.kind==='R'){
@@ -452,6 +580,12 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      if(!b.first){b.direct=true;s.draft[b.id]='Directo';s.saved=false}
      place(b,'cliente');reward=award(b)
    }else b.accepted=true;
+   if(frenzy){
+     const f=s.frenzy;
+     if(b.kind==='R')f.delivered++;else f.accepted++;
+     end=f.limit+=45000;
+     reward={seconds:45,kind:b.kind}
+   }
    if(modern()){
      QX.fila13.finish(s,o);
      // Si se vacía la fila antes de lo previsto, adelantar al próximo cliente.
@@ -463,7 +597,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function abandon(o){
    (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);o.out=s.t;o.state='abandono';o.points=0;
-   clientReview(o);
+   if(!frenzy)clientReview(o);
    QX.tienda.peak(s,6);debit(o.code,'Reclamo',r.multaPorReclamo);
    const b=s.box[o.code];
    if(b.kind==='R'){b.pass='DEV-'+b.uid;log('devolucion',o.code,b.channel)}
@@ -480,7 +614,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const b=s.box[j.code];
    let reward;
    if(j.to){place(b,j.to);if(!j.from)b.received=true}
-   else{place(b,b.pass?'devuelta':'cargada');if(!b.pass)reward=award(b)}
+   else{place(b,b.pass?'devuelta':'cargada');if(frenzy)s.frenzy.loaded++;else if(!b.pass)reward=award(b)}
    s.trip.splice(s.trip.indexOf(j),1);log('llego',b.id,j.to?label(j.to):'Camión');
    if(!j.to)log(b.pass?'retornoCompleto':'cargaCompleta',b.id,0,null,reward)
  }
@@ -501,11 +635,13 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    for(const b of boxes())if(b.guide?.until<=s.clock){
      const g=b.guide;delete g.until;g.loc=g.loc==='pegando'?'pegada':'imp'+g.printer;log(g.loc,b.id)
    }
-   if(s.truck==='entrando'&&s.clock>=ms(r.maniobraS)){s.truck='listo';log('bocina')}
+   if(s.truck==='entrando'&&s.clock>=s.truckAt+ms(r.maniobraS)){s.truck='listo';log('bocina')}
    if(s.truck==='saliendo'&&s.clock>=s.truckAt+ms(r.maniobraS)){s.truck='salio';log('salio')}
+   if(frenzy)tickFrenzy();
    if(modern())QX.fila13.tick(s);
    if(power.off(s)&&!s.powerCheckpoint)saveCheckpoint();
    if(s.phase!=='live'||training||morning())return;
+   if(frenzy){pressure();if(s.phase==='live')admitFrenzy();return}
    if(modern()){if(!power.off(s))admit();return}
    // La segunda tanda llega con el tercer turno. Las dos primeras filas
    // conservan sus marcas y borrador, pero el acuse solo cubría esas cajas.
@@ -549,7 +685,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
  }
  function post(){
-   if(s.phase!=='live'||morning())return;
+   if(frenzy||s.phase!=='live'||morning())return;
    if(training){
      const plan=day().solicitudes;
      // En solitario llega el cliente al bajar la primera caja por A.
@@ -581,6 +717,15 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    let next=goal;
    const visit=v=>{if(v>s.clock&&v<next)next=v};
    power.boundary(s,visit);
+   if(frenzy){
+     visit(s.frenzy.prep);visit(s.frenzy.prep+3000);
+     if(s.frenzy.returnsAt!=null)visit(s.frenzy.returnsAt-ms(r.maniobraS));
+     for(const o of active())if(o.calledAt!=null){
+       const called=s.openAt+o.calledAt;
+       visit(called+orange);visit(called+red);
+       for(const hit of r.golpesDesdeRojoS)visit(called+red+ms(hit))
+     }
+   }
    if(!power.off(s))for(let j of s.trip)visit(j.until);
    for(let b of boxes()){
      if(!power.off(s)||b.guide?.loc!=='imprimiendo')visit(b.guide?.until);
@@ -644,7 +789,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    check(compare().every(a=>!a.pending),'Entrega o guarda las llegadas y completa los retornos pendientes');
    check(declared().every(d=>s.draft[d.codigo]),'Faltan filas por registrar');
    s.sent=copy(s.draft);const rows=audit();s.saved=true;log('inventario');
-   if(campaña()&&rows.every(x=>x.ok))QX.semana16.asignar(day(),s);
+   if(!frenzy&&campaña()&&rows.every(x=>x.ok))QX.semana16.asignar(day(),s);
    return rows.find(x=>!x.ok)?.code?'Hay diferencias · Revisen el cotejo':'Central · Inventario conciliado'
  }
  function location(b){
@@ -736,6 +881,25 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      return 'Mismo lote · Sin cobros duplicados'
    }
    check(!['lost','end'].includes(s.phase),'Partida terminada');
+   if(frenzy){
+     if(op==='ready'&&s.phase==='prep'){
+       s.frenzy.ready[i]=p.punched=true;
+       if(s.frenzy.ready.every(Boolean))s.phase='live';
+       return ''
+     }
+     check(s.phase==='live','Falta tu compañero');
+     if(morning()){
+       if(op==='open'&&s.clock<s.frenzy.prep){near('cartel');startCountdown();return '¡Todo listo!'}
+       check(['door','shop','equipment','handoff'].includes(op),'La atención comienza después de la cuenta atrás')
+     }
+     if(op==='shop'&&c.k==='buy')check(s.clock<s.frenzy.prep,'Compras cerradas · Usa tus provisiones del locker');
+     if(op==='equipment')check(!['request','dispatch'].includes(k),'Frenesí no usa prestigio');
+     if(op==='release'){
+       near('D1');check(s.truck==='listo','Espera al camión');
+       const pending=truckTasks();check(!pending.length,pending[0]);
+       depart();return 'Chofer · Vuelvo en 4 minutos'
+     }
+   }
    if(op==='power')return power.action(s,i,c,check,near,log);
    if(s.power)power.block(s,i,c,check);
    // Traspaso físico: una única operación, junto al compañero y con la mano libre.
@@ -886,7 +1050,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      }
      s.truck='saliendo';s.truckAt=s.clock;log('salida');return 'Chofer · ¡Nos vemos!'
    }
-   check(!['saliendo','salio'].includes(s.truck),'El camión ya salió');
+   if(!frenzy)check(!['saliendo','salio'].includes(s.truck),'El camión ya salió');
    // Una única tablilla en la otra mano. No ocupa manoN, el bolsillo ni
    // el lugar de etiquetas y recibos. El acuse se emite sólo al presentar.
    if(op==='order'){
@@ -951,7 +1115,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      check(typeof k==='string'&&/^[bau][0123]$/.test(k)&&QX.canales.some(c=>c.id===k),'Canal inválido');
      near(k);check(!paperIn,'Guarda la guía');
      const num=k[1];
-     check(s.order&&s.truck==='listo','Reciban la orden en D1');
+     if(!frenzy||k[0]==='b')check(s.order&&s.truck==='listo','Reciban la orden en D1');
      if(k[0]==='b'){
        if(!h){
          const row=declared().find(d=>d.canal===label(k)&&s.box[d.codigo]?.loc==='camion'),q=boxes().find(v=>v.kind==='M'&&v.channel===label(k)&&v.loc==='camion')||(row&&s.box[row.codigo]);
@@ -1153,12 +1317,12 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const busyA=sede().A.map(n=>!!(qAt('a'+n)||qAt('u'+n)||QX.robot21.locked(s,'a'+n)||s.trip.some(j=>[j.from,j.to].includes('a'+n))));
    // El rendimiento define la medalla. El prestigio de la sucursal se acredita al firmar.
    const rated=s.orders.filter(o=>Number.isFinite(o.points));
-   const prestige=s.money+(!training&&!s.test&&['live','close'].includes(phase)?prestigeToday().net:0);
+   const prestige=frenzy?0:s.money+(!training&&!s.test&&['live','close'].includes(phase)?prestigeToday().net:0);
    const performance=rated.length?Math.round(100*rated.reduce((a,o)=>a+o.points,0)/(rated.length*levels[0].puntos)):null;
    const shift=modern()?{morning:morning(),openAt:s.openAt,ready:morning()&&ready(),end,
-     total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
-     left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
-   return copy({i,one,emotes:gestures.sample(s),canRestart:!!s.inicio16,canCheckpoint:canCheckpoint(),...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
+     total:frenzy?s.issued:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
+     left:frenzy?0:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
+   return copy({i,one,...frenzy&&{frenzy:s.frenzy},emotes:gestures.sample(s),canRestart:!!s.inicio16,canCheckpoint:canCheckpoint(),...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
     facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,boardOwner:s.boardOwner,closed,votes,admission,trip,reason,numbers,rev,
@@ -1167,7 +1331,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
     events:s.events.filter(e=>(e.priv===null||e.priv===i)&&s.clock-e.at<3200),
     audit:auditStatus(),locked:!!s.locked,stats:summary(),history:history.map(({parcels,book,...v},n)=>n===history.length-1||!campaña()?v:{day:v.day,average:v.average,max:v.max,points:v.points,index:v.index,lot:v.lot,medal:v.medal,mejor:v.mejor,stats:v.stats,claims:v.claims,cases:v.cases,packed:v.audit?.packed.length||0}),
     canAudit:!!(s.order&&compare().every(a=>!a.pending)),
-    delivered:!!s.list,sent:!!s.sent,saved:s.saved,downloaded:order&&loaded(),tasks:closing?tasks():[],
+    delivered:!!s.list,sent:!!s.sent,saved:s.saved,downloaded:order&&loaded(),tasks:frenzy&&s.truck==='listo'?truckTasks():closing?tasks():[],
     differences:s.list?compare().filter(a=>a.wrong).map(a=>a.code+' · '+a.why):[]})
  }
  return {get state(){return s},emotes:gestures.events,advance,command,restart,view,compare,tasks,location}

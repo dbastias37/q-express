@@ -47,7 +47,7 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
  const index=s=>s?.edition>=16&&!s.practice?Math.min(5,Math.floor(s.day/7)):0;
  const build=(s,data={})=>{
    const m=mundo(index(s));
-   return m.QX.partida(config,{sim:m.sim,nowMs:now,emotes:data.emotes,apagones:true,state:s,duoPractice:data.practice===true,difficulty:data.difficulty,incidencias:data.incidencias!==false,speed:config.reglas.velocidadCooperativo})
+   return m.QX.partida(config,{sim:m.sim,nowMs:now,emotes:data.emotes,apagones:true,state:s,frenzy:data.frenzy===true,onlineFrenzy:true,duoPractice:data.practice===true,difficulty:data.difficulty,incidencias:data.incidencias!==false,speed:config.reglas.velocidadCooperativo})
  };
  function init(code,data={}){
    const o={code,tokens:data.tokens||[secret(),null],sessions:[null,null],epoch:data.epoch??now(),last:[0,0],lastMove:[0,0],credit:[.42,.42],lastSave:0,

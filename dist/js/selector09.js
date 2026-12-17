@@ -102,17 +102,21 @@ function menu(){
  const adjust=(id,name,ic,desc,value)=>row(id,name,ic,desc,value,d=>ajustar(id,d));
  const diff=adjust('level','Dificultad','speed','Ajusta la paciencia de los clientes y el tiempo de atención.',rules.dificultades.find(x=>x.id===difficulty).nombre);
  const cases=adjust('cases16','Incidencias','bolt','Reclamos, errores de etiqueta y cortes de luz.',incidents?'Sí':'No');
- const opts=practice?[]:[diff,cases];
+ const opts=practice||t.frenzy?[]:[diff,cases];
  const clockValue=rules.velocidadesEnsayo[clockIndex]===1?'Normal':'Medio tiempo';
  const tab=sub||mode;
  switch(tab){
  case 'modes':return page('Menú principal',0,[
-   row('solo','Campaña','person','1 jugador  ·  6 sucursales  ·  42 jornadas'),
+   row('single','1 jugador','person','Campaña o Frenesí en solitario.'),
    row('duo19','Dúo','duo','Pantalla dividida, online o por turnos.'),
    row('tutorial','Tutorial','book','Practica con Vero sin reloj, solo o en dúo.'),
    row('bank','Banco libre','box','Visita cualquier sucursal sin guardar progreso.'),
    row('settings','Configuración','gear','Ajusta los controles, el sonido y la interfaz.'),
    row('manual','Ayuda','book','Manual del trabajador · Consulta los procedimientos y los controles.')
+ ]);
+ case 'single':return page('1 jugador',0,[
+   row('solo','Campaña','pin','6 sucursales  ·  42 jornadas'),
+   row('rush','Frenesí','bolt','Turno sin cierre. Cada pedido suma 45 segundos.'),backRow
  ]);
  case 'map16':{
    const {index:next,cuenta,terminado}=QX.ruta16.posiciones(save);
@@ -137,32 +141,33 @@ function menu(){
    diff,row('clock','Reloj','clock','Juega a ritmo normal o a la mitad de velocidad.',clockValue,d=>clockIndex=cycle(clockIndex+d,rules.velocidadesEnsayo.length)),
    cases,backRow
  ]);
- case 'duo19':return page(practice?'Práctica en dúo':'Dúo',1,[
+ case 'duo19':return page(practice?'Práctica en dúo':t.frenzy?'Dúo · Frenesí':'Dúo',1,[
+   ...(!practice&&!t.frenzy?[row('rushDuo','Frenesí','bolt','Sobrevivan juntos. Comparten el reloj y el récord.')]:[]),
    row('coop','Jugar online','globe','Crea una sala o entra con un código.'),
    row('config19','Pantalla dividida','split','Dos operadores en el mismo dispositivo.'),
    row('turnos19','Por turnos','swap','Cambia de operador con Tab.'),backRow
  ]);
  case 'config19':{
-   const old=!practice&&QX.dividida19.saved();
-   return page('Pantalla dividida',1,[
+   const old=!practice&&!t.frenzy&&QX.dividida19.saved();
+   return page(t.frenzy?'Frenesí · Pantalla dividida':'Pantalla dividida',1,[
     ...(old?[row('resume19','Continuar','play',QX.fecha(old.s.day))]:[]),
     row('start19',practice?'Iniciar práctica':old?'Nueva partida':'Jugar en dúo','play',QX.tactil?'Cada jugador tiene su joystick. Desliza en tu mitad para mirar.':'J1 usa mouse y teclado. J2 usa teclado o control.'),
     adjust('sides19','Izquierda','swap','Invierte los lados de la pantalla.',reverse?'Jugador 2':'Jugador 1'),
     ...opts,backRow
    ],{old:!!old})
  }
- case 'turnos19':return page('Por turnos',1,[
+ case 'turnos19':return page(t.frenzy?'Frenesí · Por turnos':'Por turnos',1,[
    ...(!practice&&shared?[row('sharedResume','Continuar','play','Retoma la jornada de esta pestaña.')]:[]),
    row('shared',practice?'Iniciar práctica':'Comenzar','play','Con los paneles cerrados, pulsa Tab para cambiar de operador.'),...opts,backRow
  ]);
- case 'coop':return server?page('Jugar online',1,[
-   row('create','Crear sala','plus',practice?'Practiquen juntos sin reloj.':'Elige la dificultad antes de crear tu sala.'),
+ case 'coop':return server?page(t.frenzy?'Frenesí · Online':'Jugar online',1,[
+   row('create','Crear sala','plus',t.frenzy?'Compartan un reloj y sumen 45 segundos por pedido.':practice?'Practiquen juntos sin reloj.':'Elige la dificultad antes de crear tu sala.'),
    row('join','Unirme','globe','Escribe los seis caracteres de la invitación.'),...opts,backRow
  ],{code:true,initial:heldCode?1:0}):page('Jugar online',1,[
    row('config19','Pantalla dividida','split','Jueguen juntos en este equipo.'),backRow
  ],{copy:'Para crear o unirte a una sala, abre Q-Express desde el servidor.'});
  case 'room':return page('Sala '+coop,1,[
-    row('enterRoom','Entrar','play','El camión llega cuando ambos marcan la entrada en Personal.'),
+    row('enterRoom',t.waiting?'Esperando a J'+t.partner:t.frenzy?'Frenesí · Entrar':'Entrar','play',t.frenzy?'La preparación empieza cuando ambos acepten la ficha de Vero.':'El camión llega cuando ambos marcan la entrada en Personal.'),
     row('share','Copiar enlace','globe','Comparte la invitación con tu compañero.'),
     row('exit','Salir de la sala','back','Vuelve al menú principal.')
  ],{copy:ready?'Tu compañero está conectado. Ambos pueden atender y despachar.':'Comparte el código '+coop+' o copia el enlace para invitar al segundo operador.'});
@@ -323,8 +328,8 @@ function paint(fade=true){
 function show(next){
  if(creador&&next===mode)return;
  const t=estado(),changed=next!==mode;
- if(next==='room'&&!changed&&roomStatus===t.ready)return;
- roomStatus=t.ready;
+ if(next==='room'&&!changed&&roomStatus===t.ready+'-'+t.waiting)return;
+ roomStatus=t.ready+'-'+t.waiting;
  if(changed){
    if(next==='coop'){heldCode=t.code||'';positions.delete('coop')}
    if(next==='modes'&&mode==='menu')pad=t.pad;
@@ -374,7 +379,7 @@ function back(){
    const prev={bindings:'profiles',reset:'bindings',profiles:'controls',controls:'settings',audio:'settings',interface:'settings',songs:'audio'};
    return open(prev[sub]||'')
  }
- ejecutar(({modes:'portada',map16:'toModes',lab16:'toModes',solo:'solo',room:'exit'})[mode]||'close')
+ ejecutar(({modes:'portada',map16:'single',single:'toModes',lab16:'toModes',solo:'solo',room:'exit'})[mode]||'close')
 }
 if(sonido)sonido.onAdvance=()=>{
  if(id()==='songs'||id()==='audio')paint(false)
@@ -428,6 +433,9 @@ async function start(cmd,ficha){
    if(!estado().relocating){layer.style.opacity='';layer.style.pointerEvents=''}
  }
 }
+function tieneFicha(cmd){
+ return estado().frenzy&&['shared','start19','enterRoom'].includes(cmd)
+}
 function choose(i,dir=0){
  if(locked||binding||glass||!model.rows[i])return;
  select(i);
@@ -459,6 +467,7 @@ function choose(i,dir=0){
    newGame=cmd;positions.delete('confirm');return open('confirm')
  }
  if(cmd==='replace'){sub='';return start(newGame)}
+ if(tieneFicha(cmd))return ejecutar(cmd);
  if(['start','resume','shared','sharedResume','practice','create','join','start19','resume19','visit16','corte22','corteDuo22','sandbox','verFinal','libreria18','enterRoom'].includes(action))return start(cmd);
  ejecutar(cmd)
 }

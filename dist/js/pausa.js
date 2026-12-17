@@ -149,11 +149,11 @@
        case 'sound':return title('Sonido')+song()+level('master','General')+level('music','Música')+level('effects','Efectos')+level('alerts','Avisos')+
          '<div class="qp-pair">'+row('musicOn',audio.enabled?'Pausar música':'Activar música')+row('mute',audio.muted?'Activar sonido':'Silenciar todo')+'</div>'+backRow();
        case 'exit':return confirm('¿Volver al menú principal?',online()?'Saldrás de la sala. Tu compañero podrá seguir jugando.':
-         bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú principal');
+         see()?.frenzy?'Terminarás Frenesí sin anotar un récord. Tu campaña se conserva.':bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú principal');
        case 'checkpoint':return confirm('¿Reiniciar el tablero?',
          'Volverás al momento del corte con 2:45 y los dos tableros vacíos. Conservarás el trabajo anterior.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),'Reiniciar tablero');
        case 'restart':return confirm(bank?'¿Reiniciar el banco?':'¿Reiniciar la jornada?',bank?'Se retirarán todos los objetos del ensayo.':
-         'Se perderá lo hecho hoy. Conservarás los días anteriores.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),online()?'Confirmar reinicio':'Reiniciar');
+         (see()?.frenzy?'Volverás a los dos minutos de preparación.':'Se perderá lo hecho hoy. Conservarás los días anteriores.')+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),online()?'Confirmar reinicio':'Reiniciar');
        case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':profile!=='solo'?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
        case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir '+(waitingFor==='checkpoint'?'Reiniciar punto de control (tablero)':'Reiniciar jornada')+' en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
      }

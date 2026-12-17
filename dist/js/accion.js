@@ -142,7 +142,10 @@ QX.accion03=function(sim,s,send,open,shift=false){
    if(!best&&h&&p.pitch<-.28)best={label:'Dejar en el piso',detail:h.id,run:()=>send({op:'drop',px:p.x-Math.sin(p.yaw),pz:p.z-Math.cos(p.yaw)})};
    return best
  }
- if(s.phase!=='prep'&&s.shift&&p.z>.3-QX.local.frente&&!s.locked){
+ if(s.frenzy&&s.phase==='live'&&s.clock<s.frenzy.prep){
+   offer('cartel','Abrir ahora','Terminar las compras y empezar Frenesí',{op:'open'},-.22)
+ }
+ if(!s.frenzy&&s.phase!=='prep'&&s.shift&&p.z>.3-QX.local.frente&&!s.locked){
    const start=s.shift.morning,can=start?s.shift.ready:s.phase==='close';
    const action=start?'Abrir':'Cerrar';
    offer('cartel',can?'Girar cartel · '+action:'Cartel · '+(start?'Cerrado':'Abierto'),
@@ -154,6 +157,7 @@ QX.accion03=function(sim,s,send,open,shift=false){
    return best
  }
  const focus=QX.mejoras?.focus({p,s,h,t,send,offer,shift});if(focus)return focus;
+ if(s.frenzy&&s.shift.morning)return best;
  const other=s.players[1-i],item=QX.enMano(other,s.boxes);
  if(item&&!h&&!t&&!me.receipt&&!me.bundle&&!me.label16&&!me.life.held&&Math.abs(p.y-other.y)<.5){
    offer(QX.puntoEntrega(other),'Recibir '+item.name+' · '+item.code,'De J'+(other.id+1)+' · Continuar tarea',
@@ -200,10 +204,10 @@ QX.accion03=function(sim,s,send,open,shift=false){
  if(D&&!pcOff)offer('pc','Usar PC de Despacho','Inventario · Intranet',()=>open('pc'));
  if(!D){
    const lote='Guía de despacho · Lote '+s.lot;
-   if(!s.order)offer('D1','Recibir orden y tablilla',lote,()=>send({op:'order'},'list'));
+   if(!s.order&&(!s.frenzy||s.truck==='listo'))offer('D1','Recibir orden y tablilla',lote,()=>send({op:'order'},'list'));
    else if(s.truck==='listo'){
      const review=s.cases?.G?.status==='pendiente'&&s.cargadaG;
-     if(s.phase==='close'&&!s.tasks.length&&!review)
+     if((s.phase==='close'||s.frenzy&&!s.shift.morning)&&!s.tasks.length&&!review)
        offer('D1','Liberar camión',lote,{op:'release'});
      else if(s.boardOwner===i)
        offer('D1','Revisar y devolver tablilla',lote,()=>open('D1'));
@@ -286,6 +290,7 @@ QX.accion03=function(sim,s,send,open,shift=false){
  if(!t)for(const ch of QX.canales){
    if(D===(ch.tipo==='subir')||s.boxes.some(b=>b.loc===ch.id))continue;
    const k=ch.id,b=k[0]==='b',busy=s.trip.some(j=>j.from===k||j.to===k);
+   if(b&&s.frenzy&&s.truck!=='listo')continue;
    const remaining=b&&s.shift?s.rows.filter(r=>r.canal===ch.name&&!r.received&&!s.trip.some(j=>j.code===r.codigo)).length:0;
    const due=b&&s.facility?.orders.find(o=>o.due<=s.day&&o.channel===ch.name&&!s.boxes.some(v=>v.id===o.code));
    const detail=due&&!h?'Mejora · '+QX.mejoras.catalog[due.sku].name:b?QX.centros[ch.k]+(s.shift&&!h?' · '+remaining+' por descargar':''):D?'Hacia bodega':'Hacia Despacho';

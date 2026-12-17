@@ -58,6 +58,10 @@
 
  // Antes de abrir se ve la hora de llegada. En el cierre ya no corre un plazo.
  QX.relojHUD = (s,reglas) => {
+   if(s.frenzy&&s.shift.morning){
+     const sec=Math.ceil((s.clock<s.frenzy.prep?s.frenzy.prep-s.clock:s.frenzy.limit)/1000);
+     return {activo:false,valor:dos(Math.floor(sec/60))+':'+dos(sec%60),luz:'sol',pulso:sec<=15?'final':''}
+   }
    const sinTiempo=s.practice||s.test?.tour;
    const inicio=s.phase==='prep'||s.shift?.morning;
    const activo=!sinTiempo&&!inicio&&s.phase==='live';
@@ -111,7 +115,12 @@
      const prep=s.phase==='prep',cierre=s.phase==='close',turno=s.shift;
      const entradas=turno?.arrivals??s.rows.length;
      let out=s.practice?'':fila('Día '+(s.camp?s.camp.dia+' / 7':s.day+1)+' · Rendimiento',s.performance==null?'—':s.performance+' %');
-     if(prep){
+     if(s.frenzy){
+       const f=s.frenzy;
+       out=fila('Tiempo en atención',clock(s.t))+fila('Retiros entregados',f.delivered)+fila('Envíos recibidos',f.accepted)+
+         fila('Vitrina',(nivel.resistenciaVentana-s.damage.length)+' / '+nivel.resistenciaVentana)+
+         fila('Para Central',f.accepted-f.loaded)
+     }else if(prep){
        out+=avance('Fichajes',s.players.filter(p=>p.punched).length,s.players.length);
        for(const p of s.players)out+=fila('J'+(p.id+1)+' · '+esc(s.facility?.names?.[p.id]||p.trabajador22?.nombre||'Entrada'),p.punched?'✓ Marcada':'Pendiente')
      }else if(turno?.morning){
@@ -126,9 +135,9 @@
        const d=s.descarga;
        out+=fila('Descarga',d.recibida?'Recibida':d.disponible?esc(d.codigo)+' · '+esc(d.canal):clock(Math.max(0,d.enS*1000-s.t)))
      }
-     if(!turno?.morning||prep)out+=fila('Entradas',s.stats.received+' / '+(entradas||'—'));
-     out+=fila('Cargas',s.stats.loaded+(s.camp?' / '+s.camp.E:''));
-     if(s.order&&s.audit){
+     if(!s.frenzy&&(!turno?.morning||prep))out+=fila('Entradas',s.stats.received+' / '+(entradas||'—'));
+     if(!s.frenzy)out+=fila('Cargas',s.stats.loaded+(s.camp?' / '+s.camp.E:''));
+     if(s.order&&s.audit&&(!s.frenzy||s.truck==='listo'&&!turno.morning)){
        const estado=s.differences.length?'Revisar '+esc(s.differences[0].split(' ')[0]):!s.delivered?'Lista D1':!s.sent?'Enviar inventario':'Conciliada';
        out+=fila('Auditoría · '+estado,s.audit.ok+' / '+s.audit.total)
      }
@@ -171,15 +180,15 @@
      const {s,reducido}=v;
      root.classList.toggle('qx-quieto',reducido);
      // Los datos del bloque original de la Q siempre quedan a la vista.
-     texto(sede,(s.camp?QX.fecha(s.day):s.name)+(s.mejorando?' · Solo medalla':'')+' · '+v.jugadores);
+     texto(sede,s.frenzy?'Frenesí · '+v.jugadores:(s.camp?QX.fecha(s.day):s.name)+(s.mejorando?' · Solo medalla':'')+' · '+v.jugadores);
      texto(piso,v.piso);
-     texto(nivel,s.practice?'Sin reloj':v.nivel.nombre);
-     texto(estado,s.test?.tour?'Sin reloj':s.shift?.morning?'Cerrado':s.phase==='prep'?
+     texto(nivel,s.frenzy?'Vitrina  '+(v.nivel.resistenciaVentana-s.damage.length)+' / '+v.nivel.resistenciaVentana:s.practice?'Sin reloj':v.nivel.nombre);
+     texto(estado,s.frenzy?(s.shift.morning?(s.clock<s.frenzy.prep?'Compras':'Apertura'):(s.frenzy.delivered+s.frenzy.accepted)+' pedidos'):s.test?.tour?'Sin reloj':s.shift?.morning?'Cerrado':s.phase==='prep'?
        (s.one&&!s.practice?'Día '+(s.camp?s.camp.dia+'/7':s.day+1):'Preparación'):
        s.practice?(s.phase==='close'?'Cierre':'En curso'):s.phase==='live'?'Atención':s.locked?'Cerrado':'Cierre libre');
-     const ocultarSalida=!!coarse||!s.test;
-     if(!opciones.length||resenas.hidden!==!!s.practice||salir.hidden!==ocultarSalida){
-       resenas.hidden=!!s.practice;
+     const ocultarSalida=!!coarse||!s.test,ocultarResenas=!!(s.practice||s.frenzy);
+     if(!opciones.length||resenas.hidden!==ocultarResenas||salir.hidden!==ocultarSalida){
+       resenas.hidden=ocultarResenas;
        salir.hidden=ocultarSalida;
        opciones=[info,resenas,salir].filter(x=>!x.hidden);
        if(actual&&!opciones.includes(actual))cerrar()
@@ -242,6 +251,9 @@
        '<div><div><span></span> <b></b>'+icono('estrella')+'</div><small></small></div></div>';
    game.appendChild(root);
    const el = sel=>root.querySelector(sel);
+   const route=document.createElement('strong');
+   route.className='qx-viaje';route.hidden=true;
+   el('.qx-reloj').appendChild(route);
    const reloj=el('.qx-reloj'),hora=el('.qx-hora b'),dia=el('.qx-reloj span');
    const premio=el('.qx-premio');
    const concepto=el('.qx-premio span'),puntos=el('.qx-premio b'),pago=el('.qx-premio small');
@@ -256,6 +268,12 @@
      premio.hidden=!e;
      if(!e)return;
      hasta=ahora+2360;
+     premio.classList.toggle('qx-segundos',!!e.reward.seconds);
+     if(e.reward.seconds){
+       texto(concepto,e.reward.kind==='R'?'Entregado':'Recibido');
+       texto(puntos,'+'+e.reward.seconds+' s');texto(pago,e.code);
+       premio.setAttribute('aria-label',concepto.textContent+' '+e.code+', 45 segundos extra');return
+     }
      texto(concepto,e.kind==='atendido'?'Entregado':'Carga confirmada');
      texto(puntos,'+'+e.reward.prestige);
      texto(pago,e.code+'  ·  +'+QX.clp(e.reward.bonus)+' CLP');
@@ -272,7 +290,16 @@
        hora.parentNode.setAttribute('aria-label',(t.activo?'Tiempo restante de atención ':'')+t.valor);
        reloj.classList.toggle('qx-texto',!t.valor.includes(':'))
      }
-     texto(dia,s.practice?'TUTORIAL':'DÍA '+dos(s.camp?.dia??s.day+1));
+     const f=s.frenzy;
+     route.hidden=!f;
+     if(f){
+       texto(dia,s.shift.morning&&s.clock<f.prep?'PROVISIONES':'FRENESÍ');
+       const sec=Math.max(0,Math.ceil((f.returnsAt-s.clock)/1000));
+       texto(route,s.shift.morning?(s.clock>=f.prep?'Todo listo':s.clock>=f.prep-30000?'Vuelve al mesón':'Locker junto al baño'):
+         f.returnsAt!=null?'Camión  '+dos(Math.floor(sec/60))+':'+dos(sec%60):
+         !s.order?'Recibir en D1':!s.downloaded?'Descargar en B':!s.delivered?'Guía en D1':
+         !s.sent||s.differences.length?'Inventario en PC':f.accepted>f.loaded?'Cargar  '+(f.accepted-f.loaded):s.boardOwner!=null?'Devolver tablilla':'Liberar en D1')
+     }else texto(dia,s.practice?'TUTORIAL':'DÍA '+dos(s.camp?.dia??s.day+1));
      mostrarPremio()
    }
    return {actualizar,limpiar,entrega:e=>cola.push(e)}
