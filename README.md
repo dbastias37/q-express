@@ -74,7 +74,7 @@ Los ensayos rápidos de Cordillera no guardan resultados ni reemplazan partidas.
 
 ## Recuperar la luz
 
-Busca el gabinete con el triángulo amarillo. En Bodega está junto al lugar del locker y en Despacho, junto a B3. En ambas plantas se ve el mismo desafío. Cada tablero tiene su propia bandeja con ocho cartuchos.
+Busca el gabinete con el triángulo amarillo. En Bodega está junto al lugar del locker y en Despacho, junto a B3. En ambas plantas se ve el mismo desafío. Cada tablero tiene su propia bandeja con los colores disponibles en la sucursal.
 
 | Acción | Solo o en red | J1 en pantalla dividida | J2 en pantalla dividida |
 | --- | --- | --- | --- |
@@ -84,13 +84,24 @@ Busca el gabinete con el triángulo amarillo. En Bodega está junto al lugar del
 | Volver a la bandeja | ↓ | S | ↓ |
 | Devolver lo que tienes en la mano o salir | Esc | Esc | Retroceso |
 
-Parte de **10** y avanza de izquierda a derecha. Cada fusible aplica su operación usando **la cifra que está sobre la luz a su derecha**. La ranura y su cifra se resaltan juntas. Los rojos suman, los negros restan, los celestes dividen y los naranjos multiplican. Hay dos de cada color.
+Parte del **10** enmarcado a la izquierda y avanza en orden. El visor de cada cifra queda sobre la luz a la derecha de su ranura. La ranura y la cifra se resaltan juntas. Los rojos suman, los negros restan y el naranjo multiplica el acumulado.
 
-El visor **Actual** muestra el acumulado hasta la primera ranura vacía. Recorre los colores de la bandeja para ver en **Previa** cuánto te quedaría antes de tomar la pieza. Si la primera cifra es 4, con el rojo verás **10 + 4 → 14** y con el negro **10 − 4 → 6**. Al colocar el fusible se actualiza el acumulado. Intenta llegar a la **Meta** con las cuatro piezas.
+| Sucursal | Ranuras | Operaciones disponibles |
+| --- | --- | --- |
+| Cordillera | 2 | Suma y resta |
+| Mapocho | 3 | Suma y resta |
+| Vicuña | 2 | Suma, resta y multiplicación |
+| Alameda | 3 | Suma y multiplicación |
+| Puerto | 2 | Suma, resta y multiplicación |
+| Pudahuel | 3 | Suma y multiplicación |
 
-Si retiras un fusible del medio, la previa incluye las piezas que volverían a conectarse al llenar el hueco. Una raya indica que no hay una operación disponible para esa selección. Las divisiones conservan su precisión aunque el visor muestre solo dos decimales.
+Las metas llegan hasta 40. Cuando hay un fusible naranjo, siempre puedes resolver el reto duplicando el acumulado o, en Puerto y Pudahuel, también triplicándolo. Por ejemplo, con **3** y **2**, colocar primero un rojo y después un naranjo da **13** y luego **26**.
 
-Al llenar las cuatro ranuras se selecciona la palanca. Si quieres probarla antes, sube a las ranuras y avanza hasta el extremo derecho. Si falta una pieza, su ranura parpadea. El resultado se pone verde cuando coincide con la meta del recuadro invertido. El testigo **Otro piso** muestra si tu compañero lo logró.
+El visor **Actual** muestra el acumulado hasta la primera ranura vacía. Recorre los colores de la bandeja para ver en **Previa** cuánto te quedaría antes de tomar la pieza. Si la primera cifra es 4, con el rojo verás **10 + 4 → 14** y con el negro **10 − 4 → 6**. Al colocar el fusible se actualiza el acumulado. Intenta llegar a la **Meta** con todas las ranuras ocupadas.
+
+Si retiras un fusible del medio, la previa incluye las piezas que volverían a conectarse al llenar el hueco. Una raya indica que no hay una operación disponible para esa selección.
+
+Al llenar la última ranura se selecciona la palanca. Si quieres probarla antes, sube a las ranuras y avanza hasta el extremo derecho. Si falta una pieza, su ranura parpadea. El resultado se pone verde cuando coincide con la meta del recuadro invertido. El testigo **Otro piso** muestra si tu compañero lo logró.
 
 Con dos jugadores en simultáneo, cada uno debe seguir en su tablero. Bajen las palancas con un máximo de **1,5 segundos** de diferencia. Si se pasan, los fusibles quedan puestos y pueden repetir el intento. En individual se retiene la primera palanca mientras vas al otro piso. En el modo por turnos, cambia de operador con **Tab**.
 

@@ -5,70 +5,103 @@ const sites=[
  {id:'tablero0',x:7.48,y:1.62,z:14.51,rot:-Math.PI/2,r:.46},
  {id:'tablero1',x:17.08,y:4.50,z:14.47,rot:Math.PI,r:.46}
 ];
-const colors=['#d9322a','#202529','#4dcbf7','#ff8312'];
-const symbols=['+','−','÷','×'];
-const names=['Rojo','Negro','Celeste','Naranjo'];
-const verbs=['Suma','Resta','Divide','Multiplica'];
+const colors=['#d9322a','#202529','#ff8312'];
+const symbols=['+','−','×'];
+const names=['Rojo','Negro','Naranjo'];
+const verbs=['Suma','Resta','Multiplica'];
+// Una sola configuración por sucursal para el servidor, la bandeja y el gabinete.
+// Un par de rojos, un par de negros y como máximo un naranjo.
+const levels=[
+ {count:2,types:[0,1],max:5},          // Cordillera
+ {count:3,types:[0,1],max:6},          // Mapocho
+ {count:2,types:[0,1,2],max:5,factor:2}, // Vicuña
+ {count:3,types:[0,2],max:5,factor:2},   // Alameda
+ {count:2,types:[0,1,2],max:6,factor:3}, // Puerto
+ {count:3,types:[0,2],max:6,factor:3}    // Pudahuel
+];
+const level=levels[QX.local.i],{count,types}=level;
+const stock=[[0,1],[2,3],[4]];
+const pieces=type=>stock[type];
+const tray=types.flatMap(pieces);
+const initial=10;
 const syncMs=1500,openMs=730,stunMs=780;
 const off=s=>s?.power?.phase==='off';
 const boot=s=>s?.power?.phase==='boot';
 const stunned=s=>off(s)&&s.clock<s.power.stun;
 const duration=(s,ms)=>Math.round(ms*s.speed);
 const seconds=(s,end)=>Math.max(0,Math.ceil((end-s.clock)/(1000*s.speed)));
-const bank=()=>({slots:[null,null,null,null],user:null,pulled:null,latched:false});
-// Fracciones exactas. Una coincidencia por redondeo nunca activa el relé.
-// El ID físico de cada cartucho (0 a 7) determina su operación.
+const bank=(size=count)=>({slots:Array(size).fill(null),user:null,pulled:null,latched:false});
+const pair=size=>[bank(size),bank(size)];
+const apply=(n,type,a)=>type===0?n+a:type===1?n-a:n*a;
 function calculate(nums,ids,end){
- let n=10,d=1;
+ if(nums.length!==count||ids.length!==count)return null;
+ let n=initial;
  for(let j=0;j<end;j++){
-   const a=nums[j],id=ids[j];
-   if(id==null)return null;
-   switch(id>>1){
-     case 0:n+=a*d;break;
-     case 1:n-=a*d;break;
-     case 2:d*=a;break;
-     case 3:n*=a;break;
-   }
+   const id=ids[j];
+   if(!tray.includes(id)||ids.indexOf(id)!==j)return null;
+   n=apply(n,id>>1,nums[j])
  }
- return n/d
+ return n
 }
 // Sólo un circuito completo puede activar el relé. El visor puede leer un tramo.
-function result(nums,ids){return calculate(nums,ids,4)}
+function result(nums,ids){return calculate(nums,ids,nums.length)}
 function meter(nums,ids,at,id){
  const gap=ids.indexOf(null);
- const current=calculate(nums,ids,gap<0?4:gap);
+ const current=calculate(nums,ids,gap<0?nums.length:gap);
  const reading={current,gap,at,id,preview:null};
- if(gap<0||at!==gap||!Number.isInteger(id)||id<0||id>7||ids.includes(id))return reading;
+ if(gap<0||at!==gap||!tray.includes(id)||ids.includes(id))return reading;
  // Una pieza intermedia puede volver a conectar varias operaciones ya instaladas.
  const trial=ids.slice();
  trial[at]=id;
  const next=trial.indexOf(null);
- reading.preview=calculate(nums,trial,next<0?4:next);
+ reading.preview=calculate(nums,trial,next<0?nums.length:next);
  return reading
 }
-const display=n=>n==null?'-':String(Number.isInteger(n)?n:+n.toFixed(2));
+const display=n=>n==null?'-':String(n);
 function valid(e,b){return result(e.nums,b.slots)===e.goal}
-function puzzle(previous,random=Math.random){
- // Construir por recorrido. Al menos una división exacta y un producto.
- // No se almacena ni se transmite el orden que dio origen al reto.
- for(let attempt=0;attempt<128;attempt++){
-   let n=10,bag=[0,0,1,1,2,2,3,3],nums=[],used=new Set();
-   for(let j=0;j<4;j++){
-     const possible=[];
-     for(const k of new Set(bag)){
-       for(let a=2;a<=9;a++){
-         const next=[n+a,n-a,n/a,n*a][k];
-         if(!nums.includes(a)&&next>=2&&next<=144&&Number.isInteger(next))
-           possible.push({a,k,next})
-       }
-     }
-     if(!possible.length)break;
-     const {a,k,next}=possible[Math.floor(random()*possible.length)];
-     nums.push(a);used.add(k);bag.splice(bag.indexOf(k),1);n=next
+// Enumerar sólo recorridos cortos que se puedan armar con las piezas reales.
+// Cada paso es positivo y cabe en dos cifras. Al tablero sólo viajan cifras y meta.
+function challenges(){
+ const options=[];
+ function visit(nums,n,used){
+   if(nums.length===count){
+     if(n!==initial&&(!level.factor||used[2]))options.push({nums,goal:n});
+     return
    }
-   if(nums.length===4&&used.size>=3&&used.has(2)&&used.has(3)&&n>=11&&n!==previous&&n<=99)return {nums,goal:n}
+   for(const type of types){
+     if(used[type]>=pieces(type).length)continue;
+     for(let a=2;a<=(type===2?level.factor:level.max);a++){
+       if(nums.includes(a))continue;
+       const next=apply(n,type,a);
+       if(next<2||next>40)continue;
+       used[type]++;
+       visit([...nums,a],next,used);
+       used[type]--
+     }
+   }
  }
- return previous===28?{nums:[5,3,8,2],goal:42}:{nums:[4,2,5,7],goal:28}
+ visit([],initial,[0,0,0]);
+ return options
+}
+const options=challenges();
+function puzzle(previous,random=Math.random){
+ const pool=options.filter(p=>p.goal!==previous);
+ const {nums,goal}=pool[Math.floor(random()*pool.length)];
+ return {nums:nums.slice(),goal}
+}
+// Los guardados de cuatro posiciones tenían operaciones incompatibles. Conservar
+// el turno y los relojes, y usar el mismo reto nuevo al volver al punto de control.
+function migrate(s){
+ const e=s.power;
+ // Al continuar desde la portada, el navegador aún puede estar trasladando al jugador.
+ if(!e||QX.mapa(s.day).i!==QX.local.i||e.boards[0].slots.length===count)return;
+ const replacement=e.nums?puzzle(e.goal):{};
+ for(const old of [e,s.powerCheckpoint?.power]){
+   if(!old)continue;
+   Object.assign(old,replacement);
+   old.boards=pair();
+   if(old.serial)old.serial+='-v2'
+ }
 }
 // Tiempo real compartido por ambos pisos, incluso con la jornada a media velocidad.
 const limitMs=165000;
@@ -76,12 +109,12 @@ const fresh=(s,end,enabled)=>({
  phase:'on',count:0,limit:enabled&&s.incidencias!==false&&!s.practice&&!s.test?.tour?
    (end>=460000&&Math.random()<.55?2:1):0,
  next:Math.min(Math.round((.09+.20*Math.random())*Math.min(end,600000)),
-   Math.max(0,end-duration(s,limitMs+74000)-1000)),boards:[bank(),bank()]
+   Math.max(0,end-duration(s,limitMs+74000)-1000)),boards:pair(levels[QX.mapa(s.day).i].count)
 });
 function resetBoards(s){
  const e=s.power;
  Object.assign(e,{phase:'off',cut:s.clock,stun:s.clock+duration(s,stunMs),
-   deadline:s.clock+duration(s,limitMs),boards:[bank(),bank()],
+   deadline:s.clock+duration(s,limitMs),boards:pair(),
    serial:s.attempt+'-'+s.day+'-'+e.count,first:e.count===1})
 }
 function start(s,log){
@@ -176,12 +209,12 @@ function action(s,i,c,check,near,log){
  check(s.clock>=b.opened+duration(s,openMs),'Abriendo tablero');
  if(x==='place'||x==='remove'){
    const {at,id}=c;
-   check(Number.isInteger(at)&&at>=0&&at<4,'Elige una ranura');
+   check(Number.isInteger(at)&&at>=0&&at<b.slots.length,'Elige una ranura');
    if(x==='remove'){
      check(b.slots[at]!=null&&b.slots[at]===id,'Ranura vacía');
      b.slots[at]=null
    }else{
-     check(Number.isInteger(id)&&id>=0&&id<8&&!b.slots.includes(id),'Fusible no disponible');
+     check(tray.includes(id)&&!b.slots.includes(id),'Fusible no disponible');
      check(b.slots[at]==null,'Retira el fusible antes de cambiarlo');
      b.slots[at]=id
    }
@@ -221,5 +254,5 @@ function spawn(k){
  const m=sites[k];
  return {x:m.x+Math.sin(m.rot)*1.17,y:k?2.88:0,z:m.z+Math.cos(m.rot)*1.17,yaw:m.rot,pitch:0}
 }
-QX.energia={spawn,sites,colors,symbols,names,verbs,openMs,syncMs,off,boot,stunned,duration,seconds,bank,result,meter,display,valid,puzzle,fresh,resetBoards,tick,boundary,nearFace,panel,sequential,action,block}
+QX.energia={initial,count,types,pieces,tray,migrate,spawn,sites,colors,symbols,names,verbs,openMs,syncMs,off,boot,stunned,duration,seconds,bank,result,meter,display,valid,puzzle,fresh,resetBoards,tick,boundary,nearFace,panel,sequential,action,block}
 })();

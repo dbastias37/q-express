@@ -4,9 +4,11 @@
 'use strict';
 const E=QX.energia,PI=Math.PI;
 // La mano y el carril usan los mismos centros. Cada operación precede a su cifra.
-const xs=QX.ranurasTablero=Object.freeze([-.300,-.195,-.090,.015]);
-const rx=i=>-.291+.083*i;
-const indicador={dx:(xs[1]-xs[0])/2,luzY:.209,baseZ:-.0625,visorY:.272,frenteZ:-.0425};
+const startX=-.282,step=.34/E.count;
+const xs=QX.ranurasTablero=Object.freeze(Array.from({length:E.count},(_,j)=>-.234+(j+.30)*step));
+const pitch=Math.min(.137,.6/E.tray.length);
+const rx=id=>(E.tray.indexOf(id)-(E.tray.length-1)/2)*pitch;
+const indicador={dx:.39*step,luzY:.209,baseZ:-.0625,visorY:.272,frenteZ:-.0425};
 const panel='#dc872d',cream='#e5e1ce',edge='#b0aca0',metal='#b3c1c4',ink='#1e2b30',black='#11181b';
 const amber='#ffbb35',green='#64ff9c',red='#ff493e',ivory='#fff8dc';
 const tones=[green,red,black,'#e1f7ff',amber];
@@ -24,10 +26,11 @@ function plate(c){
  c.lineWidth=5;c.strokeStyle=fg;c.strokeRect(11,11,918,466);
  paper(c,11,11,918,85,fg);
  label(c,'CÓDIGO DE FUSIBLES',37,57,'bold 52px Arial',bg);
- label(c,'QX  /  F04',897,57,'bold 38px Arial',bg,'right');
- for(let i=0;i<4;i++){
-   const y=143+94*i;
-   if(i)paper(c,12,y-47,914,3,fg);
+ label(c,'QX  /  F0'+E.count,897,57,'bold 38px Arial',bg,'right');
+ const height=380/E.types.length;
+ for(const [row,i] of E.types.entries()){
+   const y=96+(row+.5)*height;
+   if(row)paper(c,12,y-height/2,914,3,fg);
    paper(c,38,y-27,108,56,fg);paper(c,41,y-24,102,50,E.colors[i]);
    label(c,E.names[i].toUpperCase(),178,y+3,'bold 50px Arial',fg);
    label(c,E.symbols[i],516,y,'bold 66px Arial',fg,'center');
@@ -71,7 +74,7 @@ QX.rotulosEnergia=img=>{
    paper(c,0,0,898,129,ink);paper(c,0,0,12,129,amber);
    label(c,'Q-Express',41,65,'italic bold 78px Arial','#fff');
    label(c,'T A B L E R O   G E N E R A L',863,49,'bold 26px Arial',ivory,'right');
-   label(c,'S E R I E   /   Q X – 0 4',863,91,'bold 26px monospace',amber,'right')
+   label(c,'S E R I E   /   Q X – 0 '+E.count,863,91,'bold 26px monospace',amber,'right')
  });
  // Los dos juegos de dígitos nuevos caben bajo los símbolos en el mismo atlas.
  tones.forEach((col,j)=>{
@@ -80,25 +83,29 @@ QX.rotulosEnergia=img=>{
      draw('d'+j+'_'+i,x,y,64,106,c=>digit(c,i,col,j===2?green:black))
    }
  });
- for(let i=0;i<4;i++){
+ for(const i of E.types){
    draw('op'+i,1504+i*133,501,124,124,c=>{
      paper(c,0,0,124,124,E.colors[i]);
      label(c,E.symbols[i],62,66,'bold 116px Arial',i===2?ink:'#ffffff','center')
    });
+ }
+ for(let i=0;i<E.count;i++){
    draw('f'+i,1504+i*133,634,124,72,c=>{
      paper(c,0,0,124,72,'#f3eed7');label(c,'F0'+(i+1),62,39,'bold 53px monospace',ink,'center')
    })
  }
- const words=['PREVIA','CIRCUITO','ACTUAL','META','REARME','PASO A PASO','ENTRADA   10','FUSIBLES DE REPUESTO','BODEGA    /    01','DESPACHO    /    02','SINCRONÍA','OTRO PISO'];
+ const words=['PREVIA','CIRCUITO','ACTUAL','META','REARME','PASO A PASO','INICIO','FUSIBLES DE REPUESTO','BODEGA    /    01','DESPACHO    /    02','SINCRONÍA','OTRO PISO'];
  words.forEach((word,i)=>draw('w'+i,(i%3)*675,1420+Math.floor(i/3)*107,663,97,c=>{
-    const gauge=i===0||i===2||i===3;
+    const gauge=i===0||i===2||i===3||i===6;
     paper(c,0,0,663,97,ink);
+    if(i===6){c.translate(332,0);c.scale(1.7,1);c.translate(-332,0)}
     label(c,word,332,gauge?52:53,gauge?'bold 88px Arial':'bold 65px Arial',i===0?amber:'#f5f1df','center',618)
  }));
  draw('tag',909,1166,973,214,c=>{
    paper(c,0,0,973,214,'#eeeddb');paper(c,6,6,961,8,ink);paper(c,6,200,961,8,ink);
-   label(c,'QX – 04',24,67,'bold 82px Arial',ink);label(c,'SECUENCIA EN SERIE',939,63,'bold 48px Arial',ink,'right');
-   label(c,'INICIO   10    →    F01    →    F02    →    F03    →    F04',26,154,'bold 38px monospace',ink,'left',914)
+   label(c,'QX – 0'+E.count,24,67,'bold 82px Arial',ink);label(c,'SECUENCIA EN SERIE',939,63,'bold 48px Arial',ink,'right');
+   const route=['INICIO  '+E.initial,...xs.map((_,j)=>'F0'+(j+1)),'META'];
+   label(c,route.join('  →  '),486,154,'bold 46px monospace',ink,'center',914)
  });
  draw('rayas',0,1862,1950,82,c=>{
    paper(c,0,0,1950,82,'#ffb91c');
@@ -139,11 +146,14 @@ QX.partes.push(o=>{
    box(.002,.366,-.091,.605,.068,.028,ink,'metal',.006);
    art('marca',-.122,.366,-.076,.335,.049);text(8+k,.158,.366,-.076,.183,.031);
    socket(.277,.367,-.076);
-   // Carril de las cuatro estaciones y contactos de los cartuchos.
+   // El inicio permanece visible aunque ACTUAL ya haya cambiado.
    box(-.118,.155,-.088,.446,.244,.032,'#845125','metal',.008);
    box(-.118,.15,-.073,.444,.244,.021,'#34434a','metal',.006);
-   for(let j=0;j<4;j++){
-     const x=xs[j],cx=x+indicador.dx;
+   box(startX,indicador.visorY,-.067,.098,.078,.042,black,'metal',.006);
+   trim(startX,indicador.visorY,-.044,.097,.078,.004,.004,amber,'satin');
+   text(6,startX,.210,-.051,.092,.026);
+   for(const [j,x] of xs.entries()){
+     const cx=x+indicador.dx;
      // El cristal y la luz comparten eje y plano frontal, incluso con la cámara lateral.
      box(cx,indicador.visorY,-.067,.068,.078,.042,black,'metal',.006);
      box(cx,indicador.visorY,-.045,.056,.069,.003,black,'mat');
@@ -158,7 +168,7 @@ QX.partes.push(o=>{
        for(const d of [-1,1])box(x+d*.023,.11+s*.064,-.014,.007,.022,.021,'#efcc91','alloy',.002)
      }
      art('f'+j,x,.0,-.048,.061,.028);
-     if(j<3)box(cx,.116,-.053,.041,.009,.012,'#c99356','metal')
+     if(j+1<xs.length)box(x+step/2,.116,-.053,step-.069,.009,.012,'#c99356','metal')
    }
    // Tres lecturas simultáneas fuera del recorrido del guante.
    box(.222,.151,-.072,.201,.325,.057,ink,'metal',.009);
@@ -191,15 +201,19 @@ QX.partes.push(o=>{
    art('rayas',.222,-.272,-.037,.169,.013);
    for(const s of [-1,1])beam([.222+s*.021,-.169,-.035],[.222,-.195,-.035],.006,.006,ivory);
    box(.222,-.153,-.036,.007,.08,.006,ivory);
-   // Bandeja. Las ocho piezas se mueven por separado.
-   box(0,-.381,-.083,.678,.137,.049,'#414e50','metal',.008);
-   for(let j=0;j<8;j++){
+   // Los huecos y las franjas de color siguen el inventario de esta sede.
+   const width=E.tray.length*pitch+.035;
+   box(0,-.381,-.083,width,.137,.049,'#414e50','metal',.008);
+   for(const j of E.tray){
      const x=rx(j);box(x,-.374,-.051,.07,.128,.024,'#20292a','mat',.004);
      box(x,-.381,-.038,.048,.1,.012,'#0b0e0e','mat',.005);
      for(const d of [-1,1])box(x+d*.031,-.37,-.022,.006,.117,.035,metal,'metal')
    }
-   box(0,-.434,-.017,.687,.032,.041,cream,'metal',.005);
-   for(let j=0;j<4;j++)box(rx(2*j)+.0415,-.431,.004,.148,.012,.002,E.colors[j],'satin')
+   box(0,-.434,-.017,width+.009,.032,.041,cream,'metal',.005);
+   for(const type of E.types){
+     const ids=E.pieces(type);
+     box((rx(ids[0])+rx(ids.at(-1)))/2,-.431,.004,ids.length*pitch-.025,.012,.002,E.colors[type],'satin')
+   }
  });
  make('lid',()=>{
    box(.376,0,.008,.749,.916,.026,cream,'metal',.009);
@@ -232,7 +246,7 @@ QX.partes.push(o=>{
    for(const x of [-.079,.079])tube([x-.006,.069,.046],[x+.006,.069,.046],.022,'#8a241b','metal',14);
    for(let j=-5;j<=5;j++)tube([j*.007-.001,.069,.046],[j*.007+.001,.069,.046],.0195,'#dd4a31','satin',14)
  });
- for(let i=0;i<4;i++)make('fuse'+i,()=>{
+ for(const i of E.types)make('fuse'+i,()=>{
    pole(0,-.05,0,.1,.019,E.colors[i],'lacquer',20);
    for(const d of [-1,1]){
      pole(0,d*.049-.012,0,.024,.0215,metal,'alloy',18);
@@ -258,7 +272,6 @@ QX.partes.push(o=>{
  }
  tones.forEach((col,j)=>{
    for(let i=0;i<12;i++)make('d'+j+'_'+i,()=>art('d'+j+'_'+i,0,0,0,.031,.052));
-   make('dot'+j,()=>tube([0,0,0],[0,0,.001],.0036,col,'light',8))
  });
  // La malla articulada comparte el molde del personaje con libros y cajas.
  if(QX.figuras22?.prepare)make('glove',()=>{}).articulado=true;
@@ -315,7 +328,7 @@ function retirar(p,f){
 }
 function gesture(ui,now,lever){
  const a=ui.motion;
- let aim=[xs[Math.min(ui.cursor,3)],-.091,.135];
+ let aim=[xs[Math.min(ui.cursor,xs.length-1)],-.091,.135];
  if(ui.slide&&now-ui.slide.at<125)aim=vector(ui.slide.from,aim,smooth((now-ui.slide.at)/125));
  if(!a)return ui.held!=null?{hand:aim,id:ui.held,pos:aim,gap:0}:null;
  const {id,kind,at}=a,t=clamp((now-a.start)/a.length);
@@ -413,17 +426,17 @@ QX.cajaElectrica=(O,sim)=>{
      led(-.154,-.158,-.055,ready?'green':'red');
      led(-.022,-.158,-.055,sync?'green':ok&&(ready||power.sequential)?'amber':'dim');
      const number=(str,x,y,z,style,scale=1)=>{
-       const w=.034*scale,len=str.length-(str.includes('.')?.64:0);
+       const w=.034*scale,len=str.length;
        let start=x-len*w*.5;
        for(const d of str){
-         if(d==='.'){put('dot'+style,start+w*.18,y-.023*scale,z,0,0,scale);start+=w*.36;continue}
          put('d'+style+'_'+(d==='-'?10:Number(d)),start+w/2,y,z,0,0,scale);
          start+=w
        }
      };
+     number(String(E.initial),startX,indicador.visorY,indicador.frenteZ,4,1.09);
      let conducting=true;
-     for(let j=0;j<4;j++){
-       const x=xs[j],cx=x+indicador.dx;
+     for(const [j,x] of xs.entries()){
+       const cx=x+indicador.dx;
        number(String(power.nums[j]),cx,indicador.visorY,indicador.frenteZ,0,1.09);
        conducting=conducting&&b.slots[j]!=null;
        const warn=local&&ui.warn===j&&ui.frame<ui.until;
@@ -433,12 +446,12 @@ QX.cajaElectrica=(O,sim)=>{
      }
      const gauge=(value,y,style)=>{
        const str=E.display(value);
-       number(str,gauges.x,y,-.035,style,Math.min(1,4.65/(str.length-(str.includes('.')?.64:0))))
+       number(str,gauges.x,y,-.035,style)
      };
      gauge(reading.current,gauges.actual,reading.gap>=0?3:ok?0:1);
      gauge(reading.preview,gauges.previa,4);
      gauge(power.goal,gauges.meta,2);
-     for(let j=0;j<8;j++){
+     for(const j of E.tray){
        if(gestureNow?.id===j||local&&ui.held===j)continue;
        const index=b.slots.indexOf(j);
        put('fuse'+(j>>1),...(index<0?shelf(j):slot(index)))
@@ -446,9 +459,9 @@ QX.cajaElectrica=(O,sim)=>{
      if(!local||!live||open<.79)return;
      const fade=sim.reducirMovimiento||Math.sin(ui.frame/201)>.06?'':'Low';
      if(ui.row===0){
-       for(const j of [2*ui.pick,2*ui.pick+1])if(!b.slots.includes(j))put('spare'+fade,rx(j),-.365,.015);
+       for(const j of E.pieces(E.types[ui.pick]))if(!b.slots.includes(j))put('spare'+fade,rx(j),-.365,.015);
        if(reading.preview!=null)put('slotLow',xs[reading.at])
-     }else if(ui.cursor===4)put('pull'+fade,.222,-.158,-.011);
+     }else if(ui.cursor===xs.length)put('pull'+fade,.222,-.158,-.011);
      else if(ui.warn!==ui.cursor||ui.frame>=ui.until)put('slot'+fade,xs[ui.cursor]);
      if(gestureNow){
        const {hand,id,pos,gap}=gestureNow;

@@ -363,6 +363,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  if(campaña()&&state&&apagones&&!s.power){
    s.apagones=true;s.power=power.fresh(s,end,true);s.power.next+=s.t
  }
+ if(state&&s.power)power.migrate(s);
  // Guardados anteriores a los puntos de control. La derrota ya había borrado
  // la fila, pero cada turno aún conserva su código y la ventanilla asignada.
  if(state&&power.off(s)&&!s.powerCheckpoint&&(s.phase==='live'||s.reason==='apagon')){

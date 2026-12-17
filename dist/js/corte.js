@@ -108,7 +108,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  const motion=(kind,id,at,length,origin)=>ui.motion={kind,id,at,length:sim.reducirMovimiento?1:length,start:ui.frame,from:origin};
  const trigger=(x,data={})=>send({op:'power',x,serial:s.power.serial,k:ui.index,...data});
  function trayChoice(slots){
-   const id=[2*ui.pick,2*ui.pick+1].find(v=>!slots.includes(v));
+   const id=E.pieces(E.types[ui.pick]).find(v=>!slots.includes(v));
    const at=slots[ui.cursor]===null?ui.cursor:slots.indexOf(null);
    return {id,at}
  }
@@ -125,10 +125,9 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
      return symbol+' · Falta F0'+(gap+1)
    }
    const step=symbol+' '+s.power.nums[at];
-   const format=n=>E.display(n).replace('.',',');
    // Al cerrar un hueco, la previa incluye el resto del tramo, no sólo este paso.
-   if(board().slots[at+1]!=null)return step+' en F0'+(at+1)+' · Quedaría en '+format(preview);
-   return format(current)+' '+step+' → '+format(preview)
+   if(board().slots[at+1]!=null)return step+' en F0'+(at+1)+' · Quedaría en '+E.display(preview);
+   return E.display(current)+' '+step+' → '+E.display(preview)
  }
  function notice(text,ms=1800){ui.notice=text;ui.until=ui.frame+ms}
  function reset(){
@@ -160,7 +159,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
      if(k!==-1){
        reset();from=regular();start=ui.frame;
        ui.cursor=Math.max(0,s.power.boards[k].slots.indexOf(null));
-       if(!s.power.boards[k].slots.includes(null)){ui.row=1;ui.cursor=4}
+       if(!s.power.boards[k].slots.includes(null)){ui.row=1;ui.cursor=s.power.boards[k].slots.length}
        fx('door')
      }else if(prior!==-1){
        reset();exit={at:ui.frame,view:center(prior)}
@@ -187,12 +186,12 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    if(!e.sequential&&partner.pulled!=null)return '¡Ahora! Baja tu palanca';
    if(ui.held!=null)return E.names[ui.held>>1]+' · '+operation()+' · Ranura '+(ui.cursor+1)+(b.slots[ui.cursor]==null?' · '+keyName('E')+' colocar':'');
    if(ui.row===0){
-     const keys=(seat&&seat.i===0?'A D   ':'← →   ')+E.names[ui.pick]+' · ';
+     const keys=(seat&&seat.i===0?'A D   ':'← →   ')+E.names[E.types[ui.pick]]+' · ';
      if(ui.meter.gap<0)return 'Tablero lleno · ↑ ranuras para retirar';
      if(ui.meter.id==null)return keys+'Sin repuestos · ↑ ranuras';
      return keys+operation()+' · '+keyName('E')+' tomar · ↑ ranuras'
    }
-   if(ui.cursor===4)return (ok&&!e.sequential?(E.valid(e,partner)?'Ambos listos · ¡Juntos!':'Falta el otro piso'):'Palanca')+'   ·   '+keyName('E')+' bajar   ·   ↓ bandeja';
+   if(ui.cursor===b.slots.length)return (ok&&!e.sequential?(E.valid(e,partner)?'Ambos listos · ¡Juntos!':'Falta el otro piso'):'Palanca')+'   ·   '+keyName('E')+' bajar   ·   ↓ bandeja';
    return 'Ranura '+(ui.cursor+1)+'   ·   '+(b.slots[ui.cursor]!=null?keyName('E')+' retirar   ·   ':'')+'↓ bandeja   ·   → palanca'
  }
  function paint(){
@@ -258,9 +257,9 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    const dir=['ArrowLeft','KeyA'].includes(code)?-1:['ArrowRight','KeyD'].includes(code)?1:0;
    const up=['ArrowUp','KeyW'].includes(code),down=['ArrowDown','KeyS'].includes(code);
    if(dir){
-     if(ui.row===0)ui.pick=(ui.pick+dir+4)%4;
+     if(ui.row===0)ui.pick=(ui.pick+dir+E.types.length)%E.types.length;
      else{
-       const prev=heldAt(),n=ui.held!=null?4:5;
+       const prev=heldAt(),n=b.slots.length+(ui.held==null?1:0);
        ui.cursor=(ui.cursor+dir+n)%n;
        if(ui.held!=null)ui.slide={from:prev,at:ui.frame}
      }
@@ -274,7 +273,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
        if(at<0){ui.row=1;ui.cursor=0;notice('Retira una pieza para cambiarla');return}
        ui.cursor=at;
        ui.held=id;ui.row=1;motion('pick',id,ui.cursor,485);fx('key')
-     }else if(ui.cursor===4){
+     }else if(ui.cursor===b.slots.length){
        const missing=b.slots.indexOf(null);
        if(missing!==-1){
          ui.warn=missing;ui.cursor=missing;notice('Falta un fusible en la ranura '+(missing+1),2250);fx('error');return
@@ -309,7 +308,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    if(ui.index<0||!r?.ok)return;
    const b=board(),n=b.slots.indexOf(null);
    if(n===-1){
-     ui.cursor=4;ui.row=1;
+     ui.cursor=b.slots.length;ui.row=1;
      fx(E.valid(s.power,b)?'confirm':'error');
      if(!E.valid(s.power,b))notice('Resultado incorrecto · ← selecciona una pieza y pulsa '+keyName('E'))
    }else{

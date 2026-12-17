@@ -6,64 +6,106 @@ const {mundo}=require('../tools/sedes.cjs');
 require('../dist/js/dividida19.js');
 const act=(e,k,x,data)=>({op:'power',serial:e.serial,k,x,...data});
 const make=opts=>q.partida(config,{sim,apagones:true,test:{day:0,power:true},...opts});
-function solution(e,ids=[],value=10){
+function solution(e,energy=E,ids=[],value=10){
+ if(ids.length===e.nums.length)return value===e.goal?ids:null;
  const n=e.nums[ids.length];
- if(ids.length===4)return value===e.goal?ids:null;
- for(let i=0;i<4;i++){
-   const id=[2*i,2*i+1].find(id=>!ids.includes(id));
-   if(id==null)continue;
-   const v=[value+n,value-n,value/n,value*n][i];
-   if(!Number.isInteger(v)||v<1)continue;
-   const res=solution(e,[...ids,id],v);
+ for(const id of energy.tray){
+   if(ids.includes(id)||id===4&&n>3)continue;
+   const v=[value+n,value-n,value*n][id>>1];
+   if(v<2||v>40)continue;
+   const res=solution(e,energy,[...ids,id],v);
    if(res)return res
  }
  return null
 }
 {
- let last,seed=1546;
+ let seed=1546;
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- for(let n=0;n<1000;n++){
-   const e=E.puzzle(last,random),ids=solution(e);
-   assert.notEqual(e.goal,last);assert.equal(new Set(e.nums).size,4);
-   assert(ids&&new Set(ids).size===4);assert.equal(E.result(e.nums,ids),e.goal);last=e.goal
+ for(let i=0;i<6;i++){
+   const {QX,sim}=mundo(i),energy=QX.energia,count=i%2+2;
+   assert.deepEqual(energy.symbols,['+','−','×']);
+   assert.deepEqual(energy.types,i<2?[0,1]:count===2?[0,1,2]:[0,2]);
+   assert.equal(energy.count,count);
+   let last;
+   for(let n=0;n<1000;n++){
+     const e=energy.puzzle(last,n===0?()=>0:random),ids=solution(e,energy);
+     assert.notEqual(e.goal,last);assert.equal(e.nums.length,count);
+     assert.equal(new Set(e.nums).size,count);
+     assert(ids&&new Set(ids).size===count);
+     assert.equal(energy.result(e.nums,ids),e.goal);last=e.goal
+   }
+   const g=QX.partida(config,{sim,apagones:true,test:{day:i*7,power:true}}),s=g.state;
+   g.advance(1300);g.advance(2000);const before=structuredClone(s.power);
+   assert.equal(before.nums.length,count);
+   assert(g.restart('checkpoint'));
+   const e=s.power,ids=solution(e,energy);
+   assert.deepEqual(e.nums,before.nums);assert.equal(e.goal,before.goal);
+   assert(e.boards.every(b=>b.slots.length===count));
+   const send=(k,x,data)=>g.command(k,act(e,k,x,data)).ok;
+   g.advance(e.stun);
+   for(const k of [0,1])assert(send(k,'enter'));
+   g.advance(s.clock+900);
+   for(const k of [0,1]){
+     assert(!send(k,'place',{at:count,id:0}));
+     for(const id of [0,1,2,3,4,5,6,7])if(!energy.tray.includes(id))assert(!send(k,'place',{at:0,id}));
+     for(const [at,id] of ids.entries()){
+       const v=energy.meter(e.nums,e.boards[k].slots,at,id);
+       assert(send(k,'place',{at,id}));
+       assert.equal(energy.meter(e.nums,e.boards[k].slots).current,v.preview)
+     }
+   }
+   assert(send(0,'pull')&&send(1,'pull')&&energy.boot(s));
  }
- for(let prev of [null,28])assert(solution(E.puzzle(prev,()=>0)));
- assert.equal(E.result([4,2,5,7],[0,4,6,2]),28);
- assert.equal(E.result([4,2,5,7],[0,4,6,null]),null);
- assert.equal(E.result([3,2,5,7],[4,0,6,2]),59/3);
- console.log('OK · 1000 retos resolubles y cronología de las cuatro operaciones')
+ console.log('OK · 6000 retos resolubles, seis sucursales, reintento y dos palancas en cada una')
 }
 {
- const nums=[4,2,5,7],empty=Object.freeze(E.bank().slots);
- for(const [id,expected] of [[0,14],[2,6],[4,2.5],[6,40]]){
+ const nums=[4,2],empty=Object.freeze(E.bank().slots);
+ for(const [id,expected] of [[0,14],[2,6],[4,null],[6,null]]){
    const reading=E.meter(nums,empty,0,id);
-   assert.equal(reading.current,10);
-   assert.equal(reading.preview,expected)
+   assert.equal(reading.current,10);assert.equal(reading.preview,expected)
  }
- const ids=[0,4,6,2],steps=[10,14,7,35,28],b=E.bank(),e={nums,goal:28};
+ assert.equal(E.result(nums,[0,null]),null);
+ assert.equal(E.result(nums,[0,0]),null);
+ assert.equal(E.result(nums,[0,4]),null);
+ assert.equal(E.result(nums,[0,1,2,3]),null);
+ const ids=[0,2],steps=[10,14,12],b=E.bank(),e={nums,goal:12};
  for(const [at,id] of ids.entries()){
    const before=E.meter(nums,b.slots,at,id);
    assert.equal(before.current,steps[at]);
    assert.equal(before.preview,steps[at+1]);
-   assert.equal(E.result(nums,b.slots),null);
    assert(!E.valid(e,b));
    b.slots[at]=id;
    assert.equal(E.meter(nums,b.slots).current,before.preview)
  }
  assert(E.valid(e,b));assert.equal(E.meter(nums,b.slots,0,1).preview,null);
- b.slots[1]=null;
- const bridge=E.meter(nums,b.slots,1,4);
- assert.equal(bridge.current,14);assert.equal(bridge.preview,28);
- assert.deepEqual(b.slots,[0,null,6,2]);assert(!E.valid(e,b));
- for(const [at,id] of [[1,0],[1,undefined],[2,4],[1,8]])assert.equal(E.meter(nums,b.slots,at,id).preview,null);
- b.slots[0]=null;
- assert.equal(E.meter(nums,b.slots,1,4).preview,null);
- assert.equal(E.meter(nums,b.slots,0,0).preview,14);
- const third=E.meter([3,9,4,7],[4,null,null,null],1,6);
- assert.equal(E.display(third.current),'3.33');assert.equal(third.preview,30);
- assert.equal(E.meter([6,4,5,7],[2,null,null,null],1,3).preview,0);
- assert.equal(E.meter([9,8,5,7],[2,null,null,null],1,3).preview,-7);
- console.log('OK · Acumulado, cuatro colores, huecos, piezas agotadas y previa sin redondeo intermedio')
+ const mapocho=mundo(1).QX.energia,slots=[0,null,2],values=[4,2,3];
+ const bridge=mapocho.meter(values,slots,1,1);
+ assert.equal(bridge.current,14);assert.equal(bridge.preview,13);
+ assert.deepEqual(slots,[0,null,2]);
+ for(const [at,id] of [[1,0],[1,undefined],[2,4],[1,8]])assert.equal(mapocho.meter(values,slots,at,id).preview,null);
+ slots[0]=null;
+ assert.equal(mapocho.meter(values,slots,1,1).preview,null);
+ assert.equal(mapocho.meter(values,slots,0,0).preview,14);
+ const puerto=mundo(4).QX.energia;
+ assert.equal(puerto.meter([3,5],[4,null],1,4).preview,null);
+ assert.equal(puerto.result([3,5],[4,2]),25);
+ assert.equal(puerto.result([5,3],[0,4]),45);
+ console.log('OK · Acumulado, huecos, previa y rechazo de piezas agotadas o no disponibles')
+}
+{
+ const g=make();g.advance(1300);g.advance(2000);
+ const old=structuredClone(g.state);
+ for(const turn of [old,old.powerCheckpoint]){
+   turn.power.nums=[4,2,5,7];turn.power.goal=28;
+   for(const b of turn.power.boards)b.slots=[0,4,6,null]
+ }
+ const previous=old.power.serial,deadline=old.power.deadline;
+ const restored=make({state:old}),e=restored.state.power;
+ assert.notEqual(e.serial,previous);assert.equal(e.deadline,deadline);
+ assert(e.boards.every(b=>b.slots.length===2&&b.slots.every(id=>id===null)));
+ assert(solution(e));assert(restored.restart('checkpoint'));
+ assert.deepEqual(restored.state.power.nums,e.nums);assert.equal(restored.state.power.goal,e.goal);
+ console.log('OK · Guardados con cuatro ranuras y su punto de control pasan al mismo reto corto')
 }
 {
  const g=make(),s=g.state,e=s.power;
@@ -88,15 +130,16 @@ function solution(e,ids=[],value=10){
  const ids=solution(e);
  send(0,'place',{at:0,id:ids[0]});send(0,'place',{at:1,id:ids[0]},false);
  send(0,'place',{at:1,id:8},false);send(0,'place',{at:4,id:1},false);
- for(let at=1;at<4;at++)send(0,'place',{at,id:ids[at]});
+ for(let at=1;at<ids.length;at++)send(0,'place',{at,id:ids[at]});
  assert.match(send(0,'pull',null,false).msg,/operador/);
  send(1,'enter');g.advance(s.clock+950);
- for(let at=0;at<3;at++)send(1,'place',{at,id:ids[at]});
- const bad=[0,1,2,3,4,5,6,7].find(i=>!ids.includes(i)&&E.result(e.nums,[...ids.slice(0,3),i])!==e.goal);
- send(1,'place',{at:3,id:bad});
+ const last=ids.length-1;
+ for(let at=0;at<last;at++)send(1,'place',{at,id:ids[at]});
+ const bad=E.tray.find(i=>!ids.includes(i)&&E.result(e.nums,[...ids.slice(0,last),i])!==e.goal);
+ send(1,'place',{at:last,id:bad});
  send(0,'pull',null,false);send(1,'pull',null,false);
  assert(!e.boards.some(b=>b.pulled!=null));assert(E.off(s));
- send(1,'remove',{at:3,id:bad});send(1,'place',{at:3,id:ids[3]});
+ send(1,'remove',{at:last,id:bad});send(1,'place',{at:last,id:ids[last]});
  send(0,'pull');g.advance(s.clock+1501);
  assert.equal(e.boards[0].pulled,null);
  send(1,'pull');send(0,'leave');send(0,'pull',null,false);
@@ -294,22 +337,26 @@ console.log('OK · Acceso a los doce tableros en las seis sucursales');
  const scene=q.construir(),actors=Object.fromEntries(scene.actores.map(a=>[a.key,a]));
  const pose=(a,x,y,z)=>Object.assign(a,{x,y,z});
  const draw=q.cajaElectrica({actors,pose},{scene,reducirMovimiento:true});
- const nums=[4,2,5,7],power={phase:'off',nums,goal:28,boards:[E.bank(),E.bank()]};
+ const nums=[4,2],power={phase:'off',nums,goal:12,boards:[E.bank(),E.bank()]};
  for(const [index,m] of E.sites.entries()){
    const localX=a=>(a.x-m.x)*Math.cos(m.rot)-(a.z-m.z)*Math.sin(m.rot);
-   for(let cursor=0;cursor<4;cursor++){
+   for(let cursor=0;cursor<nums.length;cursor++){
      draw({index,cursor,active:true,row:1,frame:0,now:0},{power,speed:1},1);
      const digit=actors['pw_d0_'+nums[cursor]].copies[0];
-     const lamp=actors.pw_dim.copies.filter(a=>a.y>m.y)[cursor];
+     const lamp=actors.pw_dim.copies.filter(a=>Math.abs(a.y-m.y-.209)<.001)[cursor];
+     assert.equal(actors.pw_dim.copies.filter(a=>Math.abs(a.y-m.y-.209)<.001).length,nums.length);
      const slot=actors.pw_slot.copies[0];
+     const one=actors.pw_d4_1.copies[0],zero=actors.pw_d4_0.copies[0];
+     assert.equal(digit.y,one.y);assert.equal(digit.y,zero.y);
+     assert(localX(one)<localX(zero)&&localX(zero)<q.ranurasTablero[0]);
      assert(digit.y>lamp.y&&localX(lamp)>localX(slot));
      assert(Math.abs(localX(digit)-localX(lamp))<1e-6,'Cifra desalineada con la luz');
-     if(cursor<3)assert(localX(lamp)<q.ranurasTablero[cursor+1])
+     if(cursor+1<nums.length)assert(localX(lamp)<q.ranurasTablero[cursor+1])
    }
  }
  // La puerta tarda varios fotogramas en cerrarse y ya no hay números en la nueva jornada.
  const animate=q.cajaElectrica({actors,pose},{scene,reducirMovimiento:false});
- animate({index:0,frame:1000,now:1000,row:0,cursor:0},{power,speed:1},1);
+ animate({index:0,frame:1000,now:1000,row:0,cursor:0,pick:0},{power,speed:1},1);
  const fresh=make().view(0);
  animate({index:-1,frame:1016,now:0},fresh,1/60);
  assert.equal(actors.pw_slot.copies.length,0);
@@ -341,3 +388,52 @@ console.log('OK · Acceso a los doce tableros en las seis sucursales');
  }
  console.log('OK · Marcha sostenida en preparación, tutorial y jornada. Cambio de operador, reinicio y derrota')
 }
+
+// Usar el teclado real de corte.js contra la autoridad de cada sucursal.
+// La selección no puede pasar por un color oculto ni por una ranura inexistente.
+async function navigation(){
+ const element=()=>({classList:{toggle(){}},insertAdjacentHTML(){},firstElementChild:{},lastElementChild:{}});
+ const source=fs.readFileSync(path.join(__dirname,'../dist/js/corte.js'),'utf8');
+ for(let i=0;i<6;i++){
+   const {QX:world,sim}=mundo(i),energy=world.energia;
+   const game=world.partida(config,{sim,solo:true,one:true,apagones:true,test:{day:i*7,power:true}});
+   const s=game.state;
+   game.advance(1300);game.advance(2850);
+   const e=s.power,ids=solution(e,energy);
+   let cursor;
+   const QX={energia:energy,ranurasTablero:ids.map((_,j)=>j),cajaElectrica:()=>ui=>{cursor=ui}};
+   require('node:vm').runInNewContext(source,{QX,innerWidth:1280,innerHeight:720,document:{body:element(),getElementById:element}});
+   const send=c=>{
+     const r=game.command(0,c);assert(r.ok,r.msg);
+     panel.receive(game.view(0));return r
+   };
+   const panel=QX.corteUI({sim,send,clear(){},mode:()=>'',fx(){},beep(){}});
+   const press=async code=>{
+     panel.key({code,preventDefault(){}});
+     panel.update(.7);await Promise.resolve();panel.update(.016);panel.draw()
+   };
+   panel.receive(game.view(0));
+   send(act(e,0,'enter'));game.advance(s.clock+900);panel.receive(game.view(0));panel.update(.9);panel.draw();
+   for(let j=0;j<energy.types.length;j++)await press('ArrowRight');
+   assert.equal(cursor.pick,0);
+   await press('ArrowUp');await press('ArrowLeft');
+   assert.equal(cursor.cursor,ids.length);
+   await press('ArrowRight');await press('ArrowDown');
+   for(const [at,id] of ids.entries()){
+     const type=energy.types.indexOf(id>>1);
+     for(let j=0;j<energy.types.length&&cursor.pick!==type;j++)await press('ArrowRight');
+     const preview=cursor.meter.preview;
+     await press('KeyE');assert.equal(cursor.held>>1,id>>1);
+     if(!at){
+       await press('ArrowLeft');assert.equal(cursor.cursor,ids.length-1);
+       await press('ArrowRight');assert.equal(cursor.cursor,0)
+     }
+     await press('KeyE');assert.equal(cursor.meter.current,preview);
+     assert.equal(e.boards[0].slots[at]>>1,id>>1)
+   }
+   assert.equal(cursor.cursor,ids.length);assert.equal(cursor.meter.current,e.goal);
+   await press('KeyE');assert(e.boards[0].latched)
+ }
+ console.log('OK · Teclado en las seis sucursales, colores, avance, previa y selección de la palanca')
+}
+navigation().catch(err=>{console.error(err);process.exitCode=1});

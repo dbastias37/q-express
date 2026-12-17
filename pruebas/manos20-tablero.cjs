@@ -3,12 +3,12 @@ require('../dist/js/figuras22.js');require('../dist/js/tablero.js');q.powerArt=t
 const scene=q.construir(),actors=Object.fromEntries(scene.actores.map(a=>[a.key,a])),E=q.energia;
 const pose=(a,x,y,z,angle=0)=>Object.assign(a,{visible:true,tx:x,door:{y},tz:z,sin:Math.sin(angle),cos:Math.cos(angle)});
 const draw=q.cajaElectrica({actors,pose},{scene,reducirMovimiento:true});
-const power={phase:'off',nums:[4,2,5,7],goal:28,boards:[E.bank(),E.bank()]};
+const power={phase:'off',nums:[4,2],goal:12,boards:[E.bank(),E.bank()]};
 const eye=[0,0,0],fr={intersectsSphere:()=>false};
 let total=0;
 for(const [index,m] of E.sites.entries()){
  for(const [kind,length] of [['pick',485],['place',399],['remove',580],['return',450],['pull',530]]){
- const id=kind==='pull'?null:0,cursor=kind==='pull'?4:1,motion={kind,length,start:0,at:1,id,from:[q.ranurasTablero[1],-.091,.135]};
+ const id=kind==='pull'?null:0,cursor=kind==='pull'?E.count:1,motion={kind,length,start:0,at:1,id,from:[q.ranurasTablero[1],-.091,.135]};
  for(let i=0;i<=30;i++){
   const t=length*i/30;
   draw({index,cursor,active:true,frame:t,now:t,row:1,motion},{power,speed:1},length/30000);

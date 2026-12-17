@@ -175,11 +175,11 @@ QX.capitulosManual=function(){
  ['Emergencias','Corte de luz',
   hoja('Busca los tableros',foto('fusibles',null,'Despacho · Junto a B3'),[
     'Cuando se corte la luz, ubica los dos tableros. Uno está en **Bodega**, junto al lugar del locker, y el otro en **Despacho**, junto a **B3**. Abre con [E].',
-    'Parte de **10**. Cada fusible aplica su operación al número sobre la luz, de izquierda a derecha. Elige con las flechas y pulsa [E] para tomar y colocar.',
+    'Parte del **10** de la izquierda. Lee las cifras sobre las luces en orden. Elige el color con las flechas y pulsa [E] para tomar y otra vez para colocar.',
     'Mira **ACTUAL** y **PREVIA**. Si el resultado te aleja de la meta, pulsa ↑ para elegir la ranura y [E] para retirar la pieza. Baja con ↓ para volver a elegir.'
   ],'Tienes **2:45** para los dos pisos. En **Pausa** o al perder, elige **Reiniciar punto de control (tablero)** para repetir el reto sin perder el trabajo anterior al corte.'),
   hoja('Devuelve la luz','fusibles',[
-    'Completa las cuatro ranuras hasta igualar **META**. Elige la palanca de la derecha y pulsa [E]. Repite la combinación en el otro tablero.',
+    'En Cordillera solo sumas o restas. Desde Vicuña también puedes multiplicar. Llena las **2 o 3 ranuras** hasta igualar **META**. Baja la palanca con [E] y repite en el otro piso.',
     'En solitario la primera palanca queda trabada mientras vas al otro piso. En **Por turnos** cambia de operador con [Tab] al salir del panel.',
     'En dúo simultáneo, preparen un tablero cada uno. Cuando ambos estén listos, cuenten hasta tres y bajen las palancas con menos de **1,5 segundos** de diferencia.'
   ],'Cuando vuelva la luz, los computadores tardan cerca de un minuto en reiniciarse. Aprovecha para ordenar la bodega.')]
