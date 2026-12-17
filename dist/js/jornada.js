@@ -225,6 +225,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function prepare(start=null){
    gestures.events.length=0;
+   delete s.powerCheckpoint;
    s.edition=config.version>=17?17:config.version>=16?16:config.version>=15?15:config.version>=14?14:config.version>=13?13:12;
    s.drawers=s.packPlan=null;
    // Las boletas cerradas retienen folios, pagos e incidencias. Los objetos físicos
@@ -273,13 +274,43 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(training)s.attempt=(s.attempt||0)+1;
    if(campaña()||training)s.inicio16=copy(saldo())
  }
- // Sólo el anfitrión puede reiniciar. No se acepta como acción de un cliente.
- function restart(){
-   if(!s.inicio16||!['prep','live','close'].includes(s.phase))return false;
+ // El historial y el inicio de jornada no cambian durante el corte. La copia
+ // vive en el guardado de la autoridad, nunca en las vistas de los clientes.
+ function saveCheckpoint(){
+   const {history,inicio16,seen,events,powerCheckpoint,...turn}=s;
+   s.powerCheckpoint=copy(turn)
+ }
+ function canCheckpoint(){
+   return !!s.powerCheckpoint&&power.off(s)&&(s.phase==='live'||s.phase==='lost'&&s.reason==='apagon')
+ }
+ function restartCheckpoint(){
+   if(!canCheckpoint())return false;
+   const {attempt,rev,seq}=s;
+   Object.assign(s,copy(s.powerCheckpoint),{attempt:attempt+1,rev,seq,events:[],seen:{}});
+   delete s.reason;
+   gestures.events.length=0;
+   current=s.plan16;
+   if(s.drawers)s.packPlan=current.pack;
+   power.resetBoards(s);
+   for(const p of s.players){
+     Object.assign(p,power.spawn(s.one?Number(p.y>2.1):p.id));
+     delete p.umbral
+   }
+   log('apagado');
+   return true
+ }
+ function restartDay(){
+   if(!s.inicio16)return false;
    const inicial=copy(s.inicio16);
    if(inicial.previous?.status==='reclamo'&&s.history.at(-1)?.cases?.G?.id===inicial.previous.id)
      s.history.at(-1).cases.G.status='reclamo';
    prepare({saldo:inicial,plan:copy(s.plan16)});
+   return true
+ }
+ // En plena partida sólo el anfitrión o el acuerdo de la sala permite reiniciar.
+ function restart(kind='day'){
+   if(!['prep','live','close'].includes(s.phase))return false;
+   if(!(kind==='checkpoint'?restartCheckpoint():restartDay()))return false;
    s.rev++;
    return true
  }
@@ -331,6 +362,23 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  if(campaña())QX.mejoras.ensure(s,item);
  if(campaña()&&state&&apagones&&!s.power){
    s.apagones=true;s.power=power.fresh(s,end,true);s.power.next+=s.t
+ }
+ // Guardados anteriores a los puntos de control. La derrota ya había borrado
+ // la fila, pero cada turno aún conserva su código y la ventanilla asignada.
+ if(state&&power.off(s)&&!s.powerCheckpoint&&(s.phase==='live'||s.reason==='apagon')){
+   saveCheckpoint();
+   const cp=s.powerCheckpoint;
+   cp.openAt+=cp.clock-cp.power.cut;cp.t=cp.clock-cp.openAt;
+   if(cp.phase==='lost'){
+     cp.phase='live';cp.admission=cp.issued<cp.plan16.solicitudes.length;
+     for(const o of cp.orders)if(o.state==='abandono'&&o.out===s.t){
+       delete o.out;delete o.points;o.state=o.win?'llamado':'fila';
+       QX.fila13.enter(cp,o);
+       const p=cp.people.at(-1);
+       if(o.win)Object.assign(p,{win:o.win,x:QX.sitios['v'+o.win].x,z:3.20,step:'atencion',seat:null});
+       else Object.assign(p,{x:QX.planta.turnos[p.seat][0],z:QX.planta.turnos[p.seat][1]+.04,step:'sentado',sit:1})
+     }
+   }
  }
  function issue(d){
    if(d.tipo==='retiro'&&!s.box[d.codigo])return;
@@ -455,6 +503,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.truck==='entrando'&&s.clock>=ms(r.maniobraS)){s.truck='listo';log('bocina')}
    if(s.truck==='saliendo'&&s.clock>=s.truckAt+ms(r.maniobraS)){s.truck='salio';log('salio')}
    if(modern())QX.fila13.tick(s);
+   if(power.off(s)&&!s.powerCheckpoint)saveCheckpoint();
    if(s.phase!=='live'||training||morning())return;
    if(modern()){if(!power.off(s))admit();return}
    // La segunda tanda llega con el tercer turno. Las dos primeras filas
@@ -677,10 +726,12 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const set=(t,q)=>{check(!qAt(t)&&!boxes().some(w=>w.guide?.loc===t),'Espacio ocupado');place(q,t);log('apoyo',q.id);return q.id+' · '+label(t)};
    check(c.day==null||c.day===s.day,'Acción de otra jornada');
    check(c.attempt==null||c.attempt===s.attempt,'Intento anterior');
-   if(op==='retry'&&s.phase==='lost'&&s.inicio16){
-     const start=copy(s.inicio16),plan=copy(s.plan16);
-     prepare();Object.assign(s,start);if(s.facility){for(const v of boxes())if(v.kind==='M')delete s.box[v.id];QX.mejoras.reset(s,item)}s.inicio16=copy(start);
-     if(plan.asignado){s.plan16=plan;current=plan;if(s.drawers)s.packPlan=plan.pack}
+   if(op==='checkpoint'&&s.phase==='lost'){
+     check(restartCheckpoint(),'El punto de control ya no está disponible');
+     return 'Tablero reiniciado'
+   }
+   if(op==='retry'&&s.phase==='lost'){
+     check(restartDay(),'No hay inicio de jornada guardado');
      return 'Mismo lote · Sin cobros duplicados'
    }
    check(!['lost','end'].includes(s.phase),'Partida terminada');
@@ -1050,7 +1101,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      advance(at);
      return gestures.start(s,i,c,id)
    }
-   if(['lost','end'].includes(s.phase)&&c.op!=='retry')return {ok:false,msg:'Partida terminada'};
+   if(['lost','end'].includes(s.phase)&&c.op!=='retry'&&c.op!=='checkpoint')return {ok:false,msg:'Partida terminada'};
    if(id&&Object.hasOwn(s.seen,i+'-'+id))return s.seen[i+'-'+id];
    let res;
    advance(at,()=>{
@@ -1106,7 +1157,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const shift=modern()?{morning:morning(),openAt:s.openAt,ready:morning()&&ready(),end,
      total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
      left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
-   return copy({i,one,emotes:gestures.sample(s),canRestart:!!s.inicio16,...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
+   return copy({i,one,emotes:gestures.sample(s),canRestart:!!s.inicio16,canCheckpoint:canCheckpoint(),...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
     facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,boardOwner:s.boardOwner,closed,votes,admission,trip,reason,numbers,rev,

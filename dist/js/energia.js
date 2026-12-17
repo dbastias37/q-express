@@ -70,18 +70,25 @@ function puzzle(previous,random=Math.random){
  }
  return previous===28?{nums:[5,3,8,2],goal:42}:{nums:[4,2,5,7],goal:28}
 }
-const limitMs=s=>s.difficulty==='dificil'?75000:s.difficulty==='facil'?130000:100000;
+// Tiempo real compartido por ambos pisos, incluso con la jornada a media velocidad.
+const limitMs=165000;
 const fresh=(s,end,enabled)=>({
  phase:'on',count:0,limit:enabled&&s.incidencias!==false&&!s.practice&&!s.test?.tour?
    (end>=460000&&Math.random()<.55?2:1):0,
- next:Math.round((.09+.20*Math.random())*Math.min(end,600000)),boards:[bank(),bank()]
+ next:Math.min(Math.round((.09+.20*Math.random())*Math.min(end,600000)),
+   Math.max(0,end-duration(s,limitMs+74000)-1000)),boards:[bank(),bank()]
 });
+function resetBoards(s){
+ const e=s.power;
+ Object.assign(e,{phase:'off',cut:s.clock,stun:s.clock+duration(s,stunMs),
+   deadline:s.clock+duration(s,limitMs),boards:[bank(),bank()],
+   serial:s.attempt+'-'+s.day+'-'+e.count,first:e.count===1})
+}
 function start(s,log){
  const e=s.power;
  e.count++;
- Object.assign(e,puzzle(e.goal),{phase:'off',cut:s.clock,stun:s.clock+duration(s,stunMs),
-   deadline:s.clock+duration(s,limitMs(s)),
-   boards:[bank(),bank()],serial:s.attempt+'-'+s.day+'-'+e.count,first:e.count===1});
+ Object.assign(e,puzzle(e.goal));
+ resetBoards(s);
  // El reloj de la gente sigue en marcha. Únicamente se detienen los equipos.
  if(s.facility)s.facility.sessions=[];
  for(const player of s.players)delete player.plan;
@@ -96,7 +103,7 @@ function tick(s,delta,end,log,lose){
  if(!e)return;
  if(e.phase==='on'){
    if(e.count<e.limit&&s.phase==='live'&&s.openAt!=null&&s.t>=e.next&&
-      (s.test?.power||s.t+duration(s,limitMs(s)+74000)<end)&&
+      (s.test?.power||s.t+duration(s,limitMs+74000)<end)&&
       s.people.some(p=>p.z>.06-QX.local.frente&&s.orders.some(o=>o.no===p.no&&o.out==null))){
      start(s,log)
    }
@@ -125,6 +132,7 @@ function tick(s,delta,end,log,lose){
 }
 function restore(s,log){
  const e=s.power;
+ delete s.powerCheckpoint;
  e.phase='boot';e.restored=s.clock;
  e.ready=s.clock+duration(s,60000+Math.floor(Math.random()*11)*1000);
  e.robotReady=s.clock+duration(s,60000);
@@ -213,5 +221,5 @@ function spawn(k){
  const m=sites[k];
  return {x:m.x+Math.sin(m.rot)*1.17,y:k?2.88:0,z:m.z+Math.cos(m.rot)*1.17,yaw:m.rot,pitch:0}
 }
-QX.energia={spawn,sites,colors,symbols,names,verbs,openMs,syncMs,off,boot,stunned,duration,seconds,bank,result,meter,display,valid,puzzle,fresh,tick,boundary,nearFace,panel,sequential,action,block}
+QX.energia={spawn,sites,colors,symbols,names,verbs,openMs,syncMs,off,boot,stunned,duration,seconds,bank,result,meter,display,valid,puzzle,fresh,resetBoards,tick,boundary,nearFace,panel,sequential,action,block}
 })();

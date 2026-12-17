@@ -431,7 +431,7 @@
        if(!value){inputs.refresh();input.resume()}
      },
      audioChanged:()=>panel.audioChanged?.(),vote:v=>panel.vote(v),
-     restart:()=>mission?panel.restart():location.reload(),
+     restart:kind=>mission?panel.restart(kind):location.reload(),
      exit:()=>mission?panel.exitTitle():QX.portada()
    });
    inputs=QX.controles19.router({seats:[single],menu,tell:avisar});

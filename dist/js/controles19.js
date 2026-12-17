@@ -44,7 +44,7 @@
      if(!buttons.length)return false;
      if(code==='KeyE'){
        if(!b){
-         b=buttons.find(x=>/^read:|^receive:|^call$|^next$|^retry$/.test(id(x)))||
+         b=buttons.find(x=>/^read:|^receive:|^call$|^next$|^checkpoint$|^retry$/.test(id(x)))||
            buttons.find(x=>x.tagName==='SELECT')||buttons.find(x=>!id(x)?.startsWith('xp:')&&!['close','exit','loss','share'].includes(id(x)))||
            buttons.find(x=>id(x)==='xp:menu')||buttons[0];
          if(['story','receipt','shipment'].includes(mode)&&id(b)==='close')return false;

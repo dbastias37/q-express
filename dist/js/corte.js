@@ -100,7 +100,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  const timer=$('power22'),title=timer.firstElementChild,digits=timer.lastElementChild,bar=$('keys22'),dip=$('dip22');
  const models=QX.cajaElectrica(O,sim);
  const ui={index:-1,frame:0,pick:0,row:0,cursor:0,held:null,now:0,active:false,until:0};
- let s,previous='',lastBeat=0,from=null,start=0,stamp=0,exit=null,pc=null,film=null,dt=0,loading=false,pressed=false;
+ let s,previous='',lastBeat=0,from=null,start=0,stamp=0,exit=null,pc=null,film=null,dt=0,loading=false,pressed=false,generation=0;
  const regular=()=>[sim.camera(),a.yaw,a.pitch];
  const keyName=code=>seat?.keyName?.(code)||code;
  const board=()=>s.power.boards[ui.index];
@@ -133,7 +133,8 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  function notice(text,ms=1800){ui.notice=text;ui.until=ui.frame+ms}
  function reset(){
    ui.motion=null;ui.held=null;ui.warn=null;ui.pick=0;ui.cursor=0;ui.row=0;ui.until=0;
-   pc=film=exit=null;pressed=false;clear()
+   generation++;ui.slide=ui.meter=null;dip.hidden=true;
+   pc=film=exit=null;loading=pressed=false;clear()
  }
  function focusPC(w){
    if(!E.boot(s))return;
@@ -224,13 +225,17 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
        ((!s.one&&e.boards[latched].by===s.i)?'Pulsa Tab para cambiar de operador':latched?'Ve a Bodega, junto al locker':'Sube a Despacho, junto a B3'):
        e.sequential?'Activa los dos tableros, uno por piso':'Un operador por piso  ·  Bajen juntos las palancas'
    }
+   if(message&&outage&&!coarse&&!seat)message+='   ·   F1 Pausa';
    bar.hidden=!message;
    if(previous!==message){
      bar.textContent=previous=message;
-     if(coarse&&(focused||pc)){
+     if(coarse&&(focused||pc||outage&&!seat)){
        const touch=document.createElement('div');
-       for(const [text,code] of [...focused?[['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight'],['E','KeyE']]:[],['Salir','Escape']]){
-         const b=document.createElement('button');b.textContent=text;b.onclick=()=>act(code);touch.append(b)
+       const buttons=focused?[['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight'],['E','KeyE']]:[];
+       if(focused||pc)buttons.push(['Salir','Escape']);
+       if(outage&&!seat)buttons.push(['Ⅱ Pausa','pause']);
+       for(const [text,code] of buttons){
+         const b=document.createElement('button');b.textContent=text;b.onclick=()=>code==='pause'?sim.pause():act(code);touch.append(b)
        }
        bar.append(touch)
      }
@@ -288,8 +293,10 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    paint()
  }
  async function finish(m){
+   const pending=generation;
    if(m.kind==='pull'){
      const r=await trigger('pull');
+     if(pending!==generation)return;
      pressed=false;
      if(ui.index>=0&&r&&!r.ok)notice(r.msg,2200);
      return
@@ -297,6 +304,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    if(m.kind!=='place'&&m.kind!=='remove')return;
    loading=true;
    const r=await trigger(m.kind,{id:m.id,at:m.at});
+   if(pending!==generation)return;
    loading=false;
    if(ui.index<0||!r?.ok)return;
    const b=board(),n=b.slots.indexOf(null);

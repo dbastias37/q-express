@@ -75,7 +75,7 @@ function solution(e,ids=[],value=10){
  const cliente=s.orders[0].nombre22;
  assert(cliente&&equipo.every(p=>p.nombre));
  g.advance(1810);assert(E.off(s));
- assert.equal(e.deadline-e.cut,100000);assert.equal(s.people.length,1);
+ assert.equal(e.deadline-e.cut,165000);assert.equal(s.people.length,1);
  send(0,'enter',null,false);
  g.advance(e.stun);send(0,'enter');
  send(0,'place',{at:0,id:0},false);
@@ -102,7 +102,7 @@ function solution(e,ids=[],value=10){
  send(1,'pull');send(0,'leave');send(0,'pull',null,false);
  send(0,'enter');g.advance(s.clock+1501);
  send(0,'pull');g.advance(s.clock+1500);send(1,'pull');
- assert(E.boot(s));assert(e.first);assert(e.ready-e.restored>=60000&&e.ready-e.restored<=70000);
+ assert(E.boot(s));assert(!s.powerCheckpoint&&!g.view(0).canCheckpoint);assert(e.first);assert(e.ready-e.restored>=60000&&e.ready-e.restored<=70000);
  assert.equal(e.robotReady-e.restored,60000);
  assert.equal(g.command(1,{op:'call',k:1}).ok,false);
  const again=q.partida(config,{sim,state:structuredClone(s),apagones:true});
@@ -122,7 +122,7 @@ function solution(e,ids=[],value=10){
 }
 for(const difficulty of ['normal','facil','dificil']){
  const g=make({difficulty}),s=g.state;g.advance(1350);g.advance(2000);
- assert.equal(s.power.deadline-s.power.cut,({normal:100,facil:130,dificil:75})[difficulty]*1000);
+ assert.equal(s.power.deadline-s.power.cut,165000);
  g.advance(s.power.deadline-1);assert.equal(s.phase,'live');g.advance(s.power.deadline);
  assert.equal(s.phase,'lost');assert.equal(s.reason,'apagon');assert.equal(s.people.length,0);
  assert(s.orders.every(o=>o.state==='abandono'));assert(g.command(0,{op:'retry'}).ok);
@@ -130,11 +130,56 @@ for(const difficulty of ['normal','facil','dificil']){
  g.advance(1200);g.advance(2700);assert(E.off(s))
 }
 console.log('OK · Abandono, derrota y reintento en las tres dificultades');
+{
+ const game=make({one:true,solo:true}),s=game.state;
+ assert(!game.restart('checkpoint'));
+ game.advance(1300);s.money=219;
+ s.trip.push({code:'prueba',start:1200,until:10200});
+ game.advance(1800);
+ const v=game.view(0),before=structuredClone(s);
+ assert(v.canCheckpoint&&!v.powerCheckpoint);
+ assert.equal(E.seconds(s,s.power.deadline),165);
+ assert(!game.command(0,{op:'checkpoint'}).ok);
+ game.advance(s.power.stun);
+ assert(game.command(0,act(s.power,0,'enter')).ok);
+ game.advance(5000);
+ solution(s.power).forEach((id,at)=>assert(game.command(0,act(s.power,0,'place',{at,id})).ok));
+ assert(game.command(0,act(s.power,0,'pull')).ok);assert(s.power.boards[0].latched);
+ game.advance(s.power.deadline);
+ const reopened=make({state:JSON.parse(JSON.stringify(s))}),turn=reopened.state;
+ const snap=JSON.stringify(turn.powerCheckpoint);
+ assert(reopened.view(0).canCheckpoint);
+ assert(reopened.command(0,{op:'checkpoint',attempt:1}).ok);
+ for(let attempt=2;attempt<=4;attempt++){
+   assert.equal(turn.phase,'live');assert.equal(turn.reason,undefined);
+   assert.equal(turn.attempt,attempt);assert.equal(turn.clock,before.clock);
+   assert.equal(turn.money,219);assert.equal(turn.power.count,1);
+   for(const name of ['orders','people','trip','box','bill','docs','history','plan16','inicio16'])
+     assert.deepEqual(turn[name],before[name],name);
+   assert.equal(JSON.stringify(turn.powerCheckpoint),snap);
+   assert.equal(turn.power.serial,attempt+'-0-1');
+   assert.deepEqual(turn.power.nums,before.power.nums);assert.equal(turn.power.goal,before.power.goal);
+   assert.deepEqual(turn.power.boards,[E.bank(),E.bank()]);
+   assert.equal(E.seconds(turn,turn.power.deadline),165);
+   reopened.advance(turn.power.stun);
+   assert(!reopened.command(0,act(v.power,0,'enter')).ok);
+   assert(reopened.command(0,act(turn.power,0,'enter')).ok);
+   if(attempt<4)assert(reopened.restart('checkpoint'))
+ }
+ assert(reopened.restart());assert(!reopened.view(0).canCheckpoint);
+ assert(!turn.powerCheckpoint);assert.equal(turn.money,before.inicio16.money);
+ const legacy=structuredClone(s);delete legacy.powerCheckpoint;
+ const previous=make({state:legacy});
+ assert(previous.command(0,{op:'checkpoint'}).ok);
+ assert.equal(legacy.people.length,before.people.length);
+ assert(legacy.orders.every(o=>o.out==null));assert.equal(legacy.t,before.t);
+ console.log('OK · Reintentos sin acumulación, cola y cajas restauradas, guardado anterior y rechazo de acciones viejas')
+}
 for(const one of [true,false]){
  const g=make({one,solo:true,speed:.5}),s=g.state;
  g.advance(1200);g.advance(3200);
  const e=s.power,ids=solution(e);
- assert(E.off(s));assert.equal(e.deadline-e.cut,50000);
+ assert(E.off(s));assert.equal(e.deadline-e.cut,82500);
  for(const k of [0,1]){
    const i=one?0:k;
    Object.assign(s.players[i],E.spawn(k));
@@ -161,7 +206,14 @@ console.log('OK · Un jugador y dos por turnos mantienen la primera palanca');
  const game=q.dividida19.session({qx:q,config,seats,drill:true,apagones:true,now:()=>time,
    onSave:()=>assert.fail('La prueba sobrescribiría el progreso'),onMove:()=>assert.fail('Traslado')});
  time=1200;game.tick();time=2850;game.tick();
+ const cut=seats[0].v.power;
+ assert(game.command(1,act(cut,1,'enter')).ok);
+ game.pause(true);time+=60000;
+ assert(game.restart('checkpoint'));game.pause(false);
  const e=seats[0].v.power;
+ assert.notEqual(e.serial,cut.serial);assert.deepEqual(e.nums,cut.nums);
+ assert.equal(E.seconds(seats[1].v,e.deadline),165);
+ time+=850;game.tick();assert.equal(seats[0].v.clock,e.cut+850);
  assert.deepEqual(e,seats[1].v.power);
  const op=(i,x,data)=>assert(game.command(i,act(e,i,x,data)).ok,x);
  op(0,'enter');op(1,'enter');time+=950;game.tick();
@@ -195,6 +247,31 @@ console.log('OK · Un jugador y dos por turnos mantienen la primera palanca');
    const state=request(0).view;assert(E.boot(state));assert.equal(state.power.ready,request(1).view.power.ready);
    console.log('OK · Sala de red, restauración desde disco y sincronización entre los dos clientes')
  }finally{server.server.emit('close');fs.rmSync(dir,{recursive:true,force:true})}
+}
+{
+ const {motor}=require('../tools/autoridad.cjs');
+ let time=1000,id=0;
+ const {init,api}=motor({sim,config,secret:()=>String(++id),now:()=>time,save(){},mundo:()=>({QX:q,sim})});
+ const room=init('CD23EF'),users=['create','join'].map(type=>api(room,{type}));
+ room.game=make();const s=room.game.state;
+ function sync(i,extra={}){
+   const {token,session}=users[i];
+   return api(room,{type:'sync',token,session,day:s.day,attempt:s.attempt,steps:[],...extra})
+ }
+ time+=1300;sync(0);time+=1700;sync(1);
+ const vote={pause:true,restart:'checkpoint'},e=s.power;
+ sync(0,vote);assert.equal(sync(1,{pause:true,restart:true}).view.restartRequested,'checkpoint');
+ assert.equal(s.attempt,1);time+=250;sync(1,vote);
+ assert.equal(s.attempt,2);assert.equal(s.clock,e.cut);
+ assert(sync(0,{...vote,attempt:1}).correct);assert.equal(s.attempt,2);
+ time+=2500;assert.equal(E.seconds(sync(0).view,s.power.deadline),163);
+ time+=164000;assert.equal(sync(1).view.reason,'apagon');
+ time+=65000;
+ assert(sync(1,{id:'again',action:{op:'checkpoint',attempt:2,day:0}}).result.ok);
+ const restored=sync(0).view;
+ assert.equal(restored.clock,e.cut);assert.equal(E.seconds(restored,restored.power.deadline),165);
+ time+=1200;assert.equal(sync(1).view.clock,e.cut+1200);
+ console.log('OK · La sala exige dos votos iguales en pausa y reinicia el reloj de ambos tras la derrota')
 }
 for(let i=0;i<6;i++){
  const {sim:world,QX}=mundo(i);
@@ -230,6 +307,13 @@ console.log('OK · Acceso a los doce tableros en las seis sucursales');
      if(cursor<3)assert(localX(lamp)<q.ranurasTablero[cursor+1])
    }
  }
+ // La puerta tarda varios fotogramas en cerrarse y ya no hay números en la nueva jornada.
+ const animate=q.cajaElectrica({actors,pose},{scene,reducirMovimiento:false});
+ animate({index:0,frame:1000,now:1000,row:0,cursor:0},{power,speed:1},1);
+ const fresh=make().view(0);
+ animate({index:-1,frame:1016,now:0},fresh,1/60);
+ assert.equal(actors.pw_slot.copies.length,0);
+ console.log('OK · Reinicio con la puerta del tablero abierta, sin animaciones residuales')
  console.log('OK · Cada visor queda encima de la luz que sigue a su ranura en ambos pisos')
 }
 {

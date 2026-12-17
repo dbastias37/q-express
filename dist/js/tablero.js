@@ -361,6 +361,7 @@ QX.cajaElectrica=(O,sim)=>{
  const models=Object.fromEntries(keys.map(k=>[k.slice(3),all[k]]));
  for(const a of Object.values(models))a.copies=[];
  const doors=[0,0],levers=[0,0];
+ let serial;
  return function draw(ui,s,dt){
    const sc=sim.scene,now=ui.now;
    sc.failure=powerLight(s,now,sim.reducirMovimiento);
@@ -371,6 +372,12 @@ QX.cajaElectrica=(O,sim)=>{
      if(O.hand)all['c'+O.hand.j].visible=false
    }
    const power=s.power;
+   // Un reinicio puede llegar con la puerta abierta a mitad de una animación.
+   // El turno nuevo todavía no tiene cifras para los visores del turno anterior.
+   if(serial!==power?.serial){
+     serial=power?.serial;
+     doors.fill(0);levers.fill(0)
+   }
    E.sites.forEach((m,k)=>{
      const c=Math.cos(m.rot),h=Math.sin(m.rot);
      const put=(key,x=0,y=0,z=0,rot=0,pitch=0,size=1)=>{
@@ -391,7 +398,7 @@ QX.cajaElectrica=(O,sim)=>{
        if(live)put(blink?'red':'dim',0,.226,.033);
        levers[k]=0;return
      }
-     if(!power)return;
+     if(!power?.nums)return;
      const b2=power.boards[1-k],ok=E.valid(power,b);
      const reading=(local&&live&&ui.meter)||E.meter(power.nums,b.slots);
      const ready=E.valid(power,b2);

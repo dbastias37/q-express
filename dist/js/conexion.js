@@ -112,10 +112,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     paused=value;restartVote=false;
     if(local&&!value)base=Date.now()-local.state.clock/local.state.speed
   },
-  vote(value){restartVote=!!value&&paused&&!!auth},
-  restart(){
-    if(!paused||!local?.restart())return false;
-    base=Date.now();force=true;show(local.view(player));saveLocal();return true
+  vote(value){restartVote=paused&&!!auth&&value},
+  restart(kind){
+    if(!paused||!local?.restart(kind))return false;
+    force=true;show(local.view(player));saveLocal();return true
   },
   get solo(){return !!local},get id(){return player},get code(){return auth?.code},
   get campaign(){return guardado()?.s},get relocating(){return going},mapExit(){writing=true},get saved(){return guardado()?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
@@ -149,7 +149,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     if(local){
       const s=local.state;Object.assign(s.players[player],pos());
       let before=s.phase,result=local.command(player,c,now());
-      if((before==='prep'||before==='lost')&&s.phase==='live')base=Date.now();
+      if((before==='prep'||before==='lost')&&s.phase==='live')base=Date.now()-s.clock/s.speed;
       show(local.view(player));if(c.op!=='emote')saveLocal();return result
     }
     return new Promise(resolve=>{

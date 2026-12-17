@@ -50,7 +50,7 @@ Abre **Pausa** con **Esc** durante la partida, **F1**, **Start** o el botón de 
 - En **Sonido**, cambia de pista con las flechas y ajusta el volumen general, la música, los efectos y los avisos. Los ajustes se guardan en este navegador.
 - En **Interfaz → Tamaño del HUD**, elige una sección para verla en la muestra. Arrastra su control o pulsa **←** y **→** para ajustar el tamaño del 80 % al 150 % en pasos de 5 %. Puedes configurar por separado el jugador y su saldo, la jornada, el reloj, el objetivo, las acciones y la carga, los consejos de Vero, los avisos y las recompensas.
 - **Guardar y volver** aplica todos los tamaños y vuelve a la pausa. **Cancelar** descarta la edición. **Restablecer** deja los ocho controles al 100 % para que los revises antes de guardar. El navegador recuerda tus ajustes. En pantalla dividida se aplican a ambas vistas.
-- **Reiniciar jornada** pide confirmación y recupera el lote, el dinero y el equipo del inicio del día. **Volver al menú inicial** vuelve a la portada. Las prácticas y las visitas de prueba se mantienen separadas de la campaña.
+- **Reiniciar jornada** pide confirmación y recupera el lote, el dinero y el equipo del inicio del día. **Volver al menú principal** permite salir. Las prácticas y las visitas de prueba se mantienen separadas de la campaña.
 
 En una sala online, el reloj sigue mientras un compañero esté jugando. Se detiene cuando ambos abren la pausa. Para reiniciar, ambos deben confirmar en su propia tablilla. Volver al juego cancela la solicitud.
 
@@ -96,11 +96,19 @@ Con dos jugadores en simultáneo, cada uno debe seguir en su tablero. Bajen las 
 
 ## Durante la jornada
 
-Con las incidencias activas puede producirse un corte por jornada de atención, o dos en una jornada larga si todavía quedan clientes y tiempo. El tutorial y el recorrido libre quedan fuera del sorteo. El aturdimiento inicial dura 0,78 segundos. La cuenta de abandono dura 130 segundos en fácil, 100 en normal y 75 en difícil. La fila sigue acumulando tiempo de espera. Al llegar a cero, los clientes se van y se pierde la jornada.
+Con las incidencias activas puede producirse un corte por jornada de atención, o dos en una jornada larga si todavía quedan clientes y tiempo. El tutorial y el recorrido libre quedan fuera del sorteo. El aturdimiento inicial dura 0,78 segundos. Hay **2:45 reales para resolver los dos tableros** en todas las dificultades, incluso a medio tiempo. La fila sigue acumulando tiempo de espera.
+
+Durante el corte abre **Pausa** con **F1**, **Start** o el botón táctil. Al llegar a cero los clientes se van y aparecen las mismas tres opciones de recuperación.
+
+- **Reiniciar punto de control (tablero)** te deja frente al tablero con 2:45, los mismos números y ambos circuitos vacíos. Recupera la fila, el inventario y el trabajo realizado hasta el momento del corte. En dúo, J1 aparece en Bodega y J2 en Despacho.
+- **Reiniciar jornada** vuelve al principio del día. En el ensayo de corte vuelve al inicio de la prueba.
+- **Volver al menú principal** sale de la partida. La práctica conserva intacto el guardado de campaña.
+
+En una sala online ambos operadores deben elegir el mismo reinicio en pausa. Una vez restablecida la corriente, se descarta el punto de control. Cada corte nuevo guarda su propio estado.
 
 Una vez recuperada la luz, vuelven las máquinas y los turnos. Q-01 vuelve al servicio al minuto. Los computadores tardan entre 60 y 70 segundos. La primera recuperación de la jornada incluye un plano breve del inicio de Windows XD. Con **Esc** puedes retomar el trabajo mientras termina el arranque. Pulsa **E** frente a un monitor para ver el progreso. La opción de reducir movimiento omite el plano y suaviza el encendido.
 
-Prueba la sincronización y la recuperación de salas con `npm run test:energia`. Usa `npm run test:turnero` para recorrer las seis sucursales y `npm run test:animaciones` para comprobar las transiciones a 30 y 60 FPS simulados y la pausa de los equipos durante un corte.
+Prueba la sincronización y la recuperación de salas con `npm run test:energia`. Con Playwright, ejecuta `node pruebas/navegadorCorte.cjs` para probar los reinicios con el tablero abierto, la derrota y los controles táctiles. Añade `Q-Express.html` como argumento para probar la copia compacta. Usa `npm run test:turnero` para recorrer las seis sucursales y `npm run test:animaciones` para comprobar las transiciones a 30 y 60 FPS simulados y la pausa de los equipos durante un corte.
 
 ## Los PC de la sucursal
 
@@ -162,7 +170,7 @@ En **Dúo → Pantalla dividida**, elijan la dificultad y pulsen **Empezar en d�
 
 Pulsa un botón del control para que el navegador lo detecte. J2 puede volver al teclado en cualquier momento. En los paneles usa las teclas de movimiento o la cruceta y confirma con la acción. En el PC de inventario usa arriba y abajo para recorrer filas e izquierda y derecha para elegir una repisa. Si el teclado bloquea combinaciones simultáneas, usa un control para J2.
 
-**F1** o **Start** abre la tablilla y pausa a los dos. **Volver al menú inicial** permite continuar desde la misma pestaña. La campaña dividida se guarda en la sesión de esa pestaña, en `qx19:dividida`. La campaña individual, la modalidad por turnos, el tutorial y las salas online son independientes. El HTML autónomo funciona sin servidor para los modos locales.
+**F1** o **Start** abre la tablilla y pausa a los dos. **Volver al menú principal** permite continuar desde la misma pestaña. La campaña dividida se guarda en la sesión de esa pestaña, en `qx19:dividida`. La campaña individual, la modalidad por turnos, el tutorial y las salas online son independientes. El HTML autónomo funciona sin servidor para los modos locales.
 
 ## Portada y configuración
 

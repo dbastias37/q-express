@@ -237,6 +237,16 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #desk03.lost{background:#000;color:white;text-align:center;animation:black03 .65s linear both}
 .lost article{animation:black03 .45s var(--fade) both;max-width:640px}.lost h1{font-size:clamp(55px,9vw,114px);letter-spacing:-.05em;line-height:1.1}
 .lost h2{color:#ffba39;margin:.6em 0 1.2em}.lost p{font-size:20px;margin:.6em 0}.lost button{margin-top:26px}
+#desk03.lost:has(.powerRetry){overflow-y:auto}
+.lost article:has(.powerRetry){margin-block:auto;width:min(100%,640px)}
+.lost .powerRetry{display:grid;gap:clamp(6px,1.15vh,12px);width:min(100%,380px);margin:clamp(12px,3vh,28px) auto 0}
+#desk03.lost .powerRetry button{margin:0;min-height:42px;font-weight:700}
+#desk03.lost .powerRetry button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-height:520px),(max-width:460px){
+ .lost:has(.powerRetry) h1{font-size:clamp(32px,10vh,52px)}
+ .lost:has(.powerRetry) h2{font-size:18px;margin:.35em 0}
+ .lost:has(.powerRetry) p{font-size:14px;margin:.25em 0}
+}
 @keyframes black03{from{opacity:0}to{opacity:1}}
 #ui03,#critical{color:white;position:fixed;inset:0;pointer-events:none}
 #ui03{z-index:2}#critical{z-index:6;inset:76px var(--gut) auto auto;display:grid;justify-items:end;gap:6px;max-width:min(385px,42vw)}
@@ -1802,7 +1812,7 @@ body.reading18 #critical{pointer-events:none;top:auto;bottom:4px;left:0;max-widt
 #power22.restore b{color:#80ffd1}
 @keyframes beat22{0%,30%,100%{transform:scale(1)}13%,40%{transform:scale(1.13)}}
 #keys22{bottom:1.65vh;padding:5px 30px;font-size:clamp(12px,2.25vh,24px);line-height:1.24;background:linear-gradient(90deg,transparent,#09161ee0 9%,#09161ee0 91%,transparent)}
-#keys22 button{background:#17363d;color:#fff;min-width:40px;padding:7px;margin:2px}
+#keys22 button{pointer-events:auto;background:#17363d;color:#fff;min-width:40px;min-height:38px;padding:7px;margin:2px}
 #dip22{inset:0;background:#000;z-index:21}
 body.focusing22 :is(#hud,#ui03,#beacon04,#stamp04,#life05,#tip03,#use,#pocket06,#inhand),body.blackout22 :is(#stamp04,#staff,#quick,#finish03,#carrying,.thanks13,.level14),body.startup22 #stamp04{display:none!important}
 body.blackout22 #line03{top:12vh}

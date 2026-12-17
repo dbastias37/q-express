@@ -244,6 +244,16 @@ kbd{font:700 12px/1 Plex,Arial;color:#fff;border-radius:5px;border:1px solid #ff
 #desk03.lost{background:#000;color:white;text-align:center;animation:black03 .65s linear both}
 .lost article{animation:black03 .45s var(--fade) both;max-width:640px}.lost h1{font-size:clamp(55px,9vw,114px);letter-spacing:-.05em;line-height:1.1}
 .lost h2{color:#ffba39;margin:.6em 0 1.2em}.lost p{font-size:20px;margin:.6em 0}.lost button{margin-top:26px}
+#desk03.lost:has(.powerRetry){overflow-y:auto}
+.lost article:has(.powerRetry){margin-block:auto;width:min(100%,640px)}
+.lost .powerRetry{display:grid;gap:clamp(6px,1.15vh,12px);width:min(100%,380px);margin:clamp(12px,3vh,28px) auto 0}
+#desk03.lost .powerRetry button{margin:0;min-height:42px;font-weight:700}
+#desk03.lost .powerRetry button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-height:520px),(max-width:460px){
+ .lost:has(.powerRetry) h1{font-size:clamp(32px,10vh,52px)}
+ .lost:has(.powerRetry) h2{font-size:18px;margin:.35em 0}
+ .lost:has(.powerRetry) p{font-size:14px;margin:.25em 0}
+}
 @keyframes black03{from{opacity:0}to{opacity:1}}
 #ui03,#critical{color:white;position:fixed;inset:0;pointer-events:none}
 #ui03{z-index:2}#critical{z-index:6;inset:76px var(--gut) auto auto;display:grid;justify-items:end;gap:6px;max-width:min(385px,42vw)}
@@ -1809,7 +1819,7 @@ body.reading18 #critical{pointer-events:none;top:auto;bottom:4px;left:0;max-widt
 #power22.restore b{color:#80ffd1}
 @keyframes beat22{0%,30%,100%{transform:scale(1)}13%,40%{transform:scale(1.13)}}
 #keys22{bottom:1.65vh;padding:5px 30px;font-size:clamp(12px,2.25vh,24px);line-height:1.24;background:linear-gradient(90deg,transparent,#09161ee0 9%,#09161ee0 91%,transparent)}
-#keys22 button{background:#17363d;color:#fff;min-width:40px;padding:7px;margin:2px}
+#keys22 button{pointer-events:auto;background:#17363d;color:#fff;min-width:40px;min-height:38px;padding:7px;margin:2px}
 #dip22{inset:0;background:#000;z-index:21}
 body.focusing22 :is(#hud,#ui03,#beacon04,#stamp04,#life05,#tip03,#use,#pocket06,#inhand),body.blackout22 :is(#stamp04,#staff,#quick,#finish03,#carrying,.thanks13,.level14),body.startup22 #stamp04{display:none!important}
 body.blackout22 #line03{top:12vh}
@@ -2002,6 +2012,8 @@ body.startup22:not(.focusing22) #power22 b{font-size:23px}
 .qp-sheet button.qp-on span{transform:translateX(.85cqw)}
 .qp-sheet[data-page=main] button{font-size:5.1cqw;letter-spacing:-.029em;gap:3.6cqw;padding:0 3.1cqw}
 .qp-sheet[data-page=main] button>svg{width:5.65cqw;height:5.65cqw}
+.qp-sheet[data-page=main]:has([data-qp=checkpoint]) button{font-size:4.25cqw;gap:2cqw;padding:0 1.5cqw}
+.qp-sheet[data-page=main] button[data-qp=checkpoint]{font-size:3.62cqw;letter-spacing:-.035em}
 .qp-sheet[data-page=interface] button small{display:block;font-size:.81em;font-weight:400;margin-top:.25em}
 .qp-sheet[data-page=interface] button b{margin-left:auto;font-size:1.12em}
 .qp-sheet button i{margin-left:auto;border:.39cqw solid #28495499;border-radius:.38cqw;width:4.5cqw;height:4.5cqw;position:relative;display:block}
@@ -16400,18 +16412,25 @@ function puzzle(previous,random=Math.random){
  }
  return previous===28?{nums:[5,3,8,2],goal:42}:{nums:[4,2,5,7],goal:28}
 }
-const limitMs=s=>s.difficulty==='dificil'?75000:s.difficulty==='facil'?130000:100000;
+// Tiempo real compartido por ambos pisos, incluso con la jornada a media velocidad.
+const limitMs=165000;
 const fresh=(s,end,enabled)=>({
  phase:'on',count:0,limit:enabled&&s.incidencias!==false&&!s.practice&&!s.test?.tour?
    (end>=460000&&Math.random()<.55?2:1):0,
- next:Math.round((.09+.20*Math.random())*Math.min(end,600000)),boards:[bank(),bank()]
+ next:Math.min(Math.round((.09+.20*Math.random())*Math.min(end,600000)),
+   Math.max(0,end-duration(s,limitMs+74000)-1000)),boards:[bank(),bank()]
 });
+function resetBoards(s){
+ const e=s.power;
+ Object.assign(e,{phase:'off',cut:s.clock,stun:s.clock+duration(s,stunMs),
+   deadline:s.clock+duration(s,limitMs),boards:[bank(),bank()],
+   serial:s.attempt+'-'+s.day+'-'+e.count,first:e.count===1})
+}
 function start(s,log){
  const e=s.power;
  e.count++;
- Object.assign(e,puzzle(e.goal),{phase:'off',cut:s.clock,stun:s.clock+duration(s,stunMs),
-   deadline:s.clock+duration(s,limitMs(s)),
-   boards:[bank(),bank()],serial:s.attempt+'-'+s.day+'-'+e.count,first:e.count===1});
+ Object.assign(e,puzzle(e.goal));
+ resetBoards(s);
  // El reloj de la gente sigue en marcha. Únicamente se detienen los equipos.
  if(s.facility)s.facility.sessions=[];
  for(const player of s.players)delete player.plan;
@@ -16426,7 +16445,7 @@ function tick(s,delta,end,log,lose){
  if(!e)return;
  if(e.phase==='on'){
    if(e.count<e.limit&&s.phase==='live'&&s.openAt!=null&&s.t>=e.next&&
-      (s.test?.power||s.t+duration(s,limitMs(s)+74000)<end)&&
+      (s.test?.power||s.t+duration(s,limitMs+74000)<end)&&
       s.people.some(p=>p.z>.06-QX.local.frente&&s.orders.some(o=>o.no===p.no&&o.out==null))){
      start(s,log)
    }
@@ -16455,6 +16474,7 @@ function tick(s,delta,end,log,lose){
 }
 function restore(s,log){
  const e=s.power;
+ delete s.powerCheckpoint;
  e.phase='boot';e.restored=s.clock;
  e.ready=s.clock+duration(s,60000+Math.floor(Math.random()*11)*1000);
  e.robotReady=s.clock+duration(s,60000);
@@ -16543,7 +16563,7 @@ function spawn(k){
  const m=sites[k];
  return {x:m.x+Math.sin(m.rot)*1.17,y:k?2.88:0,z:m.z+Math.cos(m.rot)*1.17,yaw:m.rot,pitch:0}
 }
-QX.energia={spawn,sites,colors,symbols,names,verbs,openMs,syncMs,off,boot,stunned,duration,seconds,bank,result,meter,display,valid,puzzle,fresh,tick,boundary,nearFace,panel,sequential,action,block}
+QX.energia={spawn,sites,colors,symbols,names,verbs,openMs,syncMs,off,boot,stunned,duration,seconds,bank,result,meter,display,valid,puzzle,fresh,resetBoards,tick,boundary,nearFace,panel,sequential,action,block}
 })();
 
 </script>
@@ -16845,6 +16865,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function prepare(start=null){
    gestures.events.length=0;
+   delete s.powerCheckpoint;
    s.edition=config.version>=17?17:config.version>=16?16:config.version>=15?15:config.version>=14?14:config.version>=13?13:12;
    s.drawers=s.packPlan=null;
    // Las boletas cerradas retienen folios, pagos e incidencias. Los objetos físicos
@@ -16893,13 +16914,43 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(training)s.attempt=(s.attempt||0)+1;
    if(campaña()||training)s.inicio16=copy(saldo())
  }
- // Sólo el anfitrión puede reiniciar. No se acepta como acción de un cliente.
- function restart(){
-   if(!s.inicio16||!['prep','live','close'].includes(s.phase))return false;
+ // El historial y el inicio de jornada no cambian durante el corte. La copia
+ // vive en el guardado de la autoridad, nunca en las vistas de los clientes.
+ function saveCheckpoint(){
+   const {history,inicio16,seen,events,powerCheckpoint,...turn}=s;
+   s.powerCheckpoint=copy(turn)
+ }
+ function canCheckpoint(){
+   return !!s.powerCheckpoint&&power.off(s)&&(s.phase==='live'||s.phase==='lost'&&s.reason==='apagon')
+ }
+ function restartCheckpoint(){
+   if(!canCheckpoint())return false;
+   const {attempt,rev,seq}=s;
+   Object.assign(s,copy(s.powerCheckpoint),{attempt:attempt+1,rev,seq,events:[],seen:{}});
+   delete s.reason;
+   gestures.events.length=0;
+   current=s.plan16;
+   if(s.drawers)s.packPlan=current.pack;
+   power.resetBoards(s);
+   for(const p of s.players){
+     Object.assign(p,power.spawn(s.one?Number(p.y>2.1):p.id));
+     delete p.umbral
+   }
+   log('apagado');
+   return true
+ }
+ function restartDay(){
+   if(!s.inicio16)return false;
    const inicial=copy(s.inicio16);
    if(inicial.previous?.status==='reclamo'&&s.history.at(-1)?.cases?.G?.id===inicial.previous.id)
      s.history.at(-1).cases.G.status='reclamo';
    prepare({saldo:inicial,plan:copy(s.plan16)});
+   return true
+ }
+ // En plena partida sólo el anfitrión o el acuerdo de la sala permite reiniciar.
+ function restart(kind='day'){
+   if(!['prep','live','close'].includes(s.phase))return false;
+   if(!(kind==='checkpoint'?restartCheckpoint():restartDay()))return false;
    s.rev++;
    return true
  }
@@ -16951,6 +17002,23 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  if(campaña())QX.mejoras.ensure(s,item);
  if(campaña()&&state&&apagones&&!s.power){
    s.apagones=true;s.power=power.fresh(s,end,true);s.power.next+=s.t
+ }
+ // Guardados anteriores a los puntos de control. La derrota ya había borrado
+ // la fila, pero cada turno aún conserva su código y la ventanilla asignada.
+ if(state&&power.off(s)&&!s.powerCheckpoint&&(s.phase==='live'||s.reason==='apagon')){
+   saveCheckpoint();
+   const cp=s.powerCheckpoint;
+   cp.openAt+=cp.clock-cp.power.cut;cp.t=cp.clock-cp.openAt;
+   if(cp.phase==='lost'){
+     cp.phase='live';cp.admission=cp.issued<cp.plan16.solicitudes.length;
+     for(const o of cp.orders)if(o.state==='abandono'&&o.out===s.t){
+       delete o.out;delete o.points;o.state=o.win?'llamado':'fila';
+       QX.fila13.enter(cp,o);
+       const p=cp.people.at(-1);
+       if(o.win)Object.assign(p,{win:o.win,x:QX.sitios['v'+o.win].x,z:3.20,step:'atencion',seat:null});
+       else Object.assign(p,{x:QX.planta.turnos[p.seat][0],z:QX.planta.turnos[p.seat][1]+.04,step:'sentado',sit:1})
+     }
+   }
  }
  function issue(d){
    if(d.tipo==='retiro'&&!s.box[d.codigo])return;
@@ -17075,6 +17143,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.truck==='entrando'&&s.clock>=ms(r.maniobraS)){s.truck='listo';log('bocina')}
    if(s.truck==='saliendo'&&s.clock>=s.truckAt+ms(r.maniobraS)){s.truck='salio';log('salio')}
    if(modern())QX.fila13.tick(s);
+   if(power.off(s)&&!s.powerCheckpoint)saveCheckpoint();
    if(s.phase!=='live'||training||morning())return;
    if(modern()){if(!power.off(s))admit();return}
    // La segunda tanda llega con el tercer turno. Las dos primeras filas
@@ -17297,10 +17366,12 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const set=(t,q)=>{check(!qAt(t)&&!boxes().some(w=>w.guide?.loc===t),'Espacio ocupado');place(q,t);log('apoyo',q.id);return q.id+' · '+label(t)};
    check(c.day==null||c.day===s.day,'Acción de otra jornada');
    check(c.attempt==null||c.attempt===s.attempt,'Intento anterior');
-   if(op==='retry'&&s.phase==='lost'&&s.inicio16){
-     const start=copy(s.inicio16),plan=copy(s.plan16);
-     prepare();Object.assign(s,start);if(s.facility){for(const v of boxes())if(v.kind==='M')delete s.box[v.id];QX.mejoras.reset(s,item)}s.inicio16=copy(start);
-     if(plan.asignado){s.plan16=plan;current=plan;if(s.drawers)s.packPlan=plan.pack}
+   if(op==='checkpoint'&&s.phase==='lost'){
+     check(restartCheckpoint(),'El punto de control ya no está disponible');
+     return 'Tablero reiniciado'
+   }
+   if(op==='retry'&&s.phase==='lost'){
+     check(restartDay(),'No hay inicio de jornada guardado');
      return 'Mismo lote · Sin cobros duplicados'
    }
    check(!['lost','end'].includes(s.phase),'Partida terminada');
@@ -17670,7 +17741,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      advance(at);
      return gestures.start(s,i,c,id)
    }
-   if(['lost','end'].includes(s.phase)&&c.op!=='retry')return {ok:false,msg:'Partida terminada'};
+   if(['lost','end'].includes(s.phase)&&c.op!=='retry'&&c.op!=='checkpoint')return {ok:false,msg:'Partida terminada'};
    if(id&&Object.hasOwn(s.seen,i+'-'+id))return s.seen[i+'-'+id];
    let res;
    advance(at,()=>{
@@ -17726,7 +17797,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    const shift=modern()?{morning:morning(),openAt:s.openAt,ready:morning()&&ready(),end,
      total:day().solicitudes.length,arrivals:declared().length,issued:s.issued,
      left:day().solicitudes.length-s.issued,people:s.people,flip:s.flip,handOff:s.handOff}:null;
-   return copy({i,one,emotes:gestures.sample(s),canRestart:!!s.inicio16,...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
+   return copy({i,one,emotes:gestures.sample(s),canRestart:!!s.inicio16,canCheckpoint:canCheckpoint(),...training&&{attempt:s.attempt},...s.power&&{power:{...s.power,next:undefined,limit:undefined,sequential:power.sequential(s)}},...!campaña()&&!training&&config.version>=16&&{migrarA:Math.min(7,s.history.filter(h=>h.lot!=='000'&&!h.practice).length)},...campaña()&&{camp:dia(),scene:sede().i,attempt:s.attempt,incidencias:s.incidencias,cases:s.cases,cargadaG:s.box[s.cases?.G?.code]?.loc==='cargada',observed16:s.observed16,mejorando:s.mejorando,previous:s.previous,test:s.test,completed16:s.completed16,completed17:s.completed17},
     facility:s.facility,shift,drawers:s.drawers,difficulty:s.difficulty,phase,t,prestige,performance,busyA,goods:s.goods,practice:training,day:dayNo,money,upgrade,speed,players,
     rating:rating(),reviews:s.reviews,samples:training&&one?s.samples:undefined,
     doors:{...doors,entrada:QX.pasoAbierto(s,'entrada'),salida:QX.pasoAbierto(s,'salida')},clock,truck,truckAt,damage,order,boardOwner:s.boardOwner,closed,votes,admission,trip,reason,numbers,rev,
@@ -23803,10 +23874,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     paused=value;restartVote=false;
     if(local&&!value)base=Date.now()-local.state.clock/local.state.speed
   },
-  vote(value){restartVote=!!value&&paused&&!!auth},
-  restart(){
-    if(!paused||!local?.restart())return false;
-    base=Date.now();force=true;show(local.view(player));saveLocal();return true
+  vote(value){restartVote=paused&&!!auth&&value},
+  restart(kind){
+    if(!paused||!local?.restart(kind))return false;
+    force=true;show(local.view(player));saveLocal();return true
   },
   get solo(){return !!local},get id(){return player},get code(){return auth?.code},
   get campaign(){return guardado()?.s},get relocating(){return going},mapExit(){writing=true},get saved(){return guardado()?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
@@ -23840,7 +23911,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     if(local){
       const s=local.state;Object.assign(s.players[player],pos());
       let before=s.phase,result=local.command(player,c,now());
-      if((before==='prep'||before==='lost')&&s.phase==='live')base=Date.now();
+      if((before==='prep'||before==='lost')&&s.phase==='live')base=Date.now()-s.clock/s.speed;
       show(local.view(player));if(c.op!=='emote')saveLocal();return result
     }
     return new Promise(resolve=>{
@@ -26693,6 +26764,7 @@ QX.cajaElectrica=(O,sim)=>{
  const models=Object.fromEntries(keys.map(k=>[k.slice(3),all[k]]));
  for(const a of Object.values(models))a.copies=[];
  const doors=[0,0],levers=[0,0];
+ let serial;
  return function draw(ui,s,dt){
    const sc=sim.scene,now=ui.now;
    sc.failure=powerLight(s,now,sim.reducirMovimiento);
@@ -26703,6 +26775,12 @@ QX.cajaElectrica=(O,sim)=>{
      if(O.hand)all['c'+O.hand.j].visible=false
    }
    const power=s.power;
+   // Un reinicio puede llegar con la puerta abierta a mitad de una animación.
+   // El turno nuevo todavía no tiene cifras para los visores del turno anterior.
+   if(serial!==power?.serial){
+     serial=power?.serial;
+     doors.fill(0);levers.fill(0)
+   }
    E.sites.forEach((m,k)=>{
      const c=Math.cos(m.rot),h=Math.sin(m.rot);
      const put=(key,x=0,y=0,z=0,rot=0,pitch=0,size=1)=>{
@@ -26723,7 +26801,7 @@ QX.cajaElectrica=(O,sim)=>{
        if(live)put(blink?'red':'dim',0,.226,.033);
        levers[k]=0;return
      }
-     if(!power)return;
+     if(!power?.nums)return;
      const b2=power.boards[1-k],ok=E.valid(power,b);
      const reading=(local&&live&&ui.meter)||E.meter(power.nums,b.slots);
      const ready=E.valid(power,b2);
@@ -26891,7 +26969,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  const timer=$('power22'),title=timer.firstElementChild,digits=timer.lastElementChild,bar=$('keys22'),dip=$('dip22');
  const models=QX.cajaElectrica(O,sim);
  const ui={index:-1,frame:0,pick:0,row:0,cursor:0,held:null,now:0,active:false,until:0};
- let s,previous='',lastBeat=0,from=null,start=0,stamp=0,exit=null,pc=null,film=null,dt=0,loading=false,pressed=false;
+ let s,previous='',lastBeat=0,from=null,start=0,stamp=0,exit=null,pc=null,film=null,dt=0,loading=false,pressed=false,generation=0;
  const regular=()=>[sim.camera(),a.yaw,a.pitch];
  const keyName=code=>seat?.keyName?.(code)||code;
  const board=()=>s.power.boards[ui.index];
@@ -26924,7 +27002,8 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  function notice(text,ms=1800){ui.notice=text;ui.until=ui.frame+ms}
  function reset(){
    ui.motion=null;ui.held=null;ui.warn=null;ui.pick=0;ui.cursor=0;ui.row=0;ui.until=0;
-   pc=film=exit=null;pressed=false;clear()
+   generation++;ui.slide=ui.meter=null;dip.hidden=true;
+   pc=film=exit=null;loading=pressed=false;clear()
  }
  function focusPC(w){
    if(!E.boot(s))return;
@@ -27015,13 +27094,17 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
        ((!s.one&&e.boards[latched].by===s.i)?'Pulsa Tab para cambiar de operador':latched?'Ve a Bodega, junto al locker':'Sube a Despacho, junto a B3'):
        e.sequential?'Activa los dos tableros, uno por piso':'Un operador por piso  ·  Bajen juntos las palancas'
    }
+   if(message&&outage&&!coarse&&!seat)message+='   ·   F1 Pausa';
    bar.hidden=!message;
    if(previous!==message){
      bar.textContent=previous=message;
-     if(coarse&&(focused||pc)){
+     if(coarse&&(focused||pc||outage&&!seat)){
        const touch=document.createElement('div');
-       for(const [text,code] of [...focused?[['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight'],['E','KeyE']]:[],['Salir','Escape']]){
-         const b=document.createElement('button');b.textContent=text;b.onclick=()=>act(code);touch.append(b)
+       const buttons=focused?[['←','ArrowLeft'],['↑','ArrowUp'],['↓','ArrowDown'],['→','ArrowRight'],['E','KeyE']]:[];
+       if(focused||pc)buttons.push(['Salir','Escape']);
+       if(outage&&!seat)buttons.push(['Ⅱ Pausa','pause']);
+       for(const [text,code] of buttons){
+         const b=document.createElement('button');b.textContent=text;b.onclick=()=>code==='pause'?sim.pause():act(code);touch.append(b)
        }
        bar.append(touch)
      }
@@ -27079,8 +27162,10 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    paint()
  }
  async function finish(m){
+   const pending=generation;
    if(m.kind==='pull'){
      const r=await trigger('pull');
+     if(pending!==generation)return;
      pressed=false;
      if(ui.index>=0&&r&&!r.ok)notice(r.msg,2200);
      return
@@ -27088,6 +27173,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
    if(m.kind!=='place'&&m.kind!=='remove')return;
    loading=true;
    const r=await trigger(m.kind,{id:m.id,at:m.at});
+   if(pending!==generation)return;
    loading=false;
    if(ui.index<0||!r?.ok)return;
    const b=board(),n=b.slots.indexOf(null);
@@ -28147,8 +28233,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    bandas?.hide();portal?.clear();desktop=null;talk=null;if(quietMotion){zoom=0;camera=null}mode='';desk.hidden=true;desk.replaceChildren();hud.hidden=false;clear();draw();if(s)status();if(focus)sim.centrarRaton?.()}
  function exitMenu(){
    if(seat)return seat.exit();
-   connection.stop();if(params?.has('visita')||params?.has('sede')||params?.has('mapa')||params?.has('laboratorio'))return link16({inicio:1});
-   const url=new URL(location.href);url.searchParams.delete('sala');url.searchParams.delete('tutorial');url.searchParams.delete('banco');url.searchParams.delete('tienda');url.searchParams.delete('dopamine');url.searchParams.set('inicio','1');if(location.href===url.href)location.reload();else location.href=url.href
+   connection.stop();link16({inicio:1})
  }
  function render(){
    if(bandas&&((front()&&mode!=='story')||mode==='room')){bandas.show(mode);return}
@@ -28175,7 +28260,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      out='<article class="done04"><small>TUTORIAL COMPLETO &nbsp; '+(s.one?'1 JUGADOR':'2 JUGADORES')+'</small><h2>Estás en buenas manos.</h2><p>Un retiro entregado, un envío cargado y un inventario que cuadra. Ya sabes más que el gerente que escribió el manual.</p><p>'+final+'</p>'+btn('exit','Volver a los modos  ›','gold')+'</article>'
    }else if(mode==='lost'){
      const m=words.derrotas[s.reason];
-     out='<article style="--fade:'+u.fundidoDerrotaMs+'ms"><h1>'+m.titulo+'</h1><h2>'+m.causa+'.</h2><p>'+m.texto+'</p><p>'+m.remate+'</p>'+(s.camp?btn('retry','Reintentar este día','gold'):'')+btn('exit',u.volver)+'</article>'
+     const actions=s.reason==='apagon'?
+       '<div class="powerRetry">'+(s.canCheckpoint?btn('checkpoint','Reiniciar punto de control (tablero)','gold'):'')+
+       btn('retry','Reiniciar jornada',s.canCheckpoint?'':'gold')+btn('exit','Volver al menú principal')+'</div>':
+       (s.camp?btn('retry','Reintentar este día','gold'):'')+btn('exit',u.volver);
+     out='<article style="--fade:'+u.fundidoDerrotaMs+'ms"><h1>'+m.titulo+'</h1><h2>'+m.causa+'.</h2><p>'+m.texto+'</p><p>'+m.remate+'</p>'+actions+'</article>'
    }else if(mode==='story'){
      const v=pages[page];if(v.cold){cl='radio04';out=radio()}else out='<div class="phone"><div class="credential">'+portrait(v.exp)+'<div class="stripe"></div><b>'+words.guia.nombre+'</b><small>'+words.guia.cargo+'</small></div><div class="speecharea"><header><strong>EN LÍNEA &nbsp; / &nbsp; VERO</strong><span>'+fmt(page+1)+' / '+fmt(pages.length)+'</span></header>'+paragraph()+'<div class="preferences">'+btn('mute',muted?'Sonido desactivado':'Sonido activado','quiet')+btn('instant',instant?'Texto instantáneo ✓':'Texto instantáneo','quiet')+'</div><footer>'+(v.mandatory?'<span></span>':btn('skip',u.omitir,'quiet'))+'<button id="next03" class="gold" data-c="next"></button></footer></div></div>'
    }else if(mode==='offline'){
@@ -28259,7 +28348,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(hide)return;
    const lvl=level();
    let alarm=netError?'Recuperando la conexión…':'';
-   if(s.restartRequested)alarm='Tu compañero quiere reiniciar la jornada. Pulsa F1 para decidir.';
+   if(s.restartRequested)alarm='Tu compañero quiere reiniciar '+(s.restartRequested==='checkpoint'?'el tablero':'la jornada')+'. Pulsa F1 para decidir.';
    if(s.online&&!s.online[1-i])alarm+=(alarm?' · ':'')+'Compañero sin conexión';
    const danger=s.shift?[]:s.list.filter(o=>o.red||o.level===1);
    critical.classList.toggle('compact',!!mode);
@@ -28309,9 +28398,10 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }
  async function send(c,then){
    if(busy||netError)return;busy=true;
-   const result=await connection.command(c);busy=false;
+   let result;
+   try{result=await connection.command(c)}finally{busy=false}
    if(result?.ok&&c.op==='close'){fx('scanner');return}
-   if(result?.ok&&c.op==='retry')return;
+   if(result?.ok&&(c.op==='retry'||c.op==='checkpoint'))return;
    if(result?.ok&&c.op==='call'&&!QX.retiro(c.k)){
      const current=s.list.find(o=>o.type==='envio'&&o.win===c.k&&o.waiting);
      if(current){fx('call');open('shipment',c.k,current.code);return}
@@ -28411,7 +28501,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      }
      connection.stop();link16(k==='labReturn'?{laboratorio:1}:{mapa:1});return
    }
-   if(k==='retry'||k==='medal16'){await send({op:k});return}
+   if(k==='retry'||k==='checkpoint'||k==='medal16'){await send({op:k});return}
    if(k==='pend16'){
      const r=s.rows.find(v=>!v.entry||s.differences.some(a=>a.startsWith(v.codigo)));
      const sel=r&&desk.querySelector('[data-row="'+r.codigo+'"] select');if(sel){sel.scrollIntoView({block:'center'});sel.focus({preventScroll:true})}return
@@ -28676,8 +28766,8 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
   get creando(){return !!bandas?.creador},get enBandas(){return !!bandas?.active},
   capturarControl:button=>bandas?.capturePad(button),
   get turn(){return s},get onlineRoom(){return !!connection.code},
-  pause:v=>connection.pause(v),restart:()=>connection.restart(),vote:v=>connection.vote(v),
-  exitTitle(){connection.stop();QX.portada()},
+  pause:v=>connection.pause(v),restart:kind=>connection.restart(kind),vote:v=>connection.vote(v),
+  exitTitle(){if(s?.canCheckpoint)return exitMenu();connection.stop();QX.portada()},
   shop:send,icon:basic.icon,
   get canEmote(){return !!s&&!busy&&!talk&&!zoom&&!enCierre&&['prep','live','close'].includes(s.phase)},
   async emote(kind){
@@ -29226,7 +29316,7 @@ QX.capitulosManual=function(){
     'Cuando se corte la luz, ubica los dos tableros. Uno está en **Bodega**, junto al lugar del locker, y el otro en **Despacho**, junto a **B3**. Abre con [E].',
     'Parte de **10**. Cada fusible aplica su operación al número sobre la luz, de izquierda a derecha. Elige con las flechas y pulsa [E] para tomar y colocar.',
     'Mira **ACTUAL** y **PREVIA**. Si el resultado te aleja de la meta, pulsa ↑ para elegir la ranura y [E] para retirar la pieza. Baja con ↓ para volver a elegir.'
-  ],'Practica sin arriesgar la campaña en **Banco libre → Corte de luz**. Si se agota el contador en campaña, pierdes la jornada.'),
+  ],'Tienes **2:45** para los dos pisos. En **Pausa** o al perder, elige **Reiniciar punto de control (tablero)** para repetir el reto sin perder el trabajo anterior al corte.'),
   hoja('Devuelve la luz','fusibles',[
     'Completa las cuatro ranuras hasta igualar **META**. Elige la palanca de la derecha y pulsa [E]. Repite la combinación en el otro tablero.',
     'En solitario la primera palanca queda trabada mientras vas al otro piso. En **Por turnos** cambia de operador con [Tab] al salir del panel.',
@@ -29522,6 +29612,7 @@ QX.capitulosManual=function(){
    eye:'M2 12q10-16 20 0-10 16-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
    size:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M8 8h8v8H8z',
    restart:'M3 5v6h6m-6 0a9 9 0 1 1 2 7',
+   checkpoint:'M14 2 4 14h7l-1 8 10-13h-7z',
    exit:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
    back:'M20 12H4m7-7-7 7 7 7',
    keys:'M2 5h20v14H2zM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8',
@@ -29582,7 +29673,7 @@ QX.capitulosManual=function(){
    const stage=document.getElementById(split?'dividida19':'game');
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
    const preview=el.querySelector('.qp-preview');
-   let configuring=false,draft,demo;
+   let configuring=false,draft,demo,waitingFor,checkpoint;
    const available=()=>!document.getElementById('llegada')&&(configuring||bank||['prep','live','close'].includes(see()?.phase));
    let page,profile,part=0,selected,capture,hold=false,usePad=false,attempt,day,previousFocus;
    let temporary='',until=0;
@@ -29591,7 +29682,7 @@ QX.capitulosManual=function(){
      let text='';
      if(capture)text=profile==='pad'?'Pulsa un botón del control · Start cancela':'Pulsa una tecla · Esc cancela';
      else if(temporary&&performance.now()<until)text=temporary;
-     else if(online()&&see()?.restartRequested)text='Tu compañero solicita reiniciar la jornada';
+     else if(online()&&see()?.restartRequested)text=see().restartRequested==='checkpoint'?'Tu compañero solicita reiniciar el tablero':'Tu compañero solicita reiniciar la jornada';
      else if(online())text=see()?.pausedTogether?'Ambos en pausa · Reloj detenido':'El reloj sigue hasta que ambos estén en pausa';
      else if(page==='hud')text=usePad?'← → Ajustar · A Guardar · B Cancelar':
        QX.tactil?'Arrastra cada control para cambiar el tamaño':'← → Ajustar · Enter Guardar · Esc Cancelar';
@@ -29639,7 +29730,9 @@ QX.capitulosManual=function(){
        line('interface','Interfaz','eye')+line('back','Volver a los modos','back');
      switch(page){
        case 'main':return line('play','Volver al juego','play')+line('controls','Controles','controls')+line('sound','Sonido','audio')+
-         line('interface','Interfaz','eye')+line('manual','Ayuda','book')+line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
+         line('interface','Interfaz','eye')+line('manual','Ayuda','book')+
+         (checkpoint?line('checkpoint','Reiniciar punto de control (tablero)','checkpoint'):'')+
+         line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú principal','exit');
        case 'interface':return title('Interfaz')+
          row('hud','Tamaño del HUD<small>Ajusta cada sección con una vista previa.</small>','size')+
          row('hideHints','Esconder ayudas <small>(para jugadores avanzados)</small><small>Oculta el objetivo, la flecha y la distancia.</small>','eye','<b>'+(settings.ui.hideHints?'Sí':'No')+'</b>')+backRow();
@@ -29658,12 +29751,14 @@ QX.capitulosManual=function(){
        case 'bindings':return bindingRows();
        case 'sound':return title('Sonido')+song()+level('master','General')+level('music','Música')+level('effects','Efectos')+level('alerts','Avisos')+
          '<div class="qp-pair">'+row('musicOn',audio.enabled?'Pausar música':'Activar música')+row('mute',audio.muted?'Activar sonido':'Silenciar todo')+'</div>'+backRow();
-       case 'exit':return confirm('¿Volver al menú inicial?',online()?'Saldrás de la sala. Tu compañero podrá seguir jugando.':
-         bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú inicial');
+       case 'exit':return confirm('¿Volver al menú principal?',online()?'Saldrás de la sala. Tu compañero podrá seguir jugando.':
+         bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú principal');
+       case 'checkpoint':return confirm('¿Reiniciar el tablero?',
+         'Volverás al momento del corte con 2:45 y los dos tableros vacíos. Conservarás el trabajo anterior.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),'Reiniciar tablero');
        case 'restart':return confirm(bank?'¿Reiniciar el banco?':'¿Reiniciar la jornada?',bank?'Se retirarán todos los objetos del ensayo.':
          'Se perderá lo hecho hoy. Conservarás los días anteriores.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),online()?'Confirmar reinicio':'Reiniciar');
        case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':profile!=='solo'?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
-       case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir Reiniciar jornada en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
+       case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir '+(waitingFor==='checkpoint'?'Reiniciar punto de control (tablero)':'Reiniciar jornada')+' en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
      }
    }
    const items=()=>[...sheet.querySelectorAll('[data-qp]')];
@@ -29740,7 +29835,7 @@ QX.capitulosManual=function(){
    function back(){
      if(capture){go('bindings','bind-'+capture,false);return}
      if(page==='main'){close();return}
-     if(page==='wait'){vote(false);go('main','restart');return}
+     if(page==='wait'){vote(false);go('main',waitingFor);return}
      if(page==='hud'){go('interface','hud');return}
      if(page==='bindings'){go('controls',profile);return}
      if(page==='reset'){go('bindings','reset');return}
@@ -29778,16 +29873,17 @@ QX.capitulosManual=function(){
        case 'accept':
          if(page==='reset'){settings.restore(profile);go('bindings','reset');save('Controles restablecidos')}
          else if(page==='exit'){exit()}
-         else if(page==='restart'){
-           if(online()){vote(true);go('wait')}
-           else if(restart()!==false)close();
-           else flash('No se pudo recuperar el inicio del día')
+         else if(page==='restart'||page==='checkpoint'){
+           const panel=page==='checkpoint';
+           if(online()){waitingFor=page;vote(panel?'checkpoint':true);go('wait')}
+           else if(restart(panel?'checkpoint':'day')!==false)close();
+           else flash(panel?'El punto de control ya no está disponible':'No se pudo recuperar el inicio del día')
          }
          break;
        case 'restart':
          if(!bank&&!see()?.canRestart){flash('Esta partida antigua no tiene inicio guardado');return}
          go(cmd);break;
-       case 'sound':case 'controls':case 'interface':case 'exit':case 'reset':go(cmd);break;
+       case 'sound':case 'controls':case 'interface':case 'exit':case 'reset':case 'checkpoint':go(cmd);break;
        default:
          if(cmd.startsWith('bind-')){
            capture=cmd.slice(5);selected.querySelector('b').textContent='…';help()
@@ -29858,7 +29954,7 @@ QX.capitulosManual=function(){
      hold=true;el.hidden=false;freeze(true);
      if(!available()){close();return}
      const s=see(),site=QX.local.i+1,lot=s?.lot||'000';
-     day=s?.day;attempt=s?.attempt;
+     day=s?.day;attempt=s?.attempt;checkpoint=!!s?.canCheckpoint;
      el.classList.toggle('qp-settings',configuring);
      el.querySelector('#qpTitle').textContent=configuring?'CONFIGURACIÓN':'PAUSA';
      el.querySelector('#qpSite').textContent=configuring?'':QX.local.nombre;
@@ -29887,6 +29983,12 @@ QX.capitulosManual=function(){
    function update(){
      if(!hold)return;
      if(!available()||see()?.attempt!==attempt||see()?.day!==day){close();return}
+     // En línea el corte puede comenzar o terminar con una sola tablilla abierta.
+     if(checkpoint!==!!see()?.canCheckpoint){
+       checkpoint=!!see()?.canCheckpoint;
+       if(page==='main')go('main',selected?.dataset.qp,false);
+       else if(page==='checkpoint'||page==='wait'&&waitingFor==='checkpoint'){vote(false);go('main')}
+     }
      QX.manual?.update();
      if(page==='sound'&&sheet.querySelector('.qp-song strong').textContent!==audio.title)go('sound',selected.dataset.qp,false);
      help()
@@ -29943,7 +30045,7 @@ QX.capitulosManual=function(){
      if(!buttons.length)return false;
      if(code==='KeyE'){
        if(!b){
-         b=buttons.find(x=>/^read:|^receive:|^call$|^next$|^retry$/.test(id(x)))||
+         b=buttons.find(x=>/^read:|^receive:|^call$|^next$|^checkpoint$|^retry$/.test(id(x)))||
            buttons.find(x=>x.tagName==='SELECT')||buttons.find(x=>!id(x)?.startsWith('xp:')&&!['close','exit','loss','share'].includes(id(x)))||
            buttons.find(x=>id(x)==='xp:menu')||buttons[0];
          if(['story','receipt','shipment'].includes(mode)&&id(b)==='close')return false;
@@ -30285,8 +30387,8 @@ QX.capitulosManual=function(){
      paused=value;epoch=now();offset=s.clock
    }
    publish(true);
-   function restart(){
-     if(!paused||moving||!game.restart())return false;
+   function restart(kind){
+     if(!paused||moving||!game.restart(kind))return false;
      publish(true);return true
    }
    return {tick,command,save,pause,restart,get paused(){return paused}}
@@ -30377,8 +30479,8 @@ QX.capitulosManual=function(){
        if(!value){inputs.refresh();for(const seat of seats)seat.input.resume()}
      },
      audioChanged:()=>seats.forEach(seat=>seat.audioChanged()),
-     restart:()=>game.restart(),
-     exit:()=>{leaving=true;game.save();audio.stop();QX.portada()}
+     restart:kind=>game.restart(kind),
+     exit:()=>{if(seats[0].input.panel.turn.canCheckpoint)return leave();leaving=true;game.save();audio.stop();QX.portada()}
    });
    const inputs=controls.router({seats,swap,menu,tell,byId});
    byId('swap19').onclick=swap;byId('pause19').onclick=()=>menu.open();
@@ -30997,7 +31099,7 @@ QX.capitulosManual=function(){
        if(!value){inputs.refresh();input.resume()}
      },
      audioChanged:()=>panel.audioChanged?.(),vote:v=>panel.vote(v),
-     restart:()=>mission?panel.restart():location.reload(),
+     restart:kind=>mission?panel.restart(kind):location.reload(),
      exit:()=>mission?panel.exitTitle():QX.portada()
    });
    inputs=QX.controles19.router({seats:[single],menu,tell:avisar});

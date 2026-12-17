@@ -9,6 +9,7 @@
    eye:'M2 12q10-16 20 0-10 16-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
    size:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M8 8h8v8H8z',
    restart:'M3 5v6h6m-6 0a9 9 0 1 1 2 7',
+   checkpoint:'M14 2 4 14h7l-1 8 10-13h-7z',
    exit:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
    back:'M20 12H4m7-7-7 7 7 7',
    keys:'M2 5h20v14H2zM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8',
@@ -69,7 +70,7 @@
    const stage=document.getElementById(split?'dividida19':'game');
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
    const preview=el.querySelector('.qp-preview');
-   let configuring=false,draft,demo;
+   let configuring=false,draft,demo,waitingFor,checkpoint;
    const available=()=>!document.getElementById('llegada')&&(configuring||bank||['prep','live','close'].includes(see()?.phase));
    let page,profile,part=0,selected,capture,hold=false,usePad=false,attempt,day,previousFocus;
    let temporary='',until=0;
@@ -78,7 +79,7 @@
      let text='';
      if(capture)text=profile==='pad'?'Pulsa un botón del control · Start cancela':'Pulsa una tecla · Esc cancela';
      else if(temporary&&performance.now()<until)text=temporary;
-     else if(online()&&see()?.restartRequested)text='Tu compañero solicita reiniciar la jornada';
+     else if(online()&&see()?.restartRequested)text=see().restartRequested==='checkpoint'?'Tu compañero solicita reiniciar el tablero':'Tu compañero solicita reiniciar la jornada';
      else if(online())text=see()?.pausedTogether?'Ambos en pausa · Reloj detenido':'El reloj sigue hasta que ambos estén en pausa';
      else if(page==='hud')text=usePad?'← → Ajustar · A Guardar · B Cancelar':
        QX.tactil?'Arrastra cada control para cambiar el tamaño':'← → Ajustar · Enter Guardar · Esc Cancelar';
@@ -126,7 +127,9 @@
        line('interface','Interfaz','eye')+line('back','Volver a los modos','back');
      switch(page){
        case 'main':return line('play','Volver al juego','play')+line('controls','Controles','controls')+line('sound','Sonido','audio')+
-         line('interface','Interfaz','eye')+line('manual','Ayuda','book')+line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú inicial','exit');
+         line('interface','Interfaz','eye')+line('manual','Ayuda','book')+
+         (checkpoint?line('checkpoint','Reiniciar punto de control (tablero)','checkpoint'):'')+
+         line('restart',bank?'Reiniciar banco':'Reiniciar jornada','restart')+line('exit','Volver al menú principal','exit');
        case 'interface':return title('Interfaz')+
          row('hud','Tamaño del HUD<small>Ajusta cada sección con una vista previa.</small>','size')+
          row('hideHints','Esconder ayudas <small>(para jugadores avanzados)</small><small>Oculta el objetivo, la flecha y la distancia.</small>','eye','<b>'+(settings.ui.hideHints?'Sí':'No')+'</b>')+backRow();
@@ -145,12 +148,14 @@
        case 'bindings':return bindingRows();
        case 'sound':return title('Sonido')+song()+level('master','General')+level('music','Música')+level('effects','Efectos')+level('alerts','Avisos')+
          '<div class="qp-pair">'+row('musicOn',audio.enabled?'Pausar música':'Activar música')+row('mute',audio.muted?'Activar sonido':'Silenciar todo')+'</div>'+backRow();
-       case 'exit':return confirm('¿Volver al menú inicial?',online()?'Saldrás de la sala. Tu compañero podrá seguir jugando.':
-         bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú inicial');
+       case 'exit':return confirm('¿Volver al menú principal?',online()?'Saldrás de la sala. Tu compañero podrá seguir jugando.':
+         bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú principal');
+       case 'checkpoint':return confirm('¿Reiniciar el tablero?',
+         'Volverás al momento del corte con 2:45 y los dos tableros vacíos. Conservarás el trabajo anterior.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),'Reiniciar tablero');
        case 'restart':return confirm(bank?'¿Reiniciar el banco?':'¿Reiniciar la jornada?',bank?'Se retirarán todos los objetos del ensayo.':
          'Se perderá lo hecho hoy. Conservarás los días anteriores.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),online()?'Confirmar reinicio':'Reiniciar');
        case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':profile!=='solo'?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
-       case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir Reiniciar jornada en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
+       case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir '+(waitingFor==='checkpoint'?'Reiniciar punto de control (tablero)':'Reiniciar jornada')+' en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
      }
    }
    const items=()=>[...sheet.querySelectorAll('[data-qp]')];
@@ -227,7 +232,7 @@
    function back(){
      if(capture){go('bindings','bind-'+capture,false);return}
      if(page==='main'){close();return}
-     if(page==='wait'){vote(false);go('main','restart');return}
+     if(page==='wait'){vote(false);go('main',waitingFor);return}
      if(page==='hud'){go('interface','hud');return}
      if(page==='bindings'){go('controls',profile);return}
      if(page==='reset'){go('bindings','reset');return}
@@ -265,16 +270,17 @@
        case 'accept':
          if(page==='reset'){settings.restore(profile);go('bindings','reset');save('Controles restablecidos')}
          else if(page==='exit'){exit()}
-         else if(page==='restart'){
-           if(online()){vote(true);go('wait')}
-           else if(restart()!==false)close();
-           else flash('No se pudo recuperar el inicio del día')
+         else if(page==='restart'||page==='checkpoint'){
+           const panel=page==='checkpoint';
+           if(online()){waitingFor=page;vote(panel?'checkpoint':true);go('wait')}
+           else if(restart(panel?'checkpoint':'day')!==false)close();
+           else flash(panel?'El punto de control ya no está disponible':'No se pudo recuperar el inicio del día')
          }
          break;
        case 'restart':
          if(!bank&&!see()?.canRestart){flash('Esta partida antigua no tiene inicio guardado');return}
          go(cmd);break;
-       case 'sound':case 'controls':case 'interface':case 'exit':case 'reset':go(cmd);break;
+       case 'sound':case 'controls':case 'interface':case 'exit':case 'reset':case 'checkpoint':go(cmd);break;
        default:
          if(cmd.startsWith('bind-')){
            capture=cmd.slice(5);selected.querySelector('b').textContent='…';help()
@@ -345,7 +351,7 @@
      hold=true;el.hidden=false;freeze(true);
      if(!available()){close();return}
      const s=see(),site=QX.local.i+1,lot=s?.lot||'000';
-     day=s?.day;attempt=s?.attempt;
+     day=s?.day;attempt=s?.attempt;checkpoint=!!s?.canCheckpoint;
      el.classList.toggle('qp-settings',configuring);
      el.querySelector('#qpTitle').textContent=configuring?'CONFIGURACIÓN':'PAUSA';
      el.querySelector('#qpSite').textContent=configuring?'':QX.local.nombre;
@@ -374,6 +380,12 @@
    function update(){
      if(!hold)return;
      if(!available()||see()?.attempt!==attempt||see()?.day!==day){close();return}
+     // En línea el corte puede comenzar o terminar con una sola tablilla abierta.
+     if(checkpoint!==!!see()?.canCheckpoint){
+       checkpoint=!!see()?.canCheckpoint;
+       if(page==='main')go('main',selected?.dataset.qp,false);
+       else if(page==='checkpoint'||page==='wait'&&waitingFor==='checkpoint'){vote(false);go('main')}
+     }
      QX.manual?.update();
      if(page==='sound'&&sheet.querySelector('.qp-song strong').textContent!==audio.title)go('sound',selected.dataset.qp,false);
      help()

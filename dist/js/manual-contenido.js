@@ -177,7 +177,7 @@ QX.capitulosManual=function(){
     'Cuando se corte la luz, ubica los dos tableros. Uno está en **Bodega**, junto al lugar del locker, y el otro en **Despacho**, junto a **B3**. Abre con [E].',
     'Parte de **10**. Cada fusible aplica su operación al número sobre la luz, de izquierda a derecha. Elige con las flechas y pulsa [E] para tomar y colocar.',
     'Mira **ACTUAL** y **PREVIA**. Si el resultado te aleja de la meta, pulsa ↑ para elegir la ranura y [E] para retirar la pieza. Baja con ↓ para volver a elegir.'
-  ],'Practica sin arriesgar la campaña en **Banco libre → Corte de luz**. Si se agota el contador en campaña, pierdes la jornada.'),
+  ],'Tienes **2:45** para los dos pisos. En **Pausa** o al perder, elige **Reiniciar punto de control (tablero)** para repetir el reto sin perder el trabajo anterior al corte.'),
   hoja('Devuelve la luz','fusibles',[
     'Completa las cuatro ranuras hasta igualar **META**. Elige la palanca de la derecha y pulsa [E]. Repite la combinación en el otro tablero.',
     'En solitario la primera palanca queda trabada mientras vas al otro piso. En **Por turnos** cambia de operador con [Tab] al salir del panel.',

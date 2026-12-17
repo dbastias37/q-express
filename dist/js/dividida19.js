@@ -89,8 +89,8 @@
      paused=value;epoch=now();offset=s.clock
    }
    publish(true);
-   function restart(){
-     if(!paused||moving||!game.restart())return false;
+   function restart(kind){
+     if(!paused||moving||!game.restart(kind))return false;
      publish(true);return true
    }
    return {tick,command,save,pause,restart,get paused(){return paused}}
@@ -181,8 +181,8 @@
        if(!value){inputs.refresh();for(const seat of seats)seat.input.resume()}
      },
      audioChanged:()=>seats.forEach(seat=>seat.audioChanged()),
-     restart:()=>game.restart(),
-     exit:()=>{leaving=true;game.save();audio.stop();QX.portada()}
+     restart:kind=>game.restart(kind),
+     exit:()=>{if(seats[0].input.panel.turn.canCheckpoint)return leave();leaving=true;game.save();audio.stop();QX.portada()}
    });
    const inputs=controls.router({seats,swap,menu,tell,byId});
    byId('swap19').onclick=swap;byId('pause19').onclick=()=>menu.open();

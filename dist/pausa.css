@@ -69,6 +69,8 @@
 .qp-sheet button.qp-on span{transform:translateX(.85cqw)}
 .qp-sheet[data-page=main] button{font-size:5.1cqw;letter-spacing:-.029em;gap:3.6cqw;padding:0 3.1cqw}
 .qp-sheet[data-page=main] button>svg{width:5.65cqw;height:5.65cqw}
+.qp-sheet[data-page=main]:has([data-qp=checkpoint]) button{font-size:4.25cqw;gap:2cqw;padding:0 1.5cqw}
+.qp-sheet[data-page=main] button[data-qp=checkpoint]{font-size:3.62cqw;letter-spacing:-.035em}
 .qp-sheet[data-page=interface] button small{display:block;font-size:.81em;font-weight:400;margin-top:.25em}
 .qp-sheet[data-page=interface] button b{margin-left:auto;font-size:1.12em}
 .qp-sheet button i{margin-left:auto;border:.39cqw solid #28495499;border-radius:.38cqw;width:4.5cqw;height:4.5cqw;position:relative;display:block}

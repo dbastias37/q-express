@@ -70,7 +70,7 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
    const old=s.phase,seq=s.seq,map=index(s);
    const result=fn?fn(at):o.game.advance(at);
    if(index(s)!==map){o.game=build(s);o.credit=[.5,.5];o.lastMove=[t,t]}
-   if(old==='prep'&&s.phase==='live')o.epoch=t;
+   if((old==='prep'||old==='lost')&&s.phase==='live')o.epoch=t-s.clock/s.speed;
    if(fn||s.seq!==seq||old!==s.phase||t-o.lastSave>3000)save(o);
    return result
  }
@@ -106,15 +106,16 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
    const s=o.game.state;
    const paused=!start&&ok&&b.pause===true&&b.day===s.day&&b.attempt===s.attempt&&['prep','live','close'].includes(s.phase);
    o.breaks[i]=paused?t+5000:0;
-   o.votes[i]=paused&&b.restart===true;
+   o.votes[i]=paused&&(b.restart==='checkpoint'&&s.powerCheckpoint?'checkpoint':b.restart===true);
    o.heldAt=Math.min(...o.breaks)>t?t:null;
-   if(o.heldAt!==null&&o.votes.every(Boolean)&&o.game.restart()){
+   const vote=o.votes[0];
+   if(o.heldAt!==null&&vote&&vote===o.votes[1]&&o.game.restart(vote==='checkpoint'?'checkpoint':'day')){
      o.heldAt=null;o.breaks.fill(0);o.votes.fill(false);
-     o.epoch=t;o.credit=[.5,.5];o.lastMove=[t,t];save(o)
+     o.epoch=t-s.clock/s.speed;o.credit=[.5,.5];o.lastMove=[t,t];save(o)
    }
    const view=o.game.view(i);
    view.pausedTogether=o.heldAt!==null;
-   view.restartRequested=o.votes[1-i]&&o.breaks[1-i]>t;
+   view.restartRequested=o.breaks[1-i]>t&&o.votes[1-i];
    view.online=o.last.map(last=>last>0&&t-last<4900);
    return {code,i,...start&&{token:o.tokens[i],session:o.sessions[i]},result,correct:!ok,view}
  }
