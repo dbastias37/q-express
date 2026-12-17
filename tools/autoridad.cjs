@@ -19,7 +19,7 @@ function mover(sim,room,i,steps,now,QX){
    let threshold;
    for(let k=1;k<=n;k++){
      const X=p.x+dx*k/n,Z=p.z+dz*k/n,Y=sim.floor(X,Z,p.y);
-     if(carrying&&QX.pasoConCaja(p,X,Z))return false;
+     if(QX.patio.blocked(s,X,Z)||carrying&&(QX.pasoConCaja(p,X,Z)||QX.patio.crossing(p,X,Z)))return false;
      if(sim.scene.obstaculos.some(o=>sim.touches(o,X,Z,Y,-.002))||QX.extra(s.upgrade==='mesa',X,Z,Y,s.facility))return false;
      for(const door of doors)if(Math.abs(door.y-Y)<.3){
        const high=['baño','despacho'].includes(door.id);

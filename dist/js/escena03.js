@@ -894,6 +894,22 @@
    const t=up?dur:s?.truck==='entrando'?o.visualMs-s.truckAt:s?.truck==='saliendo'?dur-o.visualMs+s.truckAt:0;
    pose(actors.porton,0,4.4*ease(clamp(t/open)),0);actors.porton.visible=t<open;
    pose(actors.camion,0,0,-16*(1-ease(clamp((t-open)/(dur-open)))));actors.camion.visible=t>=open;
+   const yard=QX.patio,offset=actors.camion.tz,visible=actors.camion.visible;
+   const elapsed=o.frame-(o.patioFrame??o.frame);o.patioFrame=o.frame;
+   const target=up&&s.doors.furgon?1:0;
+   o.patioOpen=(o.patioOpen||0)+Math.sign(target-(o.patioOpen||0))*Math.min(Math.abs(target-(o.patioOpen||0)),Math.max(0,elapsed)/38);
+   for(const d of [-1,1]){
+     const v=actors['portacarga'+d];pose(v,yard.x+1.138*d,yard.deck,yard.rear+offset,d*o.patioOpen*2.61);v.visible=visible
+   }
+   pose(actors.rampaPatio,yard.x,yard.deck,yard.rear);actors.rampaPatio.visible=up;
+   for(let n=0;n<3;n++)actors['estiba'+n].copies.length=0;
+   if(visible)for(const b of s?.cargo||[]){
+     const m=yard.slots[b.k],v={door:{},radius:.65};pose(v,m.x,b.y,m.z+offset,m.rot);actors['estiba'+b.size].copies.push(v)
+   }
+   const scan=s?.players.some(p=>yard.nearScanner(p.id===s.i?o.simPlayer:p)&&s.boxes.some(b=>b.loc==='mano'+p.id));
+   for(const [name,on] of [['verde',!scan],['roja',scan&&Math.floor(o.frame/15)%2===0]]){
+     const v=actors['detector'+name];pose(v,yard.scanner,2.30,QX.planta.porche[3]+1.16);v.visible=on
+   }
    actors.tablilla.visible=up&&s.boardOwner==null;
    pose(actors.ordenD1,19.17,1.155,5.6);actors.ordenD1.visible=actors.tablilla.visible;
  }
@@ -936,14 +952,19 @@
    return {sync,update}
  }
  QX.proyectar=function(O,sim,rules){
-   O.rules=rules;
+   O.rules=rules;O.simPlayer=sim.player;
    const a=O.actors,pose=O.pose,station=QX.sitios;
    const equipment=QX.equipo21?.(O,sim);
    O.solid(.835,.91,5.35,1.41,.63);
-   sim.extra=(x,z,y)=>blockBox(x,z)||QX.extra(O.estado?.upgrade==='mesa',x,z,y,O.estado?.facility)||
+   sim.extra=(x,z,y)=>blockBox(x,z)||QX.patio.blocked(O.estado,x,z)||QX.extra(O.estado?.upgrade==='mesa',x,z,y,O.estado?.facility)||
      (O.estado?.locked&&z<.3);
    function blockBox(x,z){
-     if(!O.hand||!QX.pasoConCaja(sim.player,x,z))return false;
+     if(!O.hand)return false;
+     if(QX.patio.crossing(sim.player,x,z)){
+       if(O.clock>=warningAt){warningAt=O.clock+90;sim.alertaDetector?.()}
+       return true
+     }
+     if(!QX.pasoConCaja(sim.player,x,z))return false;
      // advance() busca el punto de contacto por bisección. Avisar una sola vez.
      if(O.clock>=warningAt){warningAt=O.clock+165;sim.alertaCaja?.(O.hand.code)}
      return true
@@ -985,7 +1006,7 @@
      O.estado=s;equipment?.sync(s);const sig=(s.power?.phase||'')+(QX.energia?.boot(s)?Math.floor(s.clock/98):'')+s.day+'_'+s.rev+'_'+s.events.at(-1)?.id+'_'+s.i+'_'+s.boxes.map(b=>b.loc+b.guide?.loc).join();
      const first=!prev,same=prev===sig;prev=sig;
      for(const c of O.canales){c.busy=null;c.box=null}
-     const channel=id=>O.canales.find(c=>c.id===id);
+     const channel=id=>/^t[012]$/.test(id)?{...QX.patio.channel(+id[1]),tipo:'patio'}:O.canales.find(c=>c.id===id);
      for(const q of O.boxes)if(q&&!s.boxes.some(b=>b.uid===q.uid)){
        O.detach(q);a['c'+q.j].visible=a['e'+q.j].visible=false;O.boxes[q.j]=null
      }

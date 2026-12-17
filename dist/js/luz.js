@@ -3,6 +3,7 @@ QX.empaquetar=function(scene,density=32){
  const todo=[]; let hash=2166136261;
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
  for(const c of scene.caras){
+   if(c.tag==='patio lateral')continue;
    const v=c.v;
    let w=dist(v[0],v[1]),h=dist(v[0],v[3]);
    if(c.tag==='acrílico'||c.tag==='mercadería'||c.hoja>=0||c.key||['light','skyroof','glass','film'].includes(c.m)||c.tag==='barrio'||dist(v[2],v[3])<w*.91||Math.min(w,h)<.026||w*h<.0021)continue;

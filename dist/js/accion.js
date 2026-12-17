@@ -130,7 +130,28 @@ QX.accion03=function(sim,s,send,open,shift=false){
  }
  const door=sim.target();
  if(door&&!(s.locked&&QX.puertaPublica(door.id))){
-   min=.98;best={label:(door.open?'Cerrar ':'Abrir ')+door.id,detail:'',run:()=>send({op:'door',k:door.id,x:!door.open})}
+   min=.98;best={label:(door.open?'Cerrar ':'Abrir ')+(door.id==='patio'?'puertas Q-Express':door.id),detail:'',run:()=>send({op:'door',k:door.id,x:!door.open})}
+ }
+ const yard=QX.patio;
+ if(s.truck==='listo'&&p.x>19.53&&p.z>7.48){
+   const opened=!!s.doors.furgon;
+   offer(yard.latch,opened?'Cerrar puertas del camión':'Abrir puertas del camión','Patio lateral · Recepción y carga manual',{op:'furgon',x:!opened},.14);
+   if(opened&&yard.onDeck(p)){
+     const tops=new Map();
+     for(const b of s.cargo||[]){const old=tops.get(b.k);if(!old||old.y<b.y)tops.set(b.k,b)}
+     for(const [k,m] of yard.slots.entries()){
+       const b=tops.get(k);
+       if(b&&!h){
+         const name=b.incoming?'Recepción':'Reparto · '+QX.centros[b.center];
+         offer({...m,y:b.y+.12},'Tomar '+b.id,name,{op:'desestibar',k,code:b.id},-.27)
+       }else if(h&&(!b||k>=yard.shelves)){
+         const y=b?b.y+QX.tamanos[b.size][2]:m.y;
+         offer({...m,y:y+.09},b?'Apilar sobre '+b.id:k<yard.shelves?'Guardar en repisa':'Apoyar en el piso',
+           h.kind==='Q'?QX.centros[h.center]+' · Primero Valparaíso, luego Santiago y Concepción':h.id,{op:'estibar',k},-.25)
+       }
+     }
+   }
+   for(let k=0;k<3;k++)if(h)offer('t'+k,'Enviar por B'+(k+1),'Hacia Despacho · '+h.id,{op:'bocaPatio',k},-.2,.16)
  }
  if(QX.energia?.off(s)){
    const k=Number(D),b=s.power.boards[k],m=QX.energia.sites[k];
@@ -302,6 +323,7 @@ QX.accion03=function(sim,s,send,open,shift=false){
    if(b&&s.frenzy&&s.truck!=='listo')continue;
    const remaining=b&&s.shift?s.rows.filter(r=>r.canal===ch.name&&!r.received&&!s.trip.some(j=>j.code===r.codigo)).length:0;
    const due=b&&s.facility?.orders.find(o=>o.due<=s.day&&o.channel===ch.name&&!s.boxes.some(v=>v.id===o.code));
+   if(b&&s.patioManual&&!h){offer(k,ch.name+' · Recepción manual','Carga las llegadas desde el patio lateral',()=>{},.07,.22);continue}
    const detail=due&&!h?'Mejora · '+QX.mejoras.catalog[due.sku].name:b?QX.centros[ch.k]+(s.shift&&!h?' · '+remaining+' por descargar':''):D?'Hacia bodega':'Hacia Despacho';
    offer(k,ch.name+' · '+(busy?'En tránsito':h?(b?'Despachar ':'Enviar ')+h.id:b?due?'Recibir mejora':'Recibir caja':'Libre'),detail,{op:'channel',k},.03,.22);
  }

@@ -31,6 +31,18 @@ function suggest(s,solo=false,touch=false){
    if(turns&&panels[1-k].by===i)return choose('Cambia de operador','Pulsa Tab para ir al otro tablero.',null,null,'swap');
    return choose('Corte de luz',k?'En Despacho, junto a B3.':'En la esquina junto al locker.',QX.energia.sites[k],label)
  }
+ const yard=QX.patio;
+ const apron=me.x>19.53&&me.z>7.47||yard.nearScanner(me);
+ if(s.test?.patio&&!s.patioManual)return choose('Patio lateral','Abre las dos hojas Q-Express junto al baño. Al fondo del pasillo gira a la izquierda y cruza el detector sin caja.',yard.latch,'Puertas del camión');
+ if(apron&&s.patioManual&&s.truck==='listo'){
+   if(h){
+     if(h.accepted||h.pass)return choose('Estibar '+h.id,'Guarda la caja en una repisa lateral o apílala en el piso. Valparaíso sale primero, Santiago después y Concepción al final.',yard.latch,'Camión');
+     return choose('Descargar '+h.id,'Introduce el bulto en '+h.channel+' para subirlo a Despacho.','t'+h.center,h.channel+' · Patio')
+   }
+   const nextBox=boxes.find(b=>/^t[012]$/.test(b.loc));
+   if(nextBox)return choose('Recibir un envío',nextBox.id+' espera en la bandeja. Sube por la rampa y elige su lugar.',nextBox.loc,'B'+(1+Number(nextBox.loc[1])));
+   if(s.cargo?.some(b=>b.incoming))return choose('Descargar camión','Retira una caja de llegada de las repisas y llévala a su boca B.',yard.latch,'Camión')
+ }
  const next=(step,text,hot)=>choose(step,text,null,null,hot);
  const waitForPartner=(step,text)=>next(step,turns?(touch?'Toca Cambiar jugador.':'Pulsa Tab para usar al otro jugador.'):text,turns?'swap':null);
  const peerItem=QX.enMano(other,boxes);

@@ -302,6 +302,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    dest=scale?.dest??-1;weight=scale?.weight||''
  }
  const arrived=o=>!!o&&(!sim.enMeson||sim.enMeson(o));
+ sim.alertaDetector=()=>{fx('error');avisar('Detector de cajas · Paso bloqueado. Las encomiendas viajan por las bocas B.','aviso')};
  sim.alertaCaja=code=>{
    const b=hand();
    if(!b||b.id!==code)return;
@@ -871,6 +872,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
      const id=Date.now().toString(36);
      link16(k==='corte22'?{visita:0,modo:'corte',sede:0}:{dividida:id,sede:0,corte:1});return
    }
+   if(k==='patioCarga'){link16({visita:0,modo:'patio',sede:0});return}
    if(k==='bank'){open('lab16');return}
    if(k==='verFinal'){link16({final:'prueba'});return}
    if(k==='final17'){despedir();return}
@@ -1151,7 +1153,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    const day=Number(params.get('visita')),tour=params.get('modo')==='tour';
    difficulty=QX.nivel10(r,params.get('nivel')).id;inc16=params.get('casos')!=='0';
    if(QX.mapa(day).i!==QX.local.i)entrar16(day,tour);
-   else inicio=connection.local(1,false,false,true,difficulty,null,{day,tour,power:params.get('modo')==='corte'},inc16).then(()=>{if(tour)help=false;close(false);header16()}).catch(e=>{warning=e.message;open('offline')})
+   else inicio=connection.local(1,false,false,true,difficulty,null,{day,tour,power:params.get('modo')==='corte',patio:params.get('modo')==='patio'},inc16).then(()=>{if(tour)help=false;close(false);header16()}).catch(e=>{warning=e.message;open('offline')})
  }else if(params?.has('volver')){
    const dest=params.get('volver');lobbyCode=params.get('sala')||'';
    if(dest==='red')open('coop');

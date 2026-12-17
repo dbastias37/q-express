@@ -269,6 +269,12 @@ QX.pintor=function(canvas,scene,assets){
    float outdoors=step(p.z,-.15);
    vec3 L=mix(vec3(.793,.813,.833),vec3(.92,.95,.999),outdoors)+N.y*.151+N.x*.041-N.z*.06;
    if(tc.z>=0.&&baked>.5)L=texture2D(lum,tc.zw).rgb*(255./175.);
+   // Plafones del furgón estacionado. El rebote cae hacia el piso y el umbral.
+   if(abs(p.x-22.961)<1.12 && p.z>6.42 && p.z<12.07 && p.y>1.01 && p.y<3.32){
+     float dz=min(abs(p.z-6.91),min(abs(p.z-9.07),abs(p.z-11.33)));
+     float pool=1.-smoothstep(.16,2.9,length(vec2(dz,(3.31-p.y)*.61)));
+     L+=pool*vec3(.20,.17,.11);
+   }
    vec3 c=base*L;
    float horizon=clamp(.4+R.y*.6,0.,1.);
    float spec=gloss*(.21*horizon+.78*f);
@@ -588,7 +594,7 @@ QX.lotes=function(scene,assets,map,dividir=false){
  const types={paint:0,wood:1,crete:2,metal:3,kraft:4,satin:5,mat:6,canto:7,frenteLogo:8,glass:9,film:10,light:11,mirror:12,brand:13,sign:14,graphic:15,screen:16,label:17,tape:18,halo:19,skyroof:11,retail:21,print:22,wrapper:23,alloy:24,water:25,pet:26,rib:27,lacquer:28,frost:29,stock:30,pulp:30,cream:32,studio:31,vinyl:33,gel:34,blister:35,abs:36,sponge:37,led:38,cheese:39,sombra:40,crepusculo:42};
  const chunks=new Map(),rgba={};
  const extents=(v,k)=>Math.floor(v[k]/4);
- const visibles=QX.carasVisibles(scene.caras);
+ const visibles=QX.carasVisibles(scene.caras.filter(c=>!c.soloAtlas));
  if(dividir)visibles.push(...QX.superficies21.detalles(scene.p));
  for(let c of visibles){
    if(c.tag==='pulsador-antiguo')continue;

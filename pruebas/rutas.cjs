@@ -9,8 +9,8 @@ const cfg=QX.planta,res={};
 const atlas=require('../dist/marca/atlas.json');
 for(let face of geo.caras)if(face.key)assert(face.key[0]==='@'?QX.regiones[face.key.slice(1)]:atlas.regiones[face.key],face.key);
 assert.equal(geo.obstaculos.filter(c=>c.id.startsWith('silla-')).length,13);
-assert.equal(geo.puertas.length,5);
-assert.equal(geo.piezas.length,8);
+assert.equal(geo.puertas.length,6);
+assert.equal(geo.piezas.length,10);
 assert.equal(geo.obstaculos.filter(c=>/^[LS][123]$/.test(c.id)).length,6);
 const etiquetas=new Set(geo.caras.filter(c=>c.key).map(c=>c.key));
 assert(etiquetas.has('@tv')&&etiquetas.has('@peso')&&etiquetas.has('@banco'));
@@ -107,10 +107,11 @@ for(let run of [false,true]){
  finish()
 }
 {
- const {go,P,sim,push,finish}=visit('porche',true);
- go(20.664,5.58,'entrega D1');push(17,5.58);assert(P.x>20.11);
- go(20.705,3.029);go(22.914,2.059);push(22.914,-1,154);assert(P.z>.205);push(22.914,7.7,225);assert(P.z<3.902);
- go(22.914,2.051);go(25.324,2.051);go(25.336,13.411);go(22.962,13.651,'portones traseros');go(21.119,13.564);go(21.124,10.716,'conexiones B');finish()
+ const {go,P,door,push,finish}=visit('patio lateral');
+ door('entrada');go(16.85,2);go(3.6,2.35);door('personal');go(3.6,5.63);go(6.84,5.68);
+ go(6.84,13.9);door('patio');go(6.84,16.76);go(20.87,16.76);
+ go(20.87,14.5);go(21.12,10.95,'bocas B');go(21.12,8.1);go(20.32,8.10);
+ push(20.32,5.6,95);assert(P.z>7.79,'El cercado separa D1 del patio');finish()
 }
 {
  const {P,go,door,sim,finish,push,step}=visit('barrido superior');

@@ -19,3 +19,35 @@ globalThis.QX = { partes:[], planta:{
   avatar:{radio:.30,altura:1.78,ojos:1.62,marcha:1.85,carrera:4.25},
   inicio:{x:16.85,z:-1.8,yaw:Math.PI,pitch:.07}, inspeccion:{x:20.5,z:2.35,yaw:3.47,pitch:.05}
 }};
+
+// Coordenadas del camión estacionado frente a D1. La cabina mira a la calle.
+(()=>{
+ const x=22.961,rear=12.08,front=6.36,deck=1.018,foot=14.85,scanner=18.62;
+ const slots=[];
+ for(let row=0;row<8;row++)for(let level=0;level<3;level++)for(const side of [-1,1]){
+   slots.push({x:x+side*.862,y:deck+.17+level*.65,z:rear-.42-row*.674,
+     rot:Math.PI/2,r:.29,side,level,row})
+ }
+ const shelves=slots.length;
+ for(let row=0;row<8;row++)slots.push({x:x-.27,y:deck,z:rear-.42-row*.674,rot:Math.PI/2,r:.30,row});
+ const channel=k=>({id:'t'+k,x:20.52,y:1.05,z:QX.planta.B.centros[k],r:.44,rot:Math.PI/2,ignore:'tubos B'});
+ const inPass=(x,z)=>z>QX.planta.porche[3]+.18&&z<QX.planta.porche[3]+2.18;
+ const crossing=(p,X,Z)=>inPass(X,Z)&&Math.abs(X-scanner)<.32&&Math.abs(X-scanner)<Math.abs(p.x-scanner)+1e-6;
+ const lane=p=>Math.abs(p.x-x)<1.56&&p.z>0&&p.z<foot+.18;
+ function support(X,Z){
+   if(Math.abs(X-x)>1.14||Z<front-.12||Z>foot)return null;
+   return deck*Math.min(1,(foot-Z)/(foot-rear))
+ }
+ function blocked(s,X,Z){
+   if(!s||!lane({x:X,z:Z}))return false;
+   if(s.truck!=='listo')return true;
+   const width=Math.abs(X-x);
+   return (Z>=4.12&&Z<front+.16&&width<1.44)||
+     (Z>=front&&Z<=rear+.07&&width>=.86&&width<1.45)||
+     (!s.doors?.furgon&&width<1.3&&Math.abs(Z-rear)<.31)
+ }
+ const latch={x,y:1.93,z:rear+.10,r:.70};
+ const onDeck=p=>Math.abs(p.x-x)<1.13&&p.z>front&&p.z<rear+.29&&Math.abs(p.y-deck)<.15;
+ const nearScanner=p=>inPass(p.x,p.z)&&Math.abs(p.x-scanner)<1.95;
+ QX.patio={x,rear,front,foot,deck,slots,shelves,scanner,channel,crossing,lane,support,blocked,latch,onDeck,nearScanner};
+})();

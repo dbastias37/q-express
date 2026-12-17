@@ -119,6 +119,8 @@ QX.simular=function(scene,porche=false){
  }
  // No step test on the modelled risers. The continuous support is a single incline.
  function floor(x,z,from=player.y){
+   const deck=QX.patio.support(x,z);
+   if(deck!=null)return deck;
    if(z< -4.01){
      const v=Math.min(1,(-z-4.01)/.44,(z+12.76)/.45);
      return -.147*Math.max(0,v)

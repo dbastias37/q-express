@@ -181,6 +181,7 @@ function menu(){
    adjust('sede16','Sucursal','pin',branch.titulo,branch.nombre),
    adjust('dia16','Día','calendar',plan.titulo+' · '+plan.C+' cajas y '+plan.E+' envíos.',(day+1)+' de 7'),
    row('visit16:tour','Recorrido libre','eye','Explora la sucursal sin clientes ni reloj.'),
+   row('patioCarga','Patio lateral','box','Recorre el pasillo y carga el camión de Cordillera.'),
    row('blackout','Corte de luz','bolt','Ensaya la reposición de energía en Cordillera.'),
    row('extras','Más pruebas','box','Incidencias, librería, objetos y final.')
  ]);
@@ -468,7 +469,7 @@ function choose(i,dir=0){
  }
  if(cmd==='replace'){sub='';return start(newGame)}
  if(tieneFicha(cmd))return ejecutar(cmd);
- if(['start','resume','shared','sharedResume','practice','create','join','start19','resume19','visit16','corte22','corteDuo22','sandbox','verFinal','libreria18','enterRoom'].includes(action))return start(cmd);
+ if(['start','resume','shared','sharedResume','practice','create','join','start19','resume19','visit16','corte22','corteDuo22','patioCarga','sandbox','verFinal','libreria18','enterRoom'].includes(action))return start(cmd);
  ejecutar(cmd)
 }
 function key(e){

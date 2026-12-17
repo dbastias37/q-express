@@ -93,7 +93,9 @@ QX.construir=function(p=QX.planta){
    const [X,Y,Z]=point([x,y,z]);
    muestras.push({x:X,y:Y,z:Z,size,brand,angle:Math.atan2(-axes[0][2],axes[0][0])+angle,rack:tag})
  }
- const ctx={p,muestraLista:muestras,actor,muestra,PI,N,E,S,W,P,A,I,G,K,AL,ST,WH,rand,at,tilt,group,box,block,face,xy,sign,plaque,beam,tube,pole,hit,wall,light,anchor,door,leaf};
+ // Conserva los UV del atlas de la nave para los paños que ahora tienen un vano.
+ function referenciaLuz(fn){const i=caras.length;fn();for(let j=i;j<caras.length;j++)caras[j].soloAtlas=true}
+ const ctx={referenciaLuz,p,muestraLista:muestras,actor,muestra,PI,N,E,S,W,P,A,I,G,K,AL,ST,WH,rand,at,tilt,group,box,block,face,xy,sign,plaque,beam,tube,pole,hit,wall,light,anchor,door,leaf};
  QX.partes.forEach(fn=>fn(ctx));
  return {actores,muestras,caras,obstaculos,puertas,piezas,luces,anclas,p};
 };

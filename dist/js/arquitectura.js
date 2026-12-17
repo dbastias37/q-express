@@ -4,14 +4,19 @@ const [,R,,F]=p.hall,[L,T,,D]=p.porche, C=p.cielo,H=p.techo,U=p.alto, B=p.servic
 group('envolvente',()=>{
  wall(-.22,0,0,H,-.22-QX.local.frente,D+.2,I);
  wall(T,T+.22,0,H,-.25,D+.2,'#e4e7e7');
- wall(0,T,0,H,D,D+.2,'#eceeeb');
+ o.referenciaLuz(()=>block(0,T,0,H,D,D+.2,'#eceeeb'));
+ group('patio lateral',()=>{
+   for(const [a,b] of [[0,5.95],[7.76,19.64],[24.37,T]])wall(a,b,0,H,D,D+.2,'#eceeeb');
+   for(const [a,b] of [[5.95,7.76],[19.64,24.37]])wall(a,b,2.33,H,D,D+.2,'#eceeeb');
+ });
  block(-.3,T+.3,H,H+.14,-.35-QX.local.frente,D+.25,'#e4e5e2');
  block(0,R,-.13,0,-.06-QX.local.frente,F+.05,WH,'wood');
  block(0,T,-.14,0,F,D,WH,'crete');block(L,T,-.14,0,-.05,F,WH,'crete');
  for(let i=2.4;i<T;i+=2.4)block(i,i+.009,0,.001,i<R?F:0,D,'#909390');
  for(let z=5.7;z<D;z+=2.4)block(0,T,0,.0011,z,z+.011,'#909390');
  for(let x of [.018,T-.018])box(x,.25,(B+D)/2,.036,.5,D-B,'#91a2a5');
- box(R/2,.25,D-.012,R,.5,.024,ST);
+ o.referenciaLuz(()=>box(R/2,.25,D-.012,R,.5,.024,ST));
+ group('patio lateral',()=>{for(const [a,b] of [[0,5.95],[7.76,R]])box((a+b)/2,.25,D-.012,b-a,.5,.024,ST)});
  box(.014,.062,F/2,.028,.124,F,ST);
  // White ceiling on a narrow, recessed T grid.
  block(0,R,C+.015,C+.125,-.2-QX.local.frente,B,'#b9c1c0');

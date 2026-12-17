@@ -19,6 +19,7 @@
    for(let n=0;n<3;n++)for(let i=0;i<4;i++)
     at(id+'.'+(n*4+i),(l+h)/2+(long?0:(i-1.5)*.804),.178+.529*n,(f+b)/2+(long?(i-1.5)*.776:0),.36,id,long?Math.PI/2:0)
  }
+ for(let k=0;k<3;k++){const m=QX.patio.channel(k);points[m.id]=m}
  at('M1',.485,.91,5.35,.36,'mesa');at('M2',1.185,.91,5.35,.36,'mesa');
  at('apoyo1',7.32,.92,9.24,.47,'apoyo');at('apoyo2',6.53,.92,9.24,.47,'apoyo');
  for(const [i,x] of (QX.local.i?[.63,2.86]:[1.12,4.81,8.14,12.02,17.79]).entries())at('base'+i,x,.95,4.62,.33,'mesón');
@@ -47,8 +48,9 @@
    if(!obj)return false;
    const {x,y,z,ignore}=obj;
    if(Math.hypot(p.x-x,p.y+1.62-y,p.z-z)>dist)return false;
+   if(obj.id==='D1'&&p.x>=QX.planta.porche[0])return false;
    if(p.z<4.07&&z>=4.07)return false;
-   if((y>=2.88)!==(p.y>2.1)&&obj.id!=='compañero')return false;
+   if((y>=2.88)!==(p.y>2.1)&&obj.id!=='compañero'&&!QX.patio.onDeck(p))return false;
    if(sim){const prev=sim.player;const {x:X,y:Y,z:Z}=prev;Object.assign(prev,{x:p.x,y:p.y,z:p.z});
     const blocked=sim.occluded(x,y+.055,z,ignore);Object.assign(prev,{x:X,y:Y,z:Z});if(blocked)return false}
    return true
