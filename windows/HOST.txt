@@ -1,0 +1,59 @@
+Q-EXPRESS   /   HOST PRIVADO DE WINDOWS x64
+Guarda este ZIP para ti. Contiene tu llave privada. A tus amigos envíales
+solo el enlace del juego o Q-Express_Cliente_Windows.zip.
+
+01    INICIAR
+Cierra el servidor anterior que ocupaba el puerto 8080. Extrae todo el ZIP
+a una carpeta propia. Abre Iniciar.cmd. No necesitas instalar Node ni abrir
+puertos en el router. Si Windows te pide acceso a la red local, usa solo
+redes privadas de confianza.
+
+Espera SERVIDOR LISTO. El juego se abrirá en tu PC. También puedes entrar
+desde http://127.0.0.1:8080/ en ese equipo. No envíes esa dirección.
+Mantén el PC encendido, con internet y sin suspensión. La ventana negra
+debe estar abierta. Puedes cerrar tu navegador y seguir hospedando.
+
+02    JUGAR POR INTERNET
+Cuando veas WEB OFICIAL LISTA, tus amigos podrán entrar por
+https://q-express-sz03.onrender.com/ o con el cliente en OFICIAL.
+Si el servicio de Render está suspendido, usa la alternativa siguiente.
+
+Alternativa con Tailscale Funnel
+Solo el anfitrión necesita instalar Tailscale desde
+https://tailscale.com/download/windows e iniciar sesión con una cuenta
+personal para jugar con amigos. En la consola del host pulsa F y Enter.
+La primera vez, sigue el enlace de autorización que muestre Tailscale
+para habilitar Funnel y HTTPS. Si vuelve al menú, repite F y Enter.
+Si ya usas el puerto 8443 de Tailscale para otro servicio, no uses F.
+
+Comparte exclusivamente la URL del juego del tipo
+https://nombre.red.ts.net:8443/ y el código de sala. Nunca envíes la
+dirección de autorización ni tus datos de acceso. La publicación es
+pública mientras Funnel esté activo. Cualquiera con el enlace puede
+abrir el juego y crear salas. Para cerrarla pulsa X y Enter. El DNS
+puede tardar unos minutos. Comprueba la URL con datos móviles.
+
+En la misma casa pueden abrir la dirección que dice Red local. Fuera de
+casa necesitan el sitio oficial conectado, Funnel o una red privada común.
+
+03    CREAR LA SALA
+Elige Dúo > Jugar online > Crear sala. Comparte el código de 6 caracteres
+por privado. J2 abre el juego, entra a Dúo > Jugar online > Unirme y usa
+ese código. Los dos pulsan Entrar y marcan entrada en Personal con E.
+Cada pareja crea una sala diferente. El host no ocupa una plaza al abrirse.
+
+F1 abre el menú y bloquea tus acciones. La jornada online sigue en marcha.
+Para reiniciar elige Reiniciar jornada y OK. El compañero acepta con F1
+y OK. Si no acepta, la partida continúa. Puedes cancelar tu solicitud.
+
+04    CONTROL DEL HOST
+S + Enter    Estado, salas y jugadores conectados
+F + Enter    Publicar el juego mediante Funnel
+X + Enter    Cerrar Funnel
+Q + Enter    Guardar y apagar el host
+
+Los guardados nuevos están en %LOCALAPPDATA%\Q-Express\partidas.
+Para recuperar una conexión conserva la misma pestaña y el código.
+Cada operador tiene una credencial de sesión en su navegador. Un equipo
+nuevo o una pestaña cerrada pueden requerir otra sala. Las partidas y el
+ranking de servidores anteriores no se importan automáticamente.

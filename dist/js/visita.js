@@ -370,7 +370,13 @@
  function frame(t){
    let d=last===null?0:Math.min(.25,(t-last)*.001);last=t;
    if(!seat&&!document.hidden){menu.update();inputs.update(t)}
-   if(!document.hidden&&!sim.paused()&&!QX.manual?.active){
+   if(!document.hidden&&sim.paused()&&panel.onlineRoom&&!QX.manual?.active){
+     // Dibujar al compañero, la fila y el mundo sin aplicar controles locales.
+     acc+=d;
+     while(acc+1e-9>=sim.dt){sim.tick(0,0,false);O.tick();acc-=sim.dt}
+     O.fraction=Math.max(0,acc/sim.dt);
+     if(due(t,rate))paint()
+   }else if(!document.hidden&&!sim.paused()&&!QX.manual?.active){
     // El probador ocupa toda la pantalla y todavía no hay una jornada activa.
     if(panel.creando){panel.update(d);requestAnimationFrame(frame);return}
     if(panel.jornada?.abierto&&(shop.active||gestures?.active))panel.jornada.cerrar();

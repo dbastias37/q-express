@@ -31,7 +31,7 @@ async function run(){
      await p.evaluate(n=>pads[0].buttons[n].pressed=false,n);await frames()
    };
    await p.goto(url+'?inicio=1&escala=.45');await ready();
-   await menu('solo');await menu('config16');await menu('start:1');
+   await menu('single');await menu('solo');await menu('config16');await menu('start:1');
    await p.locator('[data-pj="revisar"]').click();await p.locator('[data-pj="aceptar"]').click();
    await menu('skip');await p.locator('.qx-personal').waitFor();
    await frames();await key('Escape');await p.locator('#pausa').waitFor();
@@ -63,7 +63,7 @@ async function run(){
    console.log('OK · Una jornada real, mouse, teclado, audio, pausa, cancelar y reiniciar sin duplicar sueldo');
    await p.reload();await ready();
    assert.deepEqual(await p.evaluate(()=>[QX.ajustes.code('solo','KeyK'),QX.ajustes.levels.mouse,QX.ajustes.levels.music,localStorage.getItem('qx3:track')]),['KeyE',105,95,'1']);
-   await menu('begin');await menu('solo');await menu('resume');
+   await menu('begin');await menu('single');await menu('solo');await menu('resume');
    await p.locator('.qx-personal').waitFor();await frames();
    await p.evaluate(()=>pads.push({connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}));
    await frames();await press(9);assert(await visible());

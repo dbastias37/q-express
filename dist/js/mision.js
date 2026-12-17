@@ -12,7 +12,12 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  const getPref=key=>{try{return localStorage.getItem('qx3:'+key)==='1'}catch{return false}};
  const savePref=(k,v)=>{try{localStorage.setItem('qx3:'+k,v?'1':'0')}catch{}};
  let s,me,D=false,i=0,mode='',win=0,zoom=0,camera=null,prev='',pages=[],page=0,revealed=0,after,skip=false;
- let muted=getPref('mute'),instant=getPref('fast'),audio,events=new Set(),acted=false,server=false,netError=false,help=true;
+ // Antes de reanudar en otra sucursal, identificar el destino del cliente instalado.
+ if(!seat&&!window.PACK)QX.serverReady=fetch('servicio.json',{signal:AbortSignal.timeout(6500)}).then(r=>r.ok?r.json():{}).then(v=>{
+   if(v.desktop)QX.salaKey='qxPC:'+v.invite+':';
+   return v
+ }).catch(()=>({}));
+ let muted=getPref('mute'),instant=getPref('fast'),audio,events=new Set(),acted=false,server=false,invite='',destination='',netError=false,help=true;
  let lastSound=0,prevHelp='',helper='',prevTilt=0,dest=-1,busy=false,lobbyCode='',warning='',tv='';
  // mode y win indican dónde está el jugador. Cambiar de aplicación no mueve su cámara.
  let desktop=null;
@@ -99,7 +104,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    quiet:()=>movimientoReducido,
    animar:value=>{movimientoReducido=value;savePref('movimientoReducido',value);draw()},
    estado:()=>({
-     rules:r,practice:trainingRoom,frenzy,waiting:!!s?.frenzy?.ready[i],partner:2-i,server,pad:!!sim.hints?.usingPad,site:pick16,day:day16,incidents:inc16,difficulty,
+     rules:r,practice:trainingRoom,frenzy,waiting:!!s?.frenzy?.ready[i],partner:2-i,server,destination,pad:!!sim.hints?.usingPad,site:pick16,day:day16,incidents:inc16,difficulty,
      reverse:reverse19,trained:trained(),get save(){return mode==='map16'||mode==='solo'?connection.campaign:null},
      shared:!frenzy&&mode==='turnos19'&&connection.sharedSave&&connection.sharedSave!=='end',
      code:lobbyCode.toUpperCase(),coop:connection.code,ready:!!s?.online?.[1-i],busy:busy||starting,
@@ -716,7 +721,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(hide)return;
    const lvl=level();
    let alarm=netError?'Recuperando la conexión…':'';
-   if(s.restartRequested)alarm='Tu compañero quiere reiniciar '+(s.restartRequested==='checkpoint'?'el tablero':'la jornada')+'. Pulsa F1 para decidir.';
+   if(s.restartRequested)alarm='Tu compañero quiere reiniciar '+(s.restartRequested==='checkpoint'?'el tablero':'la jornada')+'. Abre Pausa (F1). Ambos deben pulsar OK.';
    if(s.online&&!s.online[1-i])alarm+=(alarm?' · ':'')+'Compañero sin conexión';
    const danger=s.frenzy?s.list.filter(o=>o.red):s.shift?[]:s.list.filter(o=>o.red||o.level===1);
    critical.classList.toggle('compact',!!mode);
@@ -941,7 +946,14 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(k==='hints'){help=!help;status();draw();if(mode)render();return}
    if(k==='swap'){if(!seat&&!busy&&!s.one){clear();connection.swap()}return}
    if(k==='share'){
-     let url=new URL(location.href);url.searchParams.set('sala',connection.code);
+     try{
+       const v=await (await fetch('servicio.json',{signal:AbortSignal.timeout(2000)})).json();
+       invite=v.invite||''
+     }catch{}
+     if(!invite&&['127.0.0.1','localhost'].includes(location.hostname)){
+       avisar('Comparte el código '+connection.code+' y la dirección de tu servidor.');return
+     }
+     let url=new URL('/',invite||location.href);url.searchParams.set('sala',connection.code);
      try{await navigator.clipboard.writeText(url.href);avisar('Enlace copiado · '+connection.code)}
      catch{window.prompt('Comparte este enlace',url.href)}return
    }
@@ -1152,8 +1164,20 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  }else if(params?.has('inicio')&&!params.has('sala')){
    const url=new URL(location.href);url.searchParams.delete('inicio');try{history.replaceState(null,'',url)}catch{}open('modes')
  }else open('menu');
- if(!seat&&!window.PACK)fetch('servicio.json').then(r=>r.ok?r.json():{}).then(v=>{
-   server=!!v.salas;
+ if(!seat&&!window.PACK)QX.serverReady.then(v=>{
+   server=!!v.salas;invite=v.invite||'';
+   destination=v.desktop?'Servidor · '+new URL(invite).host:v.relay&&!v.hostOnline?'Anfitrión desconectado. Espera a que inicie el servidor.':'';
+   if(v.relay&&server){
+     const poll=setInterval(async()=>{
+       if(connection.code){clearInterval(poll);return}
+       if(mode!=='coop'||document.hidden)return;
+       try{
+         const meta=await (await fetch('servicio.json',{signal:AbortSignal.timeout(4000)})).json();
+         const hint=meta.hostOnline?'':'Anfitrión desconectado. Espera a que inicie el servidor.';
+         if(mode==='coop'&&hint!==destination&&document.activeElement!==$('joinCode')){destination=hint;render()}
+       }catch{}
+     },7000)
+   }
    if(server&&params.has('sala')&&mode==='menu'&&!starting){lobbyCode=params.get('sala').replace(/[^a-zA-Z2-9]/g,'').slice(0,6);open('coop')}
    else if(mode==='coop')render()
  }).catch(()=>{});

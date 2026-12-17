@@ -45,8 +45,9 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
  const now=()=>['live','close'].includes(local.state.phase)?(Date.now()-base)*local.state.speed:local.state.clock;
  function show(v){
    if(stopped||cambio(v))return;
-   if(!view||v.day!==view.day||v.attempt!==view.attempt||v.practice!==view.practice||v.one!==view.one)force=true;
-   if(force)restartVote=false;
+   if(!view||v.day!==view.day||v.attempt!==view.attempt||v.practice!==view.practice||v.one!==view.one){
+     force=true;restartVote=false
+   }
    view=v;
    if(force){reset();force=false;steps=[]}
    onView(view)
@@ -68,12 +69,30 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    if(!ok){store(key,data);if(!warning16){warning16=true;onError('No se pudo guardar entre sesiones. Conserva esta pestaña abierta.')}}
    if(ok&&(s.phase==='balance'||s.phase==='prep'&&!s.players[0].punched))persist(backup,data)
  }
- async function request(data){
+ let cache=null;
+ async function request(data,recover=true){
    // Dar margen a la primera carga de WebGL al entrar en una sala.
    // Una vez dentro, mantener breve el ciclo de reconexión.
-   const timeout=data.type==='sync'?4200:20000;
+   const timeout=data.type==='sync'?9500:25000;
+   const delta=['sync','resume','create','join'].includes(data.type);
+   if(delta)data={...data,delta:1,base:data.type==='sync'?cache?.id:undefined};
    const r=await fetch('sala',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(timeout)});
-   const v=await r.json();if(!r.ok)throw Object.assign(new Error(v.error||'Error de red'),{fatal:r.status===403||r.status===409||r.status===404,status:r.status});
+   const v=await r.json().catch(()=>({error:'El servidor no está disponible.'}));
+   if(recover&&r.status===410&&data.type==='sync'&&auth&&!stopped){
+     const next=await request({type:'resume',code:auth.code,token:auth.token});
+     auth.session=next.session;force=true;
+     return request({...data,session:auth.session,steps:[],restart:false},false)
+   }
+   if(!r.ok)throw Object.assign(new Error(v.error||'Error de red'),{fatal:r.status===403||r.status===409||r.status===404,status:r.status});
+   if(delta){
+     if(v.changed){
+       if(!cache||v.base!==cache.id){cache=null;throw Error('Actualizando sala…')}
+       v.view={...cache.snapshot,...v.changed};
+       for(const k of v.removed||[])delete v.view[k]
+     }
+     if(!v.view)throw Error('Respuesta de sala incompleta.');
+     cache=v.frame?{id:v.frame,snapshot:JSON.parse(JSON.stringify(v.view))}:null
+   }
    return v
  }
  function push(precise=false){
@@ -90,7 +109,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    const item=pending[0];push(true);
    const batch=steps.splice(0,72);
    try{
-     const a=await request({...auth,type:'sync',pause:paused,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
+     const a=await request({...auth,type:'sync',overlay:true,pause:paused&&!item&&!batch.length,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
      if(stopped)return;
      if(a.correct||offline)force=true;
      if(offline){offline=false;onDisconnect(false)}
@@ -109,10 +128,11 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     if(value===paused)return;
     if(local&&value){soloTick();saveLocal();pausedAt=Date.now()}
     if(local&&!value)pausedMs+=Date.now()-pausedAt;
-    paused=value;restartVote=false;
+    if(value&&auth)push(true);
+    paused=value;restartVote=false;if(auth)sync();
     if(local&&!value)base=Date.now()-local.state.clock/local.state.speed
   },
-  vote(value){restartVote=paused&&!!auth&&value},
+  vote(value){restartVote=paused&&!!auth&&value;if(auth)sync()},
   restart(kind){
     if(!paused||!local?.restart(kind))return false;
     force=true;show(local.view(player));saveLocal();return true
@@ -133,9 +153,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     local.advance(now());show(local.view(player));saveLocal()
   },
   async connect(type,code,practice=false,difficulty='normal',incidencias=true,frenzy=false){
-    let token=read('qx3:'+code);
+    if(QX.serverReady)await QX.serverReady;
+    let token=code?read((QX.salaKey||'qx3:')+code):null;
     const a=await request({type:token?'resume':type,code,token,...(type==='create'?{practice,difficulty,incidencias,frenzy}:{})});
-    auth={token:a.token,session:a.session,code:a.code};store('qx3:'+a.code,a.token);
+    auth={token:a.token,session:a.session,code:a.code};store((QX.salaKey||'qx3:')+a.code,a.token);
     player=a.i;show(a.view);return a.code
   },
   swap(){

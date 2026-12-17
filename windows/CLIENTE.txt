@@ -1,0 +1,24 @@
+Q-EXPRESS   /   CLIENTE DE WINDOWS x64
+
+1. Extrae el ZIP y ejecuta Q-Express_Instalar.exe. El instalador es para
+   tu usuario. Incluye el juego y Node. La ventana usa Edge o, si no está
+   disponible, el navegador predeterminado. Requiere WebGL.
+
+2. Si el anfitrión te envió una URL de Tailscale o una IP local, cierra el
+   juego y su consola. En Inicio busca Q-Express - Servidor, pega esa URL
+   completa y pulsa Enter. La dirección queda guardada. Escribe OFICIAL
+   para regresar a la web de Render cuando el anfitrión confirme que está
+   disponible. Nunca introduzcas contraseñas ni enlaces de autorización.
+
+3. Abre Q-Express desde el escritorio. Mantén abierta la consola minimizada.
+   Elige Dúo > Jugar online > Unirme. Introduce los seis caracteres del
+   código, pulsa Entrar y marca entrada en Personal con E. También puedes
+   crear una sala para otra pareja. Para volver después de un corte,
+   conserva abierta la misma pestaña o ventana.
+
+4. F1 abre el menú. La jornada online sigue activa. Para reiniciar, cada
+   persona debe confirmar con OK. Para cerrar el cliente, sal del juego
+   y pulsa Q y Enter en la consola.
+
+Si prefieres jugar sin instalar, abre la dirección del anfitrión en un
+navegador con WebGL. La dirección 127.0.0.1 de otro equipo no te sirve.

@@ -1,4 +1,4 @@
-# Un único proceso sirve el juego y mantiene las salas cooperativas.
+# La web publica los archivos y reenvía las salas al host de Windows.
 services:
   - type: web
     name: q-express
@@ -7,4 +7,7 @@ services:
     autoDeployTrigger: "off"
     buildCommand: npm ci --omit=dev --no-audit --no-fund
     startCommand: npm start
+    envVars:
+      - key: QX_RELAY
+        value: "1"
     healthCheckPath: /servicio.json

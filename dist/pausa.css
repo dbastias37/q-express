@@ -8,6 +8,7 @@
   backdrop-filter:blur(5px) saturate(.72);color:#143b43;cursor:default;
   animation:qp-dim .22s ease-out both;
 }
+#pausa.qp-online{backdrop-filter:none;background:radial-gradient(ellipse at center,#001c2830,#02121b85)}
 @keyframes qp-dim{from{opacity:0}}
 @keyframes qp-raise{from{transform:translateY(12vh) rotate(-4deg) scale(.95);opacity:0}}
 #pausa .qp-board{

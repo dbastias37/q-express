@@ -79,8 +79,9 @@
      let text='';
      if(capture)text=profile==='pad'?'Pulsa un botón del control · Start cancela':'Pulsa una tecla · Esc cancela';
      else if(temporary&&performance.now()<until)text=temporary;
+     else if(online()&&page==='wait')text='Ambos jugadores deben pulsar OK para reiniciar.';
      else if(online()&&see()?.restartRequested)text=see().restartRequested==='checkpoint'?'Tu compañero solicita reiniciar el tablero':'Tu compañero solicita reiniciar la jornada';
-     else if(online())text=see()?.pausedTogether?'Ambos en pausa · Reloj detenido':'El reloj sigue hasta que ambos estén en pausa';
+     else if(online())text='En línea · La jornada sigue en curso';
      else if(page==='hud')text=usePad?'← → Ajustar · A Guardar · B Cancelar':
        QX.tactil?'Arrastra cada control para cambiar el tamaño':'← → Ajustar · Enter Guardar · Esc Cancelar';
      else if(page==='interface')text='Elige una opción de interfaz';
@@ -151,11 +152,11 @@
        case 'exit':return confirm('¿Volver al menú principal?',online()?'Saldrás de la sala. Tu compañero podrá seguir jugando.':
          see()?.frenzy?'Terminarás Frenesí sin anotar un récord. Tu campaña se conserva.':bank||see()?.practice||see()?.test?'Se cerrará esta práctica sin cambiar tu campaña.':'Se guardará tu avance para continuar después.','Volver al menú principal');
        case 'checkpoint':return confirm('¿Reiniciar el tablero?',
-         'Volverás al momento del corte con 2:45 y los dos tableros vacíos. Conservarás el trabajo anterior.'+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),'Reiniciar tablero');
+         'Volverás al momento del corte con 2:45 y los dos tableros vacíos. Conservarás el trabajo anterior.'+(online()?' Ambos jugadores deben pulsar OK.':split?' Se reiniciará para ambos.':''),online()?'OK · Reiniciar tablero':'Reiniciar tablero');
        case 'restart':return confirm(bank?'¿Reiniciar el banco?':'¿Reiniciar la jornada?',bank?'Se retirarán todos los objetos del ensayo.':
-         (see()?.frenzy?'Volverás a los dos minutos de preparación.':'Se perderá lo hecho hoy. Conservarás los días anteriores.')+(online()?' Ambos deben confirmar.':split?' Se reiniciará para ambos.':''),online()?'Confirmar reinicio':'Reiniciar');
+         (see()?.frenzy?'Volverás a los dos minutos de preparación.':'Se perderá lo hecho hoy. Conservarás los días anteriores.')+(online()?' Ambos jugadores deben pulsar OK.':split?' Se reiniciará para ambos.':''),online()?'OK · Reiniciar jornada':'Reiniciar');
        case 'reset':return confirm('¿Restablecer controles?',profile==='pad'?'El control volverá a sus botones originales.':profile!=='solo'?'Se restablecerán las teclas de ambos jugadores.':'El teclado volverá a su distribución original.','Restablecer');
-       case 'wait':return '<div class="qp-question">'+title('Esperando confirmación')+'<p>Tu compañero debe elegir '+(waitingFor==='checkpoint'?'Reiniciar punto de control (tablero)':'Reiniciar jornada')+' en su tablilla.</p></div>'+row('back','Cancelar solicitud','back')
+       case 'wait':return '<div class="qp-question">'+title('1 de 2 · Falta un OK')+'<p>Tu compañero debe abrir Pausa y confirmar '+(waitingFor==='checkpoint'?'Reiniciar punto de control (tablero)':'Reiniciar jornada')+'. La jornada sigue en curso.</p></div>'+row('back','Cancelar solicitud','back')
      }
    }
    const items=()=>[...sheet.querySelectorAll('[data-qp]')];
@@ -359,7 +360,9 @@
      el.querySelector('#qpFolio').textContent='N° '+two(site)+'–'+lot;
      el.querySelector('.qp-code span').textContent='QX '+two(site)+' '+lot+' '+two(attempt||1);
      stage.inert=true;document.body.classList.toggle('qp-paused',!configuring);
-     page=null;go('main');audio.start();audio.fx('paper')
+     el.classList.toggle('qp-online',online());
+     const proposal=online()&&s?.restartRequested;
+     page=null;go(proposal?(proposal==='checkpoint'?'checkpoint':'restart'):'main');audio.start();audio.fx('paper')
    }
    function manual(direct=false,seat=0){
      if(direct)open();

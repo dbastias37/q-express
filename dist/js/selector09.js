@@ -163,7 +163,7 @@ function menu(){
  case 'coop':return server?page(t.frenzy?'Frenesí · Online':'Jugar online',1,[
    row('create','Crear sala','plus',t.frenzy?'Compartan un reloj y sumen 45 segundos por pedido.':practice?'Practiquen juntos sin reloj.':'Elige la dificultad antes de crear tu sala.'),
    row('join','Unirme','globe','Escribe los seis caracteres de la invitación.'),...opts,backRow
- ],{code:true,initial:heldCode?1:0}):page('Jugar online',1,[
+ ],{code:true,copy:t.destination||undefined,initial:heldCode?1:0}):page('Jugar online',1,[
    row('config19','Pantalla dividida','split','Jueguen juntos en este equipo.'),backRow
  ],{copy:'Para crear o unirte a una sala, abre Q-Express desde el servidor.'});
  case 'room':return page('Sala '+coop,1,[

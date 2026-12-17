@@ -51,7 +51,7 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
  };
  function init(code,data={}){
    const o={code,tokens:data.tokens||[secret(),null],sessions:[null,null],epoch:data.epoch??now(),last:[0,0],lastMove:[0,0],credit:[.42,.42],lastSave:0,
-    breaks:data.breaks||[0,0],votes:data.votes||[false,false],heldAt:data.heldAt??null,
+    overlay:[false,false],breaks:data.breaks||[0,0],votes:data.votes||[false,false],heldAt:data.heldAt??null,
     game:build(data.state,data)};
    if(data.sessions)for(const k of ["sessions","credit","lastMove","last"])o[k]=data[k];return o
  }
@@ -84,18 +84,19 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
        i=1;o.tokens[1]=secret()
      }else{
        i=o.tokens.findIndex(token=>same(token,b.token));check(i!==-1,'Sesión desconocida',403);
+       if(b.type!=='resume'&&!o.sessions[i])check(false,'Reconectando con la sala…',410);
        if(b.type!=='resume')check(same(o.sessions[i],b.session),'Esta sesión se abrió en otra ventana',409)
      }
    }
    const start=['create','join','resume'].includes(b.type);
-   if(start){o.sessions[i]=secret();o.lastMove[i]=t;o.credit[i]=.5;save(o)}
+   if(start){o.votes.fill(false);o.sessions[i]=secret();o.lastMove[i]=t;o.credit[i]=.5;save(o)}
    o.last[i]=t;
    let result=null,ok=true;
    if(!start){
      check(b.type==='sync','Solicitud desconocida');
      const m=mundo(index(o.game.state));
      const current=o.game.state;
-     ok=!(o.heldAt!==null&&b.pause&&b.action)&&(b.day==null||b.day===current.day)&&(b.attempt==null||b.attempt===current.attempt)&&mover(m.sim,o,i,b.steps,t,m.QX);
+     ok=!(b.pause&&(b.overlay||o.heldAt!==null)&&(b.action||b.steps?.length))&&(b.day==null||b.day===current.day)&&(b.attempt==null||b.attempt===current.attempt)&&mover(m.sim,o,i,b.steps,t,m.QX);
      if(b.action){
        check(typeof b.id==='string'&&/^[\w.-]{1,80}$/.test(b.id)&&b.action.day===o.game.state.day,'Acción desactualizada');
        if(ok)result=advance(o,t,at=>o.game.command(i,b.action,at,b.id));
@@ -105,11 +106,15 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
    if(!result||!ok)advance(o,t);
    const s=o.game.state;
    const paused=!start&&ok&&b.pause===true&&b.day===s.day&&b.attempt===s.attempt&&['prep','live','close'].includes(s.phase);
-   o.breaks[i]=paused?t+5000:0;
+   o.breaks[i]=paused?t+(b.overlay===true?10000:5000):0;
    o.votes[i]=paused&&(b.restart==='checkpoint'&&s.powerCheckpoint?'checkpoint':b.restart===true);
-   o.heldAt=Math.min(...o.breaks)>t?t:null;
+   // El menú nuevo mantiene el mundo activo. Conservar la pausa conjunta
+   // solamente para dos clientes antiguos que no anuncian la superposición.
+   o.overlay[i]=b.overlay===true;
+   const both=Math.min(...o.breaks)>t;
+   o.heldAt=both&&!o.overlay.some(Boolean)?t:null;
    const vote=o.votes[0];
-   if(o.heldAt!==null&&vote&&vote===o.votes[1]&&o.game.restart(vote==='checkpoint'?'checkpoint':'day')){
+   if(both&&vote&&vote===o.votes[1]&&o.game.restart(vote==='checkpoint'?'checkpoint':'day')){
      o.heldAt=null;o.breaks.fill(0);o.votes.fill(false);
      o.epoch=t-s.clock/s.speed;o.credit=[.5,.5];o.lastMove=[t,t];save(o)
    }

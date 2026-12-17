@@ -39,7 +39,7 @@ QX.capitulosManual=function(){
     'Toca la **Q** o pulsa [Jornada] para ver el avance y la fila. Confirma **Jornada** para abrir la bitácora con el consejo actual. Baja otra vez para elegir **Reseñas**.',
     'Pulsa [H] o toca el ojo para alternar las pistas. ¿Falta la flecha? Revisa **Pausa → Interfaz → Esconder ayudas** y elige **No**.',
     'En **Tamaño del HUD**, ajusta cada sección con la vista previa y elige **Guardar y volver**. **Sonido** cambia la canción y los volúmenes.'
-  ],'Abre Pausa con [F1], Start o el botón en pantalla. Online el reloj solo se detiene cuando ambos pausan.')],
+  ],'Abre Pausa con [F1], Start o el botón en pantalla. En línea la jornada continúa. Para reiniciar, los dos deben pulsar OK.')],
  ['Recepción','Entrada y camión',
   hoja('Marca tu entrada',foto('personal',4,'Lector de Personal'),[
     'Busca la puerta rotulada **Personal**, junto al mesón. Apunta al lector de huella y pulsa [E]. En dúo cada operador debe marcar.',

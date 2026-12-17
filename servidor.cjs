@@ -8,8 +8,10 @@ const secret=()=>crypto.randomBytes(24).toString('base64url');
 const roomId=()=>Array.from({length:6},()=> 'ABCDEFHJKMNPQRSTUVWXYZ23456789'[crypto.randomInt(30)]).join('');
 const types={'.ogg':'audio/ogg','.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain'};
 const {motor,check}=require('./tools/autoridad.cjs');
+const frame=require('./tools/estado-red.cjs');
+const {relay,isMethod,VERSION}=require('./tools/enlace.cjs');
 const oggResponse=require('./tools/audio.cjs');
-function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=Date.now}={}){
+function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=Date.now,remote=null,info=()=>({}),allow=()=>true}={}){
  const rooms=new Map();fs.mkdirSync(dir,{recursive:true,mode:0o700});
  const file=code=>path.join(dir,code+'.json');
  function save(o){
@@ -58,9 +60,12 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
    return {rank,rows:rankings[team]}
  }
  function api(b){
+   check(isMethod(b),'Solicitud de sala inválida.');
+   if(remote)return remote.request(b);
    if(['startScore','scores','score'].includes(b.type))return scores(b);
    let code=b.code,o;
    if(b.type==='create'){
+     check(rooms.size<64,'El anfitrión alcanzó el límite de salas activas.',429);
      do{code=roomId()}while(rooms.has(code)||fs.existsSync(file(code)));
      o=init(code,{frenzy:b.frenzy===true,practice:b.practice===true,difficulty:b.difficulty,incidencias:b.incidencias!==false});rooms.set(code,o)
    }else{
@@ -69,7 +74,7 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
      if(!o&&fs.existsSync(file(code))){o=init(code,JSON.parse(fs.readFileSync(file(code),'utf8')));rooms.set(code,o)}
      check(o,'Sala inexistente',404)
    }
-   return dispatch(o,b)
+   return frame(o,b,dispatch(o,b))
  }
  const timer=setInterval(()=>{
    const t=now();for(const [id,o] of rooms){
@@ -80,14 +85,16 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
  const server=http.createServer(async(req,res)=>{
    const send=(n,data,mime='application/json')=>{res.writeHead(n,{'content-type':mime,'cache-control':'no-store','x-content-type-options':'nosniff'});res.end(mime==='application/json'&&!Buffer.isBuffer(data)?JSON.stringify(data):data)};
    try{
+     check(allow(req),'Acceso no permitido',403);
      const url=new URL(req.url,'http://localhost');
      if(url.pathname==='/sala'){
        check(req.method==='POST'&&req.headers['content-type']?.startsWith('application/json'),'Usa POST JSON',405);
-       let data='';for await(const part of req){data+=part;check(data.length<=24000,'Solicitud excesiva',413)}
-       return send(200,api(JSON.parse(data)))
+       let length=0;const chunks=[];
+       for await(const part of req){length+=part.length;check(length<=24000,'Solicitud excesiva',413);chunks.push(part)}
+       return send(200,await api(JSON.parse(Buffer.concat(chunks).toString())))
      }
      if(url.pathname==='/datos/publico.json'){const {jornadas,clientes,...publico}=config;return send(200,publico)}
-     if(url.pathname==='/servicio.json')return send(200,{salas:true});
+     if(url.pathname==='/servicio.json')return send(200,{salas:true,version:VERSION,...remote?.status?.(),...info(req)});
      const name=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname),target=path.resolve(root,'.'+name),mime=types[path.extname(target)];
      check(mime&&target.startsWith(root+path.sep)&&fs.existsSync(target)&&fs.statSync(target).isFile(),'Archivo inexistente',404);
      if(mime==='audio/ogg'){
@@ -99,16 +106,21 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
        stream.on('error',()=>res.destroy()).pipe(res);
        return
      }
-     send(200,fs.readFileSync(target),mime)
+     const asset=fs.readFileSync(target);
+     send(200,asset,mime==='image/webp'&&asset.toString('ascii',4,12)==='ftypavif'?'image/avif':mime)
    }catch(e){send(e.status||400,{error:e.status?e.message:'Solicitud inválida'})}
  });
+ remote?.attach?.(server);
  server.on('close',()=>clearInterval(timer));
- return {server,rooms,api}
+ return {server,rooms,api,flush(){for(const room of rooms.values())save(room)}}
 }
 if(require.main===module){
  const arg=k=>process.argv.includes(k)?process.argv[process.argv.indexOf(k)+1]:null;
  const port=Number(arg('--port')||process.env.PORT||8080),host=arg('--host')||process.env.HOST||'0.0.0.0';
- servicio().server.listen(port,host,()=>{
+ const puente=process.env.RENDER==='true'||process.env.QX_RELAY==='1';
+ const remote=puente?relay(fs.readFileSync(path.join(__dirname,'tools','anfitrion.public'))):null;
+ servicio({remote}).server.listen(port,host,()=>{
+   if(puente)console.log('Enlace oficial listo. Esperando al anfitrión de Windows.');
    console.log('Q-express · http://localhost:'+port+'/');
    try{if(host==='0.0.0.0')for(const iface of Object.values(os.networkInterfaces()).flat())if(iface.family==='IPv4'&&!iface.internal)console.log('Red local · http://'+iface.address+':'+port+'/')}catch{console.log('IP local no disponible. Servicio activo en puerto '+port)}
  })

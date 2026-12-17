@@ -14,6 +14,9 @@ if root in out.parents:
 main = set('''.gitignore README.md ORIGEN.md
     Q-Express.html Iniciar_cooperativo.cmd package.json package-lock.json
     servidor.cjs render.yaml
+    windows/cliente.cjs windows/host.cjs windows/red.cjs windows/cliente.nsi
+    windows/Servidor.cmd windows/Jugar.cmd windows/Iniciar.cmd windows/empaquetar.py
+    windows/CLIENTE.txt windows/HOST.txt tools/anfitrion.public tools/enlace.cjs tools/estado-red.cjs
     tools/audio.cjs tools/autoridad.cjs tools/base.cjs tools/modelo.cjs tools/portable.py tools/meson14.cjs
     tools/sedes.cjs tools/bake.sh tools/escena.cjs tools/hornear.cpp
     tools/invierno.py tools/empaquetar.py pruebas/flujo.js pruebas/resultados17.json'''.split())

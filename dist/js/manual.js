@@ -222,7 +222,7 @@
  }
  function red(){
    if(!dialog||!opciones.online)return;
-   const msg=opciones.online()?'Ambos en pausa':'El reloj sigue hasta que ambos pausen';
+   const msg='En línea · La jornada sigue en curso';
    const label=el('.qm-red');if(label.textContent!==msg)label.textContent=msg
  }
  function abrir(opts){

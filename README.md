@@ -12,7 +12,7 @@ La clasificación usa el tiempo de atención, con los pedidos completados como d
 
 ## Manual del trabajador
 
-Abre **Ayuda** en el menú principal, en Pausa o en el acceso táctil del turno. En la bitácora también puedes abrir el libro. La lectura conserva la pausa local. En línea el reloj se detiene cuando ambos operadores están en pausa.
+Abre **Ayuda** en el menú principal, en Pausa o en el acceso táctil del turno. En la bitácora también puedes abrir el libro. La lectura conserva la pausa local. En línea, el mundo sigue activo detrás de la pausa.
 
 El índice enlaza 16 capítulos. Usa ← y →, toca las flechas o desliza la hoja. **I** vuelve al índice, **Inicio** muestra la portada y **Fin** la contraportada. Pulsa sobre una foto para ampliarla. Con mando usa la cruceta para elegir o pasar hojas, A para confirmar, X para el índice y B para volver. El selector **Teclado / J1 / J2 / Mando** muestra las asignaciones locales sin modificarlas.
 
@@ -60,7 +60,7 @@ Abre **Pausa** con **Esc** durante la partida, **F1**, **Start** o el botón de 
 - **Guardar y volver** aplica todos los tamaños y vuelve a la pausa. **Cancelar** descarta la edición. **Restablecer** deja los ocho controles al 100 % para que los revises antes de guardar. El navegador recuerda tus ajustes. En pantalla dividida se aplican a ambas vistas.
 - **Reiniciar jornada** pide confirmación y recupera el lote, el dinero y el equipo del inicio del día. **Volver al menú principal** permite salir. Las prácticas y las visitas de prueba se mantienen separadas de la campaña.
 
-En una sala online, el reloj sigue mientras un compañero esté jugando. Se detiene cuando ambos abren la pausa. Para reiniciar, ambos deben confirmar en su propia tablilla. Volver al juego cancela la solicitud.
+En una sala online, el reloj y la imagen siguen activos aunque ambos abran el menú. Para reiniciar, ambos deben pulsar OK en su propia tablilla. Volver al juego cancela la solicitud.
 
 Ejecuta `npm run test:pausa` para comprobar los ajustes, los relojes y el reinicio. Con Playwright, `node pruebas/navegadorHUD.cjs` comprueba la vista previa, el guardado, la entrada táctil y el dúo local. La prueba opcional `node pruebas/navegadorPausa.cjs` usa Playwright y acepta la ruta de Chromium en `QX_CHROMIUM`.
 
@@ -314,6 +314,20 @@ Al terminar, puedes repetir el final, ir al menú o ver el balance de los 42 dí
 
 ## Jugar en red
 
+### Host de Windows y aplicación de escritorio
+
+Extrae el ZIP privado completo y abre **Iniciar.cmd**. Cuando diga **SERVIDOR LISTO**, entra en **Dúo → Jugar online → Crear sala**. Cada código de seis caracteres identifica una sala para dos. Puedes hospedar otras partidas aunque no estés jugando. **S** muestra las salas y **Q** guarda y apaga el host. Los guardados de red y el ranking del host viven en `%LOCALAPPDATA%\Q-Express\partidas`. Conserva la pestaña de la partida para reanudar con tu credencial.
+
+El servicio en Render sirve la web y mantiene un único enlace WebSocket cifrado con el host. El PC se autentica firmando un desafío con Ed25519. Solo se publica la clave pública. **Guarda en privado el paquete del host y su archivo anfitrion.key**. El navegador y el cliente de Windows usan la misma API de salas. La página puede servir el modo local cuando el host está apagado. No se crean salas paralelas en la nube. El ranking del PC empieza con sus datos locales.
+
+Con la web activa, espera **WEB OFICIAL LISTA** y comparte el enlace de la sala. Para una prueba sin Render, usa la dirección de red local, o pulsa **F** en el host después de instalar Tailscale. Al habilitar Funnel se publica el juego para cualquiera con la dirección. Comparte en privado únicamente la URL HTTPS de juego y el código. Pulsa **X** para cerrar Funnel. Ver [HOST.txt](windows/HOST.txt) y [CLIENTE.txt](windows/CLIENTE.txt).
+
+El instalador copia el juego y Node para el usuario actual. **Q-Express - Servidor** cambia el destino del cliente. El modo individual funciona localmente. En línea se usa la dirección oficial por defecto. Para actualizar los archivos locales, instala la nueva compilación.
+
+Para desarrollo, ejecuta `npm ci`, `npm run test:host` y, con Playwright, `node pruebas/navegadorHost.cjs`. Con `QX_RELAY=1` o en Render el proceso actúa como enlace. Sin estas variables se inicia un servidor independiente. El estado de `/servicio.json` distingue la disponibilidad de la web de la conexión del anfitrión con `hostOnline`.
+
+Para crear los dos paquetes usa `python3 windows/empaquetar.py RUTA_PRIVADA` con NSIS en el PATH. El directorio externo debe contener node.exe x64, node.LICENSE y anfitrion.key. Para rotar la clave, genera un par Ed25519 en formato PEM fuera del repositorio, reemplaza solo `tools/anfitrion.public` con la parte pública y vuelve a desplegar. Se requiere el mismo par para el host y el enlace.
+
 El ZIP incluye el servidor Node y `render.yaml` para un solo servicio web. El HTML autónomo permite Dúo en pantalla dividida o por turnos en el mismo equipo. La red necesita abrir la dirección del servidor.
 
 ### Jugar en pareja
@@ -353,7 +367,7 @@ Si el puerto está ocupado, usa `node servidor.cjs --port 8090`. Si juegas por r
 | Salir de un panel | Esc | Cerrar o Levantarse |
 | Banco y diagnóstico | F2 solo en Banco libre. F3 muestra las mediciones de escena | Banco de pruebas en modo libre |
 
-Dentro de un PC, Tab navega por los controles. Los avisos críticos siguen visibles aunque ocultes las ayudas. La pausa detiene el reloj en solitario y en pantalla dividida. En red, ambos jugadores deben abrirla para detener el reloj.
+Dentro de un PC, Tab navega por los controles. Los avisos críticos siguen visibles aunque ocultes las ayudas. La pausa detiene el reloj en solitario y en pantalla dividida. En red, el reloj continúa mientras se usa el menú.
 
 ## Continuidad y traslado
 
