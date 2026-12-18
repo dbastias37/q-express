@@ -105,8 +105,28 @@ QX.partes.push(o=>{
      });
      box(.0,h+.00035,s*d*.25,w-.007,.0005,d*.47,WH,'kraft');
     }
-    tilt(-w*.14,h+.002,d*.288,-PI/2,()=>sign(key,0,0,0,w*.39,0,w*.244,'label'))
-   });
+    tilt(-w*.14,h+.002,d*.288,-PI/2,()=>sign(key,0,0,0,w*.39,0,w*.244,'label'));
+    // El tramo rojo toma la misma impresión de la guía, incluso en las sedes grandes.
+    group('fragil',()=>{
+      tilt(0,h+.004,-d*.29,-PI/2,()=>sign(key,0,0,0,w*.94,0,d*.21,'label',[.016,.70,.968,.28]));
+      for(const lado of [-1,1])at(0,h*.86,lado*(d/2+.002),lado>0?0:PI,()=>
+        sign(key,0,0,0,w*.86,0,h*.21,'label',[.016,.70,.968,.28]))
+    });
+    group('refuerzo',()=>{
+      // Precinto del cajón en pasadas cruzadas. Dejar libre el código de la guía.
+      for(const lado of [-1,1]){
+        at(w*.33*lado,h+.005,d*.014,lado*.19+E,()=>tilt(0,0,0,-E,()=>sign('cinta',0,0,0,d*.96,0,.046,'tape')));
+        at(0,0,lado*(d/2+.003),lado>0?0:PI,()=>{
+          for(const [x,caida] of [[-.34,.18],[-.06,-.21],[.414,.076]]){
+            const a=w*x,b=w*(x+caida);
+            o.face([[a-.021,.003,0],[a+.021,.003,0],[b+.021,h,0],[b-.021,h,0]],WH,'tape','cinta')
+          }
+          sign('cinta',0,h*.19,.001,w*.986,0,.042,'tape')
+        })
+      }
+      tilt(0,h+.006,0,-E,()=>sign('cinta',0,0,0,w*.985,0,.055,'tape'))
+    })
+   }).carton=[w,d,h];
    actor('e'+j,()=>{
     box(0,0,0,.22,.0016,.144,'#faf8ee','satin');
     tilt(0,.0011,0,-PI/2,()=>sign('@e'+j,0,0,0,.218,0,.141,'label'))

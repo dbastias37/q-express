@@ -189,9 +189,46 @@
    el.innerHTML=panel.icon(off?'blind':'eye');el.title=off?'Mostrar controles (H)':'Ocultar controles (H)';el.setAttribute('aria-label',el.title);dirty=true
  };
  if(!mission)$('toggle').onclick=toggle;
+ let carga=null;
+ function pedido(){
+   const s=mission&&O.estado;
+   if(!s?.shift||s.practice||!['live','close'].includes(s.phase)||!O.hand||O.hand.kind==='M'||
+      s.frenzy&&s.shift.morning||QX.energia.off(s)||!QX.tiro.manos(s.players[s.i],s.boardOwner)||
+      !QX.tiro.zona(a.x,a.z,a.y,QX.local.fondo))return null;
+   return s.boxes.find(b=>b.loc==='mano'+s.i&&b.kind!=='M')
+ }
+ const fuerza=ms=>Math.min(1,Math.max(0,(ms-QX.tiro.toque)/(QX.tiro.carga-QX.tiro.toque)));
+ function preparar(source,shift){
+   if(carga||shift||key.has('ShiftLeft')||key.has('ShiftRight')||panel.active||shop.active)return false;
+   const b=pedido();if(!b)return false;
+   carga={source,uid:b.uid,inicio:performance.now(),accion:focused()};return true
+ }
+ function soltar(source,cancelar=false){
+   if(carga?.source!==source)return;
+   const {inicio,uid,accion}=carga;carga=null;
+   if(cancelar||panel.active||shop.active||sim.paused()||QX.manual?.active)return;
+   const b=pedido(),ms=performance.now()-inicio;
+   if(O.hand?.uid!==uid)return;
+   if(ms<QX.tiro.toque){if(accion)accion.run();else use();return}
+   if(b?.uid===uid)panel.shop({op:'lanzar',code:b.id,fuerza:fuerza(ms)})
+ }
  function display(){
    shop.display();if(panel.active||shop.active)return;
-   let action=focused(),label=action?.label,signature=label+'|'+action?.detail;
+   let action=focused();
+   const b=pedido();
+   if(carga&&carga.uid!==b?.uid)carga=null;
+   if(b){
+     const T=QX.tiro,s=O.estado,p=s.players[s.i];
+     const estado=(b.fragil?'FRÁGIL · ':'')+T.estado(b)+' %';
+     const aviso=T.cansado(p)?'Agarre débil · Descansa':T.estado(b)<=T.umbral&&!b.refuerzo?'Busca cinta en Envíos':'Mantén E para lanzar';
+     const ms=carga?performance.now()-carga.inicio:0;
+     if(ms>=T.toque){
+       const f=fuerza(ms);
+       action={label:'Fuerza '+Math.round(100*f)+' % · '+QX.kg(b.g),
+         detail:'Suelta E · −'+T.costo(f).toFixed(1).replace('.',',')+' de energía'}
+     }else if(!action)action={label:b.id+' · '+estado,detail:aviso};
+   }
+   const label=action?.label,signature=label+'|'+action?.detail;
    if(aim!==signature){
      if(label){
        const detail=sim.hints?.keys?.(action.detail)??action.detail;
@@ -201,10 +238,10 @@
      tip.hidden=!label;aim=signature
    }
    if(mission)return;
-   const b=O.hand||O.paper;
-   const cargo=b?b.code+(O.hand?.label?'OK':'')+(O.hand?.ticket?.place||'')+(a.y>2):'';
+   const item=O.hand||O.paper;
+   const cargo=item?item.code+(O.hand?.label?'OK':'')+(O.hand?.ticket?.place||'')+(a.y>2):'';
    if(cargo!==previousCargo){
-     carried.hidden=!b;previousCargo=cargo;
+     const b=item;carried.hidden=!b;previousCargo=cargo;
      if(b)carried.innerHTML=panel.icon(O.hand?'box':'tag')+'<div><strong>'+b.code+'</strong> · '+QX.centros[b.center]+'<small>'+(O.paper?QX.kg(b.g)+' · Apunta a la caja para pegar':b.label?(a.y>2?'Despachar por B'+(b.center+1):'Por A1, A2 o A3 al despacho'):b.ticket?(b.ticket.place==='suelta'?'Guía suelta · Recógela con E':'Guía en impresora 0'+(b.ticket.printer+1)):'Sin guía · Llevar a la balanza 04')+'</small></div>'
    }
    const j=O.transitos[0];route.hidden=!j;
@@ -212,7 +249,7 @@
  }
  function show(on){active=on;help.hidden=mission||active;dirty=true}
  function releaseStick(){joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
- function clear(){pouring=null;key.clear();drag=false;releaseStick()}
+ function clear(){carga=null;pouring=null;key.clear();drag=false;releaseStick()}
  function loseFocus(){gestures?.close();clear()}
  function look(dx,dy){
    if(sim.paused()||gestures?.active||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
@@ -229,6 +266,7 @@
  function holdPour(source){
    if(panel.active||shop.active)return false;
    const action=focused();
+   if(action?.kind==='atrapar'){action.run();return true}
    if(!action?.hold)return false;
    pouring={source,code:action.hold};action.run();return true
  }
@@ -241,12 +279,13 @@
  for(const el of [tap,tip]){
    let held=false;
    el.addEventListener('pointerdown',e=>{
-     held=e.button===0&&holdPour(e.pointerId);
+     held=e.button===0&&(holdPour(e.pointerId)||preparar(e.pointerId));
      if(held){el.setPointerCapture?.(e.pointerId);e.preventDefault()}
    });
-   el.onclick=e=>{if(!held||!e.detail)use();held=false}
+   el.onclick=e=>{if(!held)use();held=false}
  }
  for(const name of ['pointercancel','pointerup','lostpointercapture'])document.addEventListener(name,e=>{
+   soltar(e.pointerId,name!=='pointerup');
    if(pouring?.source===e.pointerId)pouring=null;
    if(drag===e.pointerId)drag=false;
    if(joy.id===e.pointerId)releaseStick()
@@ -359,9 +398,9 @@
    if(!/^(Key[WASDE]|Shift(Left|Right)|Arrow(Up|Down|Left|Right))$/.test(e.code))return;
    e.preventDefault();if(e.repeat)return;
    if(retry&&!seat?.i)sim.centrarRaton();
-   if(e.code==='KeyE'){if(!holdPour('E'))use(e.shiftKey)}else{key.add(e.code);show(true)}
+   if(e.code==='KeyE'){if(!holdPour('E')&&!preparar('E',e.shiftKey))use(e.shiftKey)}else{key.add(e.code);show(true)}
  });
- document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
+ document.addEventListener('keyup',e=>{key.delete(e.code);if(e.code==='KeyE')soltar('E');if(e.code==='KeyE'&&pouring?.source==='E')pouring=null});
  if(!seat)addEventListener('blur',loseFocus);
  sim.analog=()=>key.has('KeyW')||key.has('KeyS')||key.has('KeyA')||key.has('KeyD')?1:
    Math.min(1,Math.max(Math.hypot(pad.x,pad.y),Math.hypot(joy.x,joy.y)*1.64));

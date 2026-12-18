@@ -6,6 +6,31 @@ const copy=x=>JSON.parse(JSON.stringify(x)), vals=Object.values, ms=n=>Math.roun
 const fail=m=>{throw new Error(m)}, check=(ok,m)=>{if(!ok)fail(m)};
 const slot=loc=>loc.split('.')[0], label=loc=>QX.sitios[loc]?.ignore||loc;
 const point=QX.sitios,done=b=>['cliente','cargada','devuelta','extraviada','anulada'].includes(b.loc);
+// Reglas compartidas por la jornada, la mira y las manos. Las acciones de red
+// solo declaran la fuerza. El servidor decide masa, posición, gasto y contactos.
+const tiro=QX.tiro={
+ carga:1200,toque:220,umbral:65,
+ estado:b=>Math.max(0,100-Math.round(100*(b.golpes||0)/(b.fragil?2:15))+(b.refuerzo?13:0)),
+ costo:f=>Math.round(10*(.4+1.6*f*f))/10,
+ ventana:p=>Math.round(280-1.7*p.life.stress),
+ cansado:p=>p.life.stress>=75&&p.life.energy<=25,
+ manos:(p,board)=>!p.life.held&&!p.life.offhand&&!p.receipt&&!p.bundle&&!p.label16&&!p.plan&&board!==p.id,
+ zona:(x,z,y,fondo)=>x>.36&&x<19&&z>5.18&&z<fondo-.39&&(y===0||y===2.88)&&
+   !(x>7.52&&x<10.3&&z>9.05&&z<15.65)&&!QX.enTramo(x,z)&&
+   !(y===0&&QX.patio.nearScanner({x,z})&&x>QX.patio.scanner-.32),
+ fragil(uid){
+   // La misma guía conserva su condición al reintentar sin consumir el azar de la fila.
+   let n=2166136261;
+   for(const c of uid)n=Math.imul(n^c.charCodeAt(0),16777619);
+   return (n>>>0)%100<15
+ },
+ viene(f,p){
+   if(!f||f.owner===p.id||f.hit||f.bounce||Math.abs(f.base-p.y)>.2)return false;
+   const x=f.x-p.x,z=f.z-p.z,d=Math.hypot(x,z);
+   return d<Math.hypot(f.vx,f.vz)*.42+.7&&x*f.vx+z*f.vz<0&&
+     -(Math.sin(p.yaw)*x+Math.cos(p.yaw)*z)>.45*d
+ }
+};
 function weigh(g,size){
  // Misma plataforma, apoyos, masa y umbral de estabilidad de Banco 02.
  const sc={p:QX.planta,actores:['c0','s0'].map(key=>({key,door:{}})),muestras:[{size}]};
@@ -215,11 +240,13 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    s.events.push({id:++s.seq,kind,code,v,at:s.clock,priv,...reward&&{reward}});if(s.events.length>40)s.events.shift()
  };
  function item(d,size,kind){
-   const id=d.codigo;
-   return s.box[id]={id,uid:day().lote+'-'+id,g:d.gramos,size,kind,channel:d.canal,center:+d.canal.slice(1)-1,loc:kind==='R'?'camion':'turno',trace:[]}
+   const id=d.codigo,fragil=!training&&modern()&&tiro.fragil(day().lote+'-'+id);
+   return s.box[id]={id,uid:day().lote+'-'+id,g:d.gramos,size,kind,...fragil&&{fragil},channel:d.canal,center:+d.canal.slice(1)-1,loc:kind==='R'?'camion':'turno',trace:[]}
  }
  function place(b,loc,floor){
    const old=b.loc;
+   delete b.flight;
+   if(old.startsWith('mano'))delete s.players[+old.at(-1)].agarre;
    delete b.estiba;delete b.alturaEstiba;
    if(b.return21)delete b.return21;
    b.loc=loc;b.floor=floor||null;b.trace.push([s.clock,loc]);
@@ -256,6 +283,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    Object.assign(s,{phase:'prep',t:0,clock:0,orders:[],box:{},events:[],trip:[],costs:[],docs:{},draft:{},list:null,sent:null,
     bill:[],numbers:s.day>0,truck:'fuera',truckAt:0,order:false,boardOwner:null,
     damage:[],visitas:{},locked:false,closed:s.players.map(()=>false),votes:s.players.map(()=>null),doors:{},admission:true,issued:0,logbook:[],saved:false});
+   for(const p of s.players){delete p.impacto;delete p.agarre}
    for(let p of s.players)Object.assign(p,QX.inicioOperador(p.id),{punched:false,receipt:null,bundle:null,label16:null});
    // El saldo del inicio ya incluye el sueldo y las compras de días anteriores.
    if(start)Object.assign(s,start.saldo);
@@ -569,6 +597,26 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  function award(b){
    if(frenzy)return;
    if(s.bill.some(a=>a.code===b.id))return;
+   const salud=tiro.estado(b);
+   if(!training&&salud<=tiro.umbral){
+     delete b.opinionPendiente;
+     const multa=Math.round(12*(1-salud/100));
+     s.bill.push({code:b.id,value:0});
+     debit(b.id,'Caja estropeada',multa);
+     const pedido=s.orders.find(o=>o.code===b.id);
+     if(pedido){pedido.points=0;pedido.estropeada=true}
+     // Un envío pudo recibir opinión en ventanilla antes de llegar al camión.
+     s.reviews=s.reviews.filter(v=>v.day!==s.day+1||v.code!==b.id);
+     review(1,b.id,[b.refuerzo?'Mi caja llegó aplastada y cubierta de cinta. El pedido está estropeado.':
+       b.fragil?'La caja decía FRÁGIL y llegó estropeada. El contenido venía golpeado.':
+       'Mi caja llegó estropeada, con las esquinas hundidas y el cartón aplastado.']);
+     log('estropeada',b.id,multa);return
+   }
+   if(b.opinionPendiente){
+     const pedido=s.orders.find(o=>o.code===b.id);
+     if(pedido)clientReview(pedido);
+     delete b.opinionPendiente
+   }
    const value=b.kind==='R'?r.creditosPorRetiroEntregado:r.creditosPorEnvioCargado;
    s.bill.push({code:b.id,value});
    if(!training&&!s.test){
@@ -581,8 +629,11 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  function serve(o){
    check(o&&o.out==null&&(modern()||s.t-o.at<leave),'El turno ya terminó');
    o.color=levels[stage(o)].estado;o.points=levels[stage(o)].puntos;o.state='atendido';o.out=o.served=s.t;
-   if(!frenzy)clientReview(o);
    const b=s.box[o.code];
+   if(!frenzy){
+     if(tiro.estado(b)>tiro.umbral)clientReview(o);
+     else if(b.kind==='Q')b.opinionPendiente=true
+   }
    let reward;
    if(b.kind==='R'){
      // La primera repisa, si se usó, nunca cambia. Una entrega desde el
@@ -602,7 +653,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      if(!active().length)s.nextArrival=Math.min(s.nextArrival,s.t+3500)
    }
    (s.visitas??={}).salida=s.clock+(o.win===1?4000:11000);
-   log('atendido',o.code,customer(o)?.despedida||'',null,reward);
+   log('atendido',o.code,!frenzy&&tiro.estado(b)<=tiro.umbral?'Mi caja está estropeada.':customer(o)?.despedida||'',null,reward);
    return o.code+' · '+(b.kind==='Q'?'Envío aceptado':'Retiro entregado')
  }
  function abandon(o){
@@ -654,7 +705,109 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(s.phase!=='live')return;
    s.phase='lost';s.reason=reason;s.events=[];log(reason);
  }
+ // Las cajas en vuelo tienen un único dueño lógico, al igual que los canales.
+ // El reloj de misión se detiene durante la pausa. No hay temporizadores de red.
+ function zona(p){return tiro.zona(p.x,p.z,p.y,sede().fondo)}
+ function libre(p){return !s.closed[p.id]&&tiro.manos(p,s.boardOwner)&&!paper(p.id)&&!hand(p.id)&&!(p.impacto?.hasta>s.clock)}
+ function piso(b,x,z,y){
+   if(!tiro.zona(x,z,y,sede().fondo)||Math.abs(sim.floor(x,z,y)-y)>.03||
+      QX.extra(s.upgrade==='mesa',x,z,y,s.facility)||sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<1.45))return false;
+   const [w,d,h]=QX.tamanos[b.size];
+   return !sim.scene.obstaculos.some(v=>v.y+v.h/2>y+.01&&v.y-v.h/2<y+h&&Math.abs(v.x-x)<(v.w+w)/2+.03&&Math.abs(v.z-z)<(v.d+d)/2+.03)&&
+     !boxes().some(q=>q.floor&&Math.hypot(q.floor.x-x,q.floor.z-z)<.69&&q.floor.y+QX.tamanos[q.size][2]>y+.01)
+ }
+ function iniciar(b,p,f,caida=false){
+   const y=p.y,dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);
+   // Reservar un apoyo alcanzable por si se golpea una estantería o una puerta.
+   const apoyo=[.63,.36,0].map(d=>({x:p.x+d*dx,z:p.z+d*dz,y})).find(q=>piso(b,q.x,q.z,y));
+   if(!apoyo)return false;
+   const v=caida? .63 : 13.5*(.18+.82*f)/(1+.38*(Math.sqrt(Math.max(.02,b.g/1000)/2)-1)*.77);
+   const ang=caida?-.78:Math.max(-1.1,Math.min(1.19,p.pitch||0));
+   place(b,'vuelo');
+   b.flight={owner:p.id,t:s.clock,start:s.clock,base:y,apoyo,x:p.x,y:y+1.34,z:p.z,
+     vx:v*dx*Math.cos(ang),vy:v*Math.sin(ang),vz:v*dz*Math.cos(ang),
+     yaw:p.yaw,spin:1.4/(.76+.17*Math.sqrt(b.g/1000)),caida};
+   // Recorrer también el espacio entre el pecho y las manos al soltar.
+   for(let i=0;i<6&&b.flight&&!b.flight.hit;i++)avanzarCaja(b,b.flight,dx*.52/6,0,dz*.52/6);
+   return true
+ }
+ function caer(b,f){
+   const a=f.apoyo;
+   // Si dos tiros coinciden en el mismo sitio, respetar la reserva que quede libre.
+   if(!piso(b,a.x,a.z,a.y)){
+     for(let n=0;n<24;n++){
+       const x=a.x+.72*(1+(n>>3))*Math.cos(n*Math.PI/4),z=a.z+.72*(1+(n>>3))*Math.sin(n*Math.PI/4);
+       if(piso(b,x,z,a.y)){a.x=x;a.z=z;break}
+     }
+   }
+   b.golpes=Math.min((b.fragil?2:15)+(b.refuerzo?2:0),(b.golpes||0)+1);
+   if(!s.drawers&&s.edition>=14&&tiro.estado(b)<=tiro.umbral)
+     s.drawers=Object.fromEntries(sede().envios.map(w=>[w,{open:false,at:-1000}]));
+   place(b,'piso'+b.id,a);log('apoyo',b.id);log('caida',b.id,tiro.estado(b));s.rev++
+ }
+ function avanzarCaja(b,f,dx,dy,dz){
+   const [w,d,h]=QX.tamanos[b.size],R=Math.max(w,d)/2,H=h/2;
+   const x=f.x+dx,z=f.z+dz,y=f.y+dy,base=f.base;
+   // La zona de juego comparte las restricciones del detector, el tramo y las puertas.
+   const muro=!tiro.zona(x,z,base,sede().fondo)||QX.extra(s.upgrade==='mesa',x,z,base,s.facility)||
+     sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<.75)||
+     sim.scene.obstaculos.some(v=>Math.abs(v.y-y)<v.h/2+H&&Math.abs(v.x-x)<v.w/2+R&&Math.abs(v.z-z)<v.d/2+R)||
+     boxes().some(q=>q.floor&&Math.abs(q.floor.y+QX.tamanos[q.size][2]/2-y)<(QX.tamanos[q.size][2]+h)/2&&
+       Math.hypot(q.floor.x-x,q.floor.z-z)<R+QX.tamanos[q.size][0]/2);
+   if(muro){
+     f.vx*=-.19;f.vz*=-.19;f.vy=Math.min(0,f.vy);f.hit=true;
+   }else{
+     f.x=x;f.z=z;
+     if(piso(b,x,z,base))f.apoyo={x,z,y:base}
+   }
+   f.y=y;
+   if(y>base+2.77-H){f.y=base+2.77-H;f.vy=-Math.abs(f.vy)*.19}
+   if(y<=base+H){
+     if(f.bounce||f.vy>-.85)return caer(b,f);
+     f.y=base+H;f.bounce=true;f.vy*=-.19;f.vx*=.24;f.vz*=.24;f.spin*=-.34;return
+   }
+   if(f.hit||f.bounce||f.caida)return;
+   for(const p of s.players){
+     if(p.id===f.owner||Math.abs(p.y-base)>.2)continue;
+     const dist=Math.hypot(p.x-f.x,p.z-f.z),alt=y-p.y;
+     if(dist>R+.48||alt-H>1.78)continue;
+     if(f.intento?.id===p.id&&f.t>=f.intento.desde&&f.t<=f.intento.hasta&&alt>=.74&&alt<=1.67&&
+        libre(p)&&zona(p)&&tiro.viene(f,p)){
+       place(b,'mano'+p.id);log('tomar',b.id);log('atrapada',b.id,0,p.id);s.rev++;return
+     }
+     const cara=alt>=1.39;
+     if(dist>R+(cara?.155:.235))continue;
+     f.hit=true;f.vx*=-.19;f.vz*=-.19;f.vy=Math.min(.45,f.vy*.2);
+     p.impacto={at:f.t,cara,hasta:f.t+(cara?1600:460)};
+     log('impacto',b.id,cara?1:0,p.id);s.rev++;return
+   }
+ }
+ function moverCajas(){
+   for(const b of boxes())if(b.flight){
+     const f=b.flight;
+     while(b.flight&&f.t+8<=s.clock){
+       f.t+=8;
+       const dt=.008,k=.92**dt;
+       f.vx*=k;f.vz*=k;f.vy=f.vy*k-9.81*dt;
+       avanzarCaja(b,f,f.vx*dt,f.vy*dt,f.vz*dt);
+       if(b.flight&&f.t-f.start>3000)caer(b,f)
+     }
+   }
+   if(training||!modern()||!sim||power.off(s))return;
+   for(const p of s.players){
+     if(p.impacto?.hasta<=s.clock)delete p.impacto;
+     const b=hand(p.id);
+     if(!b||b.kind==='M'||!tiro.cansado(p)||!zona(p)||!tiro.manos(p,s.boardOwner)){delete p.agarre;continue}
+     // Solo acumula fatiga caminando. No castiga pausas, lectura de guías o PC.
+     const a=p.agarre;
+     let metros=a?.uid===b.uid?a.metros+Math.min(1,Math.hypot(a.x-p.x,a.z-p.z)):0;
+     if(metros>=4+(100-p.life.stress)*.09+p.life.energy*.09&&iniciar(b,p,0,true)){
+       log('resbala',b.id,0,p.id);delete p.agarre;s.rev++
+     }else p.agarre={uid:b.uid,x:p.x,z:p.z,metros}
+   }
+ }
  function pre(delta){
+   moverCajas();
    if(s.power){
      power.tick(s,delta,end,log,lose);
      if(s.phase==='lost')return
@@ -827,6 +980,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function location(b){
    if(!b)return 'Faltante de origen';
+   if(b.flight)return 'En vuelo';
    if(b.loc==='transito')return 'En tránsito';
    if(b.loc.startsWith('pack'))return 'Embalaje '+QX.numero(b.pack.win);
    if(b.loc.startsWith('mano'))return 'Operario '+(+b.loc.at(-1)+1);
@@ -869,7 +1023,10 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  }
  function prestigeToday(){
    const income=s.bill.reduce((t,o)=>t+o.value,0);
-   return {income,net:Math.max(r.saldoMinimoJornada,income-s.costs.reduce((t,o)=>t+o.cost,0))}
+   // Solo el deterioro puede gastar prestigio anterior, sin llevar el saldo bajo cero.
+   const damage=s.costs.reduce((t,o)=>t+(o.cause==='Caja estropeada'?o.cost:0),0);
+   const net=Math.max(r.saldoMinimoJornada,income+damage-s.costs.reduce((t,o)=>t+o.cost,0));
+   return {income,net:Math.max(-s.money,net-damage)}
  }
  function victory(){
    if(training){s.phase='end';log('victoria');return}
@@ -890,7 +1047,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    s.history.push({edition:s.edition,index:s.day,localDay:s.day%7+1,cases:s.cases?copy(s.cases):null,seconds:Math.round(s.clock/1000),service:Math.round(s.t/1000),audit:auditStatus(),rating:rating(),day:day().nombre,lot:day().lote,difficulty:s.difficulty,points,max,medal,income,net,balance:s.money,costs:s.costs,bill:s.bill,
     rescued:s.orders.filter(o=>o.color==='rojo').map(o=>o.code),
     average:Math.round(s.orders.reduce((a,o)=>a+o.out-o.at,0)/Math.max(1,s.orders.length)/100)/10,
-    claims:s.orders.filter(o=>o.state==='abandono').length+Number(s.cases?.G?.status==='reclamo'),errors:s.costs.filter(c=>c.cause==='Registro incorrecto').length,
+    claims:s.orders.filter(o=>o.state==='abandono'||o.estropeada).length+Number(s.cases?.G?.status==='reclamo'),errors:s.costs.filter(c=>c.cause==='Registro incorrecto').length,
     wages:s.players.map(({life})=>({earned:life.earned,spent:life.spent,balance:life.balance})),stats:summary(),orders:s.orders,book:s.logbook,parcels:s.box});
    // Con siete turnos y dos peatones ya se pueden renovar las ocho notas el día 1.
    if(campaña()&&s.day===20&&config.version===16)s.completed16=true;
@@ -937,6 +1094,29 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    if(op==='power')return power.action(s,i,c,check,near,log);
    if(s.power)power.block(s,i,c,check);
+   if(['lanzar','atrapar','reforzar'].includes(op)){
+     check(sim&&modern()&&!training&&!s.closed[i]&&['live','close'].includes(s.phase)&&!(frenzy&&morning())&&!power.off(s),'Espera a que la sucursal esté operativa');
+     if(op==='atrapar'){
+       check(b?.flight&&libre(p)&&zona(p)&&tiro.viene(b.flight,p),'Mira la caja y libera las manos');
+       check(!b.flight.intento,'Ya intentaste recibir esta caja');
+       b.flight.intento={id:i,desde:s.clock,hasta:s.clock+tiro.ventana(p)};return ''
+     }
+     check(h&&h===b&&h.kind!=='M'&&tiro.manos(p,s.boardOwner)&&!paperIn,'Sujeta el pedido con las dos manos');
+     if(op==='reforzar'){
+       const cajon=Number.isInteger(k)&&s.drawers?.[k];
+       check(cajon&&!h.refuerzo&&tiro.estado(h)<=tiro.umbral,'Esta caja no necesita más cinta');
+       near((cajon.open?'tape':'drawer')+k);
+       check(s.clock-cajon.at>=QX.embalaje.slide,'Espera a que se abra el cajón');
+       if(!cajon.open){cajon.open=true;cajon.at=s.clock;log('drawer14','',k);return 'Apunta a la cinta del lado derecho'}
+       h.refuerzo=true;log('cinta14',h.id,k);return 'Caja reforzada · '+tiro.estado(h)+' %'
+     }
+     check(zona(p)&&!(p.impacto?.hasta>s.clock),'Busca espacio dentro de la sucursal');
+     check(Number.isFinite(c.fuerza)&&c.fuerza>=0&&c.fuerza<=1,'Fuerza inválida');
+     const gasto=tiro.costo(c.fuerza);
+     check(p.life.energy>=gasto,'Recupera energía antes de lanzar');
+     check(iniciar(h,p,c.fuerza),'Busca un espacio despejado para lanzar');
+     p.life.energy-=gasto;log('lanzada',h.id,gasto,i);return ''
+   }
    // Traspaso físico: una única operación, junto al compañero y con la mano libre.
    if(op==='handoff'){
      check(other&&['live','close'].includes(s.phase),'No hay compañero disponible');

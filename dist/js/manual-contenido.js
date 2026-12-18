@@ -40,6 +40,17 @@ QX.capitulosManual=function(){
     'Pulsa [H] o toca el ojo para alternar las pistas. ¿Falta la flecha? Revisa **Pausa → Interfaz → Esconder ayudas** y elige **No**.',
     'En **Tamaño del HUD**, ajusta cada sección con la vista previa y elige **Guardar y volver**. **Sonido** cambia la canción y los volúmenes.'
   ],'Abre Pausa con [F1], Start o el botón en pantalla. En línea la jornada continúa. Para reiniciar, los dos deben pulsar OK.')],
+ ['En equipo','Pases y cuidado de cajas',
+  hoja('Lanzar y recibir',foto('retiro',2,'Apunta al pecho de tu compañero'),[
+    'Con la caja en **ambas manos**, apunta, mantén [E] para cargar fuerza y suelta para lanzar. Un toque corto conserva la acción habitual.',
+    'Las cajas pesadas llegan menos lejos. Cada lanzamiento consume de **0,4 a 2 puntos de energía** según la fuerza. En espacios cortos pásala de mano en mano.',
+    'Para recibir, deja las manos libres, mira la caja y pulsa [E] justo antes de que llegue. Si fallas, puede golpearte. Un golpe en la cara te aturde.'
+  ],'El estrés acorta el tiempo para atrapar. Si además te queda poca energía, la caja puede resbalarse al caminar. Descansa antes de seguir.'),
+  hoja('Cuida el pedido','embalar',[
+    'Cada caída resta parte del **100 %**. El cartón normal aguanta **15 golpes** y el marcado en rojo como **FRÁGIL** solo **2**. Apoyar la caja con un toque de [E] conserva su estado.',
+    'Con **65 % o menos**, lleva la caja al mesón de Envíos. Apunta al cajón bajo el PC y pulsa [E]. Apunta al rollo de la derecha y pulsa [E] otra vez.',
+    'La cinta recupera **13 puntos** una sola vez. Las abolladuras y los parches quedan a la vista.'
+  ],'Entregar o despachar una caja al 65 % o menos cuesta prestigio y deja una reseña de una estrella. Revisa el estado antes de entregarla.')],
  ['Recepción','Entrada y camión',
   hoja('Marca tu entrada',foto('personal',4,'Lector de Personal'),[
     'Busca la puerta rotulada **Personal**, junto al mesón. Apunta al lector de huella y pulsa [E]. En dúo cada operador debe marcar.',

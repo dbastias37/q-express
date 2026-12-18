@@ -259,6 +259,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if((e.kind==='golpe'||e.kind==='protesta')&&!seat?.i){
      let pt=QX.sitios['v'+e.v];beep(e.kind==='golpe'?1:3,e.kind==='golpe'?97:180,.23,.28,pt,'triangle');beep(1,363,.041,.21,pt,'sawtooth')
    }
+   if(e.kind==='caida')avisar(e.code+' · Estado de la caja '+e.v+' %','aviso');
+   if(e.kind==='estropeada')avisar(e.code+' · Caja estropeada · −'+e.v+' de prestigio','aviso');
+   if(e.kind==='atrapada')avisar(e.code+' · Recibida en las manos');
+   if(e.kind==='impacto')avisar(e.v?'¡En la cara! · Aturdido':'¡Ay! La caja te golpeó','aviso');
+   if(e.kind==='resbala')avisar('Se te resbaló la caja · Recupera energía y baja el estrés','aviso');
    if(e.kind==='opinion'){if(!seat?.i)fx('arrival');if(!mode)avisar('Nueva reseña · '+e.v+' ★ · '+rating()+' de 5')}
    if(e.kind==='descarga'){if(!seat?.i)fx('arrival');avisar('Segunda descarga · '+e.code+' en '+e.v)}
    if(e.kind==='llego'&&!seat?.i)fx('arrival');

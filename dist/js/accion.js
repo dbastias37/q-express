@@ -188,6 +188,20 @@ QX.accion03=function(sim,s,send,open,shift=false){
  }
  const focus=QX.mejoras?.focus({p,s,h,t,send,offer,shift});if(focus)return focus;
  if(s.frenzy&&s.shift.morning)return best;
+ if(s.shift&&!s.practice&&!QX.energia.off(s)&&QX.tiro.manos(me,s.boardOwner)&&!t){
+   if(!h&&!(me.impacto?.hasta>s.clock)){
+     const incoming=s.boxes.find(b=>!b.flight?.intento&&QX.tiro.viene(b.flight,{...me,yaw:p.yaw}));
+     if(incoming)return {kind:'atrapar',label:'Atrapar '+incoming.id,detail:'Pulsa E al llegar a tus manos',
+       run:()=>send({op:'atrapar',code:incoming.id})}
+   }
+   if(h&&!D&&h.kind!=='M'&&!h.refuerzo&&QX.tiro.estado(h)<=QX.tiro.umbral&&s.drawers){
+     for(const k of QX.local.envios){
+       const abierto=s.drawers[k]?.open;
+       offer((abierto?'tape':'drawer')+k,abierto?'Reforzar con cinta':'Abrir cajón de embalaje',
+         h.id+' · '+QX.tiro.estado(h)+' % · Recupera 13 puntos',{op:'reforzar',k,code:h.id},-.4)
+     }
+   }
+ }
  const other=s.players[1-i],item=QX.enMano(other,s.boxes);
  if(item&&!h&&!t&&!me.receipt&&!me.bundle&&!me.label16&&!me.life.held&&Math.abs(p.y-other.y)<.5){
    offer(QX.puntoEntrega(other),'Recibir '+item.name+' · '+item.code,'De J'+(other.id+1)+' · Continuar tarea',
@@ -310,7 +324,7 @@ QX.accion03=function(sim,s,send,open,shift=false){
    const more=b.pass?'No entregada · Devolver por '+b.channel:
      (b.kind==='Q'&&!b.guide&&!b.loc.startsWith('peso')?'Declaró '+QX.kg(b.declared??b.g):b.loc.startsWith('peso')&&s.clock<b.scale?.at?'Pesando…':QX.kg(b.g))+' · '+QX.centros[b.center];
    if(h){if(b.floor)offer(m,'Apilar sobre '+b.id,more,{op:'drop',px:m.x,pz:m.z,code:b.id},0,QX.tamanos[b.size][2]);continue}
-   offer({...m,r:Math.max(.31,Math.min(m.r||0,.46))},t?'Pegar guía en '+b.id:b.rotulo?'⚠ Por revisar · '+b.rotulo:'Tomar '+b.id,more+(!t&&s.facility?.bot&&/^L[1-4]\./.test(b.loc)&&spots['a'+(+b.loc[1]-1)]?' · Mayús + E para Q-01':''),{op:t?'stick':'take',code:b.id},-.32,QX.tamanos[b.size][2]*.61)
+   offer({...m,r:Math.max(.31,Math.min(m.r||0,.46))},t?'Pegar guía en '+b.id:b.rotulo?'⚠ Por revisar · '+b.rotulo:'Tomar '+b.id,more+(b.fragil?' · FRÁGIL':'')+(b.golpes?' · '+QX.tiro.estado(b)+' %':'')+(!t&&s.facility?.bot&&/^L[1-4]\./.test(b.loc)&&spots['a'+(+b.loc[1]-1)]?' · Mayús + E para Q-01':''),{op:t?'stick':'take',code:b.id},-.32,QX.tamanos[b.size][2]*.61)
  }
  for(const k of ['apoyo1','apoyo2']){
    const b=s.boxes.find(q=>q.guide?.loc===k);

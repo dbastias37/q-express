@@ -199,6 +199,13 @@
  const librera='publicoLia';
  QX.partes.push(o=>{
  const {actor,box,sign,beam,pole,tilt,PI,P,A,I,K,G,AL}=o;
+ // Destellos de cuatro puntas, con el mismo oro del uniforme.
+ for(let j=0;j<3;j++)actor('destello'+j,()=>{
+   for(let k=0;k<4;k++){
+     const giro=k*PI/2,pt=(x,y)=>[x*Math.cos(giro)-y*Math.sin(giro),x*Math.sin(giro)+y*Math.cos(giro),0];
+     o.face([pt(0,0),pt(.009,-.009),pt(.038,0),pt(.009,.009)],j===1?I:A,'light')
+   }
+ });
  // Personajes articulados. Cada segmento tiene su pivote en la articulación.
  const ropa=[
    [P,'#233849','#bf774e','#302635',A],
@@ -1018,7 +1025,12 @@
          let j=b.kind==='M'?Array.from({length:5},(_,i)=>i+QX.cupos).find(i=>!O.boxes[i]):Array.from({length:QX.cupos},(_,i)=>i).find(i=>O.sizeFor(i)===b.size&&!O.boxes[i]);
          q=O.fresh(j,b.id,b.g,b.center,b.kind);q.uid=b.uid
        }
-       q.wrapped=a['c'+q.j].wrapped=!!(packing&&b.pack?.done);
+       const carcasa=a['c'+q.j];
+       q.flight=b.flight;q.fragil=carcasa.fragil=!!b.fragil;
+       carcasa.refuerzo=!!b.refuerzo;
+       carcasa.etapa=Math.min(15,Math.round((b.golpes||0)*(b.fragil?7.5:1)));
+       if(!b.flight)carcasa.roll=0;
+       q.wrapped=carcasa.wrapped=!!(packing&&b.pack?.done&&!carcasa.etapa&&!b.fragil);
        let pos=QX.sitioCaja(b),ch=channel(b.loc),g=b.guide,who=s.players[1-s.i];
        // Cambiar de cámara cancela el gesto, pero no vuelve a soltar las cajas apoyadas.
        if(reset){q.release=null;q.grab=null}
@@ -1094,7 +1106,8 @@
      const s=O.estado;lamp(O,s);
      a.primera1.papel20=false;a.primera1.entrega22=false;a.primera1.soltarPapel20=0;
      for(const d of [-1,1]){a['primera'+d].agarre21=null;a['primera'+d].roll=0}
-     sim.scene.emote=null;
+     sim.scene.emote=null;sim.scene.rubor=null;
+     for(let j=0;j<3;j++)a['destello'+j].visible=false;
      if(!s){if(seconds!=null)opening?.draw(seconds);else opening?.stop();return}
      pose(a.camara,7.60,.01,10.19,PI);
      pose(a.fichador,station.ficha.x,station.ficha.y,station.ficha.z);
@@ -1158,7 +1171,21 @@
          center:board&&cargo?[.17,1.135,-.38]:null,
          ...w.trabajador22,hablando,box:cargo,offhand:w.life?.offhand,held:w.life?.held||remoteLabel||w.receipt||w.label16||w.bundle,
          emote
-       },dt)
+       },dt);
+       const golpe=w.impacto;
+       if(golpe&&O.visualMs<golpe.hasta){
+         const rig=a.colega.npc22,t=Math.max(0,O.visualMs-golpe.at)/1000;
+         const fade=clamp((golpe.hasta-O.visualMs)/360);
+         rig.pitch=.83*Math.sin(16*t)*Math.exp(-4*t)-.27*fade;
+         rig.look=.24*fade*Math.sin(14*t);rig.mood=[0,fade,0];rig.talk=t<.32?1:0;
+         if(golpe.cara)sim.scene.rubor={x:other.x,y:other.y,z:other.z,fade};
+         for(let j=0;j<3;j++){
+           const v=a['destello'+j],r=2*PI*j/3+t*3;
+           const y=other.y+(golpe.cara?1.88:1.44)+.044*sin(2*r);
+           pose(v,other.x+.222*cos(r),y,other.z+.222*sin(r),sim.player.yaw);
+           v.size=.79*fade*(1+.24*sin(j+t*15));v.roll=.25+t*1.7
+         }
+       }
      }
      else if(cargo)a['c'+cargo.j].visible=false;
      if(remoteLabel){
@@ -1171,6 +1198,12 @@
      }
      }
      if(s.shift)street(s,dt,view);else crowd(s,dt);
+     for(const q of O.boxes)if(q?.flight){
+       const f=q.flight,v=a['c'+q.j],dt=clamp((O.visualMs-f.t)/1000,0,.085);
+       const turn=f.spin*Math.max(0,O.visualMs-f.start)/1000;
+       pose(v,f.x+f.vx*dt,Math.max(f.base+.004,f.y+dt*(f.vy-4.905*dt)-q.h*.5),f.z+f.vz*dt,f.yaw+.29*turn);
+       v.pitch=turn*.56;v.roll=.32*sin(turn)
+     }
      const u=O.hand||O.releasing;
      if(u&&!s.players[s.i].plan&&!O.paper){
        const v=a['c'+u.j],c=v.cos,h=v.sin,cv=cos(v.pitch),sv=sin(v.pitch);
@@ -1183,7 +1216,7 @@
        v.door.y+=bounce;
        for(let d of [-1,1]){
          if(d<0&&s.boardOwner===s.i)continue;
-         const glove=a['primera'+d],X=d*(u.w*.5+.040),Y=u.h*.43,Z=u.d*.5-.065;
+         const glove=a['primera'+d],X=d*(u.w*.5+.040),Y=u.h*.43*(1-.45*(v.etapa||0)/15),Z=u.d*.5-.065;
          const z=Y*sv+Z*cv;
          const grip=[v.tx+c*X+h*z,v.door.y+Y*cv-Z*sv,v.tz-h*X+c*z],angle=atan2(h,c);
          if(back>0){

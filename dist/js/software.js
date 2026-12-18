@@ -21,8 +21,8 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    return (buf[offset]*(1-x)+buf[offset+4]*x)*(1-y)+(buf[next]*(1-x)+buf[next+4]*x)*y
  }
  let W=0,H=0,focus,image,Z,out;
- for(let b of batches){
-   b.data=new Float32Array(b.data);
+ for(const b of batches){b.data=b.original?b.data.subarray(0,b.activos):new Float32Array(b.data);planos(b)}
+ function planos(b){
    const a=b.data,n=b.plane=new Float32Array(a.length/42*4);
    for(let i=0,j=0;i<a.length;i+=42,j+=4){
      const u=a[i+14]-a[i],v=a[i+15]-a[i+1],w=a[i+16]-a[i+2],x=a[i+28]-a[i],y=a[i+29]-a[i+1],z=a[i+30]-a[i+2];
@@ -135,6 +135,7 @@ QX.raster=function(canvas,scene,assets,batches,baked){
    for(let b of batches)b.dist=Math.hypot(b.mid[0]-cam[0],b.mid[1]-cam[1],b.mid[2]-cam[2])-b.r*.52;
    batches.sort((a,b)=>a.pass-b.pass||a.dist-b.dist);
    const frame=QX.figuras22?.prepare(scene,cam,fr,true);
+   QX.rubor(frame,scene.rubor);
    let pendiente=!!frame?.streams.length;
    function figurasOpacas(){
      if(!pendiente)return;
@@ -151,6 +152,10 @@ QX.raster=function(canvas,scene,assets,batches,baked){
      for(const l of ref?.copies||[ref]){
      if(frame?.hidden.has(l))continue;
      if(l&&(l.visible===false||b.leaf>=100&&!l.hand&&!fr.intersectsSphere(l.tx,l.door.y,l.tz,l.radius||.74)))continue;
+     if(b.original){
+       const mesh=QX.pliegues(b,l);
+       if(mesh){b.data=mesh;planos(b)}
+     }
      foreground=!!l?.hand;
      const cv=Math.cos(l?.pitch||0),sv=Math.sin(l?.pitch||0),cr=Math.cos(l?.roll||0),sr=Math.sin(l?.roll||0),size=l?.size||1;
      if(!l&&!fr.intersectsSphere(...b.mid,b.r))continue;

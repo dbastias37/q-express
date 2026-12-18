@@ -10,7 +10,7 @@ function checkPeople(people){
    assert(Math.hypot(p.x-b.x,p.z-b.z)>=.829,'Dos personas ocuparon el mismo espacio')
  }
 }
-function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onAction=()=>{},capture={},difficulty='normal'}={}){
+function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onAction=()=>{},capture={},difficulty='normal',expectedClaims=0}={}){
  const g=q.partida(config,{solo:true,sim,one,practice,difficulty}),s=g.state;
  const A=()=>0,D=()=>one?0:1;
  const f=q.flujo(g,sim,{caminar:walk,onTime:capture.onTime,step(i,p){capture.step?.(i,p);g.advance(s.clock+17);checkPeople(s.people)},trace(i,c,result){
@@ -143,7 +143,7 @@ function run({one=true,practice=false,days=1,walk=true,checkpoint=()=>{},onActio
    }
    if(practice){assert.equal(s.phase,'end');assert.equal(s.t,0);assert.equal(s.money,0);continue}
    assert.equal(s.phase,'balance');assert.equal(s.history[day].bill.length,plan.solicitudes.length);stage('balance');
-   assert.equal(s.history[day].stats.loaded,q.volumen13(day).envios);assert.equal(s.history[day].claims,0);
+   assert.equal(s.history[day].stats.loaded,q.volumen13(day).envios);assert.equal(s.history[day].claims,expectedClaims);
    console.log('OK · Día',day+1,one?'individual':'dúo',s.history[day].stats,'Atención',s.t/1000,'s',f.stats());
    if(day+1<days)for(const p of s.players)cmd(p.id,'buy',null,'ahorro')
  }

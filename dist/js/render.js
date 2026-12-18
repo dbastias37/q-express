@@ -397,7 +397,7 @@ QX.pintor=function(canvas,scene,assets){
  const store=new Float32Array(batches.reduce((n,b)=>n+b.data.length,0));
  let offset=0;
  for(let b of batches){
-   b.first=offset/14;b.count=b.data.length/14;
+   b.first=offset/14;b.count=(b.activos||b.data.length)/14;
    store.set(b.data,offset);offset+=b.data.length;b.data=null;
  }
  const buffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buffer);g.bufferData(g.ARRAY_BUFFER,store,g.STATIC_DRAW);
@@ -448,6 +448,7 @@ QX.pintor=function(canvas,scene,assets){
      if(count){g.drawArrays(g.TRIANGLES,start,count);stats.calls++;stats.vertices+=count;count=0}
    }
    const frame=QX.figuras22?.prepare(scene,cam,frustum);
+   QX.rubor(frame,scene.rubor);
    let pendiente=!!frame?.streams.length;
    function figurasOpacas(){
      if(!pendiente)return;
@@ -475,6 +476,13 @@ QX.pintor=function(canvas,scene,assets){
     for(const actor of ref?.copies||[ref]){
     if(frame?.hidden.has(actor))continue;
     if(actor&&(!actor.visible||!actor.hand&&!frustum.intersectsSphere(actor.tx,actor.door.y,actor.tz,actor.radius||.74)))continue;
+    if(b.original){
+      const mesh=QX.pliegues(b,actor);
+      if(mesh){
+        flush();b.count=b.activos/14;g.bindBuffer(g.ARRAY_BUFFER,buffer);
+        g.bufferSubData(g.ARRAY_BUFFER,b.first*14*4,mesh)
+      }
+    }
     if(b.leaf<0&&!frustum.intersectsSphere(...b.mid,b.r))continue;
     if(b.toyBatch!==toyBatch){
       flush();toyBatch=b.toyBatch;g.bindTexture(g.TEXTURE_2D,toyBatch===4?guiaTex:toyBatch===3?powerTexture:toyBatch===2?booksTexture:toyBatch?toyTexture:originalTexture)
@@ -590,6 +598,64 @@ QX.carasVisibles=function(caras){
  return result;
 };
 
+// Subdividir las caras originales conservando el atlas, los biseles y las normales.
+// Las guías y el precinto se pliegan en el mismo espacio local que el cartón.
+function panelCaja(b,pts,tag){
+ const [a,c,d,e]=pts;
+ const cortes=(u,v)=>Math.max(1,Math.ceil(Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2])/.085));
+ const nx=cortes(a,c),ny=cortes(a,e);
+ const vert=(i,j)=>{
+   const x=i/nx,y=j/ny;
+   return a.map((v,k)=>v+(c[k]-v)*x+(e[k]-v)*y+(v+d[k]-c[k]-e[k])*x*y)
+ };
+ if(tag!=='fragil'&&tag!=='refuerzo'){
+   b.sana??=[];b.sana.push(...a,...c,...d,...a,...d,...e)
+ }
+ const start=b.data.length;
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){
+   const u=vert(i,j),v=vert(i+1,j),w=vert(i+1,j+1),t=vert(i,j+1);
+   b.data.push(...u,...v,...w,...u,...w,...t)
+ }
+ if(tag==='fragil'||tag==='refuerzo')b.tiras.push({tag,start,end:b.data.length})
+}
+QX.pliegues=function(b,actor){
+ const etapa=actor.etapa||0,clave=etapa+16*(+!!actor.fragil+2*!!actor.refuerzo);
+ if(b.clave===clave)return null;
+ const [w,d,h]=actor.carton,base=b.original;
+ // Reservar el espacio una vez. Las cajas intactas dibujan exactamente la malla anterior.
+ b.activos=clave?base.length:b.sana.length;
+ if(!clave){
+   b.clave=0;
+   if(b.data&&b.data.length===base.length&&!(b.data instanceof Float32Array)){
+     const initial=new Float32Array(base.length);initial.set(b.sana);return initial
+   }
+   return b.sana
+ }
+ const m=new Float32Array(base),f=etapa/15;
+ // Doblez diagonal en las paredes, vértices hundidos y tapa vencida.
+ if(f)for(let i=0;i<m.length;i+=14){
+   const x=base[i]*2/w,z=base[i+2]*2/d,y=base[i+1]/h;
+   const esquina=Math.pow(Math.abs(x*z),3)*(.66+.22*x-.12*z);
+   const linea=y-.46-.12*x+.09*z;
+   const arruga=Math.max(0,1-3.6*Math.abs(linea));
+   const pliegue=Math.sin(8*x+4*z+11*y)*.011+Math.sin(14*z-4*x)*.009;
+   const borde=f*(.16*esquina*(.4+y)+.13*arruga-.045*Math.sin(Math.PI*y)+pliegue);
+   m[i]=base[i]*(1-borde)+f*w*.039*y;
+   m[i+1]=h*y*(1-f*(.44+.23*esquina+.085*(1-x*x)*(1-z*z)-pliegue));
+   m[i+2]=base[i+2]*(1-borde*1.18)+f*d*.037*Math.sin(5*y);
+   // Las láminas finas tienen otra teselación. Separarlas del pliegue sin cambiar el grosor físico.
+   const offset=f*(base[i+9]===20?.009:base[i+9]===18?.009:base[i+9]===14?.011:0);
+   for(let k=0;k<3;k++)m[i+k]+=offset*base[i+3+k]
+ }
+ for(const {tag,start,end} of b.tiras)if(!actor[tag])m.fill(0,start,end);
+ if(f)for(let i=0;i<m.length;i+=42){
+   const x=m[i+14]-m[i],y=m[i+15]-m[i+1],z=m[i+16]-m[i+2],
+     u=m[i+28]-m[i],v=m[i+29]-m[i+1],w=m[i+30]-m[i+2];
+   const n=[y*w-z*v,z*u-x*w,x*v-y*u],l=Math.hypot(...n);
+   if(l>1e-8)for(let j=i;j<i+42;j+=14)for(let k=0;k<3;k++)m[j+3+k]=n[k]/l
+ }
+ b.clave=clave;return m
+};
 QX.lotes=function(scene,assets,map,dividir=false){
  const types={paint:0,wood:1,crete:2,metal:3,kraft:4,satin:5,mat:6,canto:7,frenteLogo:8,glass:9,film:10,light:11,mirror:12,brand:13,sign:14,graphic:15,screen:16,label:17,tape:18,halo:19,skyroof:11,retail:21,print:22,wrapper:23,alloy:24,water:25,pet:26,rib:27,lacquer:28,frost:29,stock:30,pulp:30,cream:32,studio:31,vinyl:33,gel:34,blister:35,abs:36,sponge:37,led:38,cheese:39,sombra:40,crepusculo:42};
  const chunks=new Map(),rgba={};
@@ -635,11 +701,34 @@ QX.lotes=function(scene,assets,map,dividir=false){
      }
      points.push([...pt,...norm,...col,id,au,av,lx,ly])
    }
-   for(let k of [0,1,2,0,2,3])b.data.push(...points[k])
+   const actor=c.hoja>=100&&scene.actores?.[c.hoja-100];
+   if(actor?.carton){b.tiras??=[];panelCaja(b,points,c.tag)}
+   else for(let k of [0,1,2,0,2,3])b.data.push(...points[k])
  }
  let batches=Array.from(chunks.values()).sort((a,b)=>Number(b.fondo21)-Number(a.fondo21)||a.pass-b.pass||a.toyBatch-b.toyBatch||a.leaf-b.leaf||a.cell-b.cell);
  for(let b of batches){
+  if(b.tiras){
+    b.original=new Float32Array(b.data);b.sana=new Float32Array(b.sana);
+    b.data=QX.pliegues(b,scene.actores[b.leaf-100])
+  }
   b.mid=b.min.map((v,i)=>(b.max[i]+v)/2);b.r=Math.hypot(...b.mid.map((v,i)=>v-b.min[i]))
  }
  return batches;
+};
+
+// Las figuras generan vértices nuevos en cada cuadro. El enrojecimiento
+// se limita a la piel de la cabeza del compañero que recibió el golpe.
+QX.rubor=function(frame,golpe){
+ if(!golpe||!frame)return;
+ const {x,y,z,fade}=golpe;
+ for(const q of frame.streams)if(!q.hand&&!q.emergency){
+   const v=q.v;
+   for(let i=0;i<q.count*14;i+=14){
+     const h=v[i+1]-y;
+     if(h<1.3||h>1.83||Math.abs(v[i]-x)>.255||Math.abs(v[i+2]-z)>.29)continue;
+     if(v[i+6]>.23&&v[i+6]>1.08*v[i+7]&&v[i+7]>=v[i+8]){
+       v[i+6]+=(1-v[i+6])*fade*.58;v[i+7]*=1-.56*fade;v[i+8]*=1-.42*fade
+     }
+   }
+ }
 };
