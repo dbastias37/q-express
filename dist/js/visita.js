@@ -193,7 +193,7 @@
  if(!mission)$('toggle').onclick=toggle;
  function pedido(){
    const s=mission&&O.estado;
-   if(!s?.shift||s.practice||!['live','close'].includes(s.phase)||!O.hand||O.hand.kind==='M'||
+   if(!s?.shift||s.practice||O.anticipando||!['live','close'].includes(s.phase)||!O.hand||O.hand.kind==='M'||
       s.frenzy&&s.shift.morning||QX.energia.off(s)||!QX.tiro.manos(s.players[s.i],s.boardOwner)||
       !QX.tiro.zona(a.x,a.z,a.y,QX.local.fondo))return null;
    return s.boxes.find(b=>b.loc==='mano'+s.i&&b.kind!=='M')

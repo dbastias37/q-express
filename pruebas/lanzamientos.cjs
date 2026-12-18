@@ -14,6 +14,92 @@ function turno(pitch=.15){
  const atrapar=t=>g.command(1,{op:'atrapar',code:b.id},t);
  return {g,s,p,r,b,lanzar,atrapar}
 }
+// Separar el reloj de la escena de las respuestas de red. El primer
+// fotograma parte de las manos y una vista anterior no debe rebobinarlo.
+function prediccion(stride,owner,delay){
+ const {g,s,b,p,r}=turno(.12);
+ if(owner){const a={...p};Object.assign(p,r,{id:0});Object.assign(r,a,{id:1});b.loc='mano1'}
+ const me=s.players[owner],peer=s.players[1-owner];peer.x=12;
+ const scene={...sim.scene,actores:q.construir().actores};
+ const local={...sim,player:{...sim.player,...me},scene};
+ const O=q.operar(local,undefined,undefined,true),rig=q.proyectar(O,local,config.reglas);
+ const view=[[me.x,1.62,me.z],me.yaw,me.pitch];
+ const draw=()=>{O.view(...view);rig.draw(view)};
+ const sync=v=>{v.online=[true,true];rig.sync(v,true)};
+ sync(g.view(owner));draw();
+ const held=O.hand,v=O.actors['c'+held.j],old=g.view(owner);
+ const c={op:'lanzar',code:b.id,fuerza:.65};
+ const initial=v.tz,energy=me.life.energy;
+ const cancel=rig.release(c);assert.equal(typeof cancel,'function');
+ draw();assert.equal(v.tz,initial);
+ assert.equal(b.loc,'mano'+owner);assert.equal(me.life.energy,energy);
+ assert(O.anticipando===held);
+ let prev=v.tz;
+ for(let n=stride;n<=delay;n+=stride){
+   O.clock+=stride;
+   if(n===stride*2)sync(old);
+   draw();
+   assert(v.visible&&v.tz<prev,'Discontinuidad antes de confirmar '+n+' '+v.tz+' '+prev);
+   if(n<=8)assert(O.actors.primera1.visible&&O.actors['primera-1'].visible);
+   if(n>=14)assert(!O.actors.primera1.visible&&!O.actors['primera-1'].visible);
+   prev=v.tz
+ }
+ ok(g.command(owner,c,s.clock,'tiro'));
+ sync(g.view(owner));draw();
+ assert(!O.hand&&!O.anticipando);
+ assert(Math.abs(v.tz-prev)<1e-5,'Rebobinado al confirmar');
+ assert.equal(b.flight.t,b.flight.start);
+ for(let n=stride;n<=12;n+=stride){
+   O.clock+=stride;
+   if(n%6===0){g.advance(n*1000/60);sync(g.view(owner))}
+   draw();
+   assert(v.visible&&v.tz<prev,'Vuelo interrumpido después de confirmar');prev=v.tz
+ }
+ assert(Math.abs(me.life.energy-(energy-T.costo(c.fuerza)))<.1);
+ g.advance(1800);sync(g.view(owner));O.tick();draw();
+ assert(b.floor&&b.golpes===1&&v.roll===0&&!O.anticipando)
+}
+for(const stride of [1,2])for(const owner of [0,1])prediccion(stride,owner,owner?16:6);
+console.log('OK · Animación a 30/60 FPS, J1 y J2, vistas anteriores, confirmación a 100/267 ms y caída única');
+{
+ const {g,s,b,p}=turno();
+ const local={...sim,player:{...sim.player,...p},scene:{...sim.scene,actores:q.construir().actores}};
+ const O=q.operar(local,undefined,undefined,true),rig=q.proyectar(O,local,config.reglas);
+ const draw=()=>{O.tick();O.view([6.4,1.62,10],0,.15);rig.draw()};
+ rig.sync(g.view(0),true);draw();
+ const c={op:'lanzar',code:b.id,fuerza:.65},hand=O.hand;
+ const cancel=rig.release(c);
+ for(let n=0;n<6;n++)draw();
+ p.life.energy=0;assert(!g.command(0,c).ok);
+ rig.sync(g.view(0),true);cancel();
+ for(let n=0;n<20;n++)draw();
+ assert.equal(O.hand,hand);assert(!O.anticipando);assert.equal(b.loc,'mano0');
+ assert(!b.golpes&&!s.events.some(e=>e.kind==='lanzada'));
+ assert.equal(rig.release(c),undefined)
+}
+{
+ // Ante un retraso de segundos el dibujo puede llegar al suelo pero no
+ // generar impactos, mover la caja lógica ni atravesar el obstáculo.
+ const {g,s,b,p,r}=turno(0);r.x=13;
+ const wall={id:'tope',x:6.4,y:1.3,z:8,w:2,h:2.6,d:.15};
+ const scene={...sim.scene,actores:q.construir().actores,obstaculos:[...sim.scene.obstaculos,wall]};
+ const local={...sim,player:{...sim.player,...p},scene};
+ const O=q.operar(local,undefined,undefined,true),rig=q.proyectar(O,local,config.reglas);
+ const draw=()=>{O.tick();O.view([6.4,1.62,10],0,0);rig.draw()};
+ rig.sync(g.view(0),true);draw();
+ const obj=O.hand,v=O.actors['c'+obj.j],initial=p.life.energy;
+ const c={op:'lanzar',code:b.id,fuerza:.86};
+ const cancel=rig.release(c);
+ for(let n=0;n<120;n++){
+   draw();assert(v.visible&&v.tz>=wall.z+(wall.d+obj.d)/2-1e-6)
+ }
+ assert(v.door.y<.01&&O.anticipando===obj&&!b.golpes);
+ assert.equal(p.life.energy,initial);assert.equal(b.loc,'mano0');
+ const changed=g.view(0);changed.attempt++;
+ rig.sync(changed,true);cancel();draw();
+ assert(!O.anticipando&&O.hand===obj&&v.roll===0)
+}
+console.log('OK · Dos segundos sin respuesta, pared, suelo, reinicio y rechazo sin efectos en el inventario');
 for(const fuerza of [0,.25,.5,.75,1]){
  const {p,lanzar,g,b}=turno(),e=p.life.energy;
  ok(lanzar(fuerza,'unico'));ok(lanzar(fuerza,'unico'));

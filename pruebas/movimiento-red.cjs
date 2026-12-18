@@ -55,7 +55,7 @@ async function sockets(){
      a.player.x+=.014;b.player.x-=.014;
      a.client.step();b.client.step()
    }
-   await until(()=>a.received.length>=6&&b.received.length>=6);
+   await until(()=>a.received.at(-1)?.[0]===b.player.x&&b.received.at(-1)?.[0]===a.player.x);
    assert.equal(a.view.players[1].x,b.player.x);assert.equal(b.view.players[0].x,a.player.x);
    assert.equal(held.length,1);
    a.ws.emit=emit;emit('message',...held[0]);
@@ -77,6 +77,31 @@ async function sockets(){
    await until(()=>a.player.z===door.z+.12);
    assert.equal(s.players[0].z,door.z+.12);
    console.log('OK · Acción en orden y puerta cerrada en el canal de movimiento');
+   // Una vista todavía no procesada no debe retener el tiro ni alterar
+   // la dirección si el jugador ya está girando al llegar la confirmación.
+   const parcel=Object.values(s.box)[0];
+   Object.assign(parcel,{loc:'mano0',g:2000,size:1});
+   Object.assign(s.players[0],{x:6.4,z:10,y:0,yaw:0,pitch:.15});
+   Object.assign(a.player,s.players[0]);
+   await until(()=>a.view.boxes.some(v=>v.uid===parcel.uid&&v.loc==='mano0'));
+   held.length=0;
+   a.ws.emit=function(kind,...args){
+     if(kind==='message'&&JSON.parse(args[0]).status){held.push(args);return true}
+     return emit(kind,...args)
+   };
+   await until(()=>held.length===1);
+   const throwResult=a.client.command({op:'lanzar',code:parcel.id,fuerza:.65});
+   a.player.yaw=1;a.client.step(true);
+   await until(()=>held.length===2);
+   assert.equal(parcel.flight.yaw,0);
+   assert.equal(s.players[0].yaw,1);
+   assert.equal(s.events.filter(e=>e.kind==='lanzada').length,1);
+   a.ws.emit=emit;
+   for(const args of held)emit('message',...args);
+   assert((await throwResult).ok);
+   assert.equal(a.view.boxes.find(v=>v.uid===parcel.uid).loc,'vuelo');
+   assert.equal(a.http,1);
+   console.log('OK · Tiro sin esperar una consulta previa, dirección al soltar y cobro único');
    a.ws.terminate();
    await until(()=>a.http>1);
    a.player.yaw+=.2;a.client.step();

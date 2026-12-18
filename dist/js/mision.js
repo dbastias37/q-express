@@ -778,7 +778,11 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  async function send(c,then){
    if(busy||netError)return;busy=true;
    let result;
-   try{result=await connection.command(c)}finally{busy=false}
+   const cancel=c.op==='lanzar'&&connection.code?projections.release(c):null;
+   try{result=await connection.command(c)}finally{
+     if(!result?.ok)cancel?.();
+     busy=false
+   }
    if(result?.ok&&c.op==='close'){fx('scanner');return}
    if(result?.ok&&(c.op==='retry'||c.op==='checkpoint'))return;
    if(result?.ok&&c.op==='call'&&!QX.retiro(c.k)){

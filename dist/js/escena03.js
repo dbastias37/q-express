@@ -1034,11 +1034,96 @@
        if(t.place==='mano'&&t.source)t.age=clamp(O.frame-t.source.at,0,11)
      }
    };
+   // El lanzamiento local sólo toma prestada la malla. La caja lógica
+   // sigue en la mano hasta que el anfitrión acepta la orden.
+   let shot=null;
+   function release(c){
+     const s=O.estado,q=O.hand,p=s.players[s.i];
+     const b=q&&s.boxes.find(v=>v.uid===q.uid&&v.id===c.code&&v.loc==='mano'+s.i);
+     if(!b||shot||p.life.energy<QX.tiro.costo(c.fuerza)||p.impacto?.hasta>s.clock)return;
+     const start={...sim.player,id:s.i};
+     const f=QX.tiro.salida(sim,s,b,start,c.fuerza,QX.local.fondo);
+     if(!f)return;
+     const dx=-sin(start.yaw)*.52/6,dz=-cos(start.yaw)*.52/6;
+     for(let n=0;n<6&&!f.hit;n++)QX.tiro.desplazar(sim,s,b,f,dx,0,dz,QX.local.fondo);
+     const source=O.origin(a['c'+q.j]);
+     const gloves=[-1,1].map(d=>O.origin(a['primera'+d]));
+     const local=shot={q,b,f,source,gloves,x:f.x,z:f.z,confirmed:false};
+     O.anticipando=q;O.dirty();
+     return ()=>{
+       if(shot!==local||shot.confirmed)return;
+       // Rechazo sin cambiar el inventario, el desgaste o la energía.
+       shot=O.anticipando=null;
+       if(O.hand===q){
+         const from=O.origin(a['c'+q.j]),cam=sim.camera();
+         q.from=hypot(...from.point.map((x,i)=>x-cam[i]))<1.5?from.point:cam;
+         q.grab=from;q.holdStart=O.frame
+       }
+       O.dirty()
+     }
+   }
+   function reconcile(s,reset){
+     if(!shot)return;
+     const b=s.boxes.find(v=>v.uid===shot.b.uid);
+     if(reset||!b||!['live','close'].includes(s.phase)){shot=O.anticipando=null;return}
+     if(!shot.confirmed&&b.loc==='mano'+s.i)return; // respuesta anterior al tiro
+     O.anticipando=null;
+     if(!b.flight||b.flight.caida||b.flight.owner!==s.i){shot=null;return}
+     // Recalcular desde la muestra real sin volver al inicio del arco.
+     shot.confirmed=true;shot.f={...b.flight};shot.stopped=false;
+   }
+   function drawShot(s,view){
+     const {q,b,f,source,gloves}=shot,v=a['c'+q.j];
+     const elapsed=Math.max(0,O.frame-source.at),rate=(s.speed||1)*1000/60;
+     // Completar el arco aunque falte la confirmación. El margen se agota
+     // al tocar el suelo o al encontrar un jugador. No mover el reloj de sala.
+     const goal=Math.min(1500,elapsed*rate);
+     const peer=s.players[1-s.i];
+     // No inventar la recepción ni atravesar al otro operador. Esperar
+     // la decisión del servidor al entrar en su alcance.
+     const near=()=>peer&&!f.hit&&!f.bounce&&Math.abs(peer.y-f.base)<=.2&&
+       f.y-f.base-q.h/2<=1.78&&hypot(peer.x-f.x,peer.z-f.z)<=Math.max(q.w,q.d)/2+.48;
+     while(!shot.stopped&&f.t-f.start+8<=goal&&!near()){
+       QX.tiro.impulso(f);
+       if(!QX.tiro.desplazar(sim,s,b,f,f.vx*.008,f.vy*.008,f.vz*.008,QX.local.fondo)){
+         f.y=f.base+q.h/2;shot.stopped=true
+       }
+     }
+     const turn=f.spin*(f.t-f.start)/1000,u=clamp(elapsed/5),w=u*u*(3-2*u);
+     // La malla en primera persona sale algo más adelante que el centro
+     // físico. Absorber esa diferencia por distancia, también en tiros suaves.
+     const dx=-sin(f.yaw),dz=-cos(f.yaw),travel=hypot(f.x-shot.x,f.z-shot.z);
+     const offset=(source.point[0]-shot.x)*dx+(source.point[2]-shot.z)*dz;
+     const carry=f.hit?0:Math.max(0,offset)*clamp(1-travel/.62);
+     const end=[f.x+dx*carry,f.y-q.h*.5,f.z+dz*carry];
+     const pos=mix(source.point,end,w);
+     if((carry||w<1)&&QX.tiro.bloqueado(sim,s,b,pos[0],pos[1]+q.h/2,pos[2],f.base,QX.local.fondo)){
+       pos[0]=f.x;pos[1]=f.y-q.h/2;pos[2]=f.z
+     }
+     pose(v,...pos,source.yaw+giro(source.yaw,f.yaw+.29*turn)*w);
+     v.pitch=source.pitch*(1-w)+turn*.56*w;v.roll=.32*sin(turn)*w;
+     v.hand=elapsed<2&&!f.hit;
+     if(elapsed>=13||O.paper)return;
+     // Las manos empujan y se abren. No seguir a la caja por el pasillo.
+     const [eye,yaw,pitch]=view||[sim.camera(),sim.player.yaw,sim.player.pitch];
+     const t=elapsed/13,lift=sin(t*PI),back=t*t;
+     for(const d of [-1,1]){
+       const glove=a['primera'+d],g=gloves[d<0?0:1];
+       const side=d*(.33+.16*lift),depth=.48+.45*lift;
+       const low=[eye[0]+side*cos(yaw)-depth*sin(yaw),eye[1]-.86+.30*lift,
+         eye[2]-side*sin(yaw)-depth*cos(yaw)];
+       const push=.14*sin(PI*clamp(t*1.8));
+       const hand=mix(g.point,low,back);
+       pose(glove,hand[0]-push*sin(yaw),hand[1]+push*.4,hand[2]-push*cos(yaw),g.yaw+giro(g.yaw,yaw)*t+d*.22*lift);
+       glove.pitch=g.pitch+(pitch-.42-g.pitch)*t;glove.hand=true
+     }
+   }
    function sync(s,network=false){
      opening?.stop();
      const old=O.estado,newRound=!old||old.day!==s.day||old.attempt!==s.attempt||
        old.lot!==s.lot||old.practice!==s.practice||s.clock<old.clock;
      const reset=newRound||old.i!==s.i;
+     reconcile(s,reset);
      gestures.sync(s,reset);
      clock.sync(s,reset||QX.energia?.off(old)!==QX.energia?.off(s));
      trips.length=tickets.length=0;
@@ -1243,13 +1328,14 @@
      }
      }
      if(s.shift)street(s,dt,view);else crowd(s,dt);
-     for(const q of O.boxes)if(q?.flight){
+     for(const q of O.boxes)if(q?.flight&&q!==shot?.q){
        const f=q.flight,v=a['c'+q.j],dt=clamp((O.visualMs-f.t)/1000,0,.085);
        const turn=f.spin*Math.max(0,O.visualMs-f.start)/1000;
        pose(v,f.x+f.vx*dt,Math.max(f.base+.004,f.y+dt*(f.vy-4.905*dt)-q.h*.5),f.z+f.vz*dt,f.yaw+.29*turn);
        v.pitch=turn*.56;v.roll=.32*sin(turn)
      }
-     const u=O.hand||O.releasing;
+     if(shot)drawShot(s,view);
+     const u=O.anticipando?null:O.hand||O.releasing;
      if(u&&!s.players[s.i].plan&&!O.paper){
        const v=a['c'+u.j],c=v.cos,h=v.sin,cv=cos(v.pitch),sv=sin(v.pitch);
        const bounce=O.hand ? .008*sin(sim.player.phase*2)*sim.player.gait : 0;
@@ -1281,6 +1367,6 @@
        sim.scene.emote={...own,eye,yaw,pitch}
      }
    }
-   return {sync,draw,motion}
+   return {sync,draw,motion,release}
  }
 })();

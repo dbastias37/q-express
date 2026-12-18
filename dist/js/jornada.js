@@ -31,6 +31,57 @@ const tiro=QX.tiro={
      -(Math.sin(p.yaw)*x+Math.cos(p.yaw)*z)>.45*d
  }
 };
+// La vista usa la misma salida, resistencia, gravedad y geometría que la
+// jornada. Sólo el servidor decide posesión, daño, energía y recepciones.
+tiro.apoyo=function(sim,s,b,x,z,y,fondo){
+   if(!tiro.zona(x,z,y,fondo)||Math.abs(sim.floor(x,z,y)-y)>.03||
+      QX.extra(s.upgrade==='mesa',x,z,y,s.facility)||sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<1.45))return false;
+   const [w,d,h]=QX.tamanos[b.size];
+   return !sim.scene.obstaculos.some(v=>v.y+v.h/2>y+.01&&v.y-v.h/2<y+h&&Math.abs(v.x-x)<(v.w+w)/2+.03&&Math.abs(v.z-z)<(v.d+d)/2+.03)&&
+     !(s.boxes||vals(s.box)).some(q=>q.floor&&Math.hypot(q.floor.x-x,q.floor.z-z)<.69&&q.floor.y+QX.tamanos[q.size][2]>y+.01)
+};
+tiro.salida=function(sim,s,b,p,f,fondo,caida=false){
+   const y=p.y,dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);
+   // Reservar un apoyo alcanzable por si se golpea una estantería o una puerta.
+   const apoyo=[.63,.36,0].map(d=>({x:p.x+d*dx,z:p.z+d*dz,y})).find(q=>tiro.apoyo(sim,s,b,q.x,q.z,y,fondo));
+   if(!apoyo)return false;
+   const v=caida? .63 : 13.5*(.18+.82*f)/(1+.38*(Math.sqrt(Math.max(.02,b.g/1000)/2)-1)*.77);
+   const ang=caida?-.78:Math.max(-1.1,Math.min(1.19,p.pitch||0));
+   return {owner:p.id,t:s.clock,start:s.clock,base:y,apoyo,x:p.x,y:y+1.34,z:p.z,
+     vx:v*dx*Math.cos(ang),vy:v*Math.sin(ang),vz:v*dz*Math.cos(ang),
+     yaw:p.yaw,spin:1.4/(.76+.17*Math.sqrt(b.g/1000)),caida};
+};
+tiro.bloqueado=function(sim,s,b,x,y,z,base,fondo){
+   const [w,d,h]=QX.tamanos[b.size],R=Math.max(w,d)/2,H=h/2;
+   // La zona de juego comparte las restricciones del detector, el tramo y las puertas.
+   return !tiro.zona(x,z,base,fondo)||QX.extra(s.upgrade==='mesa',x,z,base,s.facility)||
+     sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<.75)||
+     sim.scene.obstaculos.some(v=>Math.abs(v.y-y)<v.h/2+H&&Math.abs(v.x-x)<v.w/2+R&&Math.abs(v.z-z)<v.d/2+R)||
+     (s.boxes||vals(s.box)).some(q=>q.floor&&Math.abs(q.floor.y+QX.tamanos[q.size][2]/2-y)<(QX.tamanos[q.size][2]+h)/2&&
+       Math.hypot(q.floor.x-x,q.floor.z-z)<R+QX.tamanos[q.size][0]/2);
+};
+tiro.desplazar=function(sim,s,b,f,dx,dy,dz,fondo){
+   const H=QX.tamanos[b.size][2]/2;
+   const x=f.x+dx,z=f.z+dz,y=f.y+dy,base=f.base;
+   if(tiro.bloqueado(sim,s,b,x,y,z,base,fondo)){
+     f.vx*=-.19;f.vz*=-.19;f.vy=Math.min(0,f.vy);f.hit=true;
+   }else{
+     f.x=x;f.z=z;
+     if(s.box&&tiro.apoyo(sim,s,b,x,z,base,fondo))f.apoyo={x,z,y:base}
+   }
+   f.y=y;
+   if(y>base+2.77-H){f.y=base+2.77-H;f.vy=-Math.abs(f.vy)*.19}
+   if(y<=base+H){
+     if(f.bounce||f.vy>-.85)return false;
+     f.y=base+H;f.bounce=true;f.vy*=-.19;f.vx*=.24;f.vz*=.24;f.spin*=-.34;return true
+   }
+   return true
+};
+tiro.impulso=function(f){
+   f.t+=8;
+   const dt=.008,k=.92**dt;
+   f.vx*=k;f.vz*=k;f.vy=f.vy*k-9.81*dt;
+};
 function weigh(g,size){
  // Misma plataforma, apoyos, masa y umbral de estabilidad de Banco 02.
  const sc={p:QX.planta,actores:['c0','s0'].map(key=>({key,door:{}})),muestras:[{size}]};
@@ -709,24 +760,12 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
  // El reloj de misión se detiene durante la pausa. No hay temporizadores de red.
  function zona(p){return tiro.zona(p.x,p.z,p.y,sede().fondo)}
  function libre(p){return !s.closed[p.id]&&tiro.manos(p,s.boardOwner)&&!paper(p.id)&&!hand(p.id)&&!(p.impacto?.hasta>s.clock)}
- function piso(b,x,z,y){
-   if(!tiro.zona(x,z,y,sede().fondo)||Math.abs(sim.floor(x,z,y)-y)>.03||
-      QX.extra(s.upgrade==='mesa',x,z,y,s.facility)||sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<1.45))return false;
-   const [w,d,h]=QX.tamanos[b.size];
-   return !sim.scene.obstaculos.some(v=>v.y+v.h/2>y+.01&&v.y-v.h/2<y+h&&Math.abs(v.x-x)<(v.w+w)/2+.03&&Math.abs(v.z-z)<(v.d+d)/2+.03)&&
-     !boxes().some(q=>q.floor&&Math.hypot(q.floor.x-x,q.floor.z-z)<.69&&q.floor.y+QX.tamanos[q.size][2]>y+.01)
- }
+ const piso=(b,x,z,y)=>tiro.apoyo(sim,s,b,x,z,y,sede().fondo);
  function iniciar(b,p,f,caida=false){
-   const y=p.y,dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);
-   // Reservar un apoyo alcanzable por si se golpea una estantería o una puerta.
-   const apoyo=[.63,.36,0].map(d=>({x:p.x+d*dx,z:p.z+d*dz,y})).find(q=>piso(b,q.x,q.z,y));
-   if(!apoyo)return false;
-   const v=caida? .63 : 13.5*(.18+.82*f)/(1+.38*(Math.sqrt(Math.max(.02,b.g/1000)/2)-1)*.77);
-   const ang=caida?-.78:Math.max(-1.1,Math.min(1.19,p.pitch||0));
-   place(b,'vuelo');
-   b.flight={owner:p.id,t:s.clock,start:s.clock,base:y,apoyo,x:p.x,y:y+1.34,z:p.z,
-     vx:v*dx*Math.cos(ang),vy:v*Math.sin(ang),vz:v*dz*Math.cos(ang),
-     yaw:p.yaw,spin:1.4/(.76+.17*Math.sqrt(b.g/1000)),caida};
+   const flight=tiro.salida(sim,s,b,p,f,sede().fondo,caida);
+   if(!flight)return false;
+   place(b,'vuelo');b.flight=flight;
+   const dx=-Math.sin(p.yaw),dz=-Math.cos(p.yaw);
    // Recorrer también el espacio entre el pecho y las manos al soltar.
    for(let i=0;i<6&&b.flight&&!b.flight.hit;i++)avanzarCaja(b,b.flight,dx*.52/6,0,dz*.52/6);
    return true
@@ -746,26 +785,9 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    place(b,'piso'+b.id,a);log('apoyo',b.id);log('caida',b.id,tiro.estado(b));s.rev++
  }
  function avanzarCaja(b,f,dx,dy,dz){
+   if(!tiro.desplazar(sim,s,b,f,dx,dy,dz,sede().fondo))return caer(b,f);
    const [w,d,h]=QX.tamanos[b.size],R=Math.max(w,d)/2,H=h/2;
-   const x=f.x+dx,z=f.z+dz,y=f.y+dy,base=f.base;
-   // La zona de juego comparte las restricciones del detector, el tramo y las puertas.
-   const muro=!tiro.zona(x,z,base,sede().fondo)||QX.extra(s.upgrade==='mesa',x,z,base,s.facility)||
-     sim.scene.puertas.some(v=>Math.hypot(x-v.x,z-v.z)<.75)||
-     sim.scene.obstaculos.some(v=>Math.abs(v.y-y)<v.h/2+H&&Math.abs(v.x-x)<v.w/2+R&&Math.abs(v.z-z)<v.d/2+R)||
-     boxes().some(q=>q.floor&&Math.abs(q.floor.y+QX.tamanos[q.size][2]/2-y)<(QX.tamanos[q.size][2]+h)/2&&
-       Math.hypot(q.floor.x-x,q.floor.z-z)<R+QX.tamanos[q.size][0]/2);
-   if(muro){
-     f.vx*=-.19;f.vz*=-.19;f.vy=Math.min(0,f.vy);f.hit=true;
-   }else{
-     f.x=x;f.z=z;
-     if(piso(b,x,z,base))f.apoyo={x,z,y:base}
-   }
-   f.y=y;
-   if(y>base+2.77-H){f.y=base+2.77-H;f.vy=-Math.abs(f.vy)*.19}
-   if(y<=base+H){
-     if(f.bounce||f.vy>-.85)return caer(b,f);
-     f.y=base+H;f.bounce=true;f.vy*=-.19;f.vx*=.24;f.vz*=.24;f.spin*=-.34;return
-   }
+   const base=f.base,y=f.y;
    if(f.hit||f.bounce||f.caida)return;
    for(const p of s.players){
      if(p.id===f.owner||Math.abs(p.y-base)>.2)continue;
@@ -786,10 +808,8 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    for(const b of boxes())if(b.flight){
      const f=b.flight;
      while(b.flight&&f.t+8<=s.clock){
-       f.t+=8;
-       const dt=.008,k=.92**dt;
-       f.vx*=k;f.vz*=k;f.vy=f.vy*k-9.81*dt;
-       avanzarCaja(b,f,f.vx*dt,f.vy*dt,f.vz*dt);
+       tiro.impulso(f);
+       avanzarCaja(b,f,f.vx*.008,f.vy*.008,f.vz*.008);
        if(b.flight&&f.t-f.start>3000)caer(b,f)
      }
    }

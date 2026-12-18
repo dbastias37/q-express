@@ -1,5 +1,5 @@
 // El cliente no suministra hora ni elige el trabajador de una orden de red.
-// Una única solicitud en curso conserva el orden de los pasos y de las acciones.
+// El socket conserva el orden de pasos y acciones. HTTP usa una sola consulta a la vez.
 QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
  let paused=false,restartVote=false,pausedAt=0,pausedMs=0;
  let transient=false,auth,local,base,player=0,steps=[],pending=[],running=false,stopped=false,view,offline=false,force=true,last=0,seq=0;
@@ -82,12 +82,12 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
      url.protocol=url.protocol==='https:'?'wss:':'ws:';
      ws=new WebSocket(url)
    }catch{return}
-   const link=channel={ws,ready:false,epoch:0};
+   const link=channel={ws,ready:false,epoch:0,waiting:[]};
    const opening=setTimeout(drop,4500);
    function drop(){
      if(channel!==link)return;
      clearTimeout(opening);channel=null;retryAt=Date.now()+5000;
-     if(link.wait)link.wait(null);
+     for(const done of link.waiting.splice(0))done(null);
      if(link.ready){previous=null;steps=[];cache=null}
      ws.close()
    }
@@ -99,9 +99,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
      let m;
      try{m=JSON.parse(e.data)}catch{return drop()}
      if(m.status){
-       if(!link.wait)return drop();
+       const done=link.waiting.shift();
+       if(!done)return drop();
        if(m.status===200)link.ready=true;
-       link.wait(m);return
+       done(m);return
      }
      if(m.fix)link.epoch=m.epoch;
      if(m.day!==view.day||m.attempt!==view.attempt)return;
@@ -118,7 +119,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
  function exchange(link,data){
    return new Promise(resolve=>{
      const timeout=setTimeout(link.drop,2500);
-     link.wait=message=>{clearTimeout(timeout);link.wait=null;resolve(message)};
+     link.waiting.push(message=>{clearTimeout(timeout);resolve(message)});
      try{link.ws.send(JSON.stringify({...data,epoch:link.epoch}))}catch{link.drop()}
    })
  }
@@ -177,6 +178,17 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
    if(steps.length>72)steps.splice(0,steps.length-72);
    if(precise||steps.length>=2)flushMoves()
  }
+ // Si queda una consulta de fondo en vuelo, encadenar el pase en el
+ // mismo socket sin pagar otra ida y vuelta. Se consume después de la
+ // consulta anterior, con una vista completa porque su base aún no llegó.
+ function expedite(item){
+   if(!channel?.ready||channel.waiting.length!==1||pending.length!==1)return;
+   push(true);flushMoves();
+   if(!channel?.ready)return;
+   item.started=Date.now();
+   item.sent=exchange(channel,{...auth,type:'sync',overlay:true,day:view.day,attempt:view.attempt,
+     delta:1,steps:[],action:item.action,id:item.id})
+ }
  async function sync(){
    if(!auth||stopped||going||running||view?.phase==='end')return;
    running=true;
@@ -184,20 +196,29 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
    const started=Date.now();
    // Las acciones nunca adelantan el último paso de su trabajador.
    const item=pending[0];
-   if(!channel?.ready||item)push(true);
-   if(item)flushMoves();
-   const batch=channel?.ready?[]:steps.splice(0,72);
+   const sent=item?.sent;
+   if(sent)delete item.sent;
+   if(!sent&&(!channel?.ready||item))push(true);
+   if(!sent&&item)flushMoves();
+   const batch=sent||channel?.ready?[]:steps.splice(0,72);
    try{
-     const a=await request({...auth,type:'sync',overlay:true,pause:paused&&!item&&!batch.length,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
+     const early=sent&&await sent;
      if(stopped)return;
-     const elapsed=Math.max(0,Date.now()-started);
+     // Ante un corte se reintenta con el mismo id. La jornada deduplica el cobro.
+     const a=early?.status===200?decode(early.data):await request({...auth,type:'sync',overlay:true,pause:paused&&!item&&!batch.length,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
+     if(stopped)return;
+     const elapsed=Math.max(0,Date.now()-(sent?item.started:started));
      latency=latency?latency*.75+elapsed*.25:elapsed;
      if(a.correct||offline)force=true;
      if(offline){offline=false;onDisconnect(false)}
      show(a.view);
      if(item){pending.shift();item.resolve(a.result)}
    }catch(e){
-     if(e.fatal){stopped=true;channel?.drop();onError(e.message,true);return}
+     if(e.fatal){
+       stopped=true;channel?.drop();
+       for(const cmd of pending.splice(0))cmd.resolve({ok:false,msg:e.message});
+       onError(e.message,true);return
+     }
      if(e.status===400&&item){pending.shift();item.resolve({ok:false,msg:e.message})}
      offline=true;onDisconnect(true)
    }finally{
@@ -270,7 +291,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
       show(local.view(player));if(c.op!=='emote')saveLocal();return result
     }
     return new Promise(resolve=>{
-      pending.push({action:{...c,day:view.day,attempt:view.attempt},id:auth.session+'-'+(++seq),resolve});sync()
+      const item={action:{...c,day:view.day,attempt:view.attempt},id:auth.session+'-'+(++seq),resolve};
+      pending.push(item);
+      if(c.op==='lanzar'||c.op==='atrapar')expedite(item);
+      sync()
     })
   },
   step:push,
