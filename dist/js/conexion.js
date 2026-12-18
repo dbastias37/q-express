@@ -1,6 +1,6 @@
 // El cliente no suministra hora ni elige el trabajador de una orden de red.
 // Una única solicitud en curso conserva el orden de los pasos y de las acciones.
-QX.conexion=function({sim,config,onView,onError,onDisconnect}){
+QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
  let paused=false,restartVote=false,pausedAt=0,pausedMs=0;
  let transient=false,auth,local,base,player=0,steps=[],pending=[],running=false,stopped=false,view,offline=false,force=true,last=0,seq=0;
  const store=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -49,7 +49,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
      force=true;restartVote=false
    }
    view=v;
-   if(force){reset();force=false;steps=[]}
+   if(force){reset();force=false;steps=[];previous=null}
    onView(view)
  }
  function soloTick(){
@@ -69,13 +69,82 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
    if(!ok){store(key,data);if(!warning16){warning16=true;onError('No se pudo guardar entre sesiones. Conserva esta pestaña abierta.')}}
    if(ok&&(s.phase==='balance'||s.phase==='prep'&&!s.players[0].punched))persist(backup,data)
  }
- let cache=null;
+ let latency=0,cache=null,serverInfo,channel=null,retryAt=0,enabled=false,previous=null;
+ // Una sola cola ordenada para pasos y acciones. Los pasos no esperan
+ // la respuesta de la vista general y nunca modifican la caché de deltas.
+ function openChannel(){
+   if(!enabled||channel||stopped||going||Date.now()<retryAt||typeof WebSocket!=='function')return;
+   retryAt=Date.now()+8000;
+   let ws;
+   try{
+     const origin=serverInfo?.desktop?serverInfo.invite:location.origin;
+     const url=new URL('/sala-v1',origin);
+     url.protocol=url.protocol==='https:'?'wss:':'ws:';
+     ws=new WebSocket(url)
+   }catch{return}
+   const link=channel={ws,ready:false,epoch:0};
+   const opening=setTimeout(drop,4500);
+   function drop(){
+     if(channel!==link)return;
+     clearTimeout(opening);channel=null;retryAt=Date.now()+5000;
+     if(link.wait)link.wait(null);
+     if(link.ready){previous=null;steps=[];cache=null}
+     ws.close()
+   }
+   link.drop=drop;
+   ws.onclose=ws.onerror=drop;
+   ws.onopen=()=>{clearTimeout(opening);if(!running)sync()};
+   ws.onmessage=e=>{
+     if(channel!==link||stopped)return;
+     let m;
+     try{m=JSON.parse(e.data)}catch{return drop()}
+     if(m.status){
+       if(!link.wait)return drop();
+       if(m.status===200)link.ready=true;
+       link.wait(m);return
+     }
+     if(m.fix)link.epoch=m.epoch;
+     if(m.day!==view.day||m.attempt!==view.attempt)return;
+     if(m.fix){
+       Object.assign(sim.player,m.fix);steps=[];previous=null;return
+     }
+     const peer=view.players[1-player];
+     if(!peer||!m.steps?.length)return;
+     const [x,y,z,yaw,pitch]=m.steps.at(-1);
+     Object.assign(peer,{x,y,z,yaw,pitch});
+     onMotion?.(m.steps)
+   }
+ }
+ function exchange(link,data){
+   return new Promise(resolve=>{
+     const timeout=setTimeout(link.drop,2500);
+     link.wait=message=>{clearTimeout(timeout);link.wait=null;resolve(message)};
+     try{link.ws.send(JSON.stringify({...data,epoch:link.epoch}))}catch{link.drop()}
+   })
+ }
+ function flushMoves(){
+   if(!channel?.ready||!steps.length)return;
+   if(channel.ws.readyState!==1||channel.ws.bufferedAmount>16384){channel.drop();return}
+   try{
+     channel.ws.send(JSON.stringify({type:'move',day:view.day,attempt:view.attempt,
+       epoch:channel.epoch,steps:steps.splice(0,72)}))
+   }catch{channel.drop()}
+ }
  async function request(data,recover=true){
    // Dar margen a la primera carga de WebGL al entrar en una sala.
    // Una vez dentro, mantener breve el ciclo de reconexión.
    const timeout=data.type==='sync'?9500:25000;
    const delta=['sync','resume','create','join'].includes(data.type);
    if(delta)data={...data,delta:1,base:data.type==='sync'?cache?.id:undefined};
+   if(data.type==='sync'&&channel?.ws.readyState===1){
+     const link=channel;
+     const reply=await exchange(link,data);
+     if(reply?.status===200)return decode(reply.data);
+     link.drop();
+     if(stopped)throw Error('Sala cerrada');
+     // El id original hace que un reintento no duplique la acción.
+     data={...data,base:undefined}
+   }
    const r=await fetch('sala',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(timeout)});
    const v=await r.json().catch(()=>({error:'El servidor no está disponible.'}));
    if(recover&&r.status===410&&data.type==='sync'&&auth&&!stopped){
@@ -84,44 +153,65 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
      return request({...data,session:auth.session,steps:[],restart:false},false)
    }
    if(!r.ok)throw Object.assign(new Error(v.error||'Error de red'),{fatal:r.status===403||r.status===409||r.status===404,status:r.status});
-   if(delta){
-     if(v.changed){
-       if(!cache||v.base!==cache.id){cache=null;throw Error('Actualizando sala…')}
-       v.view={...cache.snapshot,...v.changed};
-       for(const k of v.removed||[])delete v.view[k]
-     }
-     if(!v.view)throw Error('Respuesta de sala incompleta.');
-     cache=v.frame?{id:v.frame,snapshot:JSON.parse(JSON.stringify(v.view))}:null
+   return delta?decode(v):v
+ }
+ function decode(v){
+   if(v.changed){
+     if(!cache||v.base!==cache.id){cache=null;throw Error('Actualizando sala…')}
+     v.view={...cache.snapshot,...v.changed};
+     for(const k of v.removed||[])delete v.view[k]
    }
+   if(!v.view)throw Error('Respuesta de sala incompleta.');
+   cache=v.frame?{id:v.frame,snapshot:JSON.parse(JSON.stringify(v.view))}:null
    return v
  }
  function push(precise=false){
-   if(paused||local||!auth||!view||offline||stopped)return;
-   const {x,y,z,yaw,pitch}=sim.player,q=steps.at(-1);
-   if(q&&q[0]===x&&q[1]===y&&q[2]===z&&q[3]===yaw&&q[4]===pitch)return;
-   if(precise||!q||Math.hypot(q[0]-x,q[2]-z)>.119||Math.abs(yaw-q[3])>.14||Math.abs(pitch-q[4])>.14)steps.push([x,y,z,yaw,pitch]);
+   if(paused||local||!auth||!view||offline||stopped||!['prep','live','close'].includes(view.phase))return;
+   const {x,y,z,yaw,pitch}=sim.player,q=previous;
+   if(q&&q[0]===x&&q[1]===y&&q[2]===z&&q[3]===yaw&&q[4]===pitch){
+     if(steps.length)flushMoves();
+     return
+   }
+   // Conservar las esquinas de cada paso físico, incluso en móvil a 30 FPS.
+   steps.push(previous=[x,y,z,yaw,pitch]);
+   if(steps.length>72)steps.splice(0,steps.length-72);
+   if(precise||steps.length>=2)flushMoves()
  }
  async function sync(){
-   if(!auth||stopped||running||view?.phase==='end')return;
+   if(!auth||stopped||going||running||view?.phase==='end')return;
    running=true;
-   // Cerrar cada lote con la posición actual, incluso si el último tramo
-   // aún no alcanza la separación de las muestras intermedias.
-   const item=pending[0];push(true);
-   const batch=steps.splice(0,72);
+   openChannel();
+   const started=Date.now();
+   // Las acciones nunca adelantan el último paso de su trabajador.
+   const item=pending[0];
+   if(!channel?.ready||item)push(true);
+   if(item)flushMoves();
+   const batch=channel?.ready?[]:steps.splice(0,72);
    try{
      const a=await request({...auth,type:'sync',overlay:true,pause:paused&&!item&&!batch.length,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
      if(stopped)return;
+     const elapsed=Math.max(0,Date.now()-started);
+     latency=latency?latency*.75+elapsed*.25:elapsed;
      if(a.correct||offline)force=true;
      if(offline){offline=false;onDisconnect(false)}
      show(a.view);
      if(item){pending.shift();item.resolve(a.result)}
    }catch(e){
-     if(e.fatal){stopped=true;onError(e.message,true);return}
+     if(e.fatal){stopped=true;channel?.drop();onError(e.message,true);return}
      if(e.status===400&&item){pending.shift();item.resolve({ok:false,msg:e.message})}
      offline=true;onDisconnect(true)
-   }finally{running=false;if(pending.length&&!offline)setTimeout(sync,0)}
+   }finally{
+     running=false;
+     const period=offline?500:channel?.ready?100:60;
+     schedule(pending.length&&!offline?0:Math.max(0,period-(Date.now()-started)))
+   }
  }
- const timer=setInterval(()=>{if(stopped)return;if(local)soloTick();else if(auth)sync()},85);
+ let wake;
+ function schedule(ms){
+   clearTimeout(wake);
+   if(!stopped&&!going&&auth&&view?.phase!=='end')wake=setTimeout(sync,ms)
+ }
+ let timer;
  addEventListener('pagehide',saveLocal);
  return {
   pause(value){
@@ -137,10 +227,12 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     if(!paused||!local?.restart(kind))return false;
     force=true;show(local.view(player));saveLocal();return true
   },
+  get network(){return auth?(channel?.ready?'WebSocket':'HTTP')+' · ida y vuelta '+Math.round(latency)+' ms':''},
   get solo(){return !!local},get id(){return player},get code(){return auth?.code},
   get campaign(){return guardado()?.s},get relocating(){return going},mapExit(){writing=true},get saved(){return guardado()?.s?.phase},get sharedSave(){return read('qx3:partida')?.s?.phase},get online(){return !offline},
   async local(speed,resume=false,practice=false,one=true,difficulty='normal',sample=null,test=null,incidencias=true,trabajador=null,frenzy=false){
     if(!config.jornadas)Object.assign(config,await(await fetch('datos/jornadas.json')).json());
+    timer??=setInterval(()=>{if(!stopped&&local)soloTick()},85);
     transient=!!sample||!!test||frenzy;
     const old=sample?{s:sample}:resume?one?guardado():read('qx3:partida'):null;
     force=true;steps=[];
@@ -153,11 +245,14 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     local.advance(now());show(local.view(player));saveLocal()
   },
   async connect(type,code,practice=false,difficulty='normal',incidencias=true,frenzy=false){
-    if(QX.serverReady)await QX.serverReady;
+    if(QX.serverReady)serverInfo=await QX.serverReady;
     let token=code?read((QX.salaKey||'qx3:')+code):null;
     const a=await request({type:token?'resume':type,code,token,...(type==='create'?{practice,difficulty,incidencias,frenzy}:{})});
     auth={token:a.token,session:a.session,code:a.code};store((QX.salaKey||'qx3:')+a.code,a.token);
-    player=a.i;show(a.view);return a.code
+    player=a.i;show(a.view);
+    if(a.loopback&&location.origin==='http://127.0.0.1:17724')serverInfo={desktop:true,invite:'http://127.0.0.1:8080'};
+    enabled=a.motion===1&&!serverInfo?.relay;
+    openChannel();schedule(60);return a.code
   },
   swap(){
     if(paused||!local||local.state.one||stopped)return;
@@ -179,6 +274,6 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect}){
     })
   },
   step:push,
-  stop(clear=false){if(!clear&&local)saveLocal();stopped=true;clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice&&!local.state.one)store('qx3:partida',null)}
+  stop(clear=false){if(!clear&&local)saveLocal();stopped=true;channel?.drop();if(wake)clearTimeout(wake);clearInterval(timer);removeEventListener('pagehide',saveLocal);if(clear&&local&&!transient&&!local.state.practice&&!local.state.one)store('qx3:partida',null)}
  }
 };

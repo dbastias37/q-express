@@ -11,9 +11,21 @@ function cliente(target=OFFICIAL){
  const selected=destino(target);
  const invite=selected===OFFICIAL?hostPC:selected;
  const status=()=>({desktop:true,invite,version:VERSION});
- let checkedUntil=0;
+ const loopback='http://127.0.0.1:8080';
+ let checkedUntil=0,route=invite;
+ // Sólo usar el atajo si la sala pública y el proceso de este equipo
+ // anuncian el mismo identificador efímero. No enviar credenciales al sondear.
+ async function localInstance(){
+   try{
+     const r=await fetch(loopback+'/servicio.json',{redirect:'error',signal:AbortSignal.timeout(450)});
+     const v=await r.json();
+     if(v.authoritative&&v.version===VERSION)return v.instance
+   }catch{}
+ }
  async function request(data){
    let r,body;
+   const opening=['create','join','resume'].includes(data.type);
+   const probe=opening&&invite.startsWith('https:')?localInstance():null;
    try{
      if(Date.now()>checkedUntil&&['join','create','resume','scores','startScore'].includes(data.type)){
        const info=await (await fetch(invite+'/servicio.json',{redirect:'error',signal:AbortSignal.timeout(10000)})).json();
@@ -21,12 +33,16 @@ function cliente(target=OFFICIAL){
          throw fault(409,'Actualiza el servidor de Q-Express. La versión instalada y la web no coinciden.');
        checkedUntil=Date.now()+60000
      }
-     r=await fetch(invite+'/sala',{method:'POST',redirect:'error',headers:{'content-type':'application/json'},
+     r=await fetch((opening?invite:route)+'/sala',{method:'POST',redirect:'error',headers:{'content-type':'application/json'},
         body:JSON.stringify(data),signal:AbortSignal.timeout(data.type==='sync'?9000:20000)});
      if(!r.headers.get('content-type')?.includes('application/json'))throw Error();
      body=await r.json()
    }catch(e){if(e.status===409)throw e;throw fault(503,'No se pudo conectar al PC anfitrión. Comprueba tu conexión y que el anfitrión tenga el servidor y Funnel activos.')}
    if(!r.ok)throw fault(r.status,body.error||'No se pudo conectar con la sala.');
+   if(opening){
+     route=body.instance&&probe&&body.instance===await probe?loopback:invite;
+     body.loopback=route===loopback
+   }
    return body
  }
  return {status,request}

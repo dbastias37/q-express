@@ -642,6 +642,39 @@
    }
    return {record,read}
  }
+ // En el canal directo cada muestra representa un paso de física (1/60 s).
+ // Reproducir el camino ya validado, sin proyectarlo más allá del último
+ // punto. El margen crece si falta una entrega y se reduce al estabilizarse.
+ function recorridoDirecto(t,p){
+   const points=[p];
+   let cursor=0,last=t,margin=2.5,arrival=t;
+   function append(now,steps){
+     if(now-arrival>15&&points.length===1)margin=2.5;
+     else if(points.length===1)margin=Math.min(5,margin+.5);
+     else margin=Math.max(2.5,margin-.035);
+     arrival=now;
+     for(const [x,y,z,yaw,pitch] of steps)points.push({x,y,z,yaw,pitch});
+     // Una pestaña suspendida no debe reproducir segundos de retraso.
+     if(points.length>16){points.splice(0,points.length-4);cursor=0}
+   }
+   function matches(p){
+     const q=points.at(-1);
+     return p.x===q.x&&p.z===q.z&&p.y===q.y&&p.yaw===q.yaw&&p.pitch===q.pitch
+   }
+   function read(now){
+     const dt=Math.max(0,now-last);last=now;
+     const buffered=points.length-1-cursor;
+     if(!buffered)return points[0];
+     const rate=now-arrival>4?1:clamp(1+(buffered-margin-1)*.065,.8,1.35);
+     cursor+=dt*rate;
+     while(cursor>=1&&points.length>1){points.shift();cursor--}
+     if(points.length===1){cursor=0;return points[0]}
+     const [a,b]=points,u=cursor;
+     return {x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:a.z+(b.z-a.z)*u,
+       pitch:a.pitch+(b.pitch-a.pitch)*u,yaw:a.yaw+giro(a.yaw,b.yaw)*u}
+   }
+   return {read,append,matches}
+ }
  function publico(O,sim){
    let people=new Map(),day=-1,walker=null;
    // La caja permanece en las manos del remitente hasta llegar a su ventanilla.
@@ -1095,12 +1128,24 @@
        if(first&&!locked)sim.restoreDoor(d)
      }
      if(!w){other=track=null;otherId='';return}
-     const id=s.day+'-'+w.id;
+     const id=s.day+'-'+s.attempt+'-'+w.id;
      if(otherId!==id){otherId=id;other={...w};track=null}
      if(network&&s.online?.[w.id]){
+       // La vista de inventario puede repetir el último punto del canal
+       // rápido. No insertar una parada artificial ni saltar al final.
+       if(track?.matches){
+         if(track.matches(w))return;
+         track=null
+       }
        track??=recorridoRemoto();
        if(track.record(O.frame,w))other={...w}
      }else track=null
+   }
+   function motion(steps){
+     const s=O.estado,w=s.players[1-s.i];
+     if(!other||!w||!s.online?.[w.id])return;
+     if(!track?.append)track=recorridoDirecto(O.frame,{...other});
+     track.append(O.frame,steps)
    }
    function draw(view,seconds){
      const s=O.estado;lamp(O,s);
@@ -1144,7 +1189,7 @@
      if(w){
      const target=track?track.read(O.frame):w;
      const dx=target.x-other.x,dz=target.z-other.z;
-     const snap=hypot(dx,dz)>2.4,alpha=snap?1:1-Math.exp(-dt*(track?38:17));
+     const snap=hypot(dx,dz)>2.4,alpha=snap||track?.append?1:1-Math.exp(-dt*(track?38:17));
      for(let k of ['x','y','z','pitch'])other[k]+=(target[k]-other[k])*alpha;
      other.yaw+=giro(other.yaw,target.yaw)*alpha;
      caminar(other,snap?0:dx*alpha,snap?0:dz*alpha,dt);
@@ -1236,6 +1281,6 @@
        sim.scene.emote={...own,eye,yaw,pitch}
      }
    }
-   return {sync,draw}
+   return {sync,draw,motion}
  }
 })();

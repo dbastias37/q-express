@@ -74,6 +74,16 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
    if(fn||s.seq!==seq||old!==s.phase||t-o.lastSave>3000)save(o);
    return result
  }
+ // El canal rápido sólo mueve al trabajador autenticado. No construye una
+ // vista ni avanza una segunda simulación por cada muestra de movimiento.
+ function move(o,i,b){
+   const s=o.game.state,t=now();
+   check(Array.isArray(b.steps)&&b.steps.length>0&&b.steps.length<=72,'Tramo inválido');
+   if(b.day!==s.day||b.attempt!==s.attempt||!['prep','live','close'].includes(s.phase))return false;
+   const m=mundo(index(s));
+   o.last[i]=t;
+   return mover(m.sim,o,i,b.steps,t,m.QX)
+ }
  function api(o,b){
    let t=now(),code=o.code,i;
    if(b.type==='create'){
@@ -124,6 +134,6 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
    view.online=o.last.map(last=>last>0&&t-last<4900);
    return {code,i,...start&&{token:o.tokens[i],session:o.sessions[i]},result,correct:!ok,view}
  }
- return {api,advance,init}
+ return {api,advance,init,move}
 }
 module.exports={motor,check};

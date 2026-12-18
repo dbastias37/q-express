@@ -72,7 +72,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  const desk=$('desk03'),ui=$('ui03'),critical=$('critical');
  QX.enlazarTerminal10?.(desk);
  const portal=QX.intranet21?.({state:()=>s,desk,send,esc,btn,render,config,station:()=>win?'pc'+win:'pc'});
- const connection=seat?seat.link(sim,receive):QX.conexion({sim,config,onView:receive,onDisconnect(v){netError=v;$('offline03').hidden=!v;clear()},onError(msg){warning=msg;open('offline')}});
+ const connection=seat?seat.link(sim,receive):QX.conexion({sim,config,onView:receive,onMotion:projections.motion,onDisconnect(v){netError=v;$('offline03').hidden=!v;clear()},onError(msg){warning=msg;open('offline')}});
  function beep(n=1,hz=900,volume=.035,len=.115,world=null,wave='sine',delay=0){
    if(muted)return;
    try{
@@ -1191,7 +1191,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  return {key,update,view,open,close,audioChanged,jornada,inicio,
   get creando(){return !!bandas?.creador},get enBandas(){return !!bandas?.active},
   capturarControl:button=>bandas?.capturePad(button),
-  get turn(){return s},get onlineRoom(){return !!connection.code},
+  get turn(){return s},get network(){return connection.network},get onlineRoom(){return !!connection.code},
   pause:v=>connection.pause(v),restart:kind=>connection.restart(kind),vote:v=>connection.vote(v),
   exitTitle(){if(s?.canCheckpoint)return exitMenu();connection.stop();QX.portada()},
   shop:send,icon:basic.icon,

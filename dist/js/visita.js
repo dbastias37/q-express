@@ -453,7 +453,7 @@
       if(!diag.hidden)diag.textContent=metrics.fps.toFixed(1)+' FPS   p95 '+metrics.p95.toFixed(1)+' ms\n'+
        (render.gl?'WebGL '+render.stats.version+'  '+canvas.width+' × '+canvas.height:'CPU '+render.stats.resolution.join(' × '))+'   '+render.stats.calls+' envíos\n'+
        'Cannon '+metrics.physics.toFixed(3)+' ms   60 Hz\n'+
-       'XYZ '+[a.x,a.y,a.z].map(x=>x.toFixed(2)).join('  ')+' m'
+       'XYZ '+[a.x,a.y,a.z].map(x=>x.toFixed(2)).join('  ')+' m'+(panel.network?'\n'+panel.network:'')
      }
     }
    }
