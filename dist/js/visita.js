@@ -178,7 +178,9 @@
      if(id==='canal'){stroke(0,.27,630,.09);for(let i=0;i<6;i++)stroke(.12+i*.091,.353,310+i*25,.073);stroke(.72,.265,943,.069)}
    }catch{}
  }
+ // El menú llama a clear() durante su creación y ya necesita la carga del lanzamiento.
  let gestures;
+ let carga=null;
  const basic=QX.paneles(O,sim,avisar,clear,()=>dirty=true,foley);
  const panel=mission?QX.misionUI({O,sim,avisar,clear,draw:()=>dirty=true,basic,config,words,coarse,params,foley,soundscape}):basic;
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
@@ -189,7 +191,6 @@
    el.innerHTML=panel.icon(off?'blind':'eye');el.title=off?'Mostrar controles (H)':'Ocultar controles (H)';el.setAttribute('aria-label',el.title);dirty=true
  };
  if(!mission)$('toggle').onclick=toggle;
- let carga=null;
  function pedido(){
    const s=mission&&O.estado;
    if(!s?.shift||s.practice||!['live','close'].includes(s.phase)||!O.hand||O.hand.kind==='M'||
