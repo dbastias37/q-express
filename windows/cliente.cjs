@@ -4,8 +4,12 @@ const {folder,destino,abrir}=require('./red.cjs');
 const {OFFICIAL,VERSION}=require('../tools/enlace.cjs');
 const config=path.join(folder,'destino.txt'),port=17724,home='http://127.0.0.1:'+port;
 const fault=(status,message)=>Object.assign(Error(message),{status});
-function cliente(target){
- const invite=destino(target);
+// Los launchers ya instalados pasan OFFICIAL si no hay destino.txt.
+// Las direcciones elegidas explícitamente (LAN u otro Funnel) se conservan.
+const hostPC='https://desktop-61br9o7.tailb95580.ts.net:8443';
+function cliente(target=OFFICIAL){
+ const selected=destino(target);
+ const invite=selected===OFFICIAL?hostPC:selected;
  const status=()=>({desktop:true,invite,version:VERSION});
  let checkedUntil=0;
  async function request(data){
@@ -13,7 +17,7 @@ function cliente(target){
    try{
      if(Date.now()>checkedUntil&&['join','create','resume','scores','startScore'].includes(data.type)){
        const info=await (await fetch(invite+'/servicio.json',{redirect:'error',signal:AbortSignal.timeout(10000)})).json();
-       if(info.version!==VERSION||!info.salas||info.desktop||invite===OFFICIAL&&!info.relay)
+       if(info.version!==VERSION||!info.salas||info.desktop||invite===hostPC&&!info.authoritative)
          throw fault(409,'Actualiza el servidor de Q-Express. La versión instalada y la web no coinciden.');
        checkedUntil=Date.now()+60000
      }
@@ -21,7 +25,7 @@ function cliente(target){
         body:JSON.stringify(data),signal:AbortSignal.timeout(data.type==='sync'?9000:20000)});
      if(!r.headers.get('content-type')?.includes('application/json'))throw Error();
      body=await r.json()
-   }catch(e){if(e.status===409)throw e;throw fault(503,'Servidor no disponible. Abre «Q-Express - Servidor» en Inicio para elegir otra dirección.')}
+   }catch(e){if(e.status===409)throw e;throw fault(503,'No se pudo conectar al PC anfitrión. Comprueba tu conexión y que el anfitrión tenga el servidor y Funnel activos.')}
    if(!r.ok)throw fault(r.status,body.error||'No se pudo conectar con la sala.');
    return body
  }
