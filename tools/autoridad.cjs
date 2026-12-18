@@ -109,7 +109,8 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
      ok=!(b.pause&&(b.overlay||o.heldAt!==null)&&(b.action||b.steps?.length))&&(b.day==null||b.day===current.day)&&(b.attempt==null||b.attempt===current.attempt)&&mover(m.sim,o,i,b.steps,t,m.QX);
      if(b.action){
        check(typeof b.id==='string'&&/^[\w.-]{1,80}$/.test(b.id)&&b.action.day===o.game.state.day,'Acción desactualizada');
-       if(ok)result=advance(o,t,at=>o.game.command(i,b.action,at,b.id));
+       const ref=b.action.op==='atrapar'&&o.frames?.[i].find(v=>v.id===b.action.frame);
+       if(ok)result=advance(o,t,at=>o.game.command(i,b.action,at,b.id,ref));
        else result={ok:false,msg:'Posición corregida. Acércate de nuevo.'}
      }
    }

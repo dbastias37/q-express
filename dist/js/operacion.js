@@ -324,7 +324,8 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
    return changed||version!==O.rev
  }
  function view(cam,yaw,pitch){
-   let [x,y,z]=cam,s=Math.sin(yaw),c=Math.cos(yaw),u=O.hand;
+   let [x,y,z]=cam,s=Math.sin(yaw),c=Math.cos(yaw);
+   const preview=O.preview,u=preview?.take||O.hand;
    const h=Math.sin(pitch),v=Math.cos(pitch),anchor=(d,up,side)=>[x-s*(d*v-up*h)+c*side,y+d*h+v*up,z-c*(d*v-up*h)-s*side];
    for(let item of sc.actores){item.hand=false;item.pitch=0}
    O.releasing=null;O.sampleView?.();
@@ -340,7 +341,16 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
    for(let q of boxes)if(q){
     if(q.place==='boca')pose(actors['c'+q.j],q.x,q.y,q.z,q.rot);
     if(q.release)placeFromHand(q);
-    let t=q.ticket,l=actors['e'+q.j];if(!t)continue;
+    if(preview?.q===q){
+      if(preview.put){
+        const v=actors['c'+q.j],p=preview.put;
+        pose(v,p.x,p.y,p.z,p.rot);
+        if(p.release)placeFromHand(p)
+      }
+      if(preview.take)actors['s'+q.j].visible=false
+    }
+    let t=preview?.q===q&&preview.paper||q.ticket,l=actors['e'+q.j];if(!t)continue;
+    if(t===preview?.paper)t.age=t.place==='bandeja'?54:Math.min(t.place==='pegando'?17:11,Math.max(0,O.frame-preview.at));
     l.size=1;
     let m=pc[t.printer];
     if(t.place==='bandeja'||t.place==='imprimiendo'){

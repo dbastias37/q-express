@@ -77,6 +77,18 @@ function servicio({dir=process.env.QX_DATA||path.join(__dirname,'partidas'),now=
    }
    const reply=dispatch(o,b);
    const result=frame(o,b,reply);
+   // Historial breve del emisor. Sólo guardar vuelos que realmente se
+   // mostraron a esta sesión, nunca una posición enviada por el cliente.
+   const i=reply.i;
+   o.frames??=[[],[]];
+   if(b.type!=='sync')o.frames[i]=[];
+   const list=o.frames[i],v=reply.view;
+   while(list.length&&(v.clock-list[0].clock>240||list.length>=8))list.shift();
+   if(result.frame){
+     const flights=v.boxes.filter(q=>q.flight&&!q.flight.hit&&!q.flight.bounce&&q.flight.owner!==i);
+     if(flights.length)list.push({id:result.frame,clock:v.clock,day:v.day,attempt:v.attempt,
+       flights:flights.map(q=>({code:q.id,flight:q.flight,live:o.game.state.box[q.id]?.flight}))})
+   }
    if(['create','join','resume'].includes(b.type)){
      result.motion=1;result.instance=instance;
      streams.get(o)?.[reply.i]?.terminate()

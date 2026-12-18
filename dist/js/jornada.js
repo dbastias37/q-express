@@ -784,6 +784,32 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      s.drawers=Object.fromEntries(sede().envios.map(w=>[w,{open:false,at:-1000}]));
    place(b,'piso'+b.id,a);log('apoyo',b.id);log('caida',b.id,tiro.estado(b));s.rev++
  }
+ // Un contacto sólo sirve para este objeto en este vuelo. Las referencias
+ // se descartan al soltar otra vez, cambiar de jornada o restaurar la sala.
+ const contacts=new WeakMap();
+ function receiveBox(b,p){
+   place(b,'mano'+p.id);log('tomar',b.id);log('atrapada',b.id,0,p.id);s.rev++
+ }
+ function lateCatch(b,p,ref,c){
+   const f=b?.flight;
+   if(!ref||!f||f.intento||f.caida||f.bounce||f.owner===p.id||
+      ref.day!==s.day||ref.attempt!==s.attempt||s.clock-ref.clock>240||s.clock<ref.clock)return false;
+   const seen=ref.flights.find(q=>q.code===b.id&&q.live===f)?.flight,at=contacts.get(f);
+   if(!seen||seen.start!==f.start||!at||at.id!==p.id||at.t<ref.clock||
+      !zona(p)||Math.hypot(at.x-p.x,at.z-p.z)>.95||Math.abs(p.y-f.base)>.2)return false;
+   // El tiempo local sólo puede acotar la ventana dentro del intervalo
+   // demostrado por el servidor. Se conserva la dificultad por estrés.
+   const elapsed=Number.isFinite(c.elapsed)?Math.max(0,c.elapsed):0;
+   const press=ref.clock+Math.min(s.clock-ref.clock,elapsed);
+   if(at.t<press||at.t-press>tiro.ventana(p)||!tiro.viene(seen,{...at,yaw:p.yaw}))return false;
+   const sameHit=at.hit&&at.hit===p.impacto;
+   if(!libre(sameHit?{...p,impacto:null}:p)||f.hit&&!sameHit)return false;
+   if(sameHit){
+     delete p.impacto;
+     s.events=s.events.filter(e=>e.id!==at.event)
+   }
+   receiveBox(b,p);return true
+ }
  function avanzarCaja(b,f,dx,dy,dz){
    if(!tiro.desplazar(sim,s,b,f,dx,dy,dz,sede().fondo))return caer(b,f);
    const [w,d,h]=QX.tamanos[b.size],R=Math.max(w,d)/2,H=h/2;
@@ -793,15 +819,20 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
      if(p.id===f.owner||Math.abs(p.y-base)>.2)continue;
      const dist=Math.hypot(p.x-f.x,p.z-f.z),alt=y-p.y;
      if(dist>R+.48||alt-H>1.78)continue;
-     if(f.intento?.id===p.id&&f.t>=f.intento.desde&&f.t<=f.intento.hasta&&alt>=.74&&alt<=1.67&&
-        libre(p)&&zona(p)&&tiro.viene(f,p)){
-       place(b,'mano'+p.id);log('tomar',b.id);log('atrapada',b.id,0,p.id);s.rev++;return
+     if(alt>=.74&&alt<=1.67&&libre(p)&&zona(p)&&tiro.viene(f,p)){
+       if(f.intento?.id===p.id&&f.t>=f.intento.desde&&f.t<=f.intento.hasta){
+         receiveBox(b,p);return
+       }
+       if(!f.intento&&!s.one)contacts.set(f,{id:p.id,t:f.t,x:p.x,y:p.y,z:p.z})
      }
      const cara=alt>=1.39;
      if(dist>R+(cara?.155:.235))continue;
      f.hit=true;f.vx*=-.19;f.vz*=-.19;f.vy=Math.min(.45,f.vy*.2);
      p.impacto={at:f.t,cara,hasta:f.t+(cara?1600:460)};
-     log('impacto',b.id,cara?1:0,p.id);s.rev++;return
+     log('impacto',b.id,cara?1:0,p.id);
+     const contact=contacts.get(f);
+     if(contact?.id===p.id){contact.hit=p.impacto;contact.event=s.seq}
+     s.rev++;return
    }
  }
  function moverCajas(){
@@ -1074,7 +1105,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(campaña()&&s.day===41&&config.version>=17)s.completed17=true;
    s.phase=!modern()&&s.day>=1&&rating()===5?'end':'balance';log(s.phase==='end'?'victoria':'balance')
  }
- function apply(i,c){
+ function apply(i,c,ref){
    check(s.players[i]&&Number.isInteger(i)&&c&&typeof c.op==='string','Acción desconocida');
    const p=s.players[i],other=s.players[1-i],{op,k,x,code}=c;
    const h=hand(i),paperIn=paper(i),b=Object.hasOwn(s.box,code)?s.box[code]:null,guide=b?.guide;
@@ -1117,6 +1148,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(['lanzar','atrapar','reforzar'].includes(op)){
      check(sim&&modern()&&!training&&!s.closed[i]&&['live','close'].includes(s.phase)&&!(frenzy&&morning())&&!power.off(s),'Espera a que la sucursal esté operativa');
      if(op==='atrapar'){
+       if(lateCatch(b,p,ref,c))return '';
        check(b?.flight&&libre(p)&&zona(p)&&tiro.viene(b.flight,p),'Mira la caja y libera las manos');
        check(!b.flight.intento,'Ya intentaste recibir esta caja');
        b.flight.intento={id:i,desde:s.clock,hasta:s.clock+tiro.ventana(p)};return ''
@@ -1540,7 +1572,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    }
    fail('Acción no disponible en misión')
  }
- function command(i,c,at=s.clock,id){
+ function command(i,c,at=s.clock,id,ref){
    if(c.op==='emote'){
      advance(at);
      return gestures.start(s,i,c,id)
@@ -1549,7 +1581,7 @@ function partida(config,{sim=null,state=null,speed=1,solo=false,one=false,practi
    if(id&&Object.hasOwn(s.seen,i+'-'+id))return s.seen[i+'-'+id];
    let res;
    advance(at,()=>{
-    try{let msg=apply(i,c);gestures.sample(s);s.rev++;res={ok:true,msg}}
+    try{let msg=apply(i,c,ref);gestures.sample(s);s.rev++;res={ok:true,msg}}
     catch(e){res={ok:false,msg:e.message}}
    });
    if(id&&s.phase!=='lost'&&(c.day==null||c.day===s.day))s.seen[i+'-'+id]=res;

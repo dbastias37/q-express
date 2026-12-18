@@ -69,7 +69,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
    if(!ok){store(key,data);if(!warning16){warning16=true;onError('No se pudo guardar entre sesiones. Conserva esta pestaña abierta.')}}
    if(ok&&(s.phase==='balance'||s.phase==='prep'&&!s.players[0].punched))persist(backup,data)
  }
- let latency=0,cache=null,serverInfo,channel=null,retryAt=0,enabled=false,previous=null;
+ let receivedAt=0,latency=0,cache=null,serverInfo,channel=null,retryAt=0,enabled=false,previous=null;
  // Una sola cola ordenada para pasos y acciones. Los pasos no esperan
  // la respuesta de la vista general y nunca modifican la caché de deltas.
  function openChannel(){
@@ -163,6 +163,7 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
      for(const k of v.removed||[])delete v.view[k]
    }
    if(!v.view)throw Error('Respuesta de sala incompleta.');
+   receivedAt=Date.now();
    cache=v.frame?{id:v.frame,snapshot:JSON.parse(JSON.stringify(v.view))}:null
    return v
  }
@@ -291,9 +292,10 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
       show(local.view(player));if(c.op!=='emote')saveLocal();return result
     }
     return new Promise(resolve=>{
+      if(c.op==='atrapar'&&cache)c={...c,frame:cache.id,elapsed:Math.max(0,Date.now()-receivedAt)};
       const item={action:{...c,day:view.day,attempt:view.attempt},id:auth.session+'-'+(++seq),resolve};
       pending.push(item);
-      if(c.op==='lanzar'||c.op==='atrapar')expedite(item);
+      if(['lanzar','atrapar','door','furgon','pack','take','put','drop','stick','peel','attach16','power','emote','reforzar','estibar','desestibar','handoff','paperUp','paperDown','returnPaper'].includes(c.op))expedite(item);
       sync()
     })
   },

@@ -90,6 +90,15 @@ QX.simular=function(scene,porche=false){
    })
  }
  function drive(d){
+   // Anticipar sólo el primer tramo con las mismas hojas sólidas. Hasta
+   // confirmar, la abertura de una puerta cerrada no permite el paso.
+   if(d.preview==null||d.open===d.preview)return driveLeaf(d);
+   const original=d.open;
+   d.open=d.preview;
+   try{return driveLeaf(d,d.preview?Math.max(.12,d.t):Math.min(.88,d.t))}
+   finally{d.open=original}
+ }
+ function driveLeaf(d,limit){
    d.blocked=false;
    if(d.t===0){
      d.reversing=d.reopening=false;
@@ -108,7 +117,7 @@ QX.simular=function(scene,porche=false){
      if(d.t===1)d.reopening=inSweep(d,d.swing);
      d.blocked=!!d.reopening
    }
-   const target=Number(d.open?!d.reversing:d.reopening);
+   const target=d.reopening?1:d.reversing?0:limit??Number(d.open);
    if(d.t===target)return false;
    const next=d.t+Math.sign(target-d.t)*Math.min(Math.abs(target-d.t),dt/(d.id==='personal'?.63:.78));
    if(placeDoor(d,next))return true;

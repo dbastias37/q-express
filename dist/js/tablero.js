@@ -397,7 +397,13 @@ QX.cajaElectrica=(O,sim)=>{
        const a={door:{},pitch,size,radius:1.1};
        O.pose(a,m.x+c*x+h*z,m.y+y,m.z-h*x+c*z,m.rot+rot);models[key].copies.push(a);return a
      };
-     const b=power?.boards[k],local=ui.index===k,live=E.off(s),latched=b?.latched;
+     const local=ui.index===k,live=E.off(s),pending=local&&ui.pending;
+     let b=power?.boards[k];
+     const latched=b?.latched;
+     if(b&&pending&&pending.kind!=='pull'){
+       b={...b,slots:b.slots.slice()};
+       b.slots[pending.at]=pending.kind==='place'?pending.id:null
+     }
      const whileStarting=E.boot(s)&&now-power.restored<2000*s.speed;
      const viewing=local||b?.user!=null||whileStarting&&doors[k]>.1;
      const delta=sim.reducirMovimiento?1:dt/.59;
@@ -417,7 +423,7 @@ QX.cajaElectrica=(O,sim)=>{
      const ready=E.valid(power,b2);
      const sync=latched||b.pulled!=null;
      const pulling=local&&ui.motion?.kind==='pull'&&ui.frame-ui.motion.start>100;
-     const down=sync||pulling;
+     const down=sync||pulling||pending?.kind==='pull';
      levers[k]=clamp(levers[k]+(down?1:-1)*dt/.23);
      const angle=1.91*smooth(levers[k]);
      const gestureNow=local?gesture(ui,ui.frame,angle):null;

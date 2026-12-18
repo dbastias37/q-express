@@ -891,7 +891,11 @@
      a.recibo13.visible=false;
      const giving=handOff?.i===s.i&&handTime<1&&!me.receipt&&!me.label16;
      if(!giving)desde=null;
-     if(me.label16)sujetarPapel(relative(.22,-.20,-.5),yaw,pitch-.24,true);
+     if(me.label16){
+       const q=O.preview?.label,u=q?clamp((O.frame-O.preview.at)/16):0;
+       const pos=relative(.22,-.20,-.5);
+       sujetarPapel(q?mix(pos,[q.x,q.y+q.h+.01,q.z],u):pos,yaw,pitch-.24,u<.25)
+     }
      else if(me.receipt)sujetarPapel(relative(.159,-.103,-.47),yaw,pitch+.165,true);
      else if(giving&&!O.hand&&!O.paper&&!O.releasing&&!me.bundle&&!me.life?.held){
        a.primera1.entrega22=true;
@@ -936,7 +940,7 @@
    pose(actors.camion,0,0,-16*(1-ease(clamp((t-open)/(dur-open)))));actors.camion.visible=t>=open;
    const yard=QX.patio,offset=actors.camion.tz,visible=actors.camion.visible;
    const elapsed=o.frame-(o.patioFrame??o.frame);o.patioFrame=o.frame;
-   const target=up&&s.doors.furgon?1:0;
+   const target=up&&(o.preview?.truck??s.doors.furgon)?1:0;
    o.patioOpen=(o.patioOpen||0)+Math.sign(target-(o.patioOpen||0))*Math.min(Math.abs(target-(o.patioOpen||0)),Math.max(0,elapsed)/38);
    for(const d of [-1,1]){
      const v=actors['portacarga'+d];pose(v,yard.x+1.138*d,yard.deck,yard.rear+offset,d*o.patioOpen*2.61);v.visible=visible
@@ -1031,7 +1035,8 @@
      for(const t of tickets){
        if(t.place==='imprimiendo')t.age=54*clamp(1-(t.until-machineTime)/(rules.impresionS*1000));
        if(t.place==='pegando')t.age=17*clamp(1-(t.until-now)/(rules.adhesionS*1000));
-       if(t.place==='mano'&&t.source)t.age=clamp(O.frame-t.source.at,0,11)
+       if(t.place==='mano'&&t.source)t.age=clamp(O.frame-t.source.at,0,11);
+       if(t.place==='pegando'&&t.previewAt!=null)t.age=Math.max(t.age,clamp(O.frame-t.previewAt,0,17))
      }
    };
    // El lanzamiento local sólo toma prestada la malla. La caja lógica
@@ -1118,11 +1123,118 @@
        glove.pitch=g.pitch+(pitch-.42-g.pitch)*t;glove.hand=true
      }
    }
+   // El dibujo provisional nunca crea cuerpos ni transfiere el inventario.
+   // La próxima vista confirmada conserva la fase de la animación.
+   function clearPreview(){
+     if(O.preview?.door)delete O.preview.door.preview;
+     O.preview=null
+   }
+   function preview(c){
+     const s=O.estado,{op,k,x,code}=c;
+     if(!s||O.preview||shot)return;
+     if(op==='emote')return gestures.preview(s,c.kind);
+     const i=s.i,me=s.players[i],at=O.frame,p={at},h=O.hand;
+     const q=O.boxes.find(v=>v&&v.code===(op==='paperDown'?O.paper?.q?.code:code));
+     if(op==='door'){
+       const door=sim.scene.puertas.find(d=>d.id===k);
+       if(!door||s.locked&&QX.puertaPublica(k))return;
+       p.door=door;door.preview=!!x
+     }else if(op==='furgon'&&s.truck==='listo')p.truck=!!x;
+     else if(op==='atrapar'&&!h&&q?.flight)p.catch=q;
+     else if(op==='pack'||op==='reforzar'){
+       const drawer=s.drawers?.[k];if(!drawer)return;
+       const row=s.list.find(r=>r.code===code&&r.win===k);
+       const pack=row?.pack&&{...row.pack,pours:[...row.pack.pours]};
+       const players=s.players.slice(),player=players[i]={...me};
+       const drawers={...s.drawers,[k]:{...drawer}};
+       const copy={...s,players,drawers};
+       const check=ok=>{if(!ok)throw Error('Paso no disponible')};
+       if(op==='reforzar'){
+         if(drawer.open){p.tape=true}
+         else drawers[k]={open:true,at:s.clock}
+       }else{
+         try{
+           QX.embalaje.command({s:copy,b:pack&&{id:code,loc:'turno',pack},p:player,w:k,x,
+             near:()=>{},free:()=>check(!h&&!O.paper),check,log:()=>{},active:s.list})
+         }catch{return}
+       }
+       p.pack={drawers,players,list:pack?s.list.map(r=>r===row?{...r,pack}:r):s.list};
+       p.work={k,x,code,clock:s.clock}
+     }else if(op==='attach16'&&q&&me.label16===code)p.label=q;
+     else if((op==='take'||op==='handoff'&&k==='box')&&!h&&q&&!q.flight){
+       const grab=O.origin(a['c'+q.j]);
+       p.q=q;p.take={...q,grab,from:grab.point,holdStart:at}
+     }else if(op==='desestibar'&&!h&&s.cargo?.some(b=>b.id===code))p.reach=true;
+     else if(h&&['put','drop','estibar'].includes(op)){
+       let target=station[k];
+       if(op==='drop'){
+         const base=s.boxes.find(b=>b.id===code&&b.floor);
+         if(base)target={...base.floor,y:base.floor.y+QX.tamanos[base.size][2]};
+         else if(QX.tiro.apoyo(sim,s,h,c.px,c.pz,sim.player.y,QX.local.fondo))
+           target={x:c.px,y:sim.player.y,z:c.pz}
+         else return
+       }
+       if(op==='estibar'){
+         const m=QX.patio.slots[k];if(!m)return;
+         target={...m,y:Math.max(m.y,...s.cargo.filter(b=>b.k===k).map(b=>b.y+QX.tamanos[b.size][2]))}
+       }
+       if(!target||op==='put'&&s.boxes.some(b=>b.loc===k))return;
+       const release={...O.origin(a['c'+h.j]),frames:12,local:true};
+       p.q=h;p.put={...h,x:target.x,y:target.y,z:target.z,rot:target.rot||0,release};p.release=release
+     }else if(q?.ticket&&['stick','peel','paperUp','returnPaper','paperDown'].includes(op)){
+       const source=O.origin(a['e'+q.j]);
+       const place=op==='stick'?'pegando':op==='returnPaper'?'bandeja':op==='paperDown'?'suelta':'mano';
+       p.q=q;p.paper={...q.ticket,source,from:source.point,place,returning:place==='bandeja'||place==='suelta'};
+       if(place==='suelta')Object.assign(p.paper,{land:{...station[k],rot:station[k].rot||0},alt:0,start:1})
+     }else return;
+     O.preview=p;O.dirty();
+     return ok=>{
+       if(O.preview!==p)return;
+       clearPreview();
+       if(ok){
+         if(p.catch)waitingCatch=p;
+         if(p.take&&O.hand===q)Object.assign(q,{grab:p.take.grab,from:p.take.from,holdStart:at});
+         if(p.put&&h.release)h.release=p.release;
+         if(p.paper&&q.ticket?.place===p.paper.place)
+           Object.assign(q.ticket,{source:p.paper.source,from:p.paper.from,previewAt:at});
+         if(p.work)workTime={...p.work,until:at+90,drawerAt:O.estado.drawers?.[p.work.k]?.at,
+           pours:O.estado.list.find(r=>r.code===p.work.code)?.pack?.pours.length}
+       }
+       O.dirty()
+     }
+   }
+   let workTime,waitingCatch;
+   function packingView(s){
+     if(O.preview?.pack){
+       const {players,drawers,list}=O.preview.pack,{k,code}=O.preview.work;
+       return {...s,players:s.players.map((p,i)=>i===s.i?players[i]:p),drawers:{...s.drawers,[k]:drawers[k]},
+         list:s.list.map(r=>r.code===code?list.find(row=>row.code===code)||r:r)}
+     }
+     if(!workTime||O.frame>workTime.until)return s;
+     const {x,k,code,clock}=workTime,d=s.drawers?.[k];
+     if(!d)return s;
+     const v={...s};
+     if(['open','shut','box','foam','tape'].includes(x)&&d.at===workTime.drawerAt&&d.at>=clock)
+       v.drawers={...s.drawers,[k]:{...d,at:clock}};
+     const key=({place:'placedAt',drop:'dropAt',fold:'foldAt',seal:'tapeAt'})[x];
+     if(key||x==='pour')v.list=s.list.map(r=>{
+       if(r.code!==code||!r.pack)return r;
+       const pack={...r.pack};
+       if(key&&pack[key]!=null)pack[key]=clock;
+       if(x==='pour'&&pack.pours.length&&pack.pours.length===workTime.pours)pack.pours=[...pack.pours.slice(0,-1),clock];
+       return {...r,pack}
+     });
+     return v
+   }
    function sync(s,network=false){
      opening?.stop();
      const old=O.estado,newRound=!old||old.day!==s.day||old.attempt!==s.attempt||
        old.lot!==s.lot||old.practice!==s.practice||s.clock<old.clock;
      const reset=newRound||old.i!==s.i;
+     if(reset||O.preview&&(!network||!['live','close','prep'].includes(s.phase)||
+        O.preview.door&&s.locked&&QX.puertaPublica(O.preview.door.id))){
+       clearPreview();workTime=waitingCatch=null
+     }
      reconcile(s,reset);
      gestures.sync(s,reset);
      clock.sync(s,reset||QX.energia?.off(old)!==QX.energia?.off(s));
@@ -1335,7 +1447,22 @@
        v.pitch=turn*.56;v.roll=.32*sin(turn)
      }
      if(shot)drawShot(s,view);
-     const u=O.anticipando?null:O.hand||O.releasing;
+     if(waitingCatch){
+       const f=waitingCatch.catch.flight;
+       if(O.hand||!f||f.hit||f.bounce||f.intento?.id!==s.i||f.intento.hasta<O.visualMs)waitingCatch=null
+     }
+     const pending=O.preview||waitingCatch;
+     const u=O.anticipando?null:pending?.take||(pending?.put?O.releasing:O.hand||O.releasing);
+     if(pending?.catch||pending?.reach||pending?.tape){
+       const [eye,yaw,pitch]=view||[sim.camera(),sim.player.yaw,sim.player.pitch];
+       const reach=clamp((O.frame-pending.at)/8),depth=.42+.27*reach;
+       for(const d of pending.tape?[1]:[-1,1]){
+         const glove=a['primera'+d],side=d*.26;
+         pose(glove,eye[0]+side*cos(yaw)-depth*sin(yaw),eye[1]-.64+.39*reach+.26*sin(pitch),
+           eye[2]-side*sin(yaw)-depth*cos(yaw),yaw+d*.12);
+         glove.hand=true;glove.pitch=pitch
+       }
+     }
      if(u&&!s.players[s.i].plan&&!O.paper){
        const v=a['c'+u.j],c=v.cos,h=v.sin,cv=cos(v.pitch),sv=sin(v.pitch);
        const bounce=O.hand ? .008*sin(sim.player.phase*2)*sim.player.gait : 0;
@@ -1359,7 +1486,7 @@
          glove.pitch=v.pitch+(pitch-v.pitch)*back;glove.hand=v.hand
        }
      }
-     packing?.draw(s,...(view||[sim.camera(),sim.player.yaw,sim.player.pitch]));
+     packing?.draw(packingView(s),...(view||[sim.camera(),sim.player.yaw,sim.player.pitch]));
      equipment?.draw(s,dt);
      const own=gestures.pose(s.i);
      if(own&&!O.ocultarGesto&&!u&&!O.paper&&!a.primera1.visible&&!a['primera-1'].visible){
@@ -1367,6 +1494,6 @@
        sim.scene.emote={...own,eye,yaw,pitch}
      }
    }
-   return {sync,draw,motion,release}
+   return {sync,draw,motion,release,preview}
  }
 })();

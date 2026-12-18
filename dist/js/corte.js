@@ -131,7 +131,7 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  }
  function notice(text,ms=1800){ui.notice=text;ui.until=ui.frame+ms}
  function reset(){
-   ui.motion=null;ui.held=null;ui.warn=null;ui.pick=0;ui.cursor=0;ui.row=0;ui.until=0;
+   ui.pending=null;ui.motion=null;ui.held=null;ui.warn=null;ui.pick=0;ui.cursor=0;ui.row=0;ui.until=0;
    generation++;ui.slide=ui.meter=null;dip.hidden=true;
    pc=film=exit=null;loading=pressed=false;clear()
  }
@@ -294,17 +294,18 @@ QX.corteUI=({sim,O,send,clear,beep,fx,hud,seat,close,mode,coarse})=>{
  async function finish(m){
    const pending=generation;
    if(m.kind==='pull'){
+     ui.pending=m;
      const r=await trigger('pull');
      if(pending!==generation)return;
-     pressed=false;
+     ui.pending=null;pressed=false;
      if(ui.index>=0&&r&&!r.ok)notice(r.msg,2200);
      return
    }
    if(m.kind!=='place'&&m.kind!=='remove')return;
-   loading=true;
+   ui.pending=m;loading=true;
    const r=await trigger(m.kind,{id:m.id,at:m.at});
    if(pending!==generation)return;
-   loading=false;
+   ui.pending=null;loading=false;
    if(ui.index<0||!r?.ok)return;
    const b=board(),n=b.slots.indexOf(null);
    if(n===-1){

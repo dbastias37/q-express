@@ -779,7 +779,9 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
    if(busy||netError)return;busy=true;
    let result;
    const cancel=c.op==='lanzar'&&connection.code?projections.release(c):null;
+   const finish=connection.code?projections.preview(c):null;
    try{result=await connection.command(c)}finally{
+     finish?.(!!result?.ok);
      if(!result?.ok)cancel?.();
      busy=false
    }
@@ -1201,7 +1203,9 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
   shop:send,icon:basic.icon,
   get canEmote(){return !!s&&!busy&&!talk&&!zoom&&!enCierre&&['prep','live','close'].includes(s.phase)},
   async emote(kind){
+    const finish=connection.code?projections.preview({op:'emote',kind}):null;
     const result=await connection.command({op:'emote',kind});
+    finish?.(!!result?.ok);
     if(!result?.ok&&result?.msg)avisar(result.msg)
   },
   scene:v=>{
