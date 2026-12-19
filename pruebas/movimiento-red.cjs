@@ -30,7 +30,8 @@ async function sockets(){
      addEventListener(){},removeEventListener(){},setTimeout,clearTimeout,setInterval,clearInterval,
      fetch:(url,opt)=>{user.http++;return fetch(origin+'/'+url,opt)}});
    user.replies=0;
-   user.client=QX.conexion({sim:{player:user.player},onView(v){user.view=v;user.views++},
+   user.sim={player:user.player};
+   user.client=QX.conexion({sim:user.sim,onView(v){user.view=v;user.views++},
      onMotion(steps){user.received.push(...steps)},onError:e=>user.errors.push(e),onDisconnect:e=>user.errors.push(e)});
    clients.push(user);return user
  }
@@ -84,6 +85,15 @@ async function sockets(){
    Object.assign(s.players[0],{x:6.4,z:10,y:0,yaw:0,pitch:.15});
    Object.assign(a.player,s.players[0]);
    await until(()=>a.view.boxes.some(v=>v.uid===parcel.uid&&v.loc==='mano0'));
+   const energy=s.players[0].life.energy;
+   a.sim.cargaTiro=.65;
+   await until(()=>b.view.cargaRival===.65);
+   assert.equal(a.view.cargaRival,undefined);
+   assert.equal(parcel.loc,'mano0');assert.equal(s.players[0].life.energy,energy);
+   a.sim.cargaTiro=1.2;
+   await until(()=>b.view.cargaRival===undefined);
+   a.sim.cargaTiro=0;
+   console.log('OK · Carga visual por WebSocket sin gasto, sin cambio de dueño y sin aceptar valores fuera de rango');
    held.length=0;
    a.ws.emit=function(kind,...args){
      if(kind==='message'&&JSON.parse(args[0]).status){held.push(args);return true}

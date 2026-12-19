@@ -181,6 +181,10 @@
  // El menú llama a clear() durante su creación y ya necesita la carga del lanzamiento.
  let gestures;
  let carga=null;
+ const medidor=$('fuerzaTiro');
+ function cancelarCarga(){
+   carga=null;sim.cargaTiro=0;medidor.hidden=true
+ }
  const basic=QX.paneles(O,sim,avisar,clear,()=>dirty=true,foley);
  const panel=mission?QX.misionUI({O,sim,avisar,clear,draw:()=>dirty=true,basic,config,words,coarse,params,foley,soundscape}):basic;
  const shop=QX.compras({sim,O,panel,mission,params,avisar,clear,foley,dirty:()=>dirty=true,coarse});
@@ -199,6 +203,24 @@
    return s.boxes.find(b=>b.loc==='mano'+s.i&&b.kind!=='M')
  }
  const fuerza=ms=>Math.min(1,Math.max(0,(ms-QX.tiro.toque)/(QX.tiro.carga-QX.tiro.toque)));
+ function mostrarCarga(){
+   if(!carga)return;
+   if(panel.active||shop.active||sim.paused()||QX.manual?.active||pedido()?.uid!==carga.uid){
+     cancelarCarga();return
+   }
+   const ms=performance.now()-carga.inicio;
+   if(ms<QX.tiro.toque)return;
+   // La barra y la caja comparten la fracción real del tiro. Reservar el
+   // verde y el 100 % para el instante en que se alcanza la fuerza máxima.
+   const f=sim.cargaTiro=fuerza(ms),porcentaje=Math.floor(100*f);
+   medidor.hidden=false;
+   medidor.querySelector('b').style.transform='scaleX('+f+')';
+   if(carga.porcentaje!==porcentaje){
+     carga.porcentaje=porcentaje;
+     medidor.querySelector('strong').textContent=porcentaje+' %';
+     medidor.setAttribute('aria-valuenow',porcentaje)
+   }
+ }
  function preparar(source,shift){
    if(carga||shift||key.has('ShiftLeft')||key.has('ShiftRight')||panel.active||shop.active)return false;
    const b=pedido();if(!b)return false;
@@ -206,7 +228,7 @@
  }
  function soltar(source,cancelar=false){
    if(carga?.source!==source)return;
-   const {inicio,uid,accion}=carga;carga=null;
+   const {inicio,uid,accion}=carga;cancelarCarga();
    if(cancelar||panel.active||shop.active||sim.paused()||QX.manual?.active)return;
    const b=pedido(),ms=performance.now()-inicio;
    if(O.hand?.uid!==uid)return;
@@ -217,16 +239,13 @@
    shop.display();if(panel.active||shop.active)return;
    let action=focused();
    const b=pedido();
-   if(carga&&carga.uid!==b?.uid)carga=null;
    if(b){
      const T=QX.tiro,s=O.estado,p=s.players[s.i];
      const estado=(b.fragil?'FRÁGIL · ':'')+T.estado(b)+' %';
      const aviso=T.cansado(p)?'Agarre débil · Descansa':T.estado(b)<=T.umbral&&!b.refuerzo?'Busca cinta en Envíos':'Mantén E para lanzar';
-     const ms=carga?performance.now()-carga.inicio:0;
-     if(ms>=T.toque){
-       const f=fuerza(ms);
-       action={label:'Fuerza '+Math.round(100*f)+' % · '+QX.kg(b.g),
-         detail:'Suelta E · −'+T.costo(f).toFixed(1).replace('.',',')+' de energía'}
+     if(!medidor.hidden){
+       action={label:'Suelta para lanzar',
+         detail:'−'+T.costo(sim.cargaTiro).toFixed(1).replace('.',',')+' de energía'}
      }else if(!action)action={label:b.id+' · '+estado,detail:aviso};
    }
    const label=action?.label,signature=label+'|'+action?.detail;
@@ -250,7 +269,7 @@
  }
  function show(on){active=on;help.hidden=mission||active;dirty=true}
  function releaseStick(){joy.x=joy.y=0;joy.id=-1;$('stick').style.transform=''}
- function clear(){carga=null;pouring=null;key.clear();drag=false;releaseStick()}
+ function clear(){cancelarCarga();pouring=null;key.clear();drag=false;releaseStick()}
  function loseFocus(){gestures?.close();clear()}
  function look(dx,dy){
    if(sim.paused()||gestures?.active||!Number.isFinite(dx+dy)||shop.active||panel.active)return;
@@ -441,7 +460,7 @@
     if((dirty||animated||measure||!diag.hidden)&&due(t,rate)){
      if(prev&&t-prev<1000)delta.push(t-prev);
      prev=t;total++;
-     paint();display();dirty=false;
+     mostrarCarga();paint();display();dirty=false;
      if(!render.gl&&!measure&&diag.hidden){clearTimeout(pending);pending=setTimeout(()=>paint(true),275)}
      times.push(QBitsPhysics.metrics().stepMs||0);
      if(delta.length>180)delta.shift();if(times.length>180)times.shift()

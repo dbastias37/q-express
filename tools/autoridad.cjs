@@ -130,6 +130,16 @@ function motor({config,sim,secret,now,save,mundo=()=>({sim,QX})}){
      o.epoch=t-s.clock/s.speed;o.credit=[.5,.5];o.lastMove=[t,t];save(o)
    }
    const view=o.game.view(i);
+   // Pose transitoria para la otra cámara. No se guarda en la partida,
+   // no concede fuerza y caduca aunque el cliente deje de responder.
+   o.cargas??=[null,null];
+   const playing=['live','close'].includes(s.phase);
+   const charge=!start&&ok&&playing&&!paused&&!b.action&&Number.isFinite(b.cargaTiro)&&b.cargaTiro>0&&b.cargaTiro<=1;
+   const box=charge&&view.boxes.find(q=>q.loc==='mano'+i&&q.kind!=='M');
+   o.cargas[i]=box?{uid:box.uid,day:s.day,attempt:s.attempt,value:b.cargaTiro,until:t+650}:null;
+   const other=o.cargas[1-i];
+   if(playing&&other&&other.until>t&&other.day===s.day&&other.attempt===s.attempt&&
+     view.boxes.some(q=>q.loc==='mano'+(1-i)&&q.uid===other.uid))view.cargaRival=other.value;
    view.pausedTogether=o.heldAt!==null;
    view.restartRequested=o.breaks[1-i]>t&&o.votes[1-i];
    view.online=o.last.map(last=>last>0&&t-last<4900);

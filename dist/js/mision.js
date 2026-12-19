@@ -778,7 +778,7 @@ QX.misionUI=function({O,sim,avisar,clear,draw,basic,config,words,coarse,params,f
  async function send(c,then){
    if(busy||netError)return;busy=true;
    let result;
-   const cancel=c.op==='lanzar'&&connection.code?projections.release(c):null;
+   const cancel=c.op==='lanzar'?projections.release(c):null;
    const finish=connection.code?projections.preview(c):null;
    try{result=await connection.command(c)}finally{
      finish?.(!!result?.ok);

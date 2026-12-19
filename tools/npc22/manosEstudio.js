@@ -181,6 +181,14 @@ export function apoyar21(rig,a,d,body=null){
  g.position.set(...a.pos);g.rotation.set(a.pitch,a.yaw,a.roll,'YXZ');
  const dir=a.tipo==='pala'?[1,.015,.41]:a.tipo==='cinta'?[.22,.1,1]:[.19,.25,1];
  const pose=embalaje21({...a,brazo:dir});
+ // Apertura de los cuatro dedos de la cancha. Cada muestra parte del
+ // molde de la caja, sin acumular desplazamientos ni alterar el pulgar.
+ if(a.apertura)for(let d=0;d<4;d++)for(let j=1;j<=3;j++){
+   const pt=pose.digits[d][j];
+   pt[1]+=(1.5-d)*j*.52*a.apertura;
+   pt[0]+=.65*j*a.apertura
+ }
+ body=a.codo||body;
  const compact=a.tipo!=='caja';
  rig.cuff.corto(compact||!body);
  if(body&&!compact){

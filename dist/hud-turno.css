@@ -1,3 +1,28 @@
+/* Medidor de la cancha. Cada cámara conserva su propio porcentaje. */
+#fuerzaTiro{
+  position:absolute;left:50%;bottom:33%;transform:translateX(-50%);z-index:3;
+  width:min(calc(180px * var(--hud-action,1)),55vw);
+  text-align:center;pointer-events:none;color:#fff;
+  font:700 calc(1.6rem * var(--hud-action,1))/1 QXCond,Plex,sans-serif;
+  text-shadow:0 1px 4px #002b33,1px 1px #002b33
+}
+#fuerzaTiro strong{font-weight:700}
+#fuerzaTiro>div{height:12px;border-radius:6px;background:#092733e0;border:2px solid #092733;overflow:hidden;margin-top:4px}
+#fuerzaTiro b{display:block;transform-origin:left;height:100%;background:#ffbd38}
+#fuerzaTiro[aria-valuenow="100"] b{background:#69edab}
+body.mission #game #hud #fuerzaTiro:not([hidden])~#use{
+  bottom:auto;top:calc(67% + 8px);max-width:min(92vw,430px);touch-action:none;padding:4px 8px
+}
+body.mission #game #hud #fuerzaTiro:not([hidden])~#use span{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .45em}
+body.mission #game #hud #fuerzaTiro:not([hidden])~#use small{white-space:nowrap}
+@media(max-height:510px){
+  #fuerzaTiro{bottom:34%;font-size:1.35rem}
+  body.mission #game #hud #fuerzaTiro:not([hidden])~#use{top:calc(66% + 6px);max-width:min(64vw,430px)}
+}
+@media(orientation:portrait){
+  #fuerzaTiro{bottom:38%}
+  body.mission #game #hud #fuerzaTiro:not([hidden])~#use{top:calc(62% + 6px)}
+}
 /* Indicadores de jornada. Conservan el espacio de los controles de misión. */
 @font-face{font-family:QXRapida;src:url(font/fast.woff);font-weight:700;font-display:swap}
 @font-face{font-family:QXCond;src:url(font/display.woff);font-weight:700;font-display:swap}

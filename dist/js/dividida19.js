@@ -69,7 +69,11 @@
      if((views[0].scene??0)!==qx.local.i){
        moving=true;onMove(views[0].scene??0);return
      }
-     for(const seat of seats)seat.receive(views[seat.i])
+     for(const seat of seats){
+       const charge=seats[1-seat.i].sim.cargaTiro;
+       if(charge)views[seat.i].cargaRival=charge;
+       seat.receive(views[seat.i])
+     }
    }
    function command(i,c){
      if(moving||paused)return {ok:false,msg:'Partida en pausa'};

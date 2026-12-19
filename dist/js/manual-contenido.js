@@ -42,7 +42,7 @@ QX.capitulosManual=function(){
   ],'Abre Pausa con [F1], Start o el botón en pantalla. En línea la jornada continúa. Para reiniciar, los dos deben pulsar OK.')],
  ['En equipo','Pases y cuidado de cajas',
   hoja('Lanzar y recibir',foto('retiro',2,'Apunta al pecho de tu compañero'),[
-    'Con la caja en **ambas manos**, apunta, mantén [E] para cargar fuerza y suelta para lanzar. Un toque corto conserva la acción habitual.',
+    'Apunta con la caja en **ambas manos**. Mantén [E] para cargar y suelta para lanzar. La barra amarilla se vuelve **verde al 100 %**. Un toque corto conserva la acción habitual.',
     'Las cajas pesadas llegan menos lejos. Cada lanzamiento consume de **0,4 a 2 puntos de energía** según la fuerza. En espacios cortos pásala de mano en mano.',
     'Para recibir, deja las manos libres, mira la caja y pulsa [E] justo antes de que llegue. Si fallas, puede golpearte. Un golpe en la cara te aturde.'
   ],'El estrés acorta el tiempo para atrapar. Si además te queda poca energía, la caja puede resbalarse al caminar. Descansa antes de seguir.'),

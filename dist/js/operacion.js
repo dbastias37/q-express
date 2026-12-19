@@ -332,7 +332,10 @@ QX.operar=function(sim,avisar=()=>{},efecto=()=>{},mission=false){
    if(u){
      const w=smooth(progress(u.holdStart,15));
      const leftBusy=mission?O.estado?.boardOwner!=null&&O.estado.boardOwner===O.estado.i:lista.taken;
-     const dest=anchor(.672+u.d*.28,-.244-u.h*.45,leftBusy?.247:.184);
+     // La cancha amplía el paquete un 6,8 % y baja su borde al cargar.
+     // Acercar la malla real al ojo mantiene los guantes y la guía pegados.
+     const pull=u===O.hand&&!O.anticipando?(sim.cargaTiro||0):0;
+     const dest=anchor((.672+u.d*.28)/(1+.068*pull),-.244-u.h*.45-.025*pull,leftBusy?.247:.184-.05*pull);
      [u.x,u.y,u.z]=dest.map((a,i)=>lerp(u.from[i],a,w));
      const held=actors['c'+u.j];
      pose(held,u.x,u.y,u.z,lerpYaw(u.grab?.yaw??yaw-.118,yaw-.118,w));

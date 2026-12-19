@@ -40,8 +40,8 @@ function prediccion(stride,owner,delay){
    if(n===stride*2)sync(old);
    draw();
    assert(v.visible&&v.tz<prev,'Discontinuidad antes de confirmar '+n+' '+v.tz+' '+prev);
-   if(n<=8)assert(O.actors.primera1.visible&&O.actors['primera-1'].visible);
-   if(n>=14)assert(!O.actors.primera1.visible&&!O.actors['primera-1'].visible);
+   if(n<.31*60)assert(O.actors.primera1.visible&&O.actors['primera-1'].visible);
+   else assert(!O.actors.primera1.visible&&!O.actors['primera-1'].visible);
    prev=v.tz
  }
  ok(g.command(owner,c,s.clock,'tiro'));
@@ -61,6 +61,73 @@ function prediccion(stride,owner,delay){
 }
 for(const stride of [1,2])for(const owner of [0,1])prediccion(stride,owner,owner?16:6);
 console.log('OK · Animación a 30/60 FPS, J1 y J2, vistas anteriores, confirmación a 100/267 ms y caída única');
+// Vista local con confirmación inmediata. La caja se acerca al ojo, las dos
+// manos la acompañan y pueden completar el gesto incluso tras una recepción.
+for(const size of [0,1,2]){
+ const {g,s,b,p,r}=turno(0);b.size=size;
+ const local={...sim,player:{...sim.player,...p},scene:{...sim.scene,actores:q.construir().actores}};
+ const O=q.operar(local,undefined,undefined,true),rig=q.proyectar(O,local,config.reglas);
+ const view=[[6.4,1.62,10],0,0],draw=ms=>{O.clock=ms*.06;O.view(...view);rig.draw(view)};
+ rig.sync(g.view(0));draw(0);
+ const v=O.actors['c'+O.hand.j],hands=[O.actors['primera-1'],O.actors.primera1];
+ const atRest=[v,...hands].map(a=>a.tz),energy=p.life.energy;
+ local.cargaTiro=.5;draw(710);
+ const half=[v,...hands].map(a=>a.tz);
+ local.cargaTiro=1;draw(1200);
+ const loaded=[v,...hands].map(a=>a.tz);
+ for(let i=0;i<3;i++)assert(atRest[i]<half[i]&&half[i]<loaded[i]);
+ assert.equal(b.loc,'mano0');assert.equal(p.life.energy,energy);
+ const command={op:'lanzar',code:b.id,fuerza:1};
+ local.cargaTiro=0;
+ assert.equal(typeof rig.release(command),'function');
+ ok(g.command(0,command,s.clock));rig.sync(g.view(0));draw(1200);
+ [v,...hands].forEach((a,i)=>assert(Math.abs(a.tz-loaded[i])<1e-6));
+ draw(1250);
+ assert(hands.every(h=>h.agarre21.apertura>0&&h.agarre21.apertura<1));
+ draw(1200+310*.36);
+ assert(hands.every((h,i)=>Math.abs(h.agarre21.apertura-1)<1e-6&&Math.abs(loaded[i+1]-h.tz-.21)<1e-6));
+ assert(v.tz<hands[0].tz&&hands[0].roll===-hands[1].roll);
+ const high=hands[0].door.y;
+ // Un cambio de dueño interrumpe el dibujo del vuelo, no el de los dedos.
+ const received=g.view(0),box=received.boxes.find(q=>q.uid===b.uid);
+ box.loc='mano'+r.id;delete box.flight;rig.sync(received);
+ view[1]=Math.PI/2;draw(1400);
+ assert(hands.every(h=>h.visible&&h.tx<view[0][0]-.6&&h.door.y<high));
+ draw(1510);assert(hands.every(h=>!h.visible&&!h.agarre21))
+}
+console.log('OK · Tres tamaños de caja, carga progresiva, giro, empuje de 310 ms y apertura de ambos guantes');
+{
+ const {g,r,lanzar}=turno();
+ const local={...sim,player:{...sim.player,...r},scene:{...sim.scene,actores:q.construir().actores}};
+ const O=q.operar(local,undefined,undefined,true),rig=q.proyectar(O,local,config.reglas);
+ const view=[[r.x,1.62,r.z],r.yaw,r.pitch];
+ const draw=n=>{O.clock=n;O.view(...view);rig.draw(view)};
+ rig.sync(g.view(1));draw(0);
+ const z=()=>O.actors.colega.npc22.manos[1].pos[2],rest=z();
+ rig.sync({...g.view(1),cargaRival:1});draw(12);assert(z()>rest);
+ ok(lanzar());rig.sync(g.view(1));draw(19);assert(z()<rest-.1);
+ assert(O.actors.colega.npc22.manos[-1].roll<0);
+ draw(32);assert(!O.actors.colega.npc22.manos[1]?.roll)
+}
+console.log('OK · El compañero ve la preparación, la extensión de ambos brazos y el retorno');
+{
+ const {g,s,b,p,r}=turno(.7);r.x=12;
+ const local={...sim,player:{...sim.player,...p},scene:{...sim.scene,actores:q.construir().actores}};
+ const O=q.operar(local,undefined,undefined,true),rig=q.proyectar(O,local,config.reglas);
+ const view=[[p.x,1.62,p.z],p.yaw,p.pitch];
+ const sync=()=>{rig.sync(g.view(0),true);O.clock=s.clock*.06;O.view(...view);rig.draw(view)};
+ const next=Object.values(s.box)[1];
+ sync();
+ for(const item of [b,next]){
+   const c={op:'lanzar',code:item.id,fuerza:.65};
+   assert.equal(typeof rig.release(c),'function');
+   assert.equal(rig.release(c),undefined);
+   ok(g.command(0,c,s.clock));sync();
+   if(item===b){g.advance(350);next.loc='mano0';sync();g.advance(610);sync()}
+ }
+ assert(b.flight&&next.flight);assert(O.actors.primera1.agarre21);
+ console.log('OK · Segundo empuje con la primera caja todavía en vuelo')
+}
 {
  const {g,s,b,p}=turno();
  const local={...sim,player:{...sim.player,...p},scene:{...sim.scene,actores:q.construir().actores}};

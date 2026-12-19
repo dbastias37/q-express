@@ -480,6 +480,14 @@
  const {sin,cos,hypot,PI,atan2}=Math,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
  const plus=(p,q,f=1)=>p.map((x,k)=>x+f*q[k]);
  const mix=(p,q,f)=>p.map((x,k)=>x+(q[k]-x)*f);
+ // Cancha de lanzamientos · 36 % de extensión y 64 % de retirada.
+ // Usar segundos de pantalla incluso si la jornada va a media velocidad.
+ function gestoTiro(seconds){
+   const t=seconds/.31;
+   if(t<0||t>=1-1e-9)return null;
+   const smooth=u=>{u=clamp(u);return u*u*(3-2*u)};
+   return {extend:smooth(t/.36),back:smooth((t-.36)/.64)}
+ }
  function bend(a,b,L1,L2,guide){
    const v=plus(b,a,-1),r=Math.max(.001,hypot(...v)),n=v.map(x=>x/r);
    const proj=n.reduce((u,x,k)=>u+x*guide[k],0),axis=plus(guide,n,-proj);
@@ -517,7 +525,8 @@
      ...state.especial22&&{especial22:state.especial22,prop22:state.prop22,elapsed22:state.elapsed22},
      base:state.base,variante:state.variante,talk:state.hablando||state.angry?1:0,
      mood:state.angry||state.molesto?[0,1,0]:state.receipt!=null?[1,0,0]:[.18,0,0]};
-   let center=[sway*.77,1.119+.71*(lift-.84)-.058*(1-grip)-.069*sit,-.414+.022*sin(phase)*m+.112*sit];
+   const pull=state.cargaTiro||0;
+   let center=[sway*.77,1.119+.71*(lift-.84)-.058*(1-grip)-.069*sit-.025*pull,-.414+.022*sin(phase)*m+.112*sit+.068*pull];
    if(state.center)center=state.center;
    if(cargo){
      if(state.prop)state.prop(world(center),r);
@@ -553,7 +562,13 @@
      }else if(staff&&(d===1?state.held:state.offhand))hand=[d*.217,1.184+.017*sin(time*4),-.394];
      if(grip>0)hand=mix(hand,[center[0]+d*((cargo?.w||.392)*.5+.040),center[1]-.037,center[2]+.014],grip);
      if(state.reach&&d===1)hand=mix(hand,state.reach,state.extend);
-     const gesture=state.hands?.(d);
+     let gesture=state.hands?.(d);
+     if(state.empuje&&!gesture){
+       const {extend,back,width,pull}=state.empuje;
+       const pos=[d*(width/2+.04+.095*extend),1.082-.025*pull+.156*extend,-.40+.068*pull-.21*extend];
+       gesture={pos:mix(pos,hand,back),pitch:(-.054+.82*extend)*(1-back)+(fore-PI/2)*back,
+         roll:d*.97*extend*(1-back),yaw:-d*.10*extend*(1-back)}
+     }
      if(gesture)hand=gesture.pos;
      const mid=bend(arm,hand,.303,.31,[.42*d,-.82,1]);
      bone('brazo'+d,arm,mid,.303);bone('codo'+d,mid,hand,.31);
@@ -1041,24 +1056,37 @@
    };
    // El lanzamiento local sólo toma prestada la malla. La caja lógica
    // sigue en la mano hasta que el anfitrión acepta la orden.
-   let shot=null;
+   let shot=null,empuje=null,tiroAjeno=null;
+   // Conservar cada agarre en coordenadas de cámara para poder girar o
+   // caminar durante el empuje sin dejar las manos suspendidas en el mundo.
+   function agarres([eye,yaw,pitch]){
+     return [-1,1].map(d=>{
+       const g=O.origin(a['primera'+d]);
+       const [x,y,z]=plus(g.point,eye,-1),depth=-x*sin(yaw)-z*cos(yaw);
+       return {side:x*cos(yaw)-z*sin(yaw),up:y*cos(pitch)-depth*sin(pitch),
+         depth:depth*cos(pitch)+y*sin(pitch),yaw:giro(yaw,g.yaw),pitch:g.pitch-pitch}
+     })
+   }
+   let ultimaVista;
    function release(c){
      const s=O.estado,q=O.hand,p=s.players[s.i];
      const b=q&&s.boxes.find(v=>v.uid===q.uid&&v.id===c.code&&v.loc==='mano'+s.i);
-     if(!b||shot||p.life.energy<QX.tiro.costo(c.fuerza)||p.impacto?.hasta>s.clock)return;
+     // Tras confirmar un tiro, su caja ya puede continuar como cualquier
+     // otro vuelo. No reservar los guantes hasta que toque el suelo.
+     if(!b||O.anticipando||p.life.energy<QX.tiro.costo(c.fuerza)||p.impacto?.hasta>s.clock)return;
      const start={...sim.player,id:s.i};
      const f=QX.tiro.salida(sim,s,b,start,c.fuerza,QX.local.fondo);
      if(!f)return;
      const dx=-sin(start.yaw)*.52/6,dz=-cos(start.yaw)*.52/6;
      for(let n=0;n<6&&!f.hit;n++)QX.tiro.desplazar(sim,s,b,f,dx,0,dz,QX.local.fondo);
      const source=O.origin(a['c'+q.j]);
-     const gloves=[-1,1].map(d=>O.origin(a['primera'+d]));
-     const local=shot={q,b,f,source,gloves,x:f.x,z:f.z,confirmed:false};
+     const local=shot={q,b,f,source,x:f.x,z:f.z,confirmed:false};
+     empuje={at:source.at,gloves:agarres(ultimaVista||[sim.camera(),start.yaw,start.pitch])};
      O.anticipando=q;O.dirty();
      return ()=>{
        if(shot!==local||shot.confirmed)return;
        // Rechazo sin cambiar el inventario, el desgaste o la energía.
-       shot=O.anticipando=null;
+       empuje=shot=O.anticipando=null;
        if(O.hand===q){
          const from=O.origin(a['c'+q.j]),cam=sim.camera();
          q.from=hypot(...from.point.map((x,i)=>x-cam[i]))<1.5?from.point:cam;
@@ -1077,8 +1105,8 @@
      // Recalcular desde la muestra real sin volver al inicio del arco.
      shot.confirmed=true;shot.f={...b.flight};shot.stopped=false;
    }
-   function drawShot(s,view){
-     const {q,b,f,source,gloves}=shot,v=a['c'+q.j];
+   function drawShot(s){
+     const {q,b,f,source}=shot,v=a['c'+q.j];
      const elapsed=Math.max(0,O.frame-source.at),rate=(s.speed||1)*1000/60;
      // Completar el arco aunque falte la confirmación. El margen se agota
      // al tocar el suelo o al encontrar un jugador. No mover el reloj de sala.
@@ -1108,19 +1136,31 @@
      pose(v,...pos,source.yaw+giro(source.yaw,f.yaw+.29*turn)*w);
      v.pitch=source.pitch*(1-w)+turn*.56*w;v.roll=.32*sin(turn)*w;
      v.hand=elapsed<2&&!f.hit;
-     if(elapsed>=13||O.paper)return;
-     // Las manos empujan y se abren. No seguir a la caja por el pasillo.
-     const [eye,yaw,pitch]=view||[sim.camera(),sim.player.yaw,sim.player.pitch];
-     const t=elapsed/13,lift=sin(t*PI),back=t*t;
+   }
+   function dibujarEmpuje([eye,yaw,pitch]){
+     const phase=gestoTiro((O.frame-empuje.at)/60);
+     if(!phase||O.paper||O.hand&&!O.anticipando||O.preview||O.ocultarGesto){
+       empuje=null;return
+     }
+     const {extend,back}=phase;
+     const anchor=(side,up,depth)=>{
+       const h=depth*cos(pitch)-up*sin(pitch);
+       return [eye[0]+side*cos(yaw)-h*sin(yaw),eye[1]+depth*sin(pitch)+up*cos(pitch),
+         eye[2]-side*sin(yaw)-h*cos(yaw)]
+     };
+     // La caja sale desde el agarre real. Los dedos se abren mientras el
+     // paquete entra en vuelo, sin condicionar el gesto a que siga volando.
      for(const d of [-1,1]){
-       const glove=a['primera'+d],g=gloves[d<0?0:1];
-       const side=d*(.33+.16*lift),depth=.48+.45*lift;
-       const low=[eye[0]+side*cos(yaw)-depth*sin(yaw),eye[1]-.86+.30*lift,
-         eye[2]-side*sin(yaw)-depth*cos(yaw)];
-       const push=.14*sin(PI*clamp(t*1.8));
-       const hand=mix(g.point,low,back);
-       pose(glove,hand[0]-push*sin(yaw),hand[1]+push*.4,hand[2]-push*cos(yaw),g.yaw+giro(g.yaw,yaw)*t+d*.22*lift);
-       glove.pitch=g.pitch+(pitch-.42-g.pitch)*t;glove.hand=true
+       const glove=a['primera'+d],g=empuje.gloves[d<0?0:1];
+       const side=g.side*(1-extend)+d*(.30*extend+.11*back);
+       const up=g.up*(1-extend)+(-.37+.156)*extend-.41*back;
+       const pos=anchor(side,up,g.depth+.21*extend-.13*back);
+       const angle=yaw+g.yaw*(1-extend)-d*.10*extend;
+       pose(glove,...pos,angle);
+       glove.pitch=pitch+g.pitch*(1-extend)+(.12+.82)*extend-.55*back;
+       glove.roll=d*(.13+.97)*extend;glove.hand=true;
+       glove.agarre21={tipo:'caja',pos,pitch:glove.pitch,yaw:angle,roll:glove.roll,
+         apertura:extend,codo:anchor(d*.39,-.48,.30)}
      }
    }
    // El dibujo provisional nunca crea cuerpos ni transfiere el inventario.
@@ -1131,7 +1171,7 @@
    }
    function preview(c){
      const s=O.estado,{op,k,x,code}=c;
-     if(!s||O.preview||shot)return;
+     if(!s||O.preview||O.anticipando)return;
      if(op==='emote')return gestures.preview(s,c.kind);
      const i=s.i,me=s.players[i],at=O.frame,p={at},h=O.hand;
      const q=O.boxes.find(v=>v&&v.code===(op==='paperDown'?O.paper?.q?.code:code));
@@ -1235,6 +1275,7 @@
         O.preview.door&&s.locked&&QX.puertaPublica(O.preview.door.id))){
        clearPreview();workTime=waitingCatch=null
      }
+     if(reset||!['live','close'].includes(s.phase))empuje=tiroAjeno=null;
      reconcile(s,reset);
      gestures.sync(s,reset);
      clock.sync(s,reset||QX.energia?.off(old)!==QX.energia?.off(s));
@@ -1266,6 +1307,9 @@
        if(reset){q.release=null;q.grab=null}
        if(q.slot!==b.loc||newRound||reset&&b.loc==='mano'+s.i){
          const v=a['c'+q.j],fromHand=!reset&&v.visible&&/^mano[01]$/.test(q.slot);
+         if(fromHand&&who&&q.slot==='mano'+who.id&&b.flight?.owner===who.id&&!b.flight.caida){
+           tiroAjeno={at:O.frame,width:q.w,pull:other?.tension||0}
+         }
          q.release=fromHand&&(pos||b.loc==='transito')?{...O.origin(v),frames:12,local:q.slot==='mano'+s.i}:null;
          O.detach(q);q.slot=b.loc;q.place=b.loc;q.where=null;q.holdStart=O.frame-15;q.grab=null;
          if(ch){
@@ -1346,6 +1390,7 @@
    }
    function draw(view,seconds){
      const s=O.estado;lamp(O,s);
+     ultimaVista=view||[sim.camera(),sim.player.yaw,sim.player.pitch];
      a.primera1.papel20=false;a.primera1.entrega22=false;a.primera1.soltarPapel20=0;
      for(const d of [-1,1]){a['primera'+d].agarre21=null;a['primera'+d].roll=0}
      sim.scene.emote=null;sim.scene.rubor=null;
@@ -1391,6 +1436,10 @@
      other.yaw+=giro(other.yaw,target.yaw)*alpha;
      caminar(other,snap?0:dx*alpha,snap?0:dz*alpha,dt);
      const cargo=O.boxes.find(q=>q?.slot==='mano'+w.id);
+     const tension=cargo?s.cargaRival||0:0;
+     other.tension=cargo?(other.tension||0)+(tension-(other.tension||0))*(1-Math.exp(-dt*19)):0;
+     const phase=tiroAjeno&&gestoTiro((O.frame-tiroAjeno.at)/60);
+     if(!phase||cargo||w.receipt||w.life?.held||w.life?.offhand||w.bundle||w.label16||s.boardOwner===w.id)tiroAjeno=null;
      other.grip=(other.grip??Number(!!cargo))+(Number(!!cargo)-(other.grip??Number(!!cargo)))*(1-Math.exp(-dt*16));
      const visible=hypot(other.x-sim.player.x,other.y-sim.player.y,other.z-sim.player.z)>.59&&s.online?.[w.id]!==false;
      if(visible){
@@ -1409,6 +1458,7 @@
          board.pitch=-.90
        }
        persona(O,'colega',other,{
+         cargaTiro:other.tension,empuje:tiroAjeno&&!emote?{...tiroAjeno,...phase}:null,
          hands:board&&!emote?d=>d<0?{pos:left,pitch:-.52,roll:1.12}:null:null,
          center:board&&cargo?[.17,1.135,-.38]:null,
          ...w.trabajador22,hablando,box:cargo,offhand:w.life?.offhand,held:w.life?.held||remoteLabel||w.receipt||w.label16||w.bundle,
@@ -1446,7 +1496,8 @@
        pose(v,f.x+f.vx*dt,Math.max(f.base+.004,f.y+dt*(f.vy-4.905*dt)-q.h*.5),f.z+f.vz*dt,f.yaw+.29*turn);
        v.pitch=turn*.56;v.roll=.32*sin(turn)
      }
-     if(shot)drawShot(s,view);
+     if(shot)drawShot(s);
+     if(empuje)dibujarEmpuje(ultimaVista);
      if(waitingCatch){
        const f=waitingCatch.catch.flight;
        if(O.hand||!f||f.hit||f.bounce||f.intento?.id!==s.i||f.intento.hasta<O.visualMs)waitingCatch=null

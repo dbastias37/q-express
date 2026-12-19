@@ -206,7 +206,8 @@ QX.conexion=function({sim,config,onView,onError,onDisconnect,onMotion}){
      const early=sent&&await sent;
      if(stopped)return;
      // Ante un corte se reintenta con el mismo id. La jornada deduplica el cobro.
-     const a=early?.status===200?decode(early.data):await request({...auth,type:'sync',overlay:true,pause:paused&&!item&&!batch.length,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,...item&&{action:item.action,id:item.id}});
+     const a=early?.status===200?decode(early.data):await request({...auth,type:'sync',overlay:true,pause:paused&&!item&&!batch.length,restart:restartVote,day:view.day,attempt:view.attempt,steps:batch,
+       ...sim.cargaTiro&&!paused&&!item&&{cargaTiro:sim.cargaTiro},...item&&{action:item.action,id:item.id}});
      if(stopped)return;
      const elapsed=Math.max(0,Date.now()-(sent?item.started:started));
      latency=latency?latency*.75+elapsed*.25:elapsed;
