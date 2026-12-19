@@ -8,7 +8,7 @@ import {probador} from './probador.js';
 import {firstPerson} from './gestos.js';
 import {guante} from './guantes.js';
 import {papel20} from './poses20.js';
-import {agregarManos,mano20,apoyar21} from './manosEstudio.js';
+import {agregarManos,mano20,apoyar21,sujetarCompra} from './manosEstudio.js';
 import {trimArticle} from './acabadoArticulos.js';
 import {superficie,preparar,estudio} from './superficies.js';
 import {articulo} from './articulos.js';
@@ -102,14 +102,18 @@ function prepare(scene,cam,fr,software=false){
     actor.root.position.set(p.x,p.y,p.z);
     actor.root.rotation.y=p.r+Math.PI;
     if(e)actuar(actor,p,a);
-    else if(!p.emote&&p.embalaje21&&p.oficio==='operador'){
-      // El operario a la vista y el compañero conservan sus mangas y
-      // sus codos. Se sustituye únicamente el guante que toma el útil.
+    else if(!p.emote&&(p.embalaje21||p.compras)&&p.oficio==='operador'){
+      // Anclar cada antebrazo al puño del guante que sustituye a la mano
+      // genérica. La otra mano puede quedar libre o llevar otra compra.
       const manos={...p.manos},c=Math.cos(p.r),s=Math.sin(p.r);
       for(const d of [-1,1]){
-        const hit=p.embalaje21[d];if(!hit)continue;
-        const grip=remember('tallerOtros/'+d,()=>mano20({mirror:d<0,detalle:1}));
-        apoyar21(grip,hit,d);
+        const compra=p.compras?.[d],hit=p.embalaje21?.[d];
+        let grip;
+        if(compra)grip=sujetarCompra(remember,compra,true);
+        else if(hit){
+          grip=remember('tallerOtros/'+d,()=>mano20({mirror:d<0,detalle:1}));
+          apoyar21(grip,hit,d)
+        }else continue;
         const w=grip.cuff.position.clone().applyQuaternion(grip.root.quaternion).add(grip.root.position);
         const dx=w.x-p.x,dz=w.z-p.z;
         manos[d]={pos:[c*dx-s*dz,w.y-p.y,s*dx+c*dz],util21:true};

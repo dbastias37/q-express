@@ -34,6 +34,8 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    return [x*cos(yaw)+w*sin(yaw),y*cos(pitch)-z*sin(pitch),w*cos(yaw)-x*sin(yaw)]
  };
  const plus=(p,q)=>p.map((v,k)=>v+q[k]);
+ const canto=(p,sign)=>[sign*p.w/2,-p.h*.276,0];
+ const alturaAgarre=(p,g)=>ice(p)?(g.empty?.003:.044):p.h*.203;
  const toys3D=QX.animarJuguetes(project,basis,plus);
  function fluid(p,g,xyz,yaw,pitch,hand,dt,fraction=.887){
    const k=g.key??'preview',sample=samples.get(k)||{wave:L.createState()};
@@ -366,6 +368,25 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
    if(p.id<3&&(!g.empty||sip>.01))fluid(p,g,xyz,yaw,pitch,hand,dt,g.empty?.887*sip:.887);
    return item
  }
+ // El marco de la muñeca ya incluye la interpolación de la sala. No usar
+ // aquí la última posición recibida por red, que puede ir por delante.
+ function compraAjena(peer,side,q,dt){
+   const wrist=O.actors['colegamano'+side];
+   if(!wrist?.visible)return;
+   const p=catalogo[q.id],flat=p.readable||p.toy&&!q.open;
+   // El canto se acerca al cuerpo. Los envases y juguetes pequeños se
+   // giran más hacia el centro para que los dedos rodeen el volumen.
+   const angle=(flat||p.type==='giro') ? .48 : ice(p) ? .78 : p.toy ? 1.89 : 1.68;
+   const yaw=peer.r-side*angle,pitch=p.readable ? -.21 : p.toy ? -.12 : .035;
+   const center=plus([wrist.tx,wrist.door.y,wrist.tz],
+     basis([-side*(flat?.072:.035),flat?.098:.068,-.053],peer.r,0));
+   const pos=p.toy||p.readable?center:plus(center,basis([0,alturaAgarre(p,q),0],yaw,pitch));
+   model(q,pos,yaw,pitch,false,dt);
+   const handPos=p.readable?plus(pos,basis(canto(p,side),yaw,pitch)):center;
+   (peer.compras??={})[side]={p,handPos,yaw,pitch,left:side<0,
+     open:!!(q.open||q.empty),broken:!!q.broken,s:p.toy?toys3D.cache.get(q.key):null};
+   previous.set(q.key,pos)
+ }
  function update(dt){
    t+=dt;reader.update();
    if(!said&&!inhibited()&&Lib.inside(a)&&a.z< -15.52){said=true;until=t+6;dirty()}
@@ -449,14 +470,10 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      }
    }
    for(let k of falls.keys())if(!visible.has(k))falls.delete(k);
-   if(other?.life.held&&s.online?.[other.id]!==false)for(const side of [1,-1]){
+   const peer=O.actors.colega;
+   if(peer?.visible&&peer.npc22&&other?.life.held&&s.online?.[other.id]!==false)for(const side of [1,-1]){
      const q=side===1?other.life.held:other.life.offhand;if(!q)continue;
-     visible.add(q.key);
-     const wrist=O.actors['colegamano'+side];
-     const d=wrist?.visible?Math.atan2(wrist.sin,wrist.cos):other.yaw;
-     const h=J.toy(q)&&q.open?.082:.109;
-     const pos=wrist?.visible?[wrist.tx-.059*sin(d),wrist.door.y+h,wrist.tz-.059*cos(d)]:[other.x-.42*sin(d)+side*.224*cos(d),other.y+1.08+h,other.z-.42*cos(d)-side*.224*sin(d)];
-     model(q,pos,d+pi,0,false,dt)
+     visible.add(q.key);compraAjena(peer.npc22,side,q,dt)
    }
    for(let index=0;index<2;index++){
      const left=index===1,g=left?l.offhand:l.held,sign=left?-1:1;
@@ -474,7 +491,7 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
        const handPos=plus(cam,basis([x,-.115-.21*(1-progress)+.29*a.bob+.004*sin(t*2.2),-d],yaw,pitch));
        const y=yaw-sign*.31+.016*sin(t*1.6),v=pitch-.21+.012*sin(t*2);
        const book=model(g,handPos,y,v,true,dt);previous.set(g.key,handPos);
-       const corner=plus(handPos,basis([sign*p.w/2,-p.h*.276,0],y,v));
+       const corner=plus(handPos,basis(canto(p,sign),y,v));
        if(QX.figuras22?.prepare)book.manoEstudio={p,left,handPos:corner,open:!!g.open};
        else project('grip18',corner,y,v,true)
      }else if(p.toy){
@@ -491,8 +508,9 @@ QX.compras=function({sim,O,panel,mission,params,avisar,clear,foley,dirty,coarse}
      const side=sign*Math.min(.246,aspect*d/F*.57)*(1-.59*bite),handPos=plus(cam,basis([side,up,-d],yaw,pitch));
      const y=yaw-sign*.341+.013*sin(t*2),v=pitch*.85+.098+.024*sin(t*1.8)+bite*(flat?.49:1.31);
      const shown=flat&&animation.consumed&&progress<.57?{...g,empty:false}:g;
-     const pos=plus(handPos,basis([0,flat?(shown.empty?.003:.044):p.h*.203,0],y,v));
-     if(!g.empty&&progress<1)pos[1]-=.047*(1-progress);
+     // Al levantar la compra se desplaza el agarre completo, incluido el guante.
+     if(!g.empty&&progress<1)handPos[1]-=.047*(1-progress);
+     const pos=plus(handPos,basis([0,alturaAgarre(p,shown),0],y,v));
      const item=model(shown,pos,y,v,true,dt,animation.consumed&&p.id<3?Math.max(0,1-progress*1.64):0);
      if(QX.figuras22?.prepare)item.manoEstudio={p,left,handPos,open:!!(shown.open||shown.empty)};
      else toys3D.grip(handPos,y,v,0,p,shown,null,left);
