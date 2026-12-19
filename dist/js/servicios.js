@@ -129,7 +129,6 @@ QX.partes.push(o=>{
    box(15.18,.19,D+2.166,18.5,.38,.026,'#91a2a5','metal');
    for(const X of [6.8,10.35,14.15,18,21.95]){
      box(X,2.625,mid,.82,.069,.225,ST,'metal');box(X,2.582,mid,.74,.021,.174,'#fff6db','light');
-     for(const z of [D+.22,D+2.10])box(X,1.33,z,.068,2.65,.06,AL,'metal');
    }
    for(let X=7.3;X<24;X+=1.2)box(X,.004,D+1.78,.73,.006,.045,'#d9a648','satin');
    const z=D+.11,d=door('patio',6.855,0,z,0);
